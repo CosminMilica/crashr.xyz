@@ -12,12 +12,15 @@ import (
 	"testing"
 	"time"
 
+	platformauth "forge.local/platform-auth-go"
+	"forge.local/platform-auth-go/authtest"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
 	"jobs/internal/apperrors"
 	"jobs/internal/fetch"
 	"jobs/internal/identity"
+	"jobs/internal/middleware"
 	"jobs/internal/models"
 	"jobs/internal/routes"
 	"jobs/internal/services"
@@ -118,11 +121,8 @@ func (m *memoryJobs) SetRequirements(_ context.Context, ident identity.IdentityC
 	if m.fail != nil {
 		return nil, m.fail
 	}
-	if o, owned := m.owners[id]; !owned || o != owner(ident) {
-		return nil, nil
-	}
 	for i := range m.jobs {
-		if m.jobs[i].ID == id {
+		if m.jobs[i].ID == id && m.visible(ident, m.jobs[i]) {
 			m.jobs[i].MustHave, m.jobs[i].NiceToHave, m.jobs[i].RequirementsFrom = data.MustHave, data.NiceToHave, "analysis"
 			job := m.jobs[i]
 			return &job, nil
@@ -493,12 +493,43 @@ func TestJobRepositoryFailuresSurface(t *testing.T) {
 	}
 }
 
+// analysisHandler serves the jobs routes behind the platform-auth middleware in dev mode, with the bearer token a
+// test passes.
+func analysisHandler(t *testing.T, repo *memoryJobs) (*authtest.Issuer, func(token string) http.Handler) {
+	t.Helper()
+	issuer := authtest.NewIssuer()
+	t.Cleanup(issuer.Close)
+	jwks, _ := platformauth.NewJWKSCache(platformauth.JWKSCacheOptions{})
+	_ = jwks.RegisterIssuer(issuer.URL(), issuer.JWKSURL())
+	guard, err := platformauth.NewAuthGuard(platformauth.NewAuthGuardConfig(platformAuthAudience, jwks))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := chi.NewRouter()
+	routes.Register(router, routes.Deps{DB: okPinger{}, Jobs: services.NewJobService(repo, &fakeReader{})})
+	handler := middleware.PlatformAuth(middleware.PlatformAuthOptions{Guard: guard, DevMode: true})(router)
+	return issuer, func(token string) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if token != "" {
+				r.Header.Set("Authorization", "Bearer "+token)
+			}
+			handler.ServeHTTP(w, r)
+		})
+	}
+}
+
 func TestRequirementsFromTheAnalysisThroughRoutes(t *testing.T) {
 	repo := newMemoryJobs()
-	handler := devJobs(repo, &fakeReader{})
-	_, created := testutil.Do(t, handler, http.MethodPost, jobsPath, validJob())
-	path := jobsPath + "/" + created["id"].(string) + "/requirements"
-	status, job := testutil.Do(t, handler, http.MethodPut, path, map[string]any{"must_have": []string{" Kubernetes ", "kubernetes", "AWS"}, "nice_to_have": []string{"NestJS", "aws"}})
+	issuer, as := analysisHandler(t, repo)
+	serviceToken := func(subject, azp string, scopes ...string) string {
+		options := issuer.Options(platformAuthAudience, subject, platformAuthTenant)
+		options.Scopes = scopes
+		options.ExtraClaims = map[string]any{"azp": azp}
+		return issuer.Token(options)
+	}
+	cv := as(serviceToken("svc-cv", "svc-cv", "jobs:read", "jobs:write"))
+	path := jobsPath + "/" + repo.jobs[0].ID.String() + "/requirements"
+	status, job := testutil.Do(t, cv, http.MethodPut, path, map[string]any{"must_have": []string{" Kubernetes ", "kubernetes", "AWS"}, "nice_to_have": []string{"NestJS", "aws"}})
 	if status != http.StatusOK || fmt.Sprint(job["must_have"]) != "[Kubernetes AWS]" || fmt.Sprint(job["nice_to_have"]) != "[NestJS]" ||
 		job["requirements_from"] != "analysis" {
 		t.Fatalf("set: %d %v", status, job)
@@ -513,19 +544,34 @@ func TestRequirementsFromTheAnalysisThroughRoutes(t *testing.T) {
 		{path, map[string]any{"must_have": []string{strings.Repeat("x", 200)}}, http.StatusUnprocessableEntity},
 		{path, "{", http.StatusUnprocessableEntity},
 	} {
-		if status, body := testutil.Do(t, handler, http.MethodPut, tc.path, tc.payload); status != tc.status {
+		if status, body := testutil.Do(t, cv, http.MethodPut, tc.path, tc.payload); status != tc.status {
 			t.Errorf("%s %v: %d %v", tc.path, tc.payload, status, body)
 		}
 	}
-	stranger := jobsHandler(repo, &fakeReader{}, &identity.IdentityContext{TenantID: uuid.New(), Subject: "someone"})
-	if status, _ := testutil.Do(t, stranger, http.MethodPut, path, map[string]any{}); status != http.StatusNotFound {
+	_, created := testutil.Do(t, devJobs(repo, &fakeReader{}), http.MethodPost, jobsPath, validJob())
+	if status, _ := testutil.Do(t, cv, http.MethodPut, jobsPath+"/"+created["id"].(string)+"/requirements", map[string]any{}); status != http.StatusNotFound {
 		t.Fatalf("another person's job: %d", status)
+	}
+	user := issuer.Options(platformAuthAudience, platformAuthSubject, platformAuthTenant)
+	user.Scopes = []string{"jobs:read", "jobs:write"}
+	user.ExtraClaims = map[string]any{"azp": "hoply-web"}
+	for name, handler := range map[string]http.Handler{
+		"dev identity":           as(""),
+		"a person":               as(issuer.Token(user)),
+		"cv without jobs:write":  as(serviceToken("svc-cv", "svc-cv", "jobs:read")),
+		"cv as another client":   as(serviceToken("svc-cv", "svc-profile", "jobs:write")),
+		"another service":        as(serviceToken("svc-profile", "svc-profile", "jobs:write")),
+		"identity without token": devJobs(repo, &fakeReader{}),
+	} {
+		if status, body := testutil.Do(t, handler, http.MethodPut, path, map[string]any{}); status != http.StatusForbidden || testutil.ErrorCode(body) != "PERMISSION_DENIED" {
+			t.Errorf("%s: %d %v", name, status, body)
+		}
 	}
 	if status, _ := testutil.Do(t, jobsHandler(repo, &fakeReader{}, nil), http.MethodPut, path, map[string]any{}); status != http.StatusUnauthorized {
 		t.Fatalf("without identity: %d", status)
 	}
 	repo.fail = apperrors.New(apperrors.DatabaseUnavailable, "down")
-	if status, _ := testutil.Do(t, handler, http.MethodPut, path, map[string]any{}); status != http.StatusServiceUnavailable {
+	if status, _ := testutil.Do(t, cv, http.MethodPut, path, map[string]any{}); status != http.StatusServiceUnavailable {
 		t.Fatalf("database down: %d", status)
 	}
 }

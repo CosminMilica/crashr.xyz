@@ -10,20 +10,21 @@ import (
 	"time"
 )
 
-const (
-	smartRecruitersPage = 100
-	// maxSmartRecruitersJobs caps one board's list.
-	maxSmartRecruitersJobs = 500
-)
+const smartRecruitersPage = 100
 
 // smartRecruitersList lists a SmartRecruiters company's jobs in the country,
-// without their descriptions. complete is false when the list stopped at
-// maxSmartRecruitersJobs.
+// without their descriptions, paging to the total it reports. complete is false when the list stopped at
+// maxListJobs.
 func (r *Reader) smartRecruitersList(ctx context.Context, company string, country Country) (postings []Posting, complete bool, err error) {
 	postings = []Posting{}
 	for offset := 0; ; offset += smartRecruitersPage {
-		if offset >= maxSmartRecruitersJobs {
+		if offset >= maxListJobs {
 			return postings, false, nil
+		}
+		if offset > 0 {
+			if err := r.nextPage(ctx); err != nil {
+				return nil, false, err
+			}
 		}
 		api := fmt.Sprintf("https://api.smartrecruiters.com/v1/companies/%s/postings?country=%s&limit=%d&offset=%d",
 			url.PathEscape(company), url.QueryEscape(strings.ToLower(country.Code)), smartRecruitersPage, offset)

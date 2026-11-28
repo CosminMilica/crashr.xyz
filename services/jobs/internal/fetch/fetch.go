@@ -80,6 +80,8 @@ type Options struct {
 	// so tests can stand in for the job board APIs. Production code never sets
 	// it; redirects are not rewritten.
 	Hosts map[string]string
+	// PagePause is the wait between the pages of a board's list.
+	PagePause time.Duration
 }
 
 const (

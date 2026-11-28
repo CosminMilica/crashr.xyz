@@ -16,14 +16,15 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
 | GET | `/api/v1/jobs/{id}` | | 200 `Job` |
 | POST | `/api/v1/jobs/read` | `{ url }` or `{ text, title?, company?, url? }` | 200 `JobDraft` |
 | POST | `/api/v1/jobs` | `JobInput` | 201 `Job` |
-| PUT | `/api/v1/jobs/{id}/requirements` | `{ must_have, nice_to_have }` | 200 `Job` |
+| PUT | `/api/v1/jobs/{id}/requirements` | `{ must_have, nice_to_have }` | 200 `Job`; 403 for any caller but the cv service |
 | DELETE | `/api/v1/jobs/{id}` | | 204 |
 | GET | `/api/v1/boards/of` | query: `url` | 200 `BoardOf`; 404 when the link is on no board crashr reads |
-| POST | `/api/v1/boards` | `{ url, company }` | 201 `Board` |
+| POST | `/api/v1/boards` | `{ url, company }` | 201 `Board`; 409 past 20 boards; 422 when the board's list does not read |
 
 - `GET /jobs` returns the catalog, the imported jobs still open and the caller's own jobs (`added_by_me: true`),
   newest first (by `posted_at`, else `created_at`), at most `limit` (1–2000, 2000 by default); other people's added jobs
-  are never visible. Filters: `q` matches title, company and requirements (case-insensitive); `city` matches the city
+  are never visible. Filters: `q` matches title, company and requirements (case- and diacritics-insensitive: `contabil sef` finds
+  `Contabil şef`); `city` matches the city
   (case- and diacritics-insensitive: `Iasi` finds `Iași`); `include_remote=true` also keeps remote jobs when `city` is
   set; `country` matches the country; `area` may repeat; `domain` may repeat, each one of `it`, `banking`, `accounting`,
   `finance`, `insurance`, `hr`, and keeps the jobs in any of them plus the caller's added jobs in none; `level` is one of
@@ -36,12 +37,19 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
   catalog job is 404 too.
 - `PUT /jobs/{id}/requirements` replaces the requirements of a job the caller sees with the cv service's analysis of
   the ad, cleaned by the same rules as `POST /jobs`, and sets `requirements_from: analysis`. A catalog or imported
-  job's ad is the same for everyone, so its analysis is shared. Another person's job is 404.
+  job's ad is the same for everyone, so its analysis is shared. Only the cv service's own service token may call it:
+  a gatekeeper `client_credentials` token whose `sub` and `azp` are `svc-cv`, with no `act` chain and the `jobs:write`
+  scope. Any other signed-in caller, a person or another service, is 403 `PERMISSION_DENIED`; without a token it is
+  401. Another person's job is 404.
 - `POST /jobs/read` saves nothing. It returns what the rules read, for the person to check and edit.
 - `POST /boards` follows the board of a job link (company required, at most 120 characters; a link on no board crashr
-  reads is 422 on `url`). The importer reads followed boards with the listed ones, and imports a newly followed board
-  at once in the background. Following a listed or followed board again returns it as it is and imports nothing. Followed boards are
-  shared, like the jobs imported from them.
+  reads is 422 on `url`). Following a listed or followed board again returns it as it is and imports nothing. A person
+  may follow at most 20 boards (the boards they followed first); past that it is 409
+  `{ code: CONSTRAINT_VIOLATION, context: { reason: "too_many_boards", limit: 20 } }`. With the importer on, the
+  board's list is read before the board is kept: a list that does not read is 422 `PAGE_UNREADABLE` with
+  `context.reason`, and nothing is kept. The board takes the company its jobs name (the board's own data), and the
+  request's `company` only when they name none. A newly followed board is then imported in the background by one
+  worker, a board at a time, under the importer's lock. Followed boards are shared, like the jobs imported from them.
 
 ## Shapes
 
@@ -185,12 +193,12 @@ With `JOBS_IMPORT=on` (Docker Compose sets it), the service reads the boards lis
 | `greenhouse` | `boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true` (EU boards answer here too) |
 | `lever`, `lever-eu` | `api.lever.co/v0/postings/{board}?mode=json` (`api.eu.lever.co` for `lever-eu`) |
 | `ashby` | `api.ashbyhq.com/posting-api/job-board/{board}` (unlisted jobs skipped) |
-| `smartrecruiters` | `api.smartrecruiters.com/v1/companies/{board}/postings?country=ro`, 100 a page; each wanted job's description from `/postings/{id}` |
+| `smartrecruiters` | `api.smartrecruiters.com/v1/companies/{board}/postings?country=ro`, 100 a page to the total it reports; each wanted job's description from `/postings/{id}` |
 | `bamboohr` | `{board}.bamboohr.com/careers/list`, the call the careers page makes (not a documented API), with each job's city and state; each wanted job's description, country and posting date from `/careers/{id}/detail` |
 | `recruitee` | `{board}.recruitee.com/api/offers/`: every published offer with its description and requirements |
 | `workable` | `apply.workable.com/api/v1/widget/accounts/{board}?details=true`, the widget its careers pages embed: every job with its description |
 | `anofm` | ANOFM's job matching portal: `POST mediere.anofm.ro/api/entity/vw_public_job_posting` with the county's id, 100 a page, the call its public search makes (not a documented API); a wanted job's responsibilities, requirements and terms from its page `/app/module/mediere/job/{id}`, without the contact person, email, phone or address. A board is a county code (`IS`); each job keeps its own employer, and its level comes from the experience asked |
-| `workday` | `POST {host}/wday/cxs/{tenant}/{site}/jobs`, the call the career site makes (not a documented API): first to find the site's country facet named Romania (sites name it differently), else the values of its location facet that are in Romania ("Bucharest - Dacia One"), then 20 a page with them; a site with neither lists none; each wanted job's description from `{host}/wday/cxs/{tenant}/{site}{externalPath}` |
+| `workday` | `POST {host}/wday/cxs/{tenant}/{site}/jobs`, the call the career site makes (not a documented API): first to find the site's country facet named Romania (sites name it differently), else the values of its location facet that are in Romania ("Bucharest - Dacia One"), then 20 a page with them to the total it reports; a site with neither lists none; each wanted job's description from `{host}/wday/cxs/{tenant}/{site}{externalPath}` |
 
 - A job is kept when it is based in Romania (a Romanian city or the word Romania in any of its locations, the
   country code `RO`, or a list the platform kept to Romania) and its title names one of the domains (`extract.Classify`,
@@ -213,9 +221,11 @@ With `JOBS_IMPORT=on` (Docker Compose sets it), the service reads the boards lis
   only those jobs are read, a quarter of a second apart, and a description read in the last 7 days is not read again
   (the job is only marked as still listed). Its text goes through the same rules as a link; the company is the one in `boards.yaml`.
 - A job is keyed by its platform, its board and the platform's id: a later run updates it and keeps requirements Claude's
-  analysis wrote. A job the board no longer lists is closed (`closed_at`); listed again, it opens again. A board that
-  answers with no jobs, whose list stopped at its cap (Workday 400, SmartRecruiters 500), or whose
-  descriptions could not all be read, closes nothing. A run that read the followed
-  boards also closes the jobs of every board no longer listed or followed.
+  analysis wrote while the ad's text stays the same (`ad_hash`); when the text changes, the requirements come from the
+  rules again (`requirements_from: rules`). A job the board no longer lists is closed (`closed_at`); listed again, it
+  opens again. A job whose description could not be read is still listed, so it stays open. A board that answers with
+  no jobs, or whose list stopped at its cap (5,000 jobs for the paged Workday and SmartRecruiters lists, read a fifth of
+  a second apart), closes nothing. A run that read the followed boards also closes the jobs of every board no longer
+  listed or followed; a board followed while the run went on is kept.
 - A board that fails is logged and skipped; the others still run. Answers are capped at 32 MB and 30 s.
 

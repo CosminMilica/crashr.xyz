@@ -2,6 +2,8 @@ package integration_test
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -107,8 +109,22 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 	if _, err := repo.Import(ctx, other, time.Now()); err != nil {
 		t.Fatal(err)
 	}
+	followedMeanwhile := importedJob("10", "Platform Engineer")
+	followedMeanwhile.Origin, followedMeanwhile.Board = "ashby", "followed"
+	if _, err := repo.Import(ctx, followedMeanwhile, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := repositories.NewPgBoardRepository(pool).Follow(ctx, models.Board{Company: "F", Platform: "ashby", Board: "followed"}, me.TenantID, 20); err != nil {
+		t.Fatal(err)
+	}
 	if closed, err := repo.CloseUnlisted(ctx, []string{"greenhouse"}, []string{"northwind"}); err != nil || closed != 1 {
-		t.Fatalf("the jobs of a board no longer listed close: %d %v", closed, err)
+		t.Fatalf("the jobs of a board no longer listed close, a board followed since the run began stays: %d %v", closed, err)
+	}
+	if open, _ := repo.List(ctx, me, models.JobFilter{}); !slices.ContainsFunc(open, func(j models.JobCard) bool { return j.Title == "Platform Engineer" }) {
+		t.Fatalf("a followed board's jobs stay open: %q", titles(open))
+	}
+	if _, err := pool.Exec(ctx, "UPDATE jobs SET closed_at = now() WHERE board = 'followed'"); err != nil {
+		t.Fatal(err)
 	}
 	if open, _ := repo.List(ctx, me, models.JobFilter{}); len(open) != 2 || slices.ContainsFunc(open, func(j models.JobCard) bool { return j.Title == "Data Engineer" }) {
 		t.Fatalf("open after closing the unlisted: %q", titles(open))
@@ -130,6 +146,49 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 	}
 	if _, err := repo.Import(ctx, models.ImportedJob{JobInput: models.JobInput{Title: "No key"}}, time.Now()); err == nil {
 		t.Fatal("an imported job needs its origin, id and board")
+	}
+}
+
+func TestAChangedAdDropsTheAnalysisAgainstPostgres(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	ctx := context.Background()
+	repo := repositories.NewPgJobRepository(pool)
+	me := identity.New(uuid.New(), uuid.NewString())
+	job := importedJob("1", "DevOps Engineer")
+	job.AdHash = importer.AdHash("Run clusters.")
+	if _, err := repo.Import(ctx, job, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	listed, _ := repo.List(ctx, me, models.JobFilter{})
+	analysed := func() {
+		t.Helper()
+		if set, err := repo.SetRequirements(ctx, me, listed[0].ID, models.RequirementsInput{MustHave: []string{"Terraform"}}); err != nil || set.RequirementsFrom != "analysis" {
+			t.Fatalf("analysis: %+v %v", set, err)
+		}
+	}
+	analysed()
+	if _, err := repo.Import(ctx, job, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if same, _ := repo.Get(ctx, me, listed[0].ID); same.RequirementsFrom != "analysis" || !slices.Equal(same.MustHave, []string{"Terraform"}) {
+		t.Fatalf("the same ad keeps the analysis: %+v", same)
+	}
+	job.AdHash = importer.AdHash("Run clusters and write Go.")
+	if _, err := repo.Import(ctx, job, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if changed, _ := repo.Get(ctx, me, listed[0].ID); changed.RequirementsFrom != "rules" || !slices.Equal(changed.MustHave, []string{"Kubernetes"}) {
+		t.Fatalf("a changed ad drops the analysis: %+v", changed)
+	}
+	analysed()
+	if _, err := pool.Exec(ctx, "UPDATE jobs SET ad_hash = NULL"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repo.Import(ctx, job, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if before, _ := repo.Get(ctx, me, listed[0].ID); before.RequirementsFrom != "analysis" {
+		t.Fatalf("an ad read before its digest was kept keeps the analysis: %+v", before)
 	}
 }
 
@@ -164,16 +223,56 @@ func TestFollowedBoardsAgainstPostgres(t *testing.T) {
 	if boards, err := repo.Followed(ctx); err != nil || len(boards) != 0 {
 		t.Fatalf("none followed yet: %v %v", boards, err)
 	}
-	first, created, err := repo.Follow(ctx, models.Board{Company: "Northwind", Platform: "lever", Board: "northwind"})
+	me, other := uuid.New(), uuid.New()
+	if found, err := repo.Find(ctx, "lever", "northwind"); err != nil || found != nil {
+		t.Fatalf("not followed yet: %+v %v", found, err)
+	}
+	first, created, err := repo.Follow(ctx, models.Board{Company: "Northwind", Platform: "lever", Board: "northwind"}, me, 20)
 	if err != nil || !created || first.FollowedAt == nil || first.Company != "Northwind" {
 		t.Fatalf("follow: %+v %v %v", first, created, err)
 	}
-	again, created, err := repo.Follow(ctx, models.Board{Company: "Renamed", Platform: "lever", Board: "northwind"})
+	again, created, err := repo.Follow(ctx, models.Board{Company: "Renamed", Platform: "lever", Board: "northwind"}, other, 20)
 	if err != nil || created || again.Company != "Northwind" || !again.FollowedAt.Equal(*first.FollowedAt) {
 		t.Fatalf("a board followed again stays as it was: %+v %v %v", again, created, err)
 	}
 	if boards, _ := repo.Followed(ctx); len(boards) != 1 {
 		t.Fatalf("followed: %+v", boards)
+	}
+	if found, err := repo.Find(ctx, "lever", "northwind"); err != nil || found == nil || found.Company != "Northwind" {
+		t.Fatalf("find: %+v %v", found, err)
+	}
+	if _, _, err := repo.Follow(ctx, models.Board{Company: "Contoso", Platform: "lever", Board: "contoso"}, me, 20); err != nil {
+		t.Fatal(err)
+	}
+	if mine, err := repo.FollowedBy(ctx, me); err != nil || mine != 2 {
+		t.Fatalf("the boards I followed first: %d %v", mine, err)
+	}
+	if theirs, err := repo.FollowedBy(ctx, other); err != nil || theirs != 0 {
+		t.Fatalf("following a board someone followed first does not count: %d %v", theirs, err)
+	}
+	if _, _, err := repo.Follow(ctx, models.Board{Company: "Fabrikam", Platform: "lever", Board: "fabrikam"}, me, 2); !errors.Is(err, repositories.ErrFollowLimit) {
+		t.Fatalf("a new board past the limit is refused: %v", err)
+	}
+	if kept, created, err := repo.Follow(ctx, models.Board{Company: "Northwind", Platform: "lever", Board: "northwind"}, me, 2); err != nil || created || kept.Company != "Northwind" {
+		t.Fatalf("a board followed already is returned past the limit: %+v %v %v", kept, created, err)
+	}
+	racers, errs := uuid.New(), make(chan error, 6)
+	for i := range 6 {
+		go func() {
+			_, _, err := repo.Follow(ctx, models.Board{Company: "Race", Platform: "lever", Board: fmt.Sprintf("race-%d", i)}, racers, 3)
+			errs <- err
+		}()
+	}
+	refused := 0
+	for range 6 {
+		if err := <-errs; errors.Is(err, repositories.ErrFollowLimit) {
+			refused++
+		} else if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if mine, err := repo.FollowedBy(ctx, racers); err != nil || mine != 3 || refused != 3 {
+		t.Fatalf("follows at once stop at the limit: %d followed, %d refused, %v", mine, refused, err)
 	}
 
 	status, body := testutil.Do(t, handler, http.MethodPost, "/api/v1/boards", map[string]any{"url": "https://jobs.ashbyhq.com/linear/1", "company": "Linear"})
@@ -189,8 +288,14 @@ func TestFollowedBoardsAgainstPostgres(t *testing.T) {
 	if _, err := repo.Followed(cancelled); err == nil {
 		t.Fatal("a cancelled read fails")
 	}
-	if _, _, err := repo.Follow(cancelled, models.Board{Company: "X", Platform: "lever", Board: "x"}); err == nil {
+	if _, _, err := repo.Follow(cancelled, models.Board{Company: "X", Platform: "lever", Board: "x"}, me, 20); err == nil {
 		t.Fatal("a cancelled follow fails")
+	}
+	if _, err := repo.Find(cancelled, "lever", "x"); err == nil {
+		t.Fatal("a cancelled find fails")
+	}
+	if _, err := repo.FollowedBy(cancelled, me); err == nil {
+		t.Fatal("a cancelled count fails")
 	}
 }
 

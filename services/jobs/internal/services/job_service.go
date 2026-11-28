@@ -244,7 +244,7 @@ func requireSubject(ident identity.IdentityContext) error {
 
 // CleanQuery validates GET /jobs's query and folds it for matching.
 func CleanQuery(q JobQuery) (models.JobFilter, error) {
-	filter := models.JobFilter{Q: strings.TrimSpace(q.Q), Country: strings.TrimSpace(extract.Fold(q.Country))}
+	filter := models.JobFilter{Q: strings.TrimSpace(extract.Fold(q.Q)), Country: strings.TrimSpace(extract.Fold(q.Country))}
 	if city := strings.TrimSpace(extract.Fold(q.City)); city != "" {
 		filter.Cities = []string{city}
 		if name := extract.CityName(city); name != "" {

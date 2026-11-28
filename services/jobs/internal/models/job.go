@@ -79,7 +79,7 @@ type ReadRequest struct {
 	Company string `json:"company"`
 }
 
-// JobFilter narrows GET /jobs. City, Country and Areas are folded (lower
+// JobFilter narrows GET /jobs. Q, City, Country and Areas are folded (lower
 // case, no diacritics); Cities holds the city's spellings to look for. Domains
 // keeps the jobs in any of them, and the caller's added jobs in none.
 type JobFilter struct {
@@ -160,6 +160,8 @@ type ImportedJob struct {
 	ExternalID string
 	Board      string
 	PostedAt   *time.Time
+	// AdHash is a digest of the ad's text as read.
+	AdHash string
 }
 
 // Board is a company's job board the importer reads. FollowedAt is when a

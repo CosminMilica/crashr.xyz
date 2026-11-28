@@ -11,11 +11,7 @@ import (
 	"time"
 )
 
-const (
-	workdayPage = 20
-	// maxWorkdayJobs caps one board's list; a country rarely has more.
-	maxWorkdayJobs = 400
-)
+const workdayPage = 20
 
 var (
 	workdayHost = regexp.MustCompile(`^[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com$`)
@@ -96,7 +92,7 @@ func placeFacet(facets []workdayFacet, country Country) (param string, ids []str
 
 // workday lists a Workday site's jobs in the country, a page at a time, by its
 // country facet or else by its locations in the country; a site with neither
-// lists none. complete is false when the list stopped at maxWorkdayJobs.
+// lists none. It pages to the total the site reports; complete is false when the list stopped at maxListJobs.
 func (r *Reader) workday(ctx context.Context, board string, country Country) (postings []Posting, complete bool, err error) {
 	api, site, _ := workdaySite(board)
 	search := func(facets map[string][]string, offset int) (*workdayList, error) {
@@ -125,8 +121,11 @@ func (r *Reader) workday(ctx context.Context, board string, country Country) (po
 	}
 	total := 0
 	for offset := 0; ; offset += workdayPage {
-		if offset >= maxWorkdayJobs {
+		if offset >= maxListJobs {
 			return postings, false, nil
+		}
+		if err := r.nextPage(ctx); err != nil {
+			return nil, false, err
 		}
 		list, err := search(map[string][]string{param: ids}, offset)
 		if err != nil {

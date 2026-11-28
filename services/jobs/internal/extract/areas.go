@@ -111,6 +111,9 @@ var (
 	sysadmin = regexp.MustCompile(`sysadmin|\blinux\b|\bnetwork\b|systems? (?:engineer|administrator)|\bnoc\b|it support|help ?desk|` +
 		`(?:database|cloud|windows|server|it) administrator`)
 	backEnd = regexp.MustCompile(`back-?end|back end`)
+	// notIT are titles that only look like IT, taken out of a title before it is classified.
+	notIT = regexp.MustCompile(`business develop\w*|programator (?:de |pe )?cnc|cnc (?:programmer|programator)|test driver|` +
+		`tester (?:de )?produse|product tester|data entry|network marketing|\b(?:ar ?(?:/|&|and) ?vr|vr ?(?:/|&|and) ?ar)\b`)
 	// narrower names the areas a generic "developer" or "software engineer" title belongs to instead of Backend.
 	narrower = []string{"Frontend", "Full stack", "Mobile", "QA", "Embedded", "Design"}
 )
@@ -128,7 +131,7 @@ type Classification struct {
 // developer or a server language and no narrower area; Sysadmin only for a system administrator when it is also
 // in another domain.
 func Classify(title string) Classification {
-	folded := Fold(title)
+	folded := notIT.ReplaceAllString(Fold(title), " ")
 	inDomain := map[string]bool{}
 	for domain, pattern := range domainTitles {
 		inDomain[domain] = pattern.MatchString(folded)
