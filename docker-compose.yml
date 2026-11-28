@@ -76,7 +76,7 @@ services:
     # entry above remains for the production-shape ``app.localhost``
     # route; this is the dev/test stack so exposing both is fine.
     ports:
-      - "5010:5010"
+      - "127.0.0.1:5010:5010"
     environment:
       ENV: development
       PORT: "5010"
@@ -181,7 +181,7 @@ services:
     # entry above remains for the production-shape ``app.localhost``
     # route; this is the dev/test stack so exposing both is fine.
     ports:
-      - "5020:5020"
+      - "127.0.0.1:5020:5020"
     environment:
       ENV: development
       PORT: "5020"
@@ -288,7 +288,7 @@ services:
     # entry above remains for the production-shape ``app.localhost``
     # route; this is the dev/test stack so exposing both is fine.
     ports:
-      - "5030:5030"
+      - "127.0.0.1:5030:5030"
     environment:
       ENV: development
       PORT: "5030"
@@ -393,7 +393,7 @@ services:
     # entry above remains for the production-shape ``app.localhost``
     # route; this is the dev/test stack so exposing both is fine.
     ports:
-      - "5040:5040"
+      - "127.0.0.1:5040:5040"
     environment:
       ENV: development
       PORT: "5040"
@@ -515,7 +515,7 @@ services:
   traefik:
     image: traefik:v2.11
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"
       # Dashboard runs with TRAEFIK_API_INSECURE — keep it loopback-only so the
       # routing config isn't exposed on the host's external interfaces.
       - "127.0.0.1:19090:8080"
@@ -545,7 +545,7 @@ services:
       dockerfile: Dockerfile
     command: start-dev --import-realm
     ports:
-      - "18080:8080"
+      - "127.0.0.1:18080:8080"
     environment:
       KC_DB: postgres
       KC_DB_URL_HOST: postgres
@@ -666,9 +666,16 @@ services:
       API_KEYS_ENABLED: "false"
       TENANT_SOURCE: "organization"
       SELF_REGISTRATION: "own_organization"
+      # The development profile reloads on file changes, logs at DEBUG and exports telemetry to a collector this stack
+      # does not run: together a steady 20-30% CPU while idle.
+      APP__SERVER__RELOAD: "false"
+      APP__SERVER__LOG_LEVEL: "info"
+      APP__LOGGING__ROOT__LEVEL: "INFO"
+      OTEL_TRACES_ENABLED: "false"
+      OTEL_METRICS_ENABLED: "false"
     # 5000 on the host is macOS AirPlay Receiver; Traefik reaches the gatekeeper inside the network.
     ports:
-      - 15000:5000
+      - "127.0.0.1:15000:5000"
     volumes:
       - gatekeeper_signing_keys:/run/secrets/gatekeeper-signing:ro
       - ./deploy/infra/gatekeeper/secrets/service_registry.yaml:/run/secrets/gatekeeper-service-registry/service_registry.yaml:ro
