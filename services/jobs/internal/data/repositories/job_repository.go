@@ -38,7 +38,7 @@ type JobRepository interface {
 // ImportStore keeps the jobs the importer reads from company boards.
 type ImportStore interface {
 	// Import inserts or updates a job its board lists at seen, reopening it if it was closed; it reports whether
-	// the job is new. Requirements read by Claude's analysis are kept.
+	// the job is new. Requirements read by Claude's analysis are kept while the ad stays the same.
 	Import(ctx context.Context, job models.ImportedJob, seen time.Time) (bool, error)
 	// Close closes the open jobs of a board that it last listed before seen, and returns how many.
 	Close(ctx context.Context, origin, board string, seen time.Time) (int64, error)
@@ -46,8 +46,8 @@ type ImportStore interface {
 	Fresh(ctx context.Context, origin, board string, since time.Time) (map[string]bool, error)
 	// Seen marks a board's jobs as listed at seen, without reading them again.
 	Seen(ctx context.Context, origin, board string, ids []string, seen time.Time) error
-	// CloseUnlisted closes the open jobs of every board but these, given as platform and board pairs, and returns
-	// how many: the jobs of a company taken off the list.
+	// CloseUnlisted closes the open jobs of every board but these, given as platform and board pairs, and the ones
+	// followed now, and returns how many: the jobs of a company taken off the list.
 	CloseUnlisted(ctx context.Context, origins, boards []string) (int64, error)
 }
 
@@ -64,7 +64,7 @@ const (
 // folded lower-cases a column and removes Romanian diacritics, as
 // extract.Fold does in Go.
 func folded(column string) string {
-	return "lower(translate(" + column + ", 'ĂÂÎȘŞȚŢăâîșşțţ', 'AAISSTTaaissstt'))"
+	return "lower(translate(" + column + ", 'ĂÂÎȘŞȚŢăâîșşțţ', 'AAISSTTaaisstt'))"
 }
 
 // DBTX is the query surface shared by *pgxpool.Pool and pgx.Tx.
@@ -106,8 +106,8 @@ func filtered(ident identity.IdentityContext, filter models.JobFilter) (string, 
 	}
 	if filter.Q != "" {
 		pattern := arg("%" + likeEscape(filter.Q) + "%")
-		where = append(where, fmt.Sprintf("(title ILIKE %[1]s OR company ILIKE %[1]s OR "+
-			"array_to_string(must_have || nice_to_have, ' ') ILIKE %[1]s)", pattern))
+		where = append(where, fmt.Sprintf("(%[2]s LIKE %[1]s OR %[3]s LIKE %[1]s OR %[4]s LIKE %[1]s)", pattern,
+			folded("title"), folded("company"), folded("array_to_string(must_have || nice_to_have, ' ')")))
 	}
 	if len(filter.Cities) > 0 {
 		patterns := make([]string, len(filter.Cities))
@@ -207,25 +207,29 @@ func (r *PgJobRepository) Delete(ctx context.Context, ident identity.IdentityCon
 	return removed, err
 }
 
+// sameAd holds when an imported job's ad is the one last read, or was read before its digest was kept.
+const sameAd = "(jobs.ad_hash IS NULL OR jobs.ad_hash = EXCLUDED.ad_hash)"
+
 func (r *PgJobRepository) Import(ctx context.Context, j models.ImportedJob, seen time.Time) (bool, error) {
 	created := false
 	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
 		return db.QueryRow(ctx, "INSERT INTO jobs (title, company, city, country, work_mode, level, years_required, must_have, "+
 			"nice_to_have, responsibilities, about, areas, url, source, read_from, origin, external_id, board, posted_at, last_seen_at, "+
-			"qualifications, bonuses, about_company, perks, read_at, domains) "+
-			"VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'import', $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $19, $24) "+
+			"qualifications, bonuses, about_company, perks, read_at, domains, ad_hash) "+
+			"VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'import', $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $19, $24, $25) "+
 			"ON CONFLICT (origin, board, external_id) WHERE source = 'import' DO UPDATE SET title = EXCLUDED.title, "+
 			"company = EXCLUDED.company, city = EXCLUDED.city, country = EXCLUDED.country, work_mode = EXCLUDED.work_mode, "+
 			"level = EXCLUDED.level, years_required = EXCLUDED.years_required, "+
-			"must_have = CASE WHEN jobs.requirements_from = 'analysis' THEN jobs.must_have ELSE EXCLUDED.must_have END, "+
-			"nice_to_have = CASE WHEN jobs.requirements_from = 'analysis' THEN jobs.nice_to_have ELSE EXCLUDED.nice_to_have END, "+
+			"must_have = CASE WHEN jobs.requirements_from = 'analysis' AND "+sameAd+" THEN jobs.must_have ELSE EXCLUDED.must_have END, "+
+			"nice_to_have = CASE WHEN jobs.requirements_from = 'analysis' AND "+sameAd+" THEN jobs.nice_to_have ELSE EXCLUDED.nice_to_have END, "+
+			"requirements_from = CASE WHEN "+sameAd+" THEN jobs.requirements_from ELSE 'rules' END, ad_hash = EXCLUDED.ad_hash, "+
 			"responsibilities = EXCLUDED.responsibilities, about = EXCLUDED.about, areas = EXCLUDED.areas, domains = EXCLUDED.domains, url = EXCLUDED.url, "+
 			"qualifications = EXCLUDED.qualifications, bonuses = EXCLUDED.bonuses, about_company = EXCLUDED.about_company, perks = EXCLUDED.perks, "+
 			"read_from = EXCLUDED.read_from, board = EXCLUDED.board, posted_at = COALESCE(EXCLUDED.posted_at, jobs.posted_at), "+
 			"last_seen_at = EXCLUDED.last_seen_at, read_at = EXCLUDED.read_at, closed_at = NULL RETURNING xmax = 0",
 			j.Title, j.Company, j.City, j.Country, j.WorkMode, j.Level, j.YearsRequired, nonNil(j.MustHave), nonNil(j.NiceToHave),
 			nonNil(j.Responsibilities), j.About, nonNil(j.Areas), j.URL, j.ReadFrom, j.Origin, j.ExternalID, j.Board, j.PostedAt, seen,
-			nonNil(j.Qualifications), nonNil(j.Bonuses), j.AboutCompany, nonNil(j.Perks), nonNil(j.Domains),
+			nonNil(j.Qualifications), nonNil(j.Bonuses), j.AboutCompany, nonNil(j.Perks), nonNil(j.Domains), j.AdHash,
 		).Scan(&created)
 	})
 	return created, err
@@ -271,7 +275,9 @@ func (r *PgJobRepository) CloseUnlisted(ctx context.Context, origins, boards []s
 	var closed int64
 	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
 		tag, err := db.Exec(ctx, "UPDATE jobs SET closed_at = now() WHERE source = 'import' AND closed_at IS NULL "+
-			"AND (origin, board) NOT IN (SELECT * FROM unnest($1::text[], $2::text[]))", nonNil(origins), nonNil(boards))
+			"AND (origin, board) NOT IN (SELECT * FROM unnest($1::text[], $2::text[])) "+
+			"AND NOT EXISTS (SELECT 1 FROM followed_boards f WHERE f.platform = jobs.origin AND f.board = jobs.board)",
+			nonNil(origins), nonNil(boards))
 		closed = tag.RowsAffected()
 		return err
 	})

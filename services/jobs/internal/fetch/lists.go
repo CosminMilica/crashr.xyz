@@ -168,6 +168,24 @@ func (r *Reader) Describe(ctx context.Context, p *Posting) error {
 	return nil
 }
 
+// nextPage waits PagePause before a list's next page.
+func (r *Reader) nextPage(ctx context.Context) error {
+	if r.opts.PagePause <= 0 {
+		return nil
+	}
+	timer := time.NewTimer(r.opts.PagePause)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return fail(FetchFailed, ctx.Err())
+	case <-timer.C:
+		return nil
+	}
+}
+
+// maxListJobs caps the jobs one board's paged list reads (Workday, SmartRecruiters).
+const maxListJobs = 5000
+
 // json calls a board API and returns its JSON answer.
 func (r *Reader) json(ctx context.Context, method, api string, body any) ([]byte, error) {
 	target, err := url.Parse(api)

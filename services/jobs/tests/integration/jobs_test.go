@@ -211,3 +211,45 @@ func TestJobRoutesUseRealPostgres(t *testing.T) {
 		t.Fatalf("delete catalog: %d", status)
 	}
 }
+
+func TestDiacriticsFoldInFiltersAgainstPostgres(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	ctx := context.Background()
+	for _, job := range []struct{ title, company, city string }{
+		{"Contabil şef", "Ţesătoria", "Constanța"},
+		{"Contabil sef adjunct", "Northwind", "Constanta"},
+		{"Inginer software", "Fabrikam", "Brașov"},
+	} {
+		if _, err := pool.Exec(ctx, "INSERT INTO jobs (title, company, city, country, source, domains) VALUES ($1, $2, $3, 'Romania', 'catalog', '{accounting}')",
+			job.title, job.company, job.city); err != nil {
+			t.Fatal(err)
+		}
+	}
+	repo := repositories.NewPgJobRepository(pool).WithScope(bindTenant(pool))
+	me := identity.New(uuid.New(), uuid.NewString())
+	both := []string{"Contabil sef adjunct", "Contabil şef"}
+	for _, tc := range []struct {
+		name  string
+		query services.JobQuery
+		want  []string
+	}{
+		{"city with comma-below t", services.JobQuery{City: "Constanța"}, both},
+		{"city with cedilla t", services.JobQuery{City: "Constanţa"}, both},
+		{"city without diacritics", services.JobQuery{City: "constanta"}, both},
+		{"q without diacritics", services.JobQuery{Q: "contabil sef"}, both},
+		{"q with diacritics", services.JobQuery{Q: "Contabil șef"}, both},
+		{"q company", services.JobQuery{Q: "tesatoria"}, []string{"Contabil şef"}},
+		{"q upper case", services.JobQuery{Q: "INGINER"}, []string{"Inginer software"}},
+	} {
+		filter, err := services.CleanQuery(tc.query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		jobs, err := repo.List(ctx, me, filter)
+		got := titles(jobs)
+		slices.Sort(got)
+		if err != nil || !slices.Equal(got, tc.want) {
+			t.Errorf("%s: %q %v, want %q", tc.name, got, err, tc.want)
+		}
+	}
+}

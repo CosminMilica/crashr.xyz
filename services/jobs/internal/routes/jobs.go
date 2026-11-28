@@ -3,6 +3,7 @@ package routes
 import (
 	"net/http"
 
+	platformauth "forge.local/platform-auth-go"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
@@ -60,6 +61,9 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		return writeJSON(w, http.StatusOK, job)
 	}))
 	router.Put("/{id}/requirements", handle(func(w http.ResponseWriter, r *http.Request) error {
+		if requestIdentity(r).Subject != "" && !AnalysisCaller(r) {
+			return apperrors.New(apperrors.PermissionDenied, "only the CV service's analysis sets a job's requirements")
+		}
 		id, err := pathID(r)
 		if err != nil {
 			return err
@@ -85,6 +89,20 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
+}
+
+// AnalysisClient is the gatekeeper service client whose analysis sets a job's requirements.
+const AnalysisClient = "svc-cv"
+
+// AnalysisCaller reports whether the request carries AnalysisClient's own service token: a client_credentials token
+// whose sub and azp name the client, with no act chain, granted jobs:write.
+func AnalysisCaller(r *http.Request) bool {
+	verified, ok := platformauth.IdentityFromContext(r.Context())
+	if !ok {
+		return false
+	}
+	azp, _ := verified.RawClaims["azp"].(string)
+	return verified.Subject == AnalysisClient && azp == AnalysisClient && verified.Actor == "" && verified.HasScope("jobs:write")
 }
 
 // requestIdentity returns the identity the auth (or dev) middleware bound.

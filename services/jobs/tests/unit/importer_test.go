@@ -171,6 +171,19 @@ func TestClassifyTheTitle(t *testing.T) {
 		"Office Administrator":                                  {[]string{}, []string{}},
 		"Tester software":                                       it("QA"),
 		"Specialist Finance Retail - French Speaker":            {[]string{"finance"}, []string{}},
+		"Business Developer":                                    {[]string{}, []string{}},
+		"Business Development Manager":                          {[]string{}, []string{}},
+		"Programator CNC":                                       {[]string{}, []string{}},
+		"CNC Programmer":                                        {[]string{}, []string{}},
+		"Test Driver":                                           {[]string{}, []string{}},
+		"Tester produse":                                        {[]string{}, []string{}},
+		"Product Tester":                                        {[]string{}, []string{}},
+		"Data Entry Operator":                                   {[]string{}, []string{}},
+		"Network Marketing":                                     {[]string{}, []string{}},
+		"AR/VR Developer":                                       it("Backend"),
+		"VR & AR Developer":                                     it("Backend"),
+		"AR Specialist":                                         {[]string{"accounting"}, []string{"Receivables"}},
+		"Data Engineer":                                         it("Data"),
 	} {
 		if got := extract.Classify(title); !slices.Equal(got.Domains, want.domains) || !slices.Equal(got.Areas, want.areas) {
 			t.Errorf("%s: %v %v, want %v %v", title, got.Domains, got.Areas, want.domains, want.areas)

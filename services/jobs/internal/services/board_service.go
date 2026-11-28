@@ -2,6 +2,8 @@ package services
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"slices"
 	"strings"
@@ -16,32 +18,29 @@ import (
 	"jobs/internal/models"
 )
 
-// BoardImporter imports company job boards; *importer.Importer implements it.
+// BoardImporter lists company job boards and imports the newly followed ones; *importer.Importer implements it.
 type BoardImporter interface {
 	Listed() []importer.Board
-	Import(ctx context.Context, b importer.Board) importer.Result
+	List(ctx context.Context, b importer.Board) (importer.Listing, error)
+	Follow(l importer.Listing) bool
 }
 
-// FollowTimeout bounds the import a follow starts in the background.
-const FollowTimeout = 10 * time.Minute
+const (
+	// MaxFollowed is how many boards one person may follow.
+	MaxFollowed = 20
+	// FollowListTimeout bounds reading a newly followed board's list while the follow waits for it.
+	FollowListTimeout = 2 * time.Minute
+)
 
 type BoardService struct {
 	repo     repositories.BoardRepository
 	importer BoardImporter
-	// background runs the import a follow starts; tests run it inline.
-	background func(func())
 }
 
-// NewBoardService follows boards in repo; with an importer, a followed board is
-// imported at once.
+// NewBoardService follows boards in repo; with an importer, a board is followed
+// only once its list reads, and is then imported in the background.
 func NewBoardService(repo repositories.BoardRepository, importer BoardImporter) *BoardService {
-	return &BoardService{repo: repo, importer: importer, background: func(run func()) { go run() }}
-}
-
-// WithBackground replaces how a follow's import runs.
-func (s *BoardService) WithBackground(background func(func())) *BoardService {
-	s.background = background
-	return s
+	return &BoardService{repo: repo, importer: importer}
 }
 
 // Of returns the board a job link belongs to; 404 when crashr cannot read it.
@@ -64,9 +63,11 @@ func (s *BoardService) Of(ctx context.Context, ident identity.IdentityContext, l
 	return of, nil
 }
 
-// Follow follows the board of a job link and, with an importer, imports a newly
-// followed board in the background. A board already listed or followed is
-// returned as it is.
+// Follow follows the board of a job link. A board already listed or followed is
+// returned as it is. A person follows at most MaxFollowed boards. With an
+// importer, a new board is kept only when its list reads, under the company
+// its jobs name (the request's company otherwise), and is imported in the
+// background.
 func (s *BoardService) Follow(ctx context.Context, ident identity.IdentityContext, in models.FollowInput) (*models.Board, error) {
 	if err := requireSubject(ident); err != nil {
 		return nil, err
@@ -86,22 +87,71 @@ func (s *BoardService) Follow(ctx context.Context, ident identity.IdentityContex
 			}
 		}
 	}
-	stored, created, err := s.repo.Follow(ctx, models.Board{Company: company, Platform: platform, Board: board})
+	known, err := s.repo.Find(ctx, platform, board)
+	if err != nil || known != nil {
+		return known, err
+	}
+	followed, err := s.repo.FollowedBy(ctx, ident.TenantID)
 	if err != nil {
 		return nil, err
 	}
-	// A board followed before is already imported on every run; only a new one is imported at once.
+	if followed >= MaxFollowed {
+		return nil, tooManyBoards()
+	}
+	var listing importer.Listing
+	if s.importer != nil {
+		listCtx, cancel := context.WithTimeout(ctx, FollowListTimeout)
+		listing, err = s.importer.List(listCtx, importer.Board{Company: company, Platform: platform, Board: board})
+		cancel()
+		if err != nil {
+			slog.Warn("a job board to follow could not be read", "platform", platform, "board", board, "error", err)
+			return nil, boardUnreadable(err)
+		}
+		if listed := listing.Company(); listed != "" {
+			company = truncate(listed, maxLocation)
+		}
+	}
+	stored, created, err := s.repo.Follow(ctx, models.Board{Company: company, Platform: platform, Board: board}, ident.TenantID, MaxFollowed)
+	if errors.Is(err, repositories.ErrFollowLimit) {
+		return nil, tooManyBoards()
+	}
+	if err != nil {
+		return nil, err
+	}
+	// A board followed meanwhile is already imported on every run; only a new one is imported at once.
 	if created && s.importer != nil {
-		follow := importer.Board{Company: stored.Company, Platform: stored.Platform, Board: stored.Board}
-		s.background(func() {
-			ctx, cancel := context.WithTimeout(context.Background(), FollowTimeout)
-			defer cancel()
-			if r := s.importer.Import(ctx, follow); r.Err != nil {
-				slog.Warn("a followed job board could not be imported yet", "company", follow.Company, "error", r.Err)
-			}
-		})
+		listing.Board.Company = stored.Company
+		if !s.importer.Follow(listing) {
+			slog.Warn("a followed job board waits for the next import run", "company", stored.Company)
+		}
 	}
 	return &stored, nil
+}
+
+// tooManyBoards refuses a follow past MaxFollowed: 409, with the limit.
+func tooManyBoards() error {
+	err := apperrors.New(apperrors.ConstraintViolation, fmt.Sprintf("You follow %d job boards already, the most crashr reads for one person", MaxFollowed))
+	err.Context = map[string]any{"reason": "too_many_boards", "limit": MaxFollowed}
+	return err
+}
+
+// boardUnreadable refuses a board whose list could not be read: 422, with why.
+func boardUnreadable(cause error) error {
+	reason := fetch.FetchFailed
+	var failed *fetch.Error
+	if errors.As(cause, &failed) {
+		reason = failed.Reason
+	}
+	err := apperrors.New(apperrors.PageUnreadable, "the job board could not be read: "+string(reason))
+	err.Context = map[string]any{"reason": string(reason)}
+	return err
+}
+
+func truncate(value string, maxRunes int) string {
+	if runes := []rune(value); len(runes) > maxRunes {
+		return strings.TrimSpace(string(runes[:maxRunes]))
+	}
+	return value
 }
 
 // known returns the boards whose jobs are imported: the listed ones and the

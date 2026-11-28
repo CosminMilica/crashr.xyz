@@ -5,12 +5,15 @@ package importer
 
 import (
 	"context"
+	"crypto/sha256"
 	_ "embed"
+	"encoding/hex"
 	"fmt"
 	"log/slog"
 	"os"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -50,8 +53,8 @@ var Romania = fetch.Country{Code: "RO", Name: "Romania", In: func(place string) 
 type Lock func(ctx context.Context) (unlock func(), ok bool, err error)
 
 // Result is what one board's run did. Unread counts the jobs whose
-// description could not be read; Partial is set when the board had more jobs
-// than its list reads.
+// description could not be read, which stay open as listed; Partial is set
+// when the board had more jobs than its list reads.
 type Result struct {
 	Board   Board
 	Partial bool
@@ -76,12 +79,88 @@ type Importer struct {
 	lock     Lock
 	pause    time.Duration
 	now      func() time.Time
+	follows  chan Listing
+	worker   sync.Once
 }
 
 // New imports boards, then the followed ones when followed is not nil,
 // through lister into store, pausing between boards.
 func New(store repositories.ImportStore, lister Lister, boards []Board, followed Followed, lock Lock, pause time.Duration) *Importer {
-	return &Importer{store: store, lister: lister, boards: boards, followed: followed, lock: lock, pause: pause, now: time.Now}
+	return &Importer{store: store, lister: lister, boards: boards, followed: followed, lock: lock, pause: pause, now: time.Now,
+		follows: make(chan Listing, FollowQueue)}
+}
+
+// Listing is a board's list as read once.
+type Listing struct {
+	Board    Board
+	Postings []fetch.Posting
+	Complete bool
+}
+
+// Company is the employer most of the listing's jobs name, or "" when none names one.
+func (l Listing) Company() string {
+	counts := map[string]int{}
+	best := ""
+	for _, p := range l.Postings {
+		name := strings.TrimSpace(extract.FirstOf(p.Employer, p.Page.Company))
+		if name == "" {
+			continue
+		}
+		counts[name]++
+		if counts[name] > counts[best] {
+			best = name
+		}
+	}
+	return best
+}
+
+// List reads a board's list now, outside the schedule and the lock.
+func (im *Importer) List(ctx context.Context, b Board) (Listing, error) {
+	postings, complete, err := im.lister.List(ctx, b.Platform, b.Board, Romania)
+	return Listing{Board: b, Postings: postings, Complete: complete}, err
+}
+
+// FollowQueue is how many newly followed boards may wait for their first import.
+const FollowQueue = 32
+
+// FollowTimeout bounds a followed board's first import, the wait for the lock included.
+const FollowTimeout = time.Hour
+
+// Follow queues the first import of a newly followed board's listing and reports whether it was queued. One worker
+// imports the queued boards in turn, each under the lock; a board it does not import waits for the next run.
+func (im *Importer) Follow(l Listing) bool {
+	im.worker.Do(func() { go im.work() })
+	select {
+	case im.follows <- l:
+		return true
+	default:
+		return false
+	}
+}
+
+func (im *Importer) work() {
+	for l := range im.follows {
+		ctx, cancel := context.WithTimeout(context.Background(), FollowTimeout)
+		logResult(im.ImportListing(ctx, l))
+		cancel()
+	}
+}
+
+// ImportListing imports a board's listing once it holds the lock, waiting for the lock while ctx lasts.
+func (im *Importer) ImportListing(ctx context.Context, l Listing) Result {
+	for {
+		unlock, ok, err := im.lock(ctx)
+		if err != nil {
+			return Result{Board: l.Board, Err: err}
+		}
+		if ok {
+			defer unlock()
+			return im.imports(ctx, l)
+		}
+		if !sleep(ctx, 5*im.pause) {
+			return Result{Board: l.Board, Err: ctx.Err()}
+		}
+	}
 }
 
 // Listed returns the boards in boards.yaml.
@@ -149,7 +228,7 @@ func FromEnv(store repositories.ImportStore, followed Followed, pool *pgxpool.Po
 	if err != nil {
 		return nil, 0, err
 	}
-	reader := fetch.New(fetch.Options{Timeout: 30 * time.Second, MaxAPIBytes: 32 << 20})
+	reader := fetch.New(fetch.Options{Timeout: 30 * time.Second, MaxAPIBytes: 32 << 20, PagePause: 200 * time.Millisecond})
 	return New(store, reader, boards, followed, PgLock(pool), time.Second), interval, nil
 }
 
@@ -194,7 +273,7 @@ func (im *Importer) Run(ctx context.Context, interval time.Duration) {
 // RunOnce imports the boards in turn, unless another importer holds the lock.
 // A board that fails is logged and skipped; the others still run. A run that
 // reads every board then closes the jobs of boards no longer listed or
-// followed.
+// followed; a board followed during the run is kept.
 func (im *Importer) RunOnce(ctx context.Context) []Result {
 	unlock, ok, err := im.lock(ctx)
 	if err != nil || !ok {
@@ -238,20 +317,22 @@ func logResult(r Result) {
 		"partial", r.Partial, "closed", r.Closed)
 }
 
-// board imports one board. The description of a job whose list has none is
-// read only for the jobs the list already shows as wanted, and not again within
-// Refresh. A board that lists
-// no jobs, whose list was cut short, or whose descriptions could not all be
-// read closes nothing: the jobs missing from its answer may still be open.
+// board lists and imports one board.
 func (im *Importer) board(ctx context.Context, b Board) Result {
-	r := Result{Board: b}
-	postings, complete, err := im.lister.List(ctx, b.Platform, b.Board, Romania)
+	l, err := im.List(ctx, b)
 	if err != nil {
-		r.Err = err
-		return r
+		return Result{Board: b, Err: err}
 	}
-	r.Partial = !complete
-	r.Listed = len(postings)
+	return im.imports(ctx, l)
+}
+
+// imports keeps a board's listed jobs. The description of a job whose list has none is read only for the jobs the
+// list already shows as wanted, and not again within Refresh; a job whose description could not be read is still
+// listed, so it stays open. A board that lists no jobs or whose list was cut short closes nothing: the jobs missing
+// from its answer may still be open.
+func (im *Importer) imports(ctx context.Context, l Listing) Result {
+	b, postings := l.Board, l.Postings
+	r := Result{Board: b, Partial: !l.Complete, Listed: len(postings)}
 	seen := im.now().UTC()
 	fresh, err := im.store.Fresh(ctx, b.Platform, b.Board, seen.Add(-Refresh))
 	if err != nil {
@@ -259,7 +340,7 @@ func (im *Importer) board(ctx context.Context, b Board) Result {
 		return r
 	}
 	described := 0
-	unchanged := []string{}
+	unchanged, unread := []string{}, []string{}
 	for _, posting := range postings {
 		if !wanted(posting) {
 			continue
@@ -277,6 +358,7 @@ func (im *Importer) board(ctx context.Context, b Board) Result {
 		}
 		if err := im.lister.Describe(ctx, &posting); err != nil {
 			r.Unread++
+			unread = append(unread, posting.ID)
 			continue
 		}
 		job, ok := Job(b, posting)
@@ -293,13 +375,13 @@ func (im *Importer) board(ctx context.Context, b Board) Result {
 			r.New++
 		}
 	}
-	if len(unchanged) > 0 {
-		if r.Err = im.store.Seen(ctx, b.Platform, b.Board, unchanged, seen); r.Err != nil {
+	if listed := append(unchanged, unread...); len(listed) > 0 {
+		if r.Err = im.store.Seen(ctx, b.Platform, b.Board, listed, seen); r.Err != nil {
 			return r
 		}
 		r.Kept += len(unchanged)
 	}
-	if r.Listed > 0 && r.Unread == 0 && !r.Partial {
+	if r.Listed > 0 && !r.Partial {
 		r.Closed, r.Err = im.store.Close(ctx, b.Platform, b.Board, seen)
 	}
 	return r
@@ -338,7 +420,14 @@ func Job(b Board, p fetch.Posting) (models.ImportedJob, bool) {
 			AboutCompany: read.AboutCompany, Perks: read.Perks, URL: p.URL, Source: "import", ReadFrom: p.Page.ReadFrom,
 		},
 		Areas: c.Areas, Domains: c.Domains, Origin: b.Platform, ExternalID: p.ID, Board: b.Board, PostedAt: p.PostedAt,
+		AdHash: AdHash(p.Page.Text),
 	}, true
+}
+
+// AdHash is the digest of an ad's text the store compares to tell a changed ad.
+func AdHash(text string) string {
+	sum := sha256.Sum256([]byte(text))
+	return hex.EncodeToString(sum[:])
 }
 
 // PgLock is a Postgres advisory lock, held on one pooled connection.
