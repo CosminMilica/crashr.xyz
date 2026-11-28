@@ -13,6 +13,7 @@ The rules behind the prompt (`services/cv/internal/grounding/prompts/cv-system.m
 | Each bullet: what was done, how, and so what (result, scale, who it served) | prompt | [5] |
 | Active, specific verbs; no pronouns; no "responsible for"; "express, not impress" | prompt | [1] |
 | At most two tools in a bullet; the rest live in the skills list | prompt, `internal/style`, review | the eval, 2026-11-25 |
+| A kind of work (CI/CD, GitOps, security scanning) is not a tool; no tool is credited with work it does not do (name the family: "the Grafana stack") | prompt, `internal/style` (`cvdoc.IsPractice`), review | the eval, 2026-11-28 |
 | No participle tacked onto a sentence (", delivering…"), no stock words, varied bullet shapes and first words | prompt, `internal/style`, review | the eval, 2026-11-25 |
 | The summary is an angle, not "<title> with N years of experience" and not the bullets again | prompt, `internal/style`, review | the eval, 2026-11-25 |
 | Each skill named once, whatever its spelling | `skillmap.json`, code | the eval, 2026-11-25 |

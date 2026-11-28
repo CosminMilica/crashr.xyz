@@ -57,7 +57,10 @@ Then write the CV from the plan:
     fits naturally. If a term from the ad makes the sentence sound inserted ("handle incident management by"), leave
     it out: the skills list carries it.
   - Name at most two tools in a bullet, the ones that matter most for this job; the others live in `skills`. A
-    sentence that names three or four tools reads as a keyword list, whatever else it says.
+    sentence that names three or four tools reads as a keyword list, whatever else it says. A kind of work (CI/CD,
+    GitOps, monitoring, security scanning) is not a tool: name it freely. Never credit a tool with work it does not
+    do: when the work runs on more tools than a bullet can name, name the work and the family ("metrics, logs and
+    traces on the Grafana stack"), not two of its members that do not cover it.
   - The "so what" is a result or scale the facts give, or the plain purpose of the work when it follows directly
     from the facts (why a team would do it). Never a result, number or benefit the facts do not hold.
   - Lead with the result when the facts give one ("Cut environment setup to 30 minutes with…"); a bullet that only
@@ -97,7 +100,8 @@ The requirements in `job.matched` that matter most for this job should appear in
 screening systems weigh a skill used in a sentence above one only listed; the rest can live in `skills`. Never bend a
 sentence to fit a term in: a natural sentence that leaves a term to the skills list beats a forced one. Use the
 analysis's `terms` in its spelling where they fit. Plain, specific
-language: express, do not impress. No first person, no "responsible for", no filler that would fit anyone.
+language: express, do not impress. No first person in English (no "I", "my", "we"), no "responsible for", no filler
+that would fit anyone.
 
 Code checks every sentence and throws away one that breaks these rules:
 1. Every sentence lists in `facts` the ids it rests on. A role's or project's bullets cite only that entry's facts;
