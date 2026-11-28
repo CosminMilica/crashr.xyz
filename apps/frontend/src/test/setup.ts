@@ -4,10 +4,13 @@ import ui from '@nuxt/ui/vue-plugin'
 import { createMemoryHistory, createRouter, routeLocationKey, routerKey } from 'vue-router'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n/locale'
+import { releaseHolds } from './crashr'
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }))
 afterEach(() => {
   server.resetHandlers()
+  server.events.removeAllListeners()
+  releaseHolds()
   // Each test starts in English, the app's first language; a test that switches to Romanian switches back.
   setLocale('en')
 })

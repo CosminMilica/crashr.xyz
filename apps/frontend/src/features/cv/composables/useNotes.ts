@@ -2,7 +2,8 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { t } from '@/features/common/i18n'
 import { experienceInput, projectInput, type Experience, type Note, type Profile, type Project } from '@/features/profile/api/profile.schema'
-import { profileKeys, useProfileMutations } from '@/features/profile/composables/useProfile'
+import { createSerial } from '@/features/common/serial'
+import { profileKeys, profileWritesSettled, useProfileMutations } from '@/features/profile/composables/useProfile'
 
 export const OTHER = 'other'
 
@@ -20,11 +21,12 @@ const sameSkills = (a: string[], b: string[]) => a.length === b.length && a.ever
 
 // Saves to the profile run one at a time, each on the profile the save before it left in the cache: two answers
 // about the same role never overwrite each other.
-let queue: Promise<unknown> = Promise.resolve()
-function serial<T>(work: () => Promise<T>): Promise<T> {
-  const run = queue.then(work)
-  queue = run.catch(() => undefined)
-  return run
+const serial = createSerial()
+
+/** Resolves once every answer asked to be saved, and every other profile write, has been answered. */
+export async function notesSettled() {
+  await serial.idle()
+  await profileWritesSettled()
 }
 
 type EntryChange = Partial<Pick<Experience, 'bullets' | 'notes'>>

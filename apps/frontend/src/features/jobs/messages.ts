@@ -122,6 +122,7 @@ export const en = {
     pitch: 'Follow it, and its jobs in Romania come to Find jobs, checked every 6 hours.',
     follow: (company: string) => `Follow ${company}`,
     failed: (company: string) => `We could not follow ${company}. Try again.`,
+    tooMany: (limit: number) => `You already follow ${countEn(limit, 'company', 'companies')}, the most crashr allows.`,
   },
   /** The bookmark that sends a job ad from any site to Add a job. */
   sendToCrashr: {
@@ -319,6 +320,7 @@ export const ro: typeof en = {
     pitch: 'Urmărește compania și joburile ei din România ajung în Caută joburi, verificate la fiecare 6 ore.',
     follow: (company: string) => `Urmărește ${company}`,
     failed: (company: string) => `Nu am putut urmări ${company}. Încearcă din nou.`,
+    tooMany: (limit: number) => `Urmărești deja ${countRo(limit, 'companie', 'companii')}, cât permite crashr.`,
   },
   sendToCrashr: {
     title: 'Trimite joburi aici de pe LinkedIn, eJobs sau orice site',

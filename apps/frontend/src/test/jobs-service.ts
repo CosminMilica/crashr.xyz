@@ -35,6 +35,9 @@ export const LINK_DRAFT = {
   url: 'https://careers.northwind.example/jobs/platform-engineer', source: 'link', read_from: 'json_ld', host: 'careers.northwind.example',
 }
 
+/** How many boards a person can follow. */
+export const BOARD_LIMIT = 20
+
 /**
  * The jobs service in memory, by docs/api/jobs.md: the catalog, the jobs the person adds, and reading
  * an ad. A link's host decides how reading it fails: linkedin.com, empty., down., huge., or 10.0.0.1.
@@ -58,6 +61,7 @@ export function createJobsBackend() {
       const domains = params.getAll('domain')
       const level = params.get('level') ?? ''
       const ids = (params.get('ids') ?? '').split(',').filter(Boolean)
+      const limit = Math.min(2000, Math.max(1, Number(params.get('limit') ?? 2000) || 2000))
       if (ids.length) {
         const picked = jobs.filter(job => ids.includes(job.id))
         return { status: 200, body: { items: picked.map(card), total: picked.length } }
@@ -71,7 +75,7 @@ export function createJobsBackend() {
           && (!domains.length || job.domains.some(domain => domains.includes(domain)) || (job.added_by_me && !job.domains.length))
           && (!level || job.level === level)
       }).sort((a, b) => b.created_at.localeCompare(a.created_at))
-      return { status: 200, body: { items: items.map(card), total: items.length } }
+      return { status: 200, body: { items: items.slice(0, limit).map(card), total: items.length } }
     },
     get(id: string): Answer {
       const job = find(id)
@@ -124,6 +128,11 @@ export function createJobsBackend() {
     follow(body: { url?: string, company?: string }): Answer {
       const found = boardOfLink(body.url ?? '')
       if (!found) return invalid('url', "'url' must be a job link on a board crashr reads")
+      const followed = boards.find(item => item.platform === found.platform && item.board === found.board)
+      if (followed) return { status: 201, body: followed }
+      if (boards.length >= BOARD_LIMIT) {
+        return { status: 409, body: { error: { code: 'CONSTRAINT_VIOLATION', message: 'too many boards followed', type: 'Error', context: { reason: 'too_many_boards', limit: BOARD_LIMIT } } } }
+      }
       const board = { ...found, company: (body.company ?? '').trim(), followed_at: new Date().toISOString() }
       boards.push(board)
       return { status: 201, body: board }

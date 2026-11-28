@@ -4,6 +4,7 @@ import ToggleChip from '@/features/common/components/ToggleChip.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { t } from '@/features/common/i18n'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
+import { useLocationDraft } from '../composables/useLocationDraft'
 import { marketNote } from '../match'
 import { useJobSearchStore } from '../stores/search'
 import DomainFilter from './DomainFilter.vue'
@@ -12,6 +13,7 @@ const props = defineProps<{ count: number }>()
 const emit = defineEmits<{ show: [] }>()
 const search = useJobSearchStore()
 const profile = useProfileQuery()
+const location = useLocationDraft()
 const note = computed(() => (profile.data.value ? marketNote(profile.data.value) : ''))
 
 const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.count) : t.value.jobs.search.noneYet))
@@ -34,7 +36,7 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
 
     <div class="flex flex-col gap-2">
       <UFormField :label="t.jobs.search.where" :ui="{ label: 'text-xs font-extrabold tracking-wider text-muted uppercase' }">
-        <UInput v-model="search.location" :placeholder="t.jobs.search.wherePlaceholder" size="lg" class="w-full" />
+        <UInput :model-value="location.draft.value" :placeholder="t.jobs.search.wherePlaceholder" size="lg" class="w-full" @update:model-value="location.type" />
       </UFormField>
       <div class="flex flex-wrap gap-2" role="group" :aria-label="t.jobs.search.where">
         <ToggleChip v-for="city in search.cityOptions" :key="city.label" :label="city.label" :pressed="city.pressed" @toggle="search.location = city.value" />

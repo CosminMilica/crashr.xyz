@@ -17,6 +17,7 @@ export const en = {
     cvLanguage: 'CV language',
     generate: (score: number) => `Generate CV · ${score}% match`,
     writeFailed: 'We could not write this CV. Try again.',
+    queueFull: (limit: number) => `You already have ${countEn(limit, 'CV', 'CVs')} being written. Wait for one to finish, then try again.`,
     covered: 'Already in your profile',
     probeTitle: 'Make your CV stronger for this job',
     probeReading: 'Reading the job and your profile to find what is worth asking…',
@@ -104,6 +105,7 @@ export const en = {
     keywords: 'Keywords in the job description',
     fromProfile: 'From your profile',
     rewritten: 'Rewritten for this job',
+    back: 'Back to questions',
   },
   cvPage: {
     emptyTitle: 'No CV yet',
@@ -203,6 +205,7 @@ export const ro: typeof en = {
     cvLanguage: 'Limba CV-ului',
     generate: (score: number) => `Generează CV-ul · potrivire ${score}%`,
     writeFailed: 'Nu am putut scrie acest CV. Încearcă din nou.',
+    queueFull: (limit: number) => `Ai deja ${countRo(limit, 'CV', 'CV-uri')} în lucru. Așteaptă să se termine unul, apoi încearcă din nou.`,
     covered: 'Deja în profilul tău',
     probeTitle: 'Fă-ți CV-ul mai puternic pentru acest job',
     probeReading: 'Citim jobul și profilul tău ca să găsim ce merită întrebat…',
@@ -291,6 +294,7 @@ export const ro: typeof en = {
     keywords: 'Cuvinte-cheie din descrierea jobului',
     fromProfile: 'Din profilul tău',
     rewritten: 'Rescris pentru acest job',
+    back: 'Înapoi la întrebări',
   },
   cvPage: {
     emptyTitle: 'Niciun CV încă',

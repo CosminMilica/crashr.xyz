@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { serviceErrorMessage } from '@/features/common/errors'
 import { t } from '@/features/common/i18n'
 import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
 import BackButton from '@/features/common/components/BackButton.vue'
@@ -51,6 +52,8 @@ const step = ref(0)
 const elapsed = ref(false)
 const cvId = ref<string | null>(null)
 const writeFailed = ref(false)
+const generateError = ref('')
+const saving = ref(false)
 const progress = useCvProgress(cvId)
 let timers: number[] = []
 
@@ -70,10 +73,20 @@ function stop() {
   cvId.value = null
 }
 
-function generate() {
+async function generate() {
+  if (saving.value || generateCv.isPending.value) return
+  writeFailed.value = false
+  generateError.value = ''
+  // The CV is written from the profile as the service has it: every answer still being saved goes first.
+  saving.value = true
+  try {
+    await prep.flush()
+  }
+  finally {
+    saving.value = false
+  }
   clearTimers()
   generating.value = true
-  writeFailed.value = false
   step.value = 0
   elapsed.value = false
   cvId.value = null
@@ -83,7 +96,10 @@ function generate() {
   ]
   generateCv.mutate(prep.toRequest(props.id), {
     onSuccess: (queued) => { cvId.value = queued.id },
-    onError: stop,
+    onError: async (error) => {
+      stop()
+      generateError.value = await serviceErrorMessage(error)
+    },
   })
 }
 
@@ -92,7 +108,7 @@ watch(() => cv.value?.status, (status) => {
     setStatus.mutate({ jobId: props.id, status: statuses.value.get(props.id) === 'applied' ? 'applied' : 'cv_ready' })
   }
 })
-watch(() => cv.value?.status === 'failed' || (Boolean(cvId.value) && progress.isError.value), (failed) => {
+watch(() => cv.value?.status === 'failed' || (Boolean(cvId.value) && (progress.isError.value || progress.timedOut.value)), (failed) => {
   if (!failed) return
   stop()
   writeFailed.value = true
@@ -117,6 +133,7 @@ function addToProfile(skill: string) {
     :matched="prep.matched.value"
     :preview="cv?.preview"
     :highlights="prep.matched.value"
+    @back="stop"
   />
   <div v-else class="mx-auto w-full max-w-[1080px]">
     <UAlert v-if="failed" color="error" variant="subtle" :title="t.cv.prep.failedTitle" :description="t.cv.prep.failedDescription" />
@@ -162,8 +179,8 @@ function addToProfile(skill: string) {
               />
             </div>
           </div>
-          <UButton :label="t.cv.prep.generate(prep.score.value)" size="lg" block class="justify-center" :loading="generateCv.isPending.value" @click="generate" />
-          <p v-if="writeFailed" role="alert" class="m-0 text-sm font-bold text-error">{{ t.cv.prep.writeFailed }}</p>
+          <UButton :label="t.cv.prep.generate(prep.score.value)" size="lg" block class="justify-center" :loading="saving || generateCv.isPending.value" @click="generate" />
+          <p v-if="writeFailed || generateError" role="alert" class="m-0 text-sm font-bold text-error">{{ generateError || t.cv.prep.writeFailed }}</p>
         </div>
       </aside>
 

@@ -115,6 +115,8 @@ export interface JobFilters {
   level?: string
   /** These jobs only, closed ones included. */
   ids?: string[]
+  /** At most this many jobs, the newest; the service sends up to 2000 without it. */
+  limit?: number
 }
 
 /** Each field of work's areas, as the jobs service reads them from a job's title (extract.DomainAreas), in its order. */

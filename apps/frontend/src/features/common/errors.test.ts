@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { getApiClient } from '@/shared/api/client'
-import { serviceErrorMessage } from './errors'
+import { setLocale } from './i18n'
+import { limitMessage, refusalOf, serviceErrorMessage } from './errors'
 
 const failure = async () => getApiClient().get('/api/test/v1/thing').json().catch((error: unknown) => error)
 
@@ -21,5 +22,32 @@ describe('serviceErrorMessage', () => {
     server.use(http.get('*/api/test/v1/thing', () => HttpResponse.json({}, { status: 500 })))
     expect(await serviceErrorMessage(await failure())).toMatch(/^Request failed \(500/)
     expect(await serviceErrorMessage(new Error('offline'))).toBe('offline')
+  })
+
+  it('words the limits the services enforce, in the app’s language', async () => {
+    const refuse = (context: object, status = 409, code = 'CONSTRAINT_VIOLATION') =>
+      server.use(http.get('*/api/test/v1/thing', () => HttpResponse.json({ error: { code, message: 'limit', context } }, { status })))
+    refuse({ reason: 'too_many_entries', limit: 30 })
+    const full = await failure()
+    expect(refusalOf(full)).toEqual({ reason: 'too_many_entries', limit: 30 })
+    expect(await serviceErrorMessage(full)).toBe('This list holds at most 30 entries. Remove one to add another.')
+    refuse({ reason: 'too_many_boards', limit: 20 })
+    expect(limitMessage(await failure())).toBe('You already follow 20 companies, the most crashr allows.')
+    refuse({ reason: 'cv_queue_full', limit: 2 })
+    setLocale('ro')
+    expect(limitMessage(await failure())).toBe('Ai deja 2 CV-uri în lucru. Așteaptă să se termine unul, apoi încearcă din nou.')
+
+    refuse({ reason: 'profile_incomplete', percent: 40, needed: 60 })
+    const incomplete = await failure()
+    expect(refusalOf(incomplete)).toMatchObject({ reason: 'profile_incomplete', percent: 40 })
+    expect(limitMessage(incomplete)).toBeNull()
+    expect(await serviceErrorMessage(incomplete)).toBe('limit')
+    refuse({ reason: 'too_many_entries', limit: 30 }, 422)
+    expect(refusalOf(await failure())).toBeNull()
+    refuse({ reason: 'too_many_entries', limit: 30 }, 409, 'CONFLICT')
+    expect(refusalOf(await failure())).toBeNull()
+    refuse({}, 409)
+    expect(refusalOf(await failure())).toBeNull()
+    expect(refusalOf(new Error('offline'))).toBeNull()
   })
 })

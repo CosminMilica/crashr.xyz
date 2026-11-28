@@ -92,6 +92,7 @@ export const en = {
     confirmRemove: (name: string) => `Remove ${name}?`,
     removeThis: { role: 'Remove this role', project: 'Remove this project' },
     keep: 'Keep it',
+    tooMany: (limit: number) => `This list holds at most ${countEn(limit, 'entry', 'entries')}. Remove one to add another.`,
   },
   about: {
     name: 'Name',
@@ -365,6 +366,7 @@ export const ro: typeof en = {
     confirmRemove: (name: string) => `Ștergi ${name}?`,
     removeThis: { role: 'Șterge acest rol', project: 'Șterge acest proiect' },
     keep: 'Păstrează',
+    tooMany: (limit: number) => `Lista poate avea cel mult ${countRo(limit, 'intrare', 'intrări')}. Șterge una ca să adaugi alta.`,
   },
   about: {
     name: 'Nume',

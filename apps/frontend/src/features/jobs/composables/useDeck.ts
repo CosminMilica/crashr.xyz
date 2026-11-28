@@ -16,12 +16,14 @@ const sameJob = (job: Pick<JobCard, 'company' | 'title'>) => `${job.company.trim
 
 /** How long typing in the search box waits before it searches. */
 export const SEARCH_DELAY_MS = 250
+/** How many of the newest jobs the filters find are asked for; the rest wait for narrower filters. */
+export const DECK_LIMIT = 200
 
 /** The jobs the filters find, best match first, one per company and title, without the ones already saved or skipped. */
 export function useDeck() {
   const search = useJobSearchStore()
   const query = refDebounced(toRef(search, 'query'), SEARCH_DELAY_MS)
-  const jobs = useJobsQuery(() => ({ ...search.filters, q: query.value }))
+  const jobs = useJobsQuery(() => ({ ...search.filters, q: query.value, limit: DECK_LIMIT }))
   const profile = useProfileQuery()
   const applications = useApplicationsQuery()
   const skips = useSkipsQuery()

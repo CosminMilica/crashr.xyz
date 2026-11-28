@@ -1,4 +1,4 @@
-import { computed, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { cvApi } from '../api/cvApi'
 import { isReady, type Cv } from '../api/cv.schema'
@@ -67,8 +67,20 @@ export function useProfileProbeQuery(enabled: MaybeRefOrGetter<boolean> = true) 
   })
 }
 
-/** How often a CV being written is asked for again. */
+/** How often a CV being written is asked for again at first. */
 export const CV_POLL_MS = 1000
+/** How long a CV is asked for every second; after that, less and less often. */
+export const CV_POLL_FAST_MS = 20_000
+/** The longest wait between two asks. */
+export const CV_POLL_MAX_MS = 10_000
+/** How long a CV is waited for before the page says it could not be written. */
+export const CV_POLL_LIMIT_MS = 180_000
+
+/** The wait before asking again, `elapsed` ms after the CV was asked for: every second, then up to every ten. */
+export function cvPollDelay(elapsed: number): number {
+  if (elapsed < CV_POLL_FAST_MS) return CV_POLL_MS
+  return Math.min(CV_POLL_MAX_MS, Math.round(CV_POLL_MS * (1 + (elapsed - CV_POLL_FAST_MS) / 10_000)))
+}
 
 /** Asked once per visit to Prepare your CV: the answers in progress keep the questions they had. */
 export function useCvQuestionsQuery(jobId: MaybeRefOrGetter<string>) {
@@ -91,35 +103,51 @@ export function useLatestCvQuery(jobId: MaybeRefOrGetter<string>) {
   })
 }
 
+const finished = (cv: Cv | undefined) => cv?.status === 'ready' || cv?.status === 'failed'
+
 /**
- * One CV, asked for again until it is ready or failed. Once it is, the job's list of CVs holds the
- * finished one, so the CV page shows it at once.
+ * One CV, asked for again until it is ready or failed, less often after the first seconds. Once it is ready, the
+ * job's list of CVs holds it, so the CV page shows it at once. After CV_POLL_LIMIT_MS without an end, `timedOut`
+ * turns true and it is no longer asked for.
  */
 export function useCvProgress(id: MaybeRefOrGetter<string | null>) {
   const client = useQueryClient()
+  const timedOut = ref(false)
+  let startedAt = Date.now()
+  let timer: ReturnType<typeof setTimeout> | undefined
   const query = useQuery({
     queryKey: computed(() => cvKeys.one(toValue(id) ?? '')),
     queryFn: () => cvApi.get(toValue(id)!),
-    enabled: computed(() => Boolean(toValue(id))),
-    refetchInterval: (current) => {
-      const status = current.state.data?.status
-      return status === 'ready' || status === 'failed' ? false : CV_POLL_MS
-    },
+    enabled: computed(() => Boolean(toValue(id)) && !timedOut.value),
+    refetchInterval: current => (finished(current.state.data) ? false : cvPollDelay(Date.now() - startedAt)),
   })
+  watch(() => toValue(id), (value) => {
+    clearTimeout(timer)
+    timedOut.value = false
+    startedAt = Date.now()
+    if (!value) return
+    timer = setTimeout(() => {
+      if (!finished(query.data.value)) timedOut.value = true
+    }, CV_POLL_LIMIT_MS)
+  }, { immediate: true })
+  onScopeDispose(() => clearTimeout(timer))
   watch(() => query.data.value, (cv) => {
     if (!cv || cv.status !== 'ready') return
     client.setQueryData<Cv[]>(cvKeys.forJob(cv.job_id), current => [cv, ...(current ?? []).filter(item => item.id !== cv.id)])
   })
-  return query
+  return Object.assign(query, { timedOut })
 }
 
 export function useGenerateCv() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: cvApi.generate,
+    // Prepare your CV says why next to the button.
+    onError: () => {},
+    // The service answers with the CV already being written for the job, when there is one: the page follows it.
     onSuccess: (cv) => {
       client.setQueryData(cvKeys.one(cv.id), cv)
-      client.setQueryData<Cv[]>(cvKeys.forJob(cv.job_id), current => [cv, ...(current ?? [])])
+      client.setQueryData<Cv[]>(cvKeys.forJob(cv.job_id), current => [cv, ...(current ?? []).filter(item => item.id !== cv.id)])
     },
   })
 }

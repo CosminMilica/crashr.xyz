@@ -1,5 +1,6 @@
 import { computed } from 'vue'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query'
+import { createKeyedSerial } from '@/features/common/serial'
 import { applicationsApi } from '../api/applicationsApi'
 import type { Application, ApplicationStatus } from '../api/applications.schema'
 
@@ -35,15 +36,32 @@ function changed(current: Application | undefined, jobId: string, status: Applic
   return next
 }
 
+// The changes to one job's application, and to its skip, reach the service in the order they were made: an undo
+// never overtakes the save it takes back.
+const perJob = createKeyedSerial()
+const inOrder = <V, R>(lane: string, jobOf: (variables: V) => string, work: (variables: V) => Promise<R>) =>
+  (variables: V): Promise<R> => perJob(`${lane}-${jobOf(variables)}`, () => work(variables))
+/** How many changes to each list are on their way, per query client. */
+const inFlight = new WeakMap<QueryClient, Map<string, number>>()
+
 /**
  * The applications' and skips' mutations. They change the cache first, so the deck moves on at
- * once, and put it back when the service refuses.
+ * once, and put it back when the service refuses. A list is asked for again once its last change settles.
  */
 export function useApplicationMutations() {
   const client = useQueryClient()
 
+  const counts = inFlight.get(client) ?? new Map<string, number>()
+  inFlight.set(client, counts)
+  const count = (key: readonly unknown[], step: number) => {
+    const next = (counts.get(key.join('/')) ?? 0) + step
+    counts.set(key.join('/'), next)
+    return next
+  }
+
   function optimistic<T>(key: readonly unknown[], change: (current: T) => T) {
     return async () => {
+      count(key, 1)
       await client.cancelQueries({ queryKey: key })
       const previous = client.getQueryData<T>(key)
       if (previous !== undefined) client.setQueryData<T>(key, change(previous))
@@ -55,10 +73,13 @@ export function useApplicationMutations() {
       if (context?.previous !== undefined) client.setQueryData(key, context.previous)
     }
   }
-  const settle = (key: readonly unknown[]) => () => client.invalidateQueries({ queryKey: key })
+  // Asking for the list while other changes are on their way would bring back cards they already moved on.
+  const settle = (key: readonly unknown[]) => () =>
+    count(key, -1) === 0 ? client.invalidateQueries({ queryKey: key }) : undefined
 
-  const setStatus = useMutation({
-    mutationFn: ({ jobId, status }: { jobId: string, status: ApplicationStatus }) => applicationsApi.setStatus(jobId, status),
+  const setStatus = useMutation<Application, Error, { jobId: string, status: ApplicationStatus }, { previous?: Application[] }>({
+    mutationFn: inOrder('application', ({ jobId }: { jobId: string }) => jobId,
+      ({ jobId, status }: { jobId: string, status: ApplicationStatus }) => applicationsApi.setStatus(jobId, status)),
     onMutate: ({ jobId, status }) => optimistic<Application[]>(applicationKeys.list, list => [
       changed(list.find(item => item.job_id === jobId), jobId, status),
       ...list.filter(item => item.job_id !== jobId),
@@ -66,20 +87,20 @@ export function useApplicationMutations() {
     onError: rollback<Application[]>(applicationKeys.list),
     onSettled: settle(applicationKeys.list),
   })
-  const remove = useMutation({
-    mutationFn: (jobId: string) => applicationsApi.remove(jobId),
+  const remove = useMutation<void, Error, string, { previous?: Application[] }>({
+    mutationFn: inOrder('application', (jobId: string) => jobId, (jobId: string) => applicationsApi.remove(jobId)),
     onMutate: jobId => optimistic<Application[]>(applicationKeys.list, list => list.filter(item => item.job_id !== jobId))(),
     onError: rollback<Application[]>(applicationKeys.list),
     onSettled: settle(applicationKeys.list),
   })
-  const skip = useMutation({
-    mutationFn: (jobId: string) => applicationsApi.skip(jobId),
+  const skip = useMutation<void, Error, string, { previous?: string[] }>({
+    mutationFn: inOrder('skip', (jobId: string) => jobId, (jobId: string) => applicationsApi.skip(jobId)),
     onMutate: jobId => optimistic<string[]>(applicationKeys.skips, ids => [...ids.filter(id => id !== jobId), jobId])(),
     onError: rollback<string[]>(applicationKeys.skips),
     onSettled: settle(applicationKeys.skips),
   })
-  const unskip = useMutation({
-    mutationFn: (jobId: string) => applicationsApi.unskip(jobId),
+  const unskip = useMutation<void, Error, string, { previous?: string[] }>({
+    mutationFn: inOrder('skip', (jobId: string) => jobId, (jobId: string) => applicationsApi.unskip(jobId)),
     onMutate: jobId => optimistic<string[]>(applicationKeys.skips, ids => ids.filter(id => id !== jobId))(),
     onError: rollback<string[]>(applicationKeys.skips),
     onSettled: settle(applicationKeys.skips),

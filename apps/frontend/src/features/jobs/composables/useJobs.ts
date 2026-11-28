@@ -35,7 +35,7 @@ export function useFollowBoard() {
 export function useJobsQuery(filters: MaybeRefOrGetter<JobFilters> = {}) {
   return useQuery({
     queryKey: computed(() => jobKeys.list(toValue(filters))),
-    queryFn: () => jobsApi.list(toValue(filters)),
+    queryFn: ({ signal }) => jobsApi.list(toValue(filters), { signal }),
     placeholderData: keepPreviousData,
   })
 }
