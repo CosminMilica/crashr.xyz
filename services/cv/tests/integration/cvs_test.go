@@ -59,22 +59,39 @@ func (s seedSources) Job(_ context.Context, id uuid.UUID) (models.Job, json.RawM
 	return job, s.job, nil
 }
 
+// newCv queues a CV of the seed job's snapshots under a job of its own, so no other CV waits for the same job.
 func newCv(t *testing.T, repo *repositories.PgCvRepository, ident identity.IdentityContext) *models.Cv {
 	t.Helper()
-	sources := newSeedSources(t)
-	cv, err := repo.Create(context.Background(), ident, repositories.NewCv{
-		JobID:           uuid.MustParse(jobID),
-		Request:         models.CvRequest{JobID: jobID, SkipRoles: []string{}, Focus: []string{}, Confirmed: []int{1}},
+	cv, err := createCv(repo, ident, uuid.New(), "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cv
+}
+
+func createCv(repo *repositories.PgCvRepository, ident identity.IdentityContext, job uuid.UUID, language string) (*models.Cv, error) {
+	raw, err := os.ReadFile("../testdata/jobs.json")
+	if err != nil {
+		return nil, err
+	}
+	var jobs []json.RawMessage
+	if err := json.Unmarshal(raw, &jobs); err != nil {
+		return nil, err
+	}
+	profile, err := os.ReadFile("../testdata/profile.json")
+	if err != nil {
+		return nil, err
+	}
+	sources := seedSources{profile: profile, job: jobs[0]}
+	return repo.Create(context.Background(), ident, repositories.NewCv{
+		JobID:           job,
+		Request:         models.CvRequest{JobID: job.String(), SkipRoles: []string{}, Focus: []string{}, Confirmed: []int{1}, Language: language},
 		ProfileSnapshot: sources.profile,
 		JobSnapshot:     sources.job,
 		JobTitle:        "Snowflake Administrator DevOps",
 		Company:         "Capgemini Romania",
 		FileName:        "Andrei_Popescu_CV_Capgemini_Romania.pdf",
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return cv
 }
 
 func TestCvRepositoryIsScopedToTheCaller(t *testing.T) {
@@ -83,7 +100,14 @@ func TestCvRepositoryIsScopedToTheCaller(t *testing.T) {
 	repo := repositories.NewPgCvRepository(pool).WithScope(bindTenant(pool))
 	me := identity.New(uuid.New(), uuid.NewString())
 	other := identity.New(uuid.New(), uuid.NewString())
-	first, second := newCv(t, repo, me), newCv(t, repo, me)
+	first, err := createCv(repo, me, uuid.MustParse(jobID), "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := createCv(repo, me, uuid.MustParse(jobID), "ro")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if first.Status != models.StatusQueued || first.Tailored != nil || first.Preview != nil || first.Highlights != nil {
 		t.Fatalf("a new CV is queued and unwritten: %+v", first)
 	}
@@ -131,14 +155,15 @@ func TestQueueTakesTheOldestAndRecoversWhatAStoppedWorkerLeft(t *testing.T) {
 	if none, err := repo.Claim(ctx); err != nil || none != nil {
 		t.Fatalf("an empty queue: %v %v", none, err)
 	}
-	broken := newCv(t, repo, me)
+	someone := identity.New(uuid.New(), uuid.NewString())
+	broken := newCv(t, repo, someone)
 	if _, err := pool.Exec(ctx, "UPDATE cvs SET job_snapshot = '[]' WHERE id = $1", broken.ID); err != nil {
 		t.Fatal(err)
 	}
 	if none, err := repo.Claim(ctx); err == nil || none != nil {
 		t.Fatalf("a CV with unreadable snapshots is not handed out: %v %v", none, err)
 	}
-	if cv, _ := repo.Get(ctx, me, broken.ID); cv.Status != models.StatusFailed {
+	if cv, _ := repo.Get(ctx, someone, broken.ID); cv.Status != models.StatusFailed {
 		t.Fatalf("it is failed, so the queue moves on: %+v", cv)
 	}
 	if none, err := repo.Claim(ctx); err != nil || none != nil {

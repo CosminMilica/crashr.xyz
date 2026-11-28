@@ -4,6 +4,7 @@ import (
 	"bytes"
 	_ "embed"
 	"encoding/json"
+	"strconv"
 	"strings"
 
 	"cv/internal/cvdoc"
@@ -69,6 +70,32 @@ type Analysis struct {
 	Traits           []string      `json:"traits"`
 	Terms            []string      `json:"terms"`
 	Seniority        string        `json:"seniority"`
+	// Version is AnalysisVersion for an analysis kept since requirements were read; 0 for one kept before.
+	// It stays out of the prompts.
+	Version int `json:"-"`
+}
+
+// AnalysisVersion marks a kept analysis as read with requirements.
+const AnalysisVersion = 1
+
+// Final reports whether a kept analysis is used as it is: one kept since requirements were read, even with none,
+// or an older one that has them. Only an older one without them is read again.
+func (a Analysis) Final() bool {
+	return a.Version >= AnalysisVersion || len(a.Requirements) > 0
+}
+
+// Versioned is Claude's analysis as it is kept, marked with AnalysisVersion.
+func Versioned(raw json.RawMessage) json.RawMessage {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil || fields == nil {
+		return raw
+	}
+	fields["version"] = json.RawMessage(strconv.Itoa(AnalysisVersion))
+	marked, err := json.Marshal(fields)
+	if err != nil {
+		return raw
+	}
+	return marked
 }
 
 type analysisLine struct {
@@ -114,6 +141,12 @@ func ParseAnalysis(raw json.RawMessage, job cvdoc.Job) (Analysis, error) {
 	var analysis Analysis
 	if err := json.Unmarshal(raw, &analysis); err != nil {
 		return analysis, err
+	}
+	var marker struct {
+		Version int `json:"version"`
+	}
+	if json.Unmarshal(raw, &marker) == nil {
+		analysis.Version = marker.Version
 	}
 	duties := []Duty{}
 	seen := map[int]bool{}

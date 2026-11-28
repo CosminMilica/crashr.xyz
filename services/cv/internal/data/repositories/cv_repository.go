@@ -108,6 +108,8 @@ type DBTX interface {
 	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+	// Begin opens a transaction on a pool, a savepoint inside a transaction.
+	Begin(ctx context.Context) (pgx.Tx, error)
 }
 
 // Scope runs fn with the connection a caller's queries use. NewPgCvRepository
@@ -139,20 +141,72 @@ func (r *PgCvRepository) Create(ctx context.Context, ident identity.IdentityCont
 		return nil, apperrors.NewInternal(err)
 	}
 	var created models.Cv
-	err = r.run(ctx, ident, func(db DBTX) error {
-		rows, err := db.Query(ctx, `INSERT INTO cvs (customer_id, subject, job_id, request, profile_snapshot, job_snapshot,
+	err = r.scope(ctx, ident, func(db DBTX) error {
+		return inTx(ctx, db, func(tx DBTX) error {
+			// One person's requests queue one at a time, so two at once cannot both pass the checks below.
+			if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended('cvs:' || $1::text, 0))", ident.TenantID); err != nil {
+				return err
+			}
+			rows, err := tx.Query(ctx, "SELECT "+cvColumns+" FROM cvs WHERE "+owner+" AND "+pending+
+				" AND job_id = $2 AND COALESCE(request->>'language', 'en') = $3 ORDER BY created_at DESC LIMIT 1",
+				ident.TenantID, cv.JobID, requestLanguage(cv.Request.Language))
+			if err != nil {
+				return err
+			}
+			waiting, err := pgx.CollectRows(rows, scanCv)
+			if err != nil {
+				return err
+			}
+			if len(waiting) > 0 {
+				created = waiting[0]
+				return nil
+			}
+			var count int
+			if err := tx.QueryRow(ctx, "SELECT COUNT(*) FROM cvs WHERE "+owner+" AND "+pending, ident.TenantID).Scan(&count); err != nil {
+				return err
+			}
+			if count >= MaxPending {
+				return ErrQueueFull
+			}
+			rows, err = tx.Query(ctx, `INSERT INTO cvs (customer_id, subject, job_id, request, profile_snapshot, job_snapshot,
 job_title, company, file_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING `+cvColumns,
-			ident.TenantID, ident.Subject, cv.JobID, request, cv.ProfileSnapshot, cv.JobSnapshot, cv.JobTitle, cv.Company, cv.FileName)
-		if err != nil {
+				ident.TenantID, ident.Subject, cv.JobID, request, cv.ProfileSnapshot, cv.JobSnapshot, cv.JobTitle, cv.Company, cv.FileName)
+			if err != nil {
+				return err
+			}
+			created, err = pgx.CollectExactlyOneRow(rows, scanCv)
 			return err
-		}
-		created, err = pgx.CollectExactlyOneRow(rows, scanCv)
-		return err
+		})
 	})
-	if err != nil {
+	if errors.Is(err, ErrQueueFull) {
 		return nil, err
 	}
+	if err != nil {
+		return nil, apperrors.FromDatabase(err)
+	}
 	return &created, nil
+}
+
+// MaxPending is how many CVs one person may have waiting: queued, being written or being checked.
+const MaxPending = 2
+
+// ErrQueueFull is why Create queued nothing: the person already has MaxPending CVs waiting.
+var ErrQueueFull = errors.New("repositories: too many CVs waiting")
+
+// pending matches a CV not written yet.
+const pending = "status IN ('queued', 'writing', 'checking')"
+
+// requestLanguage is a request's language as kept, English when it names none.
+func requestLanguage(language string) string {
+	if language == "" {
+		return "en"
+	}
+	return language
+}
+
+// inTx runs fn in a transaction of db: a new one on a pool, a savepoint inside a transaction.
+func inTx(ctx context.Context, db DBTX, fn func(DBTX) error) error {
+	return pgx.BeginFunc(ctx, db, func(tx pgx.Tx) error { return fn(tx) })
 }
 
 func (r *PgCvRepository) Get(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (*models.Cv, error) {

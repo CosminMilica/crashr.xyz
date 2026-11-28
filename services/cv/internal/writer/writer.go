@@ -41,6 +41,8 @@ type Writer struct {
 	mu           sync.Mutex
 	limitedUntil time.Time
 	loginNeeded  bool
+	// healed are the jobs whose kept analysis's requirements were sent again.
+	healed map[uuid.UUID]bool
 
 	analyses repositories.Analyses
 	jobs     JobRequirements
@@ -231,13 +233,12 @@ func (w *Writer) analyze(ctx context.Context, logID string, jobID uuid.UUID, job
 }
 
 func (w *Writer) analyzeOnce(ctx context.Context, logID string, jobID uuid.UUID, job cvdoc.Job) (*grounding.Analysis, *stop) {
-	if w.analyses != nil {
-		if raw, err := w.analyses.Analysis(ctx, jobID); err == nil && raw != nil {
-			// An analysis kept before it read requirements is read again.
-			if analysis, err := grounding.ParseAnalysis(raw, job); err == nil && len(analysis.Requirements) > 0 {
-				return &analysis, nil
-			}
+	if kept := w.keptAnalysis(ctx, jobID, job); kept != nil {
+		// A job still on the rules' requirements missed the write-back of the kept analysis.
+		if job.RequirementsFrom == "rules" {
+			w.sendRequirementsOnce(ctx, jobID, *kept)
 		}
+		return kept, nil
 	}
 	raw, stop := w.run(ctx, logID, "analyze", claude.Request{
 		System: grounding.AnalyzeSystem, Schema: grounding.AnalyzeSchema(), Prompt: grounding.AnalysisPrompt(job),
@@ -251,16 +252,59 @@ func (w *Writer) analyzeOnce(ctx context.Context, logID string, jobID uuid.UUID,
 		return nil, nil
 	}
 	if w.analyses != nil {
-		if err := w.analyses.SaveAnalysis(ctx, jobID, raw, w.claude.Model()); err != nil {
+		if err := w.analyses.SaveAnalysis(ctx, jobID, grounding.Versioned(raw), w.claude.Model()); err != nil {
 			slog.Warn("job analysis not kept", "job_id", jobID, "error", err)
 		}
 	}
-	if must, nice, ok := analysis.Split(); ok && w.jobs != nil {
-		if err := w.jobs.SetRequirements(ctx, jobID, must, nice); err != nil {
-			slog.Warn("job requirements not kept", "job_id", jobID, "error", err)
-		}
-	}
+	w.sendRequirements(ctx, jobID, analysis)
 	return &analysis, nil
+}
+
+// keptAnalysis is the job's kept analysis; nil when there is none or it must be read again (grounding.Analysis.Final).
+func (w *Writer) keptAnalysis(ctx context.Context, jobID uuid.UUID, job cvdoc.Job) *grounding.Analysis {
+	if w.analyses == nil {
+		return nil
+	}
+	raw, err := w.analyses.Analysis(ctx, jobID)
+	if err != nil || raw == nil {
+		return nil
+	}
+	analysis, err := grounding.ParseAnalysis(raw, job)
+	if err != nil || !analysis.Final() {
+		return nil
+	}
+	return &analysis
+}
+
+// sendRequirements writes the analysis's requirements back to the job and reports whether the jobs service took them.
+func (w *Writer) sendRequirements(ctx context.Context, jobID uuid.UUID, analysis grounding.Analysis) bool {
+	must, nice, ok := analysis.Split()
+	if !ok || w.jobs == nil {
+		return false
+	}
+	if err := w.jobs.SetRequirements(ctx, jobID, must, nice); err != nil {
+		slog.Warn("job requirements not kept", "job_id", jobID, "error", err)
+		return false
+	}
+	return true
+}
+
+// sendRequirementsOnce sends a kept analysis's requirements again, once per job while the service runs; a failed send
+// is tried again next time.
+func (w *Writer) sendRequirementsOnce(ctx context.Context, jobID uuid.UUID, analysis grounding.Analysis) {
+	w.mu.Lock()
+	if w.healed == nil {
+		w.healed = map[uuid.UUID]bool{}
+	}
+	sent := w.healed[jobID]
+	w.healed[jobID] = true
+	w.mu.Unlock()
+	if sent || w.sendRequirements(ctx, jobID, analysis) {
+		return
+	}
+	w.mu.Lock()
+	delete(w.healed, jobID)
+	w.mu.Unlock()
 }
 
 // review is the draft improved by a hiring manager's reading; nil keeps the draft.

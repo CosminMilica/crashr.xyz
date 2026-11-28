@@ -45,7 +45,7 @@ func (c Catalogue) WithJob(job cvdoc.Job) Catalogue {
 		}
 		n++
 		id := fmt.Sprintf("J%d", n)
-		extended.Facts[id] = Fact{ID: id, Text: text, Owner: "job"}
+		extended.Facts[id] = Fact{ID: id, Text: text, Owner: jobOwner}
 		extended.Order = append(extended.Order, id)
 	}
 	add(strings.Join(keep(job.Title, job.Company), " at "))

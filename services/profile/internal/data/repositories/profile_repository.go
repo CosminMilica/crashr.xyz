@@ -55,26 +55,44 @@ const (
 	ownedProfile = "(SELECT id FROM profiles WHERE customer_id = $1)"
 )
 
-// child describes a child table: its name, the order its rows are listed in
-// and the data columns (without id) that inserts and updates write.
+// child describes a child table: its name, the order its rows are listed in,
+// the data columns (without id) that inserts and updates write, and how many
+// rows a profile may have.
 type child struct {
 	table   string
 	order   string
 	columns []string
 	updated bool
+	limit   int
 }
+
+// How many entries of each kind a profile may have.
+const (
+	MaxExperience     = 30
+	MaxProjects       = 30
+	MaxEducation      = 10
+	MaxCertifications = 10
+	MaxLanguages      = 10
+)
 
 var (
 	experienceTable = child{"profile_experience", "position DESC", []string{"role", "company", "location",
-		"employment_type", "industry", "team_size", "people_managed", "start_month", "end_month", "tools", "bullets", "notes"}, true}
+		"employment_type", "industry", "team_size", "people_managed", "start_month", "end_month", "tools", "bullets", "notes"}, true, MaxExperience}
 	projectTable = child{"profile_projects", "position DESC", []string{"name", "role", "url", "start_month",
-		"end_month", "tools", "bullets", "notes"}, true}
+		"end_month", "tools", "bullets", "notes"}, true, MaxProjects}
 	educationTable = child{"profile_education", "position", []string{"level", "field", "degree", "school",
-		"start_year", "end_year"}, false}
+		"start_year", "end_year"}, false, MaxEducation}
 	certificationTable = child{"profile_certifications", "position", []string{"name", "issuer", "issued", "expires",
-		"credential_id", "url"}, false}
-	languageTable = child{"profile_languages", "position", []string{"name", "level"}, false}
+		"credential_id", "url"}, false, MaxCertifications}
+	languageTable = child{"profile_languages", "position", []string{"name", "level"}, false, MaxLanguages}
 )
+
+// TooManyEntries refuses an entry beyond limit: 409, with the limit.
+func TooManyEntries(limit int) *apperrors.Error {
+	err := apperrors.New(apperrors.ConstraintViolation, fmt.Sprintf("A profile holds at most %d of these", limit))
+	err.Context = map[string]any{"reason": "too_many_entries", "limit": limit}
+	return err
+}
 
 func (c child) returning() string {
 	return "id, " + strings.Join(c.columns, ", ")
@@ -125,6 +143,8 @@ type DBTX interface {
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 	SendBatch(ctx context.Context, batch *pgx.Batch) pgx.BatchResults
+	// Begin opens a transaction on a pool, a savepoint inside a transaction.
+	Begin(ctx context.Context) (pgx.Tx, error)
 }
 
 // Scope runs fn with the connection a caller's queries use.
@@ -307,13 +327,25 @@ func (r *PgProfileRepository) profile(ctx context.Context, ident identity.Identi
 	return profile, nil
 }
 
-// add inserts a child row of the caller's profile, creating the profile first.
+// add inserts a child row of the caller's profile, creating the profile first. The profile stays locked from the count
+// to the insert, so requests at once cannot pass table.limit together.
 func add[T any](ctx context.Context, r *PgProfileRepository, ident identity.IdentityContext, table child, scan pgx.RowToFunc[T], values []any) (*T, error) {
 	var created T
-	err := r.run(ctx, ident, func(db DBTX) error {
+	err := r.runTx(ctx, ident, func(db DBTX) error {
 		id, err := ensureID(ctx, db, ident)
 		if err != nil {
 			return err
+		}
+		// The count is its own statement, so it sees the rows of the request that held the lock before.
+		if _, err := db.Exec(ctx, "SELECT 1 FROM profiles WHERE id = $1 FOR UPDATE", id); err != nil {
+			return err
+		}
+		var count int
+		if err := db.QueryRow(ctx, "SELECT COUNT(*) FROM "+table.table+" WHERE profile_id = $1", id).Scan(&count); err != nil {
+			return err
+		}
+		if count >= table.limit {
+			return TooManyEntries(table.limit)
 		}
 		rows, err := db.Query(ctx, table.insert(), append([]any{id}, values...)...)
 		if err != nil {
@@ -373,10 +405,22 @@ func (r *PgProfileRepository) remove(ctx context.Context, ident identity.Identit
 // run executes fn through the scope and maps database errors to the RFC-007
 // contract.
 func (r *PgProfileRepository) run(ctx context.Context, ident identity.IdentityContext, fn func(DBTX) error) error {
-	if err := r.scope(ctx, ident, fn); err != nil {
+	err := r.scope(ctx, ident, fn)
+	var refused *apperrors.Error
+	if errors.As(err, &refused) {
+		return refused
+	}
+	if err != nil {
 		return apperrors.FromDatabase(err)
 	}
 	return nil
+}
+
+// runTx is run with fn in a transaction of its own: a new one on a pool, a savepoint inside the scope's.
+func (r *PgProfileRepository) runTx(ctx context.Context, ident identity.IdentityContext, fn func(DBTX) error) error {
+	return r.run(ctx, ident, func(db DBTX) error {
+		return pgx.BeginFunc(ctx, db, func(tx pgx.Tx) error { return fn(tx) })
+	})
 }
 
 // ensureID returns the caller's profile id, creating the profile when it is missing. The select after the insert
