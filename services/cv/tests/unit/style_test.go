@@ -73,3 +73,15 @@ func TestStyleReadsLettersWithoutTheirGreetings(t *testing.T) {
 	equal(t, clean.Findings, []style.Finding{})
 	equal(t, clean.Sentences, 2)
 }
+
+func TestStyleCountsToolsNotKindsOfWork(t *testing.T) {
+	document := models.CvDocument{Experience: []models.RoleSection{{Role: "DevOps Engineer", Bullets: []string{
+		"GitOps delivery with FluxCD and security scanning in every CI/CD pipeline.",
+		"Run metrics, logs and traces on Prometheus, Loki and Tempo.",
+	}}}}
+	report := style.Lint(document, []string{"GitOps", "FluxCD", "Security", "CI/CD", "Prometheus", "Loki", "Tempo", "Monitoring"})
+	equal(t, report.ByRule, map[string]int{style.Tools: 1})
+	equal(t, report.Findings[0].Where, `role "DevOps Engineer" bullet 2`)
+	equal(t, cvdoc.IsPractice("Incident management"), true)
+	equal(t, cvdoc.IsPractice("Kubernetes"), false)
+}

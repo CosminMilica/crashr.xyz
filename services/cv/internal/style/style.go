@@ -190,7 +190,7 @@ func tools(text string, skills []string) []string {
 	rest := " " + text + " "
 	for _, skill := range skills {
 		skill = strings.TrimSpace(skill)
-		if skill == "" || !cvdoc.HasWord(rest, skill) || slices.ContainsFunc(named, func(seen string) bool { return cvdoc.SameSkill(seen, skill) }) {
+		if skill == "" || cvdoc.IsPractice(skill) || !cvdoc.HasWord(rest, skill) || slices.ContainsFunc(named, func(seen string) bool { return cvdoc.SameSkill(seen, skill) }) {
 			continue
 		}
 		named = append(named, skill)

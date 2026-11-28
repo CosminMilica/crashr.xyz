@@ -4,7 +4,7 @@ message is JSON: the analysis of what the company needs (`analysis`), the job (`
 `style`: what code found in the draft that reads as machine-made, each with where it is. The CV stays in its
 `language` (`en` English, `ro` Romanian with its diacritics ă, â, î, ș, ț). Fix every one of them:
 - `tools`: the sentence names more than two tools. Keep the one or two that matter for this job; the rest are in
-  `skills`.
+  `skills`. Never leave a tool credited with work it does not do: name the family instead ("the Grafana stack").
 - `ing-tail`: a participle tacked onto the end (", delivering…"). Give the result its own verb or drop it.
 - `stock-word`: a filler word. Say the plain thing.
 - `same-start`: too many bullets start with the same word. Vary the verbs, or open some with the result.

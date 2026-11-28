@@ -264,3 +264,19 @@ func closeTo(requirement string, have map[string]string) ([]string, string) {
 
 // SameSkill reports whether two names are one skill ("Flux CD" and "FluxCD").
 func SameSkill(a, b string) bool { return skillKey(a) == skillKey(b) }
+
+var practices = func() map[string]bool {
+	m := map[string]bool{}
+	for _, name := range []string{"CI/CD", "Containers", "Infrastructure as Code", "Container orchestration", "GitOps",
+		"Monitoring", "Observability", "Logging", "Alerting", "Cloud", "Scripting", "Relational databases", "Message queues",
+		"Secrets management", "Load balancing", "Package management", "Testing", "Security", "Incident management",
+		"Microservices", "Networking", "Automation", "DevOps", "Backup", "Virtualization", "Algorithms",
+		"Distributed systems", "cloud infrastructure", "managed Kubernetes"} {
+		m[fold(name)] = true
+	}
+	return m
+}()
+
+// IsPractice reports whether a skill names a kind of work (CI/CD, Monitoring,
+// Security) rather than a tool.
+func IsPractice(skill string) bool { return practices[fold(skill)] }
