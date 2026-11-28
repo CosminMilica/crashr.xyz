@@ -5,7 +5,8 @@ The rules behind the prompt (`services/cv/internal/grounding/prompts/cv-system.m
 
 | Rule | Where it lives | Source |
 | --- | --- | --- |
-| Write only from the person's facts; every sentence cites them; numbers, skills and companies are checked | checks | crashr's own rule: a CV with invented skills fails the first interview |
+| Write only from the person's facts; every sentence cites them; numbers (by value), skills (under every name in `skillmap.json`), tools and companies are checked | checks | crashr's own rule: a CV with invented skills fails the first interview |
+| A skill-map tool the person does not show is never named, unless a cited fact names it | `skillmap.json`, checks | crashr's own rule |
 | Notes are raw material, rewritten and combined with highlights, never printed as they are | prompt | the owner, 2026-11-25 |
 | A tool proves its umbrella term (GitHub Actions proves CI/CD). A tool the person has not used is never named; the CV shows the kind of work beside the person's own tool instead ("GitOps delivery with FluxCD" for a job that asks for Argo CD) | `skillmap.json`, prompt, checks | the owner, 2026-11-25 |
 | One idea per bullet, in the person's own words adapted where it fits; no glued clauses, tool lists or forced terms | prompt | the owner, 2026-11-25 |
@@ -38,7 +39,8 @@ Romanian). Claude gets the language with the job and writes every sentence in it
 plain, formal register of a Romanian CV, past tense for finished work, keeping the names of tools, products, companies,
 certifications and job titles as the facts write them. The headings follow the language (Profil, Competențe, Experiență
 profesională, Educație …), the style check knows Romanian stock words, clichés and the "<titlu> cu N ani de experiență"
-formula, and a number may use either separator convention (180,000 in the facts is 180.000 in Romanian). The rules write
+formula, and numbers are compared by value, read with Romanian decimal commas (180,000 or 180 000 in the facts is
+180.000 in Romanian, 1.5 is 1,5, and 1500 may be 1,5 mii). The rules write
 English only: a refused sentence of a Romanian CV is left out rather than replaced by their English rewrite, and when
 Claude does not write, the CV keeps the person's own words under Romanian headings. The cover letter and the messages
 follow the CV's language, with Romanian greetings and sign-offs ("Stimată echipă …", "Bună ziua, …", "Cu stimă,").

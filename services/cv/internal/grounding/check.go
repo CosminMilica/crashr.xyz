@@ -75,8 +75,6 @@ func ParseAnswer(raw json.RawMessage) (Answer, error) {
 	return answer, err
 }
 
-var number = regexp.MustCompile(`\b\d+(?:[.,]\d+)*`)
-
 var otherSeparators = strings.NewReplacer(".", ",", ",", ".")
 
 // Check reports why a sentence cannot go in the CV, or "" when it can. owner is
@@ -91,7 +89,7 @@ func (c Catalogue) Check(sentence Sentence, owner string) string {
 	case len(sentence.Facts) == 0:
 		return "cites no fact"
 	}
-	cited := []string{}
+	person, job := []string{}, []string{}
 	for _, id := range sentence.Facts {
 		fact, ok := c.Facts[id]
 		if !ok {
@@ -100,30 +98,53 @@ func (c Catalogue) Check(sentence Sentence, owner string) string {
 		if owner != "" && fact.Owner != owner {
 			return "cites " + id + ", which is not about " + owner
 		}
-		cited = append(cited, fact.Text)
-	}
-	held := map[string]bool{}
-	for _, value := range number.FindAllString(strings.Join(cited, " "), -1) {
-		// Romanian swaps the separators: the facts' 180,000 and 99.9 are its 180.000 and 99,9.
-		held[value], held[otherSeparators.Replace(value)] = true, true
-	}
-	for _, value := range number.FindAllString(text, -1) {
-		if !held[value] {
-			return "names " + value + ", which no cited fact holds"
+		if fact.Owner == jobOwner {
+			job = append(job, fact.Text)
+		} else {
+			person = append(person, fact.Text)
 		}
 	}
+	// What the person did rests on their own facts: the ad's numbers and tools hold only for a sentence about the job.
+	cited := person
+	if len(person) == 0 {
+		cited = job
+	}
+	if value := unheld(text, c.Language, heldNumbers(cited)); value != "" {
+		return "names " + value + ", which no cited fact holds"
+	}
 	for _, skill := range c.Missing {
-		if cvdoc.HasWord(text, skill) {
+		if cvdoc.NamesSkill(text, skill) {
 			return "claims " + skill + ", which the profile does not show"
 		}
 	}
 	for _, close := range c.Related {
-		if cvdoc.HasWord(text, close.Skill) {
+		if cvdoc.NamesSkill(text, close.Skill) {
 			return "names " + close.Skill + ", which the person knows only through " + cvdoc.JoinList(close.Via)
 		}
 	}
 	if owner != "" && c.Company != "" && cvdoc.HasWord(text, c.Company) {
 		return "names " + c.Company + ", the company being applied to"
+	}
+	if tool := c.unknownTool(text, cited); tool != "" {
+		return "names " + tool + ", which the profile does not show"
+	}
+	return ""
+}
+
+// jobOwner owns the facts of the job ad (WithJob).
+const jobOwner = "job"
+
+// unknownTool is a tool of the skill map that the sentence names, the person does not show, and no cited fact
+// names; "" when there is none. The company being applied to is not a tool.
+func (c Catalogue) unknownTool(text string, cited []string) string {
+	if company := strings.TrimSpace(c.Company); company != "" {
+		text = regexp.MustCompile(`(?i)`+regexp.QuoteMeta(company)).ReplaceAllString(text, "")
+	}
+	facts := strings.Join(cited, " ")
+	for _, tool := range cvdoc.ToolsNotShown(c.Known) {
+		if cvdoc.NamesSkill(text, tool) && !cvdoc.NamesSkill(facts, tool) {
+			return tool
+		}
 	}
 	return ""
 }

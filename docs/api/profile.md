@@ -32,6 +32,11 @@ the caller's tenant, kept from every other tenant by row-level security. The pro
 An unknown `{id}`, or one belonging to another profile, is 404. PUT is a full replace and keeps the entry's place.
 PUT and DELETE never create the profile; PATCH, PUT skills and POST do.
 
+A profile holds at most 30 `experience` entries, 30 `projects`, 10 `education`, 10 `certifications` and 10
+`languages`. A POST past the limit is 409 `CONSTRAINT_VIOLATION` with `context: { reason: "too_many_entries", limit }`
+(the limit of that collection) and adds nothing; deleting an entry frees its place. The count and the insert hold a
+lock on the profile, so POSTs sent at once cannot pass the limit together.
+
 ## Shapes
 
 ```text

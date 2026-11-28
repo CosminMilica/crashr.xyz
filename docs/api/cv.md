@@ -19,7 +19,7 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | POST | `/api/v1/jobs/{job_id}/analysis` | | 202 `{ status: pending \| unavailable }`; 404 unknown job; 503 jobs unavailable |
 | GET | `/api/v1/jobs/{job_id}/probe` | | 200 `Probe`; 404 unknown job; 503 profile or jobs unavailable |
 | GET | `/api/v1/probe` | | 200 `Probe` for the whole profile; 503 profile unavailable |
-| POST | `/api/v1/cvs` | `CvRequest` | 202 `Cv` with `status: queued`; 404 unknown job; 422 invalid body; 503 profile or jobs unavailable |
+| POST | `/api/v1/cvs` | `CvRequest` | 202 `Cv` with `status: queued`, or the CV already waiting for the job and language; 404 unknown job; 409 profile incomplete or too many CVs waiting; 422 invalid body; 503 profile or jobs unavailable |
 | GET | `/api/v1/cvs` | query `job_id` (optional) | 200 `{ items: [Cv] }`, newest first |
 | GET | `/api/v1/cvs/{id}` | | 200 `Cv`; 404 |
 | GET | `/api/v1/cvs/{id}/file` | query `format` (`pdf` or `docx`), `version` (`tailored`, the default, or `profile`), `template` (`classic`, the default, `modern` or `elegant`) | 200 the file as an attachment named `file_name` (`.docx` for DOCX); 409 not ready; 422 bad `format`, `version` or `template`; 503 PDF printer unavailable |
@@ -67,6 +67,17 @@ CvDocument    { name, headline, contact: [string], links: [string], summary, ski
 A CV left in `writing` or `checking` when the service stops goes back to `queued` when it starts again. A CV that
 cannot be written is `failed`; the web app offers to try again.
 
+## Waiting CVs
+
+A CV is waiting while it is `queued`, `writing` or `checking`. `POST /cvs` for a job and `language` that already have
+a waiting CV queues nothing: it answers 202 with that CV, the same shape as a new one, so the web app follows it like
+one it just asked for. A person has at most 2 CVs waiting; a request past that answers 409 `CONSTRAINT_VIOLATION`
+with `context: { reason: "cv_queue_full", limit: 2 }` (a request for a job already waiting still returns its CV). The
+check and the insert hold a lock per person, so requests sent at once cannot pass it together.
+
+The worker takes turns between people: it takes the oldest queued CV of the person whose last CV it took longest
+ago (people never served first), and a CV of a person it is already writing for only when no one else waits.
+
 ## Reading the job
 
 The requirements to write around are `must_have` then `nice_to_have`. With Claude, they are the analysis's: it reads
@@ -74,7 +85,12 @@ the skills the ad asks for as a person lists them on a CV, `must` or `nice` (a p
 stack), and leaves out practices, qualities and the field itself. A new analysis writes them back to the job
 (`PUT /jobs/{id}/requirements` in the jobs service), so the match and Prepare your CV use them too. The web app asks
 for the analysis in the background when a job is added (`POST /jobs/{job_id}/analysis`); otherwise it runs with the
-first CV or the first questions. An analysis kept before it read requirements is read again. The key responsibilities asked about are the
+first CV or the first questions. Background work (the analysis, Claude's questions, the letter) calls the jobs and
+profile services for the person who asked, as the worker does for each CV. An analysis is read once per job: it is
+kept with a version, and a kept one is used as it is even when it found no requirements. Only one kept before the
+version existed, and without requirements, is read again. When a kept analysis is used for a job that still says
+`requirements_from: rules`, its requirements are written back once more (once per job while the service runs), so a
+job whose first write-back failed catches up. The key responsibilities asked about are the
 job's first four `responsibilities`. A job without a `product` is "products" in the summary.
 
 The person's skills are the profile's `skills`, the `tools` of every role and project, and the `skills` of every
@@ -118,11 +134,22 @@ kept). It returns the summary, the bullets of each role and project and the orde
 cites the facts it rests on. The code keeps a sentence only when:
 
 - it cites facts that exist and, for a bullet, belong to that role or project;
-- every number in it appears in the facts it cites;
+- every number in it has the value of a number in the facts it cites (below);
 - it names none of the job's requirements the profile does not show, nor a tool the person knows only an
-  equivalent of;
+  equivalent of, under any of their names in `skillmap.json` ("k8s" is Kubernetes, "Postgres" PostgreSQL, "Go"
+  Golang, "JS" JavaScript);
+- it names no tool of `skillmap.json` that the person does not show (as a skill or through a tool that proves it,
+  EKS for Kubernetes) unless a fact it cites names it. A tool name that is also a word ("Go", "React", "Helm") counts
+  only capitalized and not as the sentence's first word, so "go live" or "React to alerts" name no tool;
 - a bullet does not name the company being applied to;
 - it is at most 300 characters.
+
+Numbers are compared by value. Thousands may be separated by ",", "." or a space ("180,000", "180.000", "180 000"),
+"1.5k", "2M", "2 million" or "1,5 mii" are multiplied out, and "1500" and "1,500" are one number. In the sentence, a
+single separator before exactly three digits is read in the CV's language: "1,500" is 1500 in English and 1.5 in
+Romanian, "1.500" the reverse. In the facts, which may be in either language, it is read as thousands. A number also
+passes when it is written exactly as in a cited fact, or with "." and "," swapped. A version such as 3.12.1 only
+matches as written.
 
 A sentence that fails is replaced with the rules' rewrite of the fact it cites, or dropped. A role or project
 Claude leaves out keeps the rules' bullets. Name, contact, dates, companies, education and the profile version
@@ -201,8 +228,10 @@ LetterTexts { cover_letter, connection_note, message: { subject, body }, follow_
 
 - One Claude call reads the job's kept analysis, the CV as it will be sent, how it was tailored and the numbered
   facts, plus what the ad says about the role and the company as facts `J1`, `J2`…
-- Each sentence passes the CV's checks (cited facts, their numbers, no missing or related requirement named), with
-  the company allowed and the job title never counted as a claim. Clichés ("passionate", "team player", "I am
+- Each sentence passes the CV's checks (cited facts, their numbers, no missing or related requirement or unknown
+  tool named), with the company allowed and the job title never counted as a claim. A sentence that cites any of the
+  person's facts takes its numbers and tools only from those: the ad's numbers and tools hold only in a sentence that
+  cites nothing but `J` facts, so "I bring 5 years of Python" cannot borrow the ad's "5 years". Clichés ("passionate", "team player", "I am
   writing to"…) and exclamation marks fail. A failed sentence is left out; a subject that fails is replaced by
   "Application for <title>". `refused` counts what was left out.
 - The greetings and sign-offs are the code's: "Dear <recruiter>," or "Dear <company> hiring team,", "Hi <first

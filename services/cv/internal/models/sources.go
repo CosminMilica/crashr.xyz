@@ -97,17 +97,19 @@ type Profile struct {
 // Job is the part of the jobs service's job (docs/api/jobs.md) a CV is written
 // around.
 type Job struct {
-	ID               uuid.UUID `json:"id"`
-	Title            string    `json:"title"`
-	Company          string    `json:"company"`
-	Level            string    `json:"level"`
-	YearsRequired    *int      `json:"years_required"`
-	About            string    `json:"about"`
-	AboutCompany     string    `json:"about_company"`
-	Product          string    `json:"product"`
-	MustHave         []string  `json:"must_have"`
-	NiceToHave       []string  `json:"nice_to_have"`
-	Responsibilities []string  `json:"responsibilities"`
+	ID            uuid.UUID `json:"id"`
+	Title         string    `json:"title"`
+	Company       string    `json:"company"`
+	Level         string    `json:"level"`
+	YearsRequired *int      `json:"years_required"`
+	About         string    `json:"about"`
+	AboutCompany  string    `json:"about_company"`
+	Product       string    `json:"product"`
+	MustHave      []string  `json:"must_have"`
+	NiceToHave    []string  `json:"nice_to_have"`
+	// RequirementsFrom is "rules" or "analysis": who read MustHave and NiceToHave from the ad.
+	RequirementsFrom string   `json:"requirements_from,omitempty"`
+	Responsibilities []string `json:"responsibilities"`
 	// Qualifications and Bonuses are the ad's own lines for what it asks and what is a plus.
 	Qualifications []string `json:"qualifications"`
 	Bonuses        []string `json:"bonuses"`

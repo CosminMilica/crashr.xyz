@@ -101,10 +101,10 @@ func (s *CvService) WriteLetter(ctx context.Context, ident identity.IdentityCont
 	if s.startAsking(key) {
 		go func() {
 			defer s.doneAsking(key)
-			ctx, cancel := context.WithTimeout(context.Background(), LetterTimeout)
+			ctx, cancel := background(ident, LetterTimeout)
 			defer cancel()
 			letter := s.letterWriter.Letter(ctx, task, *cv, recruiter)
-			if err := s.letters.SaveLetter(context.Background(), ident, cvID, letter); err != nil {
+			if err := s.letters.SaveLetter(identity.WithContext(context.Background(), ident), ident, cvID, letter); err != nil {
 				slog.Warn("letter not kept", "cv_id", cvID, "error", err)
 			}
 		}()

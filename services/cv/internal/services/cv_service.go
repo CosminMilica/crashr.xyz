@@ -5,6 +5,7 @@ package services
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"strings"
 	"sync"
@@ -83,7 +84,7 @@ func (s *CvService) Analyze(ctx context.Context, ident identity.IdentityContext,
 	if s.startAsking(key) {
 		go func() {
 			defer s.doneAsking(key)
-			ctx, cancel := context.WithTimeout(context.Background(), ProbeTimeout)
+			ctx, cancel := background(ident, ProbeTimeout)
 			defer cancel()
 			if err := s.prober.Analyze(ctx, job); err != nil {
 				slog.Warn("job not analyzed", "job_id", jobID, "error", err)
@@ -164,6 +165,13 @@ func profileIncomplete(profile models.Profile) error {
 	return err
 }
 
+// queueFull refuses a CV while the person already has repositories.MaxPending waiting: 409, with the limit.
+func queueFull() error {
+	err := apperrors.New(apperrors.ConstraintViolation, "Wait for the CVs being written to finish")
+	err.Context = map[string]any{"reason": "cv_queue_full", "limit": repositories.MaxPending}
+	return err
+}
+
 // probeFingerprint changes when the facts or the person's language do: questions kept for other facts, or in
 // another language, are asked again.
 func probeFingerprint(catalogue grounding.Catalogue, profile models.Profile) string {
@@ -224,7 +232,7 @@ func (s *CvService) probe(ctx context.Context, ident identity.IdentityContext, j
 func (s *CvService) ask(ident identity.IdentityContext, key string, jobID uuid.UUID, fingerprint string,
 	questions func(context.Context) ([]models.ProbeQuestion, error)) {
 	defer s.doneAsking(key)
-	ctx, cancel := context.WithTimeout(context.Background(), ProbeTimeout)
+	ctx, cancel := background(ident, ProbeTimeout)
 	defer cancel()
 	probe := repositories.StoredProbe{Fingerprint: fingerprint, Status: models.ProbeReady}
 	asked, err := questions(ctx)
@@ -232,9 +240,15 @@ func (s *CvService) ask(ident identity.IdentityContext, key string, jobID uuid.U
 		probe.Status = models.ProbeUnavailable
 	}
 	probe.Questions = asked
-	if err := s.probes.SaveProbe(context.Background(), ident, jobID, probe); err != nil {
+	if err := s.probes.SaveProbe(identity.WithContext(context.Background(), ident), ident, jobID, probe); err != nil {
 		slog.Error("probe not kept", "job_id", jobID, "error", err)
 	}
+}
+
+// background is a context for work that outlives the request, for at most timeout: it carries the caller's identity,
+// so the profile and jobs services are called for the caller's tenant, as the worker does for the CVs it writes.
+func background(ident identity.IdentityContext, timeout time.Duration) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(identity.WithContext(context.Background(), ident), timeout)
 }
 
 func (s *CvService) isAsking(key string) bool {
@@ -391,6 +405,9 @@ func (s *CvService) Create(ctx context.Context, ident identity.IdentityContext, 
 		Company:         job.Company,
 		FileName:        cvdoc.FileName(profile.Name, job.Company),
 	})
+	if errors.Is(err, repositories.ErrQueueFull) {
+		return nil, queueFull()
+	}
 	if err != nil {
 		return nil, err
 	}
