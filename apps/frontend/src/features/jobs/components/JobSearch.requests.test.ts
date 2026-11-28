@@ -29,17 +29,17 @@ afterEach(() => {
 })
 
 describe('Find jobs, its requests', () => {
-  it('asks for the newest 200 jobs, and says there are more', async () => {
+  it('asks for every job up to the service maximum, and says when there are more', async () => {
     const { jobs } = useServices(person())
     const seed = jobs.jobs[1]!
-    for (let at = 0; at < 230; at += 1) {
+    for (let at = 0; at < DECK_LIMIT + 30; at += 1) {
       jobs.jobs.push({ ...structuredClone(seed), id: `44444444-0000-4000-8000-${String(at).padStart(12, '0')}`, title: `Engineer ${at}`, company: `Company ${at}` })
     }
     const sent = searches()
     await mountPage(JobSearch)
     await settle()
     expect(sent.every(params => params.get('limit') === String(DECK_LIMIT))).toBe(true)
-    expect(text()).toContain(`from the newest ${DECK_LIMIT} of 234: narrow the filters to see the rest`)
+    expect(text()).toContain(`from the newest ${DECK_LIMIT} of ${DECK_LIMIT + 34}: narrow the filters to see the rest`)
     expect(rows()).toBeGreaterThan(0)
   })
 

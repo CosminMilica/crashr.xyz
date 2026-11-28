@@ -16,8 +16,8 @@ const sameJob = (job: Pick<JobCard, 'company' | 'title'>) => `${job.company.trim
 
 /** How long typing in the search box waits before it searches. */
 export const SEARCH_DELAY_MS = 250
-/** How many of the newest jobs the filters find are asked for; the rest wait for narrower filters. */
-export const DECK_LIMIT = 200
+/** The jobs service's own maximum: the deck ranks every job the filters find, so it asks for all of them up to this. */
+export const DECK_LIMIT = 2000
 
 /** The jobs the filters find, best match first, one per company and title, without the ones already saved or skipped. */
 export function useDeck() {
