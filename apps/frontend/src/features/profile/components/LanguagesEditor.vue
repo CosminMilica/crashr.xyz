@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { serviceErrorMessage } from '@/features/common/errors'
 import { t } from '@/features/common/i18n'
 import { languageInputSchema, type LanguageLevel, type Profile } from '../api/profile.schema'
 import { useProfileMutations } from '../composables/useProfile'
@@ -13,13 +14,17 @@ const level = ref<LanguageLevel>('B2')
 const error = ref<string>()
 
 function add() {
+  if (languages.add.isPending.value) return
   const parsed = languageInputSchema.safeParse({ name: name.value, level: level.value })
   if (!parsed.success) {
     error.value = parsed.error.issues[0]?.message
     return
   }
   error.value = undefined
-  languages.add.mutate(parsed.data, { onSuccess: () => { name.value = '' } })
+  languages.add.mutate(parsed.data, {
+    onSuccess: () => { name.value = '' },
+    onError: async (refused) => { error.value = await serviceErrorMessage(refused) },
+  })
 }
 </script>
 
@@ -40,6 +45,6 @@ function add() {
     <UFormField :label="t.profile.languages.level" :ui="{ label: 'sr-only' }">
       <USelect v-model="level" :items="levels" class="w-24" />
     </UFormField>
-    <UButton type="submit" color="neutral" :label="t.profile.entry.add" class="px-[18px]" />
+    <UButton type="submit" color="neutral" :label="t.profile.entry.add" :loading="languages.add.isPending.value" class="px-[18px]" />
   </form>
 </template>

@@ -8,7 +8,7 @@ import { bulletLine, knownSkills } from '@/features/profile/skills'
 import type { CvRequest, PrepQuestions, ProbeQuestion } from '../api/cv.schema'
 import { adLanguage, type CvLanguage } from '../language'
 import { useAnswers } from './useAnswers'
-import { OTHER, useNotes, type Place } from './useNotes'
+import { notesSettled, OTHER, useNotes, type Place } from './useNotes'
 
 /** The keys of a page's answers: a gap by its skill, a responsibility by its index, one of Claude's questions by its. */
 export const gapKey = (skill: string) => `g:${skill}`
@@ -138,6 +138,12 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
     })
   }
 
+  /** Saves the extra lines if they changed, then waits for every answer and profile change still being saved. */
+  async function flush() {
+    await saveNote()
+    await notesSettled()
+  }
+
   const roles = computed(() => experience.value.map((role) => {
     const tools = role.tools.map(tool => tool.toLowerCase())
     const overlap = match.value.matched.filter(keyword => tools.includes(keyword.toLowerCase()))
@@ -196,6 +202,7 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
     saveImpact,
     note,
     saveNote,
+    flush,
     roles,
     toggleRole,
     focusChips,

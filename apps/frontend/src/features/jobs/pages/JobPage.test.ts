@@ -78,6 +78,20 @@ describe('JobPage', () => {
     await vi.waitFor(() => expect(document.querySelector('[role="alert"]')?.textContent).toContain('We could not follow This company. Try again.'))
   })
 
+  it('says, in each language, when the person follows as many companies as crashr allows', async () => {
+    const { jobs } = useServices()
+    jobs.jobs.push({ ...structuredClone(jobs.jobs[1]!), id: '11111111-0000-4000-8000-000000000001', url: 'https://jobs.lever.co/northwind/aa11', source: 'link', added_by_me: true, company: 'Northwind' })
+    for (let at = 0; at < 20; at += 1) jobs.boards.push({ platform: 'greenhouse', board: `board-${at}`, company: `Company ${at}`, followed_at: '' })
+    await mountPage(JobPage, { at: '/jobs/11111111-0000-4000-8000-000000000001', props: { id: '11111111-0000-4000-8000-000000000001' } })
+    await vi.waitFor(() => expect(text()).toContain('Northwind posts its jobs on Lever.'))
+    await click(button('Follow Northwind'))
+    await vi.waitFor(() => expect(document.querySelector('[role="alert"]')?.textContent).toBe('You already follow 20 companies, the most crashr allows.'))
+    expect(jobs.boards).toHaveLength(20)
+    setLocale('ro')
+    await settle()
+    expect(document.querySelector('[role="alert"]')?.textContent).toBe('Urmărești deja 20 de companii, cât permite crashr.')
+  })
+
   it('shows what the ad asks in its own words, and what is a plus', async () => {
     const { jobs } = useServices()
     Object.assign(jobs.jobs.find(job => job.id === seedId(2))!, {

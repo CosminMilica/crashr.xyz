@@ -79,6 +79,12 @@ export function emptyProfile(): Profile {
 
 type ListKey = 'experience' | 'projects' | 'education' | 'certifications' | 'languages'
 const NEWEST_FIRST: ListKey[] = ['experience', 'projects']
+/** How many entries each list holds at most, as the profile service caps them. */
+export const ENTRY_LIMITS: Record<ListKey, number> = { experience: 30, projects: 30, education: 10, certifications: 10, languages: 10 }
+const tooMany = (limit: number) => HttpResponse.json(
+  { error: { code: 'CONSTRAINT_VIOLATION', message: `at most ${limit} entries`, type: 'Error', context: { reason: 'too_many_entries', limit } } },
+  { status: 409 },
+)
 
 /** An in-memory profile service for tests, by docs/api/profile.md. */
 export function profileServiceHandlers(profile: Profile = sampleProfile()) {
@@ -100,6 +106,7 @@ export function profileServiceHandlers(profile: Profile = sampleProfile()) {
       }),
       http.post(`${ME}/:collection`, async ({ params, request }) => {
         const key = params.collection as ListKey
+        if (items(key).length >= ENTRY_LIMITS[key]) return tooMany(ENTRY_LIMITS[key])
         const item = { id: `n${(sequence += 1)}`, ...(await request.json() as object) }
         if (NEWEST_FIRST.includes(key)) items(key).unshift(item)
         else items(key).push(item)

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { limitMessage } from '@/features/common/errors'
 import { t } from '@/features/common/i18n'
 import type { Job } from '../api/jobs.schema'
 import { useBoardOfQuery, useFollowBoard } from '../composables/useJobs'
@@ -12,6 +13,7 @@ const follow = useFollowBoard()
 const known = computed(() => board.data.value?.company || props.job.company.trim())
 const company = computed(() => known.value || t.value.jobs.followCompany.thisCompany)
 const sentCompany = computed(() => known.value || 'This company')
+const failure = computed(() => (follow.isError.value ? limitMessage(follow.error.value) ?? t.value.jobs.followCompany.failed(company.value) : ''))
 </script>
 
 <template>
@@ -34,7 +36,7 @@ const sentCompany = computed(() => known.value || 'This company')
         class="self-start"
         @click="follow.mutate({ url: job.url, company: sentCompany })"
       />
-      <p v-if="follow.isError.value" role="alert" class="m-0 text-sm font-medium text-error">{{ t.jobs.followCompany.failed(company) }}</p>
+      <p v-if="failure" role="alert" class="m-0 text-sm font-medium text-error">{{ failure }}</p>
     </template>
   </div>
 </template>

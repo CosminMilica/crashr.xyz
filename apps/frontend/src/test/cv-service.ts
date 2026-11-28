@@ -33,6 +33,9 @@ interface CvBackendOptions {
 const problem = (status: number, code: string, message: string, field?: string): Answer =>
   ({ status, body: { error: { code, message, type: 'Error', context: field ? { field } : {} } } })
 
+/** How many CVs a person can have queued or being written at once. */
+export const CV_QUEUE_LIMIT = 2
+
 const unwritten = { highlights: null, profile: null, tailored: null, ats: null, preview: null, tailoring: null, written_by: null, model: '', refused: 0, rules_reason: '' as const, limit_until: null }
 
 /**
@@ -115,6 +118,13 @@ export function createCvBackend(sources: CvSources, {
       if (!job) return problem(404, 'NOT_FOUND', 'Job not found')
       const profile = sources.profile()
       if (!profile) return problem(503, 'DEPENDENCY_UNAVAILABLE', 'profile is unavailable')
+      // A CV already being written for the job is the answer; the person cannot have more than CV_QUEUE_LIMIT in the works.
+      const working = cvs.filter(entry => entry.pending > 0)
+      const same = working.find(entry => entry.cv.job_id === parsed.data.job_id)
+      if (same) return { status: 202, body: view(same) }
+      if (working.length >= CV_QUEUE_LIMIT) {
+        return { status: 409, body: { error: { code: 'CONSTRAINT_VIOLATION', message: 'too many CVs are being written', type: 'Error', context: { reason: 'cv_queue_full', limit: CV_QUEUE_LIMIT } } } }
+      }
       const at = now().toISOString()
       sequence += 1
       const id = `00000000-0000-4000-9000-${String(sequence).padStart(12, '0')}`

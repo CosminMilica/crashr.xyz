@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router'
+import { http } from 'msw'
 import UApp from '@nuxt/ui/components/App.vue'
 import { server } from '@/shared/mocks/node'
 import { applicationsServiceHandlers } from './applications-service'
@@ -64,6 +65,41 @@ export async function mountPage(component: Component, { at = '/', props = {}, pa
   const wrapper = mount(Root, { global: { plugins: [router, pinia, [VueQueryPlugin, { queryClient }]] }, attachTo: document.body })
   await settle()
   return { wrapper, router, queryClient }
+}
+
+/**
+ * Holds the requests to `method path` until `release()`, then lets the in-memory services answer them in the order
+ * they came; `seen` lists the requests held so far.
+ */
+const holds = new Set<() => void>()
+
+/** Lets every held request go, so a test that failed while holding one does not hold up the next. */
+export function releaseHolds() {
+  holds.forEach(release => release())
+  holds.clear()
+}
+
+export function hold(method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string) {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => { release = resolve })
+  holds.add(release)
+  const seen: string[] = []
+  server.use(http[method](path, async ({ request }) => {
+    seen.push(new URL(request.url).pathname)
+    await gate
+  }))
+  return { release, seen }
+}
+
+/** Every request to `method path` from now on, by path, until `stop()`. */
+export function track(method: string, path: RegExp) {
+  const seen: string[] = []
+  const listen = ({ request }: { request: Request }) => {
+    const at = new URL(request.url).pathname
+    if (request.method === method.toUpperCase() && path.test(at)) seen.push(at)
+  }
+  server.events.on('request:start', listen)
+  return { seen, stop: () => server.events.removeListener('request:start', listen) }
 }
 
 /** Lets requests, their answers and the renders after them finish. */

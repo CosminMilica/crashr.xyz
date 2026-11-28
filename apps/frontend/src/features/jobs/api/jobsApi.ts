@@ -15,6 +15,7 @@ export function jobSearchParams(filters: JobFilters): URLSearchParams {
   for (const domain of filters.domains ?? []) params.append('domain', domain)
   if (filters.level && filters.level !== 'Any') params.set('level', filters.level.toLowerCase())
   if (filters.ids?.length) params.set('ids', filters.ids.join(','))
+  if (filters.limit) params.set('limit', String(filters.limit))
   return params
 }
 
@@ -28,8 +29,8 @@ export function unreadableReason(error: unknown): UnreadableReason | 'unknown' |
 }
 
 export const jobsApi = {
-  async list(filters: JobFilters = {}) {
-    return jobListSchema.parse(await getApiClient().get(BASE, { searchParams: jobSearchParams(filters) }).json())
+  async list(filters: JobFilters = {}, { signal }: { signal?: AbortSignal } = {}) {
+    return jobListSchema.parse(await getApiClient().get(BASE, { searchParams: jobSearchParams(filters), signal }).json())
   },
   async get(id: string) {
     return jobSchema.parse(await getApiClient().get(`${BASE}/${encodeURIComponent(id)}`).json())

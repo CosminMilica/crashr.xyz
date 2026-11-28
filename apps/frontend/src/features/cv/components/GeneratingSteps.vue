@@ -7,6 +7,7 @@ import type { Cv } from '../api/cv.schema'
 import HighlightedText from './HighlightedText.vue'
 
 const props = defineProps<{ step: number, title: string, company: string, keywords: string[], matched: string[], preview: Cv['preview'] | undefined, highlights: string[] }>()
+const emit = defineEmits<{ back: [] }>()
 
 const steps = computed(() => t.value.cv.generating.steps.map((label, index) => ({ label, done: props.step > index, now: props.step === index })))
 const have = computed(() => new Set(props.matched.map(item => item.toLowerCase())))
@@ -48,5 +49,6 @@ const have = computed(() => new Set(props.matched.map(item => item.toLowerCase()
       <SectionLabel as="h2" class="mt-1.5">{{ t.cv.generating.rewritten }}</SectionLabel>
       <p class="m-0 text-sm leading-normal"><HighlightedText :text="preview.to" :keywords="highlights" /></p>
     </div>
+    <UButton :label="t.cv.generating.back" icon="i-lucide-arrow-left" color="neutral" variant="link" class="self-start text-muted" @click="emit('back')" />
   </div>
 </template>

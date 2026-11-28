@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { delay, http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
-import { settle, useServices } from '@/test/crashr'
+import { hold, settle, track, useServices } from '@/test/crashr'
 import type { Application } from '../api/applications.schema'
 import { applicationKeys, useApplicationMutations, useApplicationsQuery, useSkipsQuery } from './useApplications'
 import { seedId } from '@/test/jobs-seed'
@@ -80,5 +80,43 @@ describe('useApplicationMutations', () => {
     api.remove.mutate('9')
     await settle()
     expect(queryClient.getQueryData(applicationKeys.list)).toBeUndefined()
+  })
+
+  it('sends an undo after the save it takes back, also while the save is still on its way', async () => {
+    const { applications } = useServices()
+    const { queryClient, api } = setup()
+    await settle()
+    const saving = hold('put', '*/api/applications/v1/applications/:id')
+    const skipping = hold('put', '*/api/applications/v1/skips/:id')
+    api().setStatus.mutate({ jobId: seedId(1), status: 'saved' })
+    api().remove.mutate(seedId(1))
+    api().skip.mutate(seedId(2))
+    api().unskip.mutate(seedId(2))
+    await settle()
+    saving.release()
+    skipping.release()
+    await settle()
+    expect(applications.applications.has(seedId(1))).toBe(false)
+    expect(applications.skips).toEqual([])
+    expect(queryClient.getQueryData(applicationKeys.list)).toEqual([])
+    expect(queryClient.getQueryData(applicationKeys.skips)).toEqual([])
+  })
+
+  it('asks for a list again once, after its last change', async () => {
+    const { applications } = useServices()
+    const { queryClient, api } = setup()
+    await settle()
+    const reads = track('get', /\/api\/applications\/v1\/applications$/)
+    const saving = hold('put', '*/api/applications/v1/applications/:id')
+    api().setStatus.mutate({ jobId: seedId(1), status: 'saved' })
+    api().setStatus.mutate({ jobId: seedId(2), status: 'saved' })
+    api().setStatus.mutate({ jobId: seedId(3), status: 'saved' })
+    await settle()
+    expect(queryClient.getQueryData<Application[]>(applicationKeys.list)).toHaveLength(3)
+    saving.release()
+    await settle()
+    expect(reads.seen).toHaveLength(1)
+    expect([...applications.applications.keys()].sort()).toEqual([seedId(1), seedId(2), seedId(3)])
+    expect(queryClient.getQueryData<Application[]>(applicationKeys.list)).toHaveLength(3)
   })
 })
