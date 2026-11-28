@@ -110,6 +110,10 @@ the realm keeps `verifyEmail` off and the `gatekeeper` client's `email-verified-
 email verified, because the gatekeeper creates organizations only for verified emails. To verify emails, configure the
 realm's SMTP server, turn `verifyEmail` on and delete that mapper.
 
+Passwords need at least 10 characters and may not be the email; wrong passwords (five, or two within a second) lock an
+account for a minute, growing to 15. Only the browser sign-in is allowed: no client accepts a password grant. Every port the stack publishes
+listens on 127.0.0.1 only, so other machines on the network cannot reach the services, Keycloak or the gatekeeper.
+
 A new person's first sign-in callback fails once in forge's gatekeeper, after it has created their organization: its
 lock release calls Redis `WATCH`, which the gatekeeper's Redis wrapper does not have. Until forge fixes it, Traefik
 sends that failure to `apps/frontend/public/signing-in.html`, which starts the sign-in once more (at most twice a
