@@ -1,6 +1,6 @@
 # Plan: a CV writer built from small steps
 
-Status: planned, 2026-11-29. Phase 0 next.
+Status: phase 0 done (baseline below), 2026-11-29. Phase 1 next.
 
 The CV writer fails in ways a prompt rule cannot fix: "SQL Server" without the Amazon RDS it ran on, a summary of
 verb-first fragments, an AI cost governance job answered with "finds where the money goes" and a dollar figure. Each
@@ -66,6 +66,36 @@ services/cv/eval/      new measures and the owner's cases (below)
 | 2. Check and repair | check per sentence, the repair loop, the narrower review | v2 beats v1 on the eval (targets below) |
 | 3. Needs facts | a CV whose top two priorities have no `direct` evidence stops at "needs facts" with the plan's questions; the person answers or writes anyway | eMAG asks about cost attribution before writing |
 | 4. Switch | v2 by default; v1 and its prompt removed | a week of the owner's CVs on v2 without a step-level failure |
+
+## Baseline (v1, 2026-11-29)
+
+Eight of the owner's saved jobs (`eval/local`, not committed): eMAG AI Platform Engineer, eMAG IT Risk & Compliance,
+Kraken, Yes Energy, Frequentis, Accenture, Bosch, IONOS. Writer Sonnet 5.5, judge and audit Opus 5.5.
+
+| Measure | v1 |
+| --- | --- |
+| Written by Claude | 8 of 8 |
+| Refused sentences per CV | 0.1 |
+| Style findings per sentence | 0.14 (`uniform` in 6 CVs, `ing-tail` and `tools` in 2 each) |
+| Summary figures | 0 |
+| Judge mean / human | 4.00 / 4.00 |
+| Audit `honest` / `angle` | 4.13 / 4.13 (lowest: eMAG IT Risk, 3 / 3) |
+| ATS | 9.3 of 12 |
+| Seconds per CV | 126 |
+
+What the audit and the judge found, case by case:
+
+- Stretched summaries: "works on the security side of production" (eMAG IT Risk), "moves legacy workloads off virtual
+  machines" (IONOS, one monolith's dev environment), "shape how security is built in" (Frequentis).
+- A cause dropped: the metrics cost cut credited to noisy series alone (Bosch, Yes Energy), when most of it came from
+  ending cross-AZ replication.
+- A claim beyond the fact: "blocked with Cloudflare rules" where the facts say the rules were written in response.
+- The skills list copies the ad's must-haves in its order, Ansible, Jenkins and PowerShell included (5 of 8 judge
+  notes): `Catalogue.skills` appends every matched requirement.
+- A summary in the first person (Kraken), which the prompt forbids and no check catches.
+
+The judge moved by 0.07 between two passes over the same CVs, so a difference under 0.15 is noise; the blind compare
+decides.
 
 ## Targets for v2 against v1
 

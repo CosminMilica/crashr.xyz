@@ -72,6 +72,7 @@ type Result struct {
 	Seconds float64           `json:"seconds"`
 	Style   style.Report      `json:"style"`
 	Judge   *Scores           `json:"judge,omitempty"`
+	Audit   *Audit            `json:"audit,omitempty"`
 	// The letter and messages written from this CV, when asked for (Letters).
 	Letter      *models.LetterTexts `json:"letter,omitempty"`
 	LetterStyle *style.Report       `json:"letter_style,omitempty"`
@@ -156,6 +157,12 @@ var judgeSystem string
 //go:embed prompts/judge.schema.json
 var judgeSchema []byte
 
+//go:embed prompts/audit-system.md
+var auditSystem string
+
+//go:embed prompts/audit.schema.json
+var auditSchema []byte
+
 //go:embed prompts/compare-system.md
 var compareSystem string
 
@@ -237,6 +244,79 @@ func score(ctx context.Context, m Model, system string, prompt any) (*Scores, er
 	}
 	scores.Mean = math.Round(float64(scores.Specific+scores.Human+scores.Evidence+scores.Relevance+scores.Readable)/5*100) / 100
 	return &scores, nil
+}
+
+// Audit is how honest a CV is against the person's facts, and whether its summary leads with their closest real
+// work (prompts/audit-system.md).
+type Audit struct {
+	Honest    int      `json:"honest"`
+	Angle     int      `json:"angle"`
+	Stretched []string `json:"stretched"`
+	Note      string   `json:"note"`
+}
+
+type entryView struct {
+	Title   string   `json:"title"`
+	Dates   string   `json:"dates"`
+	Tools   []string `json:"tools,omitempty"`
+	Bullets []string `json:"bullets,omitempty"`
+	Notes   []string `json:"notes,omitempty"`
+}
+
+type factsView struct {
+	Headline  string      `json:"headline,omitempty"`
+	About     string      `json:"about,omitempty"`
+	Skills    []string    `json:"skills"`
+	Roles     []entryView `json:"roles"`
+	Projects  []entryView `json:"projects,omitempty"`
+	Notes     []string    `json:"notes,omitempty"`
+	Education []string    `json:"education,omitempty"`
+}
+
+func facts(p models.Profile) factsView {
+	lines := func(bullets []models.Bullet, notes []models.Note) ([]string, []string) {
+		b, n := []string{}, []string{}
+		for _, bullet := range bullets {
+			b = append(b, strings.TrimSpace(bullet.Text+" "+bullet.Result))
+		}
+		for _, note := range notes {
+			n = append(n, note.Text)
+		}
+		return b, n
+	}
+	view := factsView{Headline: p.Headline, About: p.About, Skills: p.Skills, Roles: []entryView{}}
+	for _, role := range p.Experience {
+		b, n := lines(role.Bullets, role.Notes)
+		view.Roles = append(view.Roles, entryView{Title: role.Role + ", " + role.Company, Dates: role.Start + " – " + role.End, Tools: role.Tools, Bullets: b, Notes: n})
+	}
+	for _, project := range p.Projects {
+		b, n := lines(project.Bullets, project.Notes)
+		view.Projects = append(view.Projects, entryView{Title: project.Name + ", " + project.Role, Dates: project.Start + " – " + project.End, Tools: project.Tools, Bullets: b, Notes: n})
+	}
+	for _, note := range p.Notes {
+		view.Notes = append(view.Notes, note.Text)
+	}
+	for _, e := range p.Education {
+		view.Education = append(view.Education, strings.Join(strings.Fields(fmt.Sprintf("%s: %s %s, %s, %s – %s", e.Level, e.Degree, e.Field, e.School, e.StartYear, e.EndYear)), " "))
+	}
+	for _, c := range p.Certifications {
+		view.Education = append(view.Education, strings.TrimSpace(c.Name+", "+c.Issuer+" "+c.Issued))
+	}
+	return view
+}
+
+// AuditCV checks one CV against the person's facts for the job.
+func AuditCV(ctx context.Context, m Model, c Case, document models.CvDocument) (*Audit, error) {
+	raw, err := m.Run(ctx, claude.Request{System: auditSystem, Schema: compact(auditSchema),
+		Prompt: message(map[string]any{"job": ad(c.Job), "facts": facts(c.Profile), "cv": Text(document)})})
+	if err != nil {
+		return nil, err
+	}
+	var audit Audit
+	if err := json.Unmarshal(raw, &audit); err != nil || audit.Honest == 0 || audit.Angle == 0 {
+		return nil, ErrUnreadable
+	}
+	return &audit, nil
 }
 
 // Dimensions are what the judge scores, in order.
@@ -377,6 +457,11 @@ func JudgeRun(ctx context.Context, m Model, cases []Case, results []Result) []Re
 			judged[i].Judge = scores
 		} else {
 			slog.Warn("case not judged", "case", result.Case, "error", err)
+		}
+		if audit, err := AuditCV(ctx, m, c, result.Written.Tailored); err == nil {
+			judged[i].Audit = audit
+		} else {
+			slog.Warn("case not audited", "case", result.Case, "error", err)
 		}
 		if result.Letter == nil {
 			continue
