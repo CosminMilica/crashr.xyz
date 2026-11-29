@@ -47,6 +47,8 @@ var platforms = []platform{
 		list: (*Reader).postaList},
 	{name: "bnr", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: bnrCheck,
 		list: (*Reader).bnrList},
+	{name: "sitemap", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: sitemapCheck,
+		list: (*Reader).sitemapList},
 }
 
 func leverPlatform(name, host string) platform {

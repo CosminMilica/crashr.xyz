@@ -49,7 +49,7 @@ func (e *Error) Unwrap() error { return e.Err }
 
 func fail(reason Reason, err error) *Error { return &Error{Reason: reason, Err: err} }
 
-// Page is a job page turned into text. ReadFrom is "ats_api", "json_ld" or
+// Page is a job page turned into text. ReadFrom is "ats_api", "json_ld" (a JobPosting, in JSON-LD or microdata) or
 // "page_text"; the other fields are what the board API, the JobPosting or the
 // page's title tags say, and may be empty.
 type Page struct {
@@ -71,6 +71,7 @@ type Page struct {
 	// it; "" otherwise.
 	Announcement string
 	attachment   string
+	posted       *time.Time
 }
 
 // Options tune a Reader. Zero values take the defaults.
@@ -115,6 +116,8 @@ type Reader struct {
 	posturi guard
 	posta   guard
 	bnr     guard
+	// sitemaps keeps the pages of the sitemap boards between lists.
+	sitemaps sitemapPages
 }
 
 func New(opts Options) *Reader {

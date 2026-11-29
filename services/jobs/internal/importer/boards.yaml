@@ -12,6 +12,8 @@
 #   posturi-gov       the Government's public-sector vacancies (posturi.gov.ro), a county by its slug (iasi), as anofm
 #   posta-romana      Poșta Română's recruitment site (recrutare.posta-romana.ro), one board: posta-romana
 #   bnr               Banca Națională a României's vacancies (bnr.ro/3025-posturi-vacante), one board: bnr
+#   sitemap           a career site whose /sitemap.xml lists its job pages, each a schema.org JobPosting: the site's host
+#                     and the path its job pages start with (erstegroup-careers.com/bcr/job/)
 boards:
   - {company: Bitdefender, platform: greenhouse, board: scbitdefendersrl}
   - {company: IONOS, platform: greenhouse, board: ionos2}
@@ -174,3 +176,7 @@ boards:
   - {company: Posturi.gov.ro, platform: posturi-gov, board: vrancea}
   - {company: Poșta Română, platform: posta-romana, board: posta-romana}
   - {company: Banca Națională a României, platform: bnr, board: bnr}
+  - {company: Citi, platform: workday, board: citi.wd5.myworkdayjobs.com/2}
+  - {company: Trade Republic, platform: greenhouse, board: traderepublicbank}
+  - {company: Société Générale, platform: sitemap, board: careers.societegenerale.com/en/job-offers/}
+  - {company: BCR, platform: sitemap, board: erstegroup-careers.com/bcr/job/}
