@@ -59,7 +59,6 @@ var (
 	posturiPageLink  = regexp.MustCompile(`[?&]pg_page=(\d+)`)
 	posturiTotal     = regexp.MustCompile(`(\d+)\s+anun`)
 	posturiSuspended = regexp.MustCompile(`^\(?\s*anuntul a fost suspendat`)
-	debutant         = regexp.MustCompile(`(?:^|[^\p{L}])debutant`)
 	posturiGrade     = regexp.MustCompile(`^(?:I{1,3}|IV|VI{0,3}|I[AB])$`)
 )
 
@@ -158,7 +157,7 @@ func (l *posturiLister) page(ctx context.Context, from, to time.Time, page int) 
 	target := &url.URL{Scheme: "https", Host: "posturi.gov.ro", Path: "/toate-posturile/", RawQuery: url.Values{
 		"pg_city": {l.county}, "pg_date_from": {from.Format(time.DateOnly)}, "pg_date_to": {to.Format(time.DateOnly)},
 		"pg_page": {strconv.Itoa(page)}}.Encode()}
-	body, err := l.r.polite(ctx, &l.r.posturi, l.r.opts.PosturiPause, target)
+	body, err := l.r.polite(ctx, &l.r.posturi, l.r.opts.PosturiPause, target, l.r.opts.MaxBytes)
 	if err != nil {
 		return posturiListing{}, err
 	}
@@ -307,15 +306,12 @@ func posturiTitle(title string) string {
 	return strings.Join(words, " ")
 }
 
-// posturiLevel is a debutant's post junior and a management post (Funcții de conducere) lead.
+// posturiLevel is a management post's (Funcții de conducere) lead, else what its grade means (extract.PublicLevel).
 func posturiLevel(title, kind string) string {
-	switch {
-	case debutant.MatchString(extract.Fold(title)):
-		return "junior"
-	case strings.Contains(extract.Fold(kind), "conducere"):
+	if strings.Contains(extract.Fold(kind), "conducere") {
 		return "lead"
 	}
-	return ""
+	return extract.PublicLevel(title)
 }
 
 // posturiJob reads one job's page: the announcement under "Despre acest post", its kind of post for the level, and its
@@ -326,7 +322,7 @@ func (r *Reader) posturiJob(ctx context.Context, link string, listed Page) (*Pag
 	if err != nil {
 		return nil, nil, nil, fail(FetchFailed, err)
 	}
-	body, err := r.polite(ctx, &r.posturi, r.opts.PosturiPause, target)
+	body, err := r.polite(ctx, &r.posturi, r.opts.PosturiPause, target, r.opts.MaxBytes)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -339,7 +335,7 @@ func (r *Reader) posturiJob(ctx context.Context, link string, listed Page) (*Pag
 		return nil, nil, nil, fail(NoJobData, ErrClosed)
 	}
 	page := listed
-	page.Text, page.ID, page.ClosesAt = job.Text, job.ID, closes
+	page.Text, page.ID, page.ClosesAt, page.attachment = job.Text, job.ID, closes, job.Attachment
 	page.Company = extract.FirstOf(listed.Company, job.Employer)
 	page.Level = extract.FirstOf(posturiLevel(listed.Title, job.Kind), listed.Level)
 	var places []string
@@ -350,9 +346,10 @@ func (r *Reader) posturiJob(ctx context.Context, link string, listed Page) (*Pag
 }
 
 // posturiAd is what a job's page says: the announcement as lines, the kind of post, the deadline it shows ("Termen",
-// the end of the competition), and its JobPosting's fields.
+// the end of the competition), the announcement it attaches as a .docx, and its JobPosting's fields.
 type posturiAd struct {
 	Text         string
+	Attachment   string
 	Kind         string
 	Deadline     *time.Time
 	ID           string
@@ -382,6 +379,11 @@ func posturiJobPage(page []byte) (posturiAd, error) {
 				}
 			}
 			return false
+		case n.Data == "a" && hasClass(n, "pg-btn-pill"):
+			if link, err := url.Parse(attr(n, "href")); err == nil && link.Host == "posturi.gov.ro" &&
+				strings.HasPrefix(link.Path, "/wp-content/uploads/") && strings.HasSuffix(strings.ToLower(link.Path), ".docx") {
+				job.Attachment = link.String()
+			}
 		case hasClass(n, "pg-meta-deadline"):
 			if at, err := time.ParseInLocation(time.DateOnly, strings.TrimSpace(nodeText(n)), posturiZone); err == nil {
 				job.Deadline = endOfDay(at)

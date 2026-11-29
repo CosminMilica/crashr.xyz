@@ -124,20 +124,31 @@ type siteJob struct {
 	day, href, place, institution, title, class string
 }
 
-// fakePosturi answers posturi.gov.ro's list by window, newest day first, and the job pages in pages. Each list request
-// turns every day's order by turn places, as the site reorders jobs of the same day; extra is how many jobs more than
-// it shows the total claims. asked records each list request as from..to/page.
+// fakePosturi answers posturi.gov.ro's list by window, newest day first, the job pages in pages and the attached
+// announcements in files. Each list request turns every day's order by turn places, as the site reorders jobs of the
+// same day; extra is how many jobs more than it shows the total claims. asked records each list request as
+// from..to/page, and opened every other path asked for.
 type fakePosturi struct {
-	jobs  []siteJob
-	pages map[string]string
-	turn  int
-	extra int
-	asked []string
+	jobs   []siteJob
+	pages  map[string]string
+	files  map[string][]byte
+	turn   int
+	extra  int
+	asked  []string
+	opened []string
 }
 
 func (f *fakePosturi) serve(t *testing.T) *httptest.Server {
 	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/toate-posturile/" {
+			f.opened = append(f.opened, r.URL.Path)
+		}
+		if file, ok := f.files[r.URL.Path]; ok {
+			w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+			_, _ = w.Write(file)
+			return
+		}
 		w.Header().Set("Content-Type", "text/html; charset=UTF-8")
 		if r.URL.Path != "/toate-posturile/" {
 			page, ok := f.pages[r.URL.Path]

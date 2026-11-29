@@ -66,7 +66,7 @@ details on ANOFM's page. Still to do: ask ANOFM to confirm the reuse and whether
 Also checked: Hipo's RSS feeds answer empty; Jooble's API (a key per country, 100 calls a day) gives snippets only;
 Adzuna has no Romania; Careerjet's terms forbid building a job database; data.gov.ro has no vacancy lists.
 
-## 4c. posturi.gov.ro: imported (list reader rebuilt 2026-11-29)
+## 4c. posturi.gov.ro: imported (list reader rebuilt and public-sector rules added 2026-11-29)
 
 posturi.gov.ro, the Government's portal of public-sector vacancies, has about 3,300 posts. It has no feed, sitemap or
 open REST API, so the importer reads its HTML list by county (`platform: posturi-gov`, every county in `boards.yaml`)
@@ -77,6 +77,16 @@ yesterday, one or two list requests per county. A job's id is the WordPress post
 day to apply passes (from the announcement, else `validThrough`) or its card shows it cancelled or suspended, never
 because a list missed it. Requests go one at a time about 3 s apart and stop for the run after two failures or a
 Retry-After: the site blocked a faster reader once. See [plans/2026-11-29-gov-jobs.md](plans/2026-11-29-gov-jobs.md).
+
+Public-sector titles name a function and a grade ("consilier, grad IA"), so they have their own rules (2026-11-29):
+titles are cleaned and split into posts, the department is read from the title ("… – Compartiment Financiar-Contabil")
+and shown in the job's title, the grade gives the level, and procurement is in none of the domains. A generic office
+title without a department is a maybe: the importer reads the `.docx` announcement its page attaches (else the page's
+text) and keeps the job when the department on a line about the post, or failing one the studies asked, is in the
+domains; whole-text keyword counts never decide, since almost every announcement names human resources and the
+fiscal-budget law. On the 2026-11-29 crawl (2,030 open jobs) the title rules keep 168, none of the 9 wrong ones the
+title-only rules kept, and leave 75 maybes (about 4% of jobs, a few a day): each costs two requests, its page and its
+`.docx`, once while it is listed; a maybe left out is remembered for 7 days, in memory, so a restart reads it again.
 
 ## 5. Not now
 

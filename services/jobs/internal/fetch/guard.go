@@ -59,9 +59,9 @@ func (r *Reader) NewRun() {
 	}
 }
 
-// polite gets target from a guarded site: pause after its last request, plus up to a tenth more, and ErrPaused while
-// the site is paused.
-func (r *Reader) polite(ctx context.Context, g *guard, pause time.Duration, target *url.URL) ([]byte, error) {
+// polite gets target from a guarded site, a page unless media names other types: pause after its last request, plus up
+// to a tenth more, and ErrPaused while the site is paused.
+func (r *Reader) polite(ctx context.Context, g *guard, pause time.Duration, target *url.URL, limit int64, media ...string) ([]byte, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	now := r.opts.Now()
@@ -76,7 +76,10 @@ func (r *Reader) polite(ctx context.Context, g *guard, pause time.Duration, targ
 			}
 		}
 	}
-	body, _, err := r.get(ctx, target, "text/html", r.opts.MaxBytes)
+	if len(media) == 0 {
+		media = []string{"text/html"}
+	}
+	body, _, err := r.send(ctx, http.MethodGet, target, nil, limit, media...)
 	g.last = r.opts.Now()
 	if err == nil || !siteFailed(ctx, err) {
 		g.failures = 0
