@@ -1,9 +1,11 @@
 import { areaLabel, formatDate, t } from '@/features/common/i18n'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import type { Job } from './api/jobs.schema'
+import { yearsOfExperience } from '@/features/profile/format'
+import areaPatterns from './areas.json' with { type: 'json' }
 import skillMap from './skillmap.json' with { type: 'json' }
 
-type Requirements = Pick<Job, 'must_have' | 'nice_to_have'> & Partial<Pick<Job, 'level' | 'years_required' | 'title'>>
+type Requirements = Pick<Job, 'must_have' | 'nice_to_have'> & Partial<Pick<Job, 'level' | 'years_required' | 'title' | 'areas'>>
 
 /** A requirement the person has not used but knows a close equivalent of (Argo CD for someone who uses FluxCD). */
 export interface RelatedSkill {
@@ -21,16 +23,62 @@ export interface SeniorityGap {
   level: string
 }
 
+/** The job's areas when none is, or is close to, an area of the person's roles. */
+export interface RoleGap {
+  job: string[]
+  person: string[]
+}
+
 export interface JobMatch {
   matched: string[]
   related: RelatedSkill[]
   missing: string[]
-  /** The skills alone, before seniority. */
+  /** The skills alone, before seniority and role. */
   skills: number
   seniority: SeniorityGap | null
+  role: RoleGap | null
+  /** How many requirements the ad gave, when too few to trust the skills alone. */
+  thin: number
   score: number
   verdict: string
 }
+
+/** What the match knows about the person beyond skills: their years and the areas of their roles. */
+export interface Person {
+  years: number
+  areas: string[]
+}
+
+const foldTitle = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+const areaRules = Object.entries(areaPatterns).map(([area, pattern]) => [area, new RegExp(pattern, 'u')] as const)
+
+/** The areas a role title names, read with the jobs service's own patterns (areas.json). */
+export function areasOf(title: string): string[] {
+  const folded = foldTitle(title)
+  return areaRules.filter(([, rule]) => rule.test(folded)).map(([area]) => area)
+}
+
+/** The person's years and the areas their target roles, past roles and headline name. */
+export function personOf(profile: Pick<Profile, 'experience' | 'target_roles' | 'headline'>, now = new Date()): Person {
+  const titles = [...profile.target_roles, ...profile.experience.map(role => role.role), ...profile.headline.split('|')]
+  return { years: yearsOfExperience(profile, now), areas: [...new Set(titles.flatMap(areasOf))] }
+}
+
+/** Areas close enough that experience in one counts for the other. */
+const NEAR: Record<string, string[]> = {
+  'DevOps': ['Sysadmin'], 'Sysadmin': ['DevOps'], 'Backend': ['Full stack'], 'Full stack': ['Backend', 'Frontend'],
+  'Frontend': ['Full stack'], 'Data': ['AI'], 'AI': ['Data'],
+}
+
+/** The job's areas when none is, or is near, one of the person's; null when one is, or either side names none. */
+export function roleGap(job: Partial<Pick<Job, 'areas'>>, areas: string[]): RoleGap | null {
+  const asked = job.areas ?? []
+  const fits = (area: string) => areas.includes(area) || (NEAR[area] ?? []).some(near => areas.includes(near))
+  return asked.length && areas.length && !asked.some(fits) ? { job: asked, person: areas } : null
+}
+
+/** Fewer requirements than this and the skills alone say little: they are drawn toward an even 50%. */
+const FEW_REQUIREMENTS = 3
 
 /** The years a level usually asks for when the ad gives no number. */
 const LEVEL_YEARS: Record<string, number> = { mid: 2, senior: 5, lead: 7 }
@@ -84,7 +132,7 @@ const families = skillMap.close.map(family => ({ category: family.category, keys
  * nice-to-have; a related one counts half. Given the person's years, a job that asks for more lowers the score
  * (seniorityGap); without them the score is the skills alone.
  */
-export function matchJob(job: Requirements, skills: string[], years?: number): JobMatch {
+export function matchJob(job: Requirements, skills: string[], person?: Person): JobMatch {
   const have = new Map<string, string>()
   for (const skill of skills) {
     const key = skillKey(skill)
@@ -117,10 +165,13 @@ export function matchJob(job: Requirements, skills: string[], years?: number): J
       missing.push(item)
     }
   }
-  const skillScore = total ? Math.round((got / total) * 100) : 0
-  const seniority = years === undefined ? null : seniorityGap(job, years)
-  const score = Math.round(skillScore * seniorityFactor(seniority))
-  return { matched, related, missing, skills: skillScore, seniority, score, verdict: verdictFor(score) }
+  const count = requirementsOf(job).length
+  const thin = person && count && count < FEW_REQUIREMENTS ? count : 0
+  const skillScore = total ? Math.round(((thin ? got + 2 : got) / (thin ? total + 4 : total)) * 100) : 0
+  const seniority = person ? seniorityGap(job, person.years) : null
+  const role = person ? roleGap(job, person.areas) : null
+  const score = Math.round(skillScore * seniorityFactor(seniority) * (role ? 0.5 : 1))
+  return { matched, related, missing, skills: skillScore, seniority, role, thin, score, verdict: verdictFor(score) }
 }
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -200,6 +251,13 @@ export function placeOf(job: Pick<Job, 'city' | 'work_mode'>): string {
 export function seniorityLine(gap: SeniorityGap | null): string {
   if (!gap) return ''
   return gap.level ? t.value.jobs.match.levelYears(levelLabel(gap.level), gap.asked, gap.have) : t.value.jobs.match.years(gap.asked, gap.have)
+}
+
+/** Why the score is lower than the skills alone: seniority, role and a thin ad. */
+export function matchNotes(match: Pick<JobMatch, 'seniority' | 'role' | 'thin'>): string[] {
+  const words = t.value.jobs.match
+  const role = match.role ? words.roleElsewhere(match.role.job.map(areaLabel).join(', '), match.role.person.map(areaLabel).join(', ')) : ''
+  return [seniorityLine(match.seniority), role, match.thin ? words.thin(match.thin) : ''].filter(Boolean)
 }
 
 export function levelLabel(level: string): string {

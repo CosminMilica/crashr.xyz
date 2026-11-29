@@ -5,9 +5,8 @@ import { isReady } from '@/features/cv/api/cv.schema'
 import { cvKeys } from '@/features/cv/composables/useCv'
 import { jobsApi } from '@/features/jobs/api/jobsApi'
 import { jobKeys } from '@/features/jobs/composables/useJobs'
-import { matchJob } from '@/features/jobs/match'
+import { matchJob, personOf } from '@/features/jobs/match'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
-import { yearsOfExperience } from '@/features/profile/format'
 import { knownSkills } from '@/features/profile/skills'
 import { statusSince } from '../api/applications.schema'
 import { useApplicationMutations, useApplicationsQuery } from './useApplications'
@@ -32,13 +31,13 @@ export function useTrackedJobs() {
   })
   const profile = useProfileQuery()
   const skills = computed(() => (profile.data.value ? knownSkills(profile.data.value) : []))
-  const years = computed(() => (profile.data.value ? yearsOfExperience(profile.data.value, new Date()) : undefined))
+  const person = computed(() => (profile.data.value ? personOf(profile.data.value) : undefined))
 
   const tracked = computed(() => {
     const byId = new Map((jobs.data.value ?? { items: [] }).items.map(job => [job.id, job]))
     return (applications.data.value ?? []).flatMap((application) => {
       const job = byId.get(application.job_id)
-      return job ? [{ job, status: application.status, since: statusSince(application), ...matchJob(job, skills.value, years.value) }] : []
+      return job ? [{ job, status: application.status, since: statusSince(application), ...matchJob(job, skills.value, person.value) }] : []
     })
   })
   const loading = computed(() => applications.isPending.value || (ids.value.length > 0 && jobs.isPending.value) || profile.isPending.value)

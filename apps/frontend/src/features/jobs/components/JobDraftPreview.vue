@@ -5,10 +5,9 @@ import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import ToggleChip from '@/features/common/components/ToggleChip.vue'
 import type { Profile } from '@/features/profile/api/profile.schema'
-import { yearsOfExperience } from '@/features/profile/format'
 import { knownSkills } from '@/features/profile/skills'
 import type { JobDraft } from '../api/jobs.schema'
-import { knockoutFor, matchJob, seniorityLine } from '../match'
+import { knockoutFor, matchJob, matchNotes, personOf } from '../match'
 import { readFromLine } from '../reading'
 
 const MAX_REQUIREMENTS = 40
@@ -21,9 +20,9 @@ const label = { label: 'text-xs font-bold text-muted' }
 
 const skills = computed(() => (props.profile ? knownSkills(props.profile) : []))
 const have = computed(() => new Set(skills.value.map(skill => skill.toLowerCase())))
-const match = computed(() => matchJob(draft.value, skills.value, props.profile ? yearsOfExperience(props.profile, new Date()) : undefined))
+const match = computed(() => matchJob(draft.value, skills.value, props.profile ? personOf(props.profile) : undefined))
 const knockout = computed(() => (props.profile ? knockoutFor(draft.value, props.profile) : ''))
-const years = computed(() => seniorityLine(match.value.seniority))
+const years = computed(() => matchNotes(match.value).join(' '))
 
 function remove(list: 'must_have' | 'nice_to_have', item: string) {
   draft.value = { ...draft.value, [list]: draft.value[list].filter(other => other !== item) }

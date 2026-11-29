@@ -181,6 +181,16 @@ func Classify(title string) Classification {
 	return c
 }
 
+// AreaPatterns are the title pattern of every area, as the web app's copy (apps/frontend/src/features/jobs/areas.json)
+// holds them; a test keeps the two identical.
+func AreaPatterns() map[string]string {
+	patterns := map[string]string{}
+	for area, pattern := range areaTitles {
+		patterns[area] = pattern.String()
+	}
+	return patterns
+}
+
 // DomainOf is the domain an area belongs to, or "" for an unknown area.
 func DomainOf(area string) string {
 	for _, domain := range Domains {

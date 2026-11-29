@@ -4,7 +4,7 @@ import { t } from '@/features/common/i18n'
 import KeywordChips from '@/features/common/components/KeywordChips.vue'
 import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import type { Decision, ScoredJob } from '../composables/useDeck'
-import { placeOf, seniorityLine, sourceLine, tagline } from '../match'
+import { matchNotes, placeOf, sourceLine, tagline } from '../match'
 import CaughtUp from './CaughtUp.vue'
 
 /** The jobs as a grid of cards, best match first, a page at a time; the same decisions as the swipe deck. */
@@ -39,7 +39,7 @@ const visible = computed(() => props.deck.slice(0, shown.value))
             </button>
             <span class="text-sm font-medium text-muted">{{ [job.company, placeOf(job)].filter(Boolean).join(' · ') }}</span>
             <span class="text-xs font-bold text-toned">{{ [tagline(job), sourceLine(job)].filter(Boolean).join(' · ') }}</span>
-            <span v-if="job.seniority" class="text-xs font-semibold text-warning" data-test="seniority">{{ seniorityLine(job.seniority) }}</span>
+            <span v-for="note in matchNotes(job)" :key="note" class="text-xs font-semibold text-warning" data-test="match-note">{{ note }}</span>
           </span>
           <ScoreTile :score="job.score" size="sm" />
         </div>
