@@ -51,6 +51,12 @@ export const application: ApplicationConfig = {
                 "label": "Market trends",
                 "icon": "i-lucide-trending-up",
                 "to": "crashr-trends"
+              },
+              {
+                "id": "learn",
+                "label": "Roadmaps",
+                "icon": "i-lucide-graduation-cap",
+                "to": "crashr-learn"
               }
             ]
           }

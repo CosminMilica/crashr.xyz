@@ -22,7 +22,7 @@ const roadmap = computed(() => roadmapOf(track.value, skills.value, insights.dat
 const counts = computed(() => roadmap.value.counts)
 const footnote = computed(() => {
   const from = insights.data.value ? t.value.insights.roadmapFrom(insights.data.value.open, track.value.areas.map(areaLabel).join(', ')) : ''
-  return [from, `% = ${t.value.insights.shareOfAds}`].filter(Boolean).join(' ')
+  return [from, `% = ${t.value.insights.shareOfAds}.`, t.value.insights.freeSources].filter(Boolean).join(' ')
 })
 
 /** The one item whose card is open, by name; picking it again closes it. */
@@ -38,7 +38,7 @@ const toggle = (name: string) => {
 <template>
   <div class="mx-auto flex w-full max-w-[1120px] flex-col gap-5">
     <div class="flex flex-col gap-1">
-      <UButton :to="{ name: 'crashr-trends', query: area ? { area } : {} }" icon="i-lucide-arrow-left" :label="t.insights.backToTrends" variant="link" color="neutral" class="self-start px-0" />
+      <UButton v-if="area" :to="{ name: 'crashr-trends', query: { area } }" icon="i-lucide-arrow-left" :label="t.insights.backToTrends" variant="link" color="neutral" class="self-start px-0" />
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.insights.learnTitle }}</h1>
       <p class="m-0 text-[15px] leading-snug font-medium text-muted">
         <span class="font-bold text-toned">{{ `${t.insights.roadmapTitle(title(track.title))} · ` }}</span>{{ title(track.intro) }}

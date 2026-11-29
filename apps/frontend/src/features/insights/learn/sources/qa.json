@@ -2,718 +2,863 @@
   "Testing": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     },
     {
       "label": "Martin Fowler: The Practical Test Pyramid",
       "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "MIT 6.005: Testing",
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
+      "kind": "lectures"
     }
   ],
   "Testing principles": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
+    },
+    {
+      "label": "MIT 6.005: Testing",
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
+      "kind": "lectures"
     }
   ],
   "Test levels": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
+    },
+    {
+      "label": "Martin Fowler: The Practical Test Pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "kind": "article"
     }
   ],
   "Functional and non-functional testing": [
     {
-      "label": "ISO/IEC 25010 product quality model",
-      "url": "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010",
-      "kind": "free"
+      "label": "ISTQB Foundation Level syllabus",
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     },
     {
-      "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "label": "ISO/IEC 25010 product quality model",
+      "url": "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010",
+      "kind": "article"
     }
   ],
   "Static testing": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     },
     {
       "label": "Google Engineering Practices: Code review",
       "url": "https://google.github.io/eng-practices/review/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Regression testing": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
+    },
+    {
+      "label": "Google Testing Blog: Just say no to more end-to-end tests",
+      "url": "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html",
+      "kind": "article"
     }
   ],
   "ISTQB Foundation Level": [
     {
-      "label": "ISTQB Certified Tester Foundation Level",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "certification"
+      "label": "ISTQB Foundation Level syllabus",
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     }
   ],
   "Equivalence partitioning": [
     {
-      "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
-    },
-    {
-      "label": "MIT 6.005: Testing (reading)",
+      "label": "MIT 6.005: Testing",
       "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
       "kind": "lectures"
+    },
+    {
+      "label": "ISTQB Foundation Level syllabus",
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     }
   ],
   "Boundary value analysis": [
     {
-      "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
-    },
-    {
-      "label": "MIT 6.005: Testing (reading)",
+      "label": "MIT 6.005: Testing",
       "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
       "kind": "lectures"
+    },
+    {
+      "label": "ISTQB Foundation Level syllabus",
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     }
   ],
   "Decision table testing": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     }
   ],
   "State transition testing": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     }
   ],
   "Pairwise testing": [
     {
-      "label": "Pairwise Testing",
-      "url": "https://www.pairwise.org/",
-      "kind": "free"
+      "label": "NIST: Combinatorial testing",
+      "url": "https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software",
+      "kind": "docs"
     },
     {
       "label": "Microsoft PICT",
       "url": "https://github.com/microsoft/pict",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Pairwise Testing",
+      "url": "https://www.pairwise.org/",
+      "kind": "article"
     }
   ],
   "Error guessing": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     }
   ],
   "Statement and branch coverage": [
     {
-      "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
-    },
-    {
-      "label": "MIT 6.005: Testing (reading)",
+      "label": "MIT 6.005: Testing",
       "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
       "kind": "lectures"
+    },
+    {
+      "label": "The Fuzzing Book: Code coverage",
+      "url": "https://www.fuzzingbook.org/html/Coverage.html",
+      "kind": "book"
+    },
+    {
+      "label": "ISTQB Foundation Level syllabus",
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     }
   ],
   "Exploratory testing": [
     {
       "label": "Martin Fowler: Exploratory testing",
       "url": "https://martinfowler.com/bliki/ExploratoryTesting.html",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Satisfice: Exploratory testing",
       "url": "https://www.satisfice.com/exploratory-testing",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Session-based test management": [
     {
       "label": "Satisfice: Session-based test management",
       "url": "https://www.satisfice.com/download/session-based-test-management",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Testing heuristics": [
     {
       "label": "Satisfice: Heuristic Test Strategy Model",
       "url": "https://www.satisfice.com/download/heuristic-test-strategy-model",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Usability testing": [
     {
       "label": "Nielsen Norman Group: Usability testing 101",
       "url": "https://www.nngroup.com/articles/usability-testing-101/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Defect life cycle": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     },
     {
       "label": "Bugzilla: Life cycle of a bug",
       "url": "https://bugzilla.readthedocs.io/en/latest/using/editing.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Bug reporting": [
     {
-      "label": "Mozilla: Bug writing guidelines",
-      "url": "https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html",
-      "kind": "free"
-    },
-    {
       "label": "Simon Tatham: How to report bugs effectively",
       "url": "https://www.chiark.greenend.org.uk/~sgtatham/bugs.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Mozilla: Bug writing guidelines",
+      "url": "https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html",
+      "kind": "docs"
     }
   ],
   "Test planning": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
+    },
+    {
+      "label": "Google Testing Blog: The 10 minute test plan",
+      "url": "https://testing.googleblog.com/2011/09/10-minute-test-plan.html",
+      "kind": "article"
     }
   ],
   "Risk-based testing": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
+    },
+    {
+      "label": "Google Testing Blog: The 10 minute test plan",
+      "url": "https://testing.googleblog.com/2011/09/10-minute-test-plan.html",
+      "kind": "article"
     }
   ],
   "Requirements traceability": [
     {
       "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
     }
   ],
   "Jira": [
     {
       "label": "Jira: Getting started",
       "url": "https://www.atlassian.com/software/jira/guides/getting-started/introduction",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Agile": [
     {
       "label": "Manifesto for Agile Software Development",
       "url": "https://agilemanifesto.org/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Martin Fowler: The New Methodology",
+      "url": "https://martinfowler.com/articles/newMethodology.html",
+      "kind": "article"
     }
   ],
   "Scrum": [
     {
       "label": "The Scrum Guide",
       "url": "https://scrumguides.org/scrum-guide.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Java": [
     {
+      "label": "Java Programming MOOC (University of Helsinki)",
+      "url": "https://java-programming.mooc.fi/",
+      "kind": "course"
+    },
+    {
       "label": "Learn Java (dev.java)",
       "url": "https://dev.java/learn/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Python": [
     {
       "label": "The Python Tutorial",
       "url": "https://docs.python.org/3/tutorial/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Python Programming MOOC (University of Helsinki)",
+      "url": "https://programming-25.mooc.fi/",
+      "kind": "course"
     }
   ],
   "JavaScript": [
     {
-      "label": "MDN: JavaScript Guide",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
-      "kind": "free"
-    },
-    {
       "label": "The Modern JavaScript Tutorial",
       "url": "https://javascript.info/",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "MDN: JavaScript Guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+      "kind": "docs"
     }
   ],
   "TypeScript": [
     {
       "label": "The TypeScript Handbook",
       "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "SQL": [
     {
-      "label": "PostgreSQL tutorial",
-      "url": "https://www.postgresql.org/docs/current/tutorial.html",
-      "kind": "official"
-    },
-    {
       "label": "SQLBolt",
       "url": "https://sqlbolt.com/",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "PostgreSQL tutorial",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html",
+      "kind": "docs"
     }
   ],
   "Linux": [
     {
       "label": "Ubuntu: The Linux command line for beginners",
       "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "LinuxCommand.org: Learning the shell",
+      "url": "https://linuxcommand.org/lc3_learning_the_shell.php",
+      "kind": "tutorial"
     }
   ],
   "Git": [
     {
-      "label": "Pro Git book",
+      "label": "Pro Git",
       "url": "https://git-scm.com/book/en/v2",
-      "kind": "official"
+      "kind": "book"
+    },
+    {
+      "label": "Learn Git Branching",
+      "url": "https://learngitbranching.js.org/",
+      "kind": "tutorial"
     }
   ],
   "Unit testing": [
     {
       "label": "Martin Fowler: Unit test",
       "url": "https://martinfowler.com/bliki/UnitTest.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "MIT 6.005: Testing",
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
+      "kind": "lectures"
     }
   ],
   "JUnit": [
     {
       "label": "JUnit user guide",
-      "url": "https://docs.junit.org/current/user-guide/",
-      "kind": "official"
+      "url": "https://docs.junit.org/6.1.3/overview.html",
+      "kind": "docs"
     }
   ],
   "pytest": [
     {
       "label": "pytest: Get started",
       "url": "https://docs.pytest.org/en/stable/getting-started.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Jest": [
     {
       "label": "Jest: Getting started",
       "url": "https://jestjs.io/docs/getting-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Test doubles": [
     {
-      "label": "Martin Fowler: Test double",
-      "url": "https://martinfowler.com/bliki/TestDouble.html",
-      "kind": "free"
-    },
-    {
       "label": "Martin Fowler: Mocks aren't stubs",
       "url": "https://martinfowler.com/articles/mocksArentStubs.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Martin Fowler: Test double",
+      "url": "https://martinfowler.com/bliki/TestDouble.html",
+      "kind": "article"
     }
   ],
   "TDD": [
     {
       "label": "Martin Fowler: Test Driven Development",
       "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "REST APIs": [
     {
       "label": "MDN: HTTP request methods",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "MDN: HTTP response status codes",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "Microsoft: Web API design best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
+      "kind": "article"
     }
   ],
   "Postman": [
     {
       "label": "Postman: Get started",
       "url": "https://learning.postman.com/docs/getting-started/overview/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "REST Assured": [
     {
       "label": "REST Assured usage guide",
       "url": "https://github.com/rest-assured/rest-assured/wiki/Usage",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "JSON Schema": [
     {
       "label": "JSON Schema: Getting started",
       "url": "https://json-schema.org/learn/getting-started-step-by-step",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Pact": [
     {
+      "label": "Pact: 5-minute getting started guide",
+      "url": "https://docs.pact.io/5-minute-getting-started-guide",
+      "kind": "docs"
+    },
+    {
       "label": "Pact docs",
       "url": "https://docs.pact.io/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "WireMock": [
     {
       "label": "WireMock docs",
       "url": "https://wiremock.org/docs/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Test automation": [
     {
       "label": "Selenium: Test practices",
       "url": "https://www.selenium.dev/documentation/test_practices/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Google Testing Blog: Just say no to more end-to-end tests",
+      "url": "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html",
+      "kind": "article"
     }
   ],
   "Selenium": [
     {
       "label": "Selenium WebDriver: Getting started",
       "url": "https://www.selenium.dev/documentation/webdriver/getting_started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Playwright": [
     {
       "label": "Playwright: Getting started",
       "url": "https://playwright.dev/docs/intro",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Playwright: Writing tests",
+      "url": "https://playwright.dev/docs/writing-tests",
+      "kind": "docs"
     }
   ],
   "Cypress": [
     {
+      "label": "Cypress: Writing your first end-to-end test",
+      "url": "https://docs.cypress.io/app/end-to-end-testing/writing-your-first-end-to-end-test",
+      "kind": "docs"
+    },
+    {
       "label": "Cypress: Why Cypress",
       "url": "https://docs.cypress.io/app/get-started/why-cypress",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Page Object Model": [
     {
       "label": "Martin Fowler: Page object",
       "url": "https://martinfowler.com/bliki/PageObject.html",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Playwright: Page object models",
       "url": "https://playwright.dev/docs/pom",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Selenium: Page object models",
+      "url": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/",
+      "kind": "docs"
     }
   ],
   "Flaky tests": [
     {
       "label": "Martin Fowler: Eradicating non-determinism in tests",
       "url": "https://martinfowler.com/articles/nonDeterminism.html",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Google Testing Blog: Flaky tests at Google",
       "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Cucumber": [
     {
       "label": "Cucumber: 10-minute tutorial",
       "url": "https://cucumber.io/docs/guides/10-minute-tutorial/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Appium": [
     {
       "label": "Appium: Introduction",
       "url": "https://appium.io/docs/en/latest/intro/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Appium: Quickstart",
+      "url": "https://appium.io/docs/en/latest/quickstart/",
+      "kind": "docs"
     }
   ],
   "Android": [
     {
       "label": "Android: Fundamentals of testing",
       "url": "https://developer.android.com/training/testing/fundamentals",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "iOS": [
     {
       "label": "Apple: Testing in Xcode",
       "url": "https://developer.apple.com/documentation/xcode/testing",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Swift Testing",
+      "url": "https://github.com/swiftlang/swift-testing",
+      "kind": "docs"
     }
   ],
   "Espresso": [
     {
       "label": "Android: Espresso",
       "url": "https://developer.android.com/training/testing/espresso",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "XCUITest": [
     {
       "label": "Apple: XCUIAutomation",
       "url": "https://developer.apple.com/documentation/xcuiautomation",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Appium XCUITest driver",
+      "url": "https://appium.github.io/appium-xcuitest-driver/latest/",
+      "kind": "docs"
     }
   ],
   "Performance testing": [
     {
       "label": "Grafana k6: Load test types",
       "url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "k6": [
     {
       "label": "Grafana k6: Get started",
       "url": "https://grafana.com/docs/k6/latest/get-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Apache JMeter": [
     {
       "label": "JMeter: Getting started",
       "url": "https://jmeter.apache.org/usermanual/get-started.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Gatling": [
     {
       "label": "Gatling tutorials",
       "url": "https://docs.gatling.io/tutorials/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Grafana": [
     {
       "label": "Grafana: Getting started",
       "url": "https://grafana.com/docs/grafana/latest/fundamentals/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Latency percentiles": [
     {
       "label": "Google SRE book: Service level objectives",
       "url": "https://sre.google/sre-book/service-level-objectives/",
-      "kind": "free"
+      "kind": "book"
+    },
+    {
+      "label": "Google SRE book: Monitoring distributed systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "book"
     }
   ],
   "OWASP Top 10": [
     {
       "label": "OWASP Top 10",
-      "url": "https://owasp.org/projects/top-ten",
-      "kind": "official"
+      "url": "https://top10.owasp.org/2025/",
+      "kind": "docs"
+    },
+    {
+      "label": "PortSwigger Web Security Academy",
+      "url": "https://portswigger.net/web-security/",
+      "kind": "course"
     }
   ],
   "OWASP Web Security Testing Guide": [
     {
       "label": "OWASP Web Security Testing Guide",
-      "url": "https://owasp.org/projects/web-security-testing-guide",
-      "kind": "official"
+      "url": "https://wstg.owasp.org/v4.2/",
+      "kind": "docs"
     }
   ],
   "OWASP ZAP": [
     {
       "label": "ZAP: Getting started",
       "url": "https://www.zaproxy.org/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Burp Suite": [
     {
       "label": "Burp Suite: Getting started",
       "url": "https://portswigger.net/burp/documentation/desktop/getting-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "SQL injection": [
     {
       "label": "PortSwigger: SQL injection",
       "url": "https://portswigger.net/web-security/sql-injection",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "OWASP: SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "kind": "docs"
     }
   ],
   "CI/CD": [
     {
       "label": "Martin Fowler: Continuous Integration",
       "url": "https://martinfowler.com/articles/continuousIntegration.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Understanding GitHub Actions",
+      "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "kind": "docs"
     }
   ],
   "Jenkins": [
     {
       "label": "Jenkins tutorials",
       "url": "https://www.jenkins.io/doc/tutorials/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "GitHub Actions": [
     {
       "label": "Understanding GitHub Actions",
       "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "GitLab CI": [
     {
       "label": "GitLab CI/CD: Quick start",
       "url": "https://docs.gitlab.com/ci/quick_start/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Docker": [
     {
       "label": "Docker: Get started",
       "url": "https://docs.docker.com/learn/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Parallel test execution": [
     {
       "label": "Playwright: Parallelism",
       "url": "https://playwright.dev/docs/test-parallel",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "pytest-xdist",
       "url": "https://pytest-xdist.readthedocs.io/en/stable/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Allure Report": [
     {
       "label": "Allure Report docs",
       "url": "https://allurereport.org/docs/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Test data management": [
     {
       "label": "Martin Fowler: Object mother",
       "url": "https://martinfowler.com/bliki/ObjectMother.html",
-      "kind": "free"
-    },
-    {
-      "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Faker": [
     {
       "label": "Faker (Python)",
       "url": "https://faker.readthedocs.io/en/master/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Faker (JavaScript)",
       "url": "https://fakerjs.dev/guide/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Testcontainers": [
     {
       "label": "Testcontainers: Getting started",
       "url": "https://testcontainers.com/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Data masking": [
     {
       "label": "PostgreSQL Anonymizer",
       "url": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Docker Compose": [
     {
+      "label": "Docker Compose quickstart",
+      "url": "https://docs.docker.com/compose/gettingstarted/",
+      "kind": "docs"
+    },
+    {
       "label": "Docker Compose docs",
       "url": "https://docs.docker.com/compose/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Feature flags": [
     {
       "label": "Martin Fowler: Feature toggles",
       "url": "https://martinfowler.com/articles/feature-toggles.html",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "OpenFeature: Introduction",
       "url": "https://openfeature.dev/docs/reference/intro/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Test pyramid": [
     {
       "label": "Martin Fowler: The Practical Test Pyramid",
       "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Martin Fowler: Test pyramid",
+      "url": "https://martinfowler.com/bliki/TestPyramid.html",
+      "kind": "article"
     }
   ],
   "Code coverage": [
     {
       "label": "Martin Fowler: Test coverage",
       "url": "https://martinfowler.com/bliki/TestCoverage.html",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "JaCoCo",
       "url": "https://www.jacoco.org/jacoco/trunk/doc/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Coverage.py",
       "url": "https://coverage.readthedocs.io/en/latest/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Mutation testing": [
     {
       "label": "Stryker Mutator",
       "url": "https://stryker-mutator.io/docs/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "PIT mutation testing",
       "url": "https://pitest.org/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "The Fuzzing Book: Mutation analysis",
+      "url": "https://www.fuzzingbook.org/html/MutationAnalysis.html",
+      "kind": "book"
     }
   ],
   "DORA metrics": [
     {
       "label": "DORA: Software delivery performance metrics",
       "url": "https://dora.dev/guides/dora-metrics/",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "SonarQube": [
     {
       "label": "SonarQube: Quality standards",
       "url": "https://docs.sonarsource.com/sonarqube-server/instance-administration/analysis-functions/quality-standards",
-      "kind": "official"
+      "kind": "docs"
     }
   ]
 }

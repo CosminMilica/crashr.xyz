@@ -41,6 +41,7 @@ frontend:
               - { id: saved, label: Saved, icon: i-lucide-heart, to: crashr-saved, badge: saved }
               - { id: applications, label: Applications, icon: i-lucide-briefcase, to: crashr-applications, badge: applications }
               - { id: trends, label: Market trends, icon: i-lucide-trending-up, to: crashr-trends }
+              - { id: learn, label: Roadmaps, icon: i-lucide-graduation-cap, to: crashr-learn }
         account:
           - items:
               - { id: profile, label: Your profile, icon: i-lucide-user, to: crashr-profile }

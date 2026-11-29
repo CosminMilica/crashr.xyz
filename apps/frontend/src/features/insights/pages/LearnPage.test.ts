@@ -20,7 +20,7 @@ describe('LearnPage', () => {
     useServices()
     await mountPage(LearnPage, { at: '/learn?area=DevOps' })
     await settle()
-    expect(text()).toContain('What you need to learn and where')
+    expect(text()).toContain('Learning roadmaps')
     expect(text()).toContain(`${title('devops').en} roadmap · `)
     const tracks = [...document.querySelectorAll('[data-test="tracks"] a')]
     expect(tracks).toHaveLength(TRACKS.length)
@@ -67,14 +67,14 @@ describe('LearnPage', () => {
     expect(links().find(item => item.getAttribute('href') === 'https://roadmap.sh/mlops')).toBeTruthy()
   })
 
-  it('speaks Romanian, and goes back to Market trends without a position', async () => {
+  it('speaks Romanian, and opened from the menu has no way back to Market trends', async () => {
     useServices()
     setLocale('ro')
     await mountPage(LearnPage, { at: '/learn' })
     await settle()
-    expect(text()).toContain('Ce trebuie să înveți și unde')
+    expect(text()).toContain('Trasee de învățare')
     expect(text()).toContain(`Traseu ${TRACKS[0]!.title.ro} · `)
     expect(document.querySelector('[data-test="roadmap-summary"]')?.textContent).toContain('tehnologii de pe acest traseu sunt în profilul tău')
-    expect(back().getAttribute('href')).toBe('/trends')
+    expect(back()).toBeUndefined()
   })
 })

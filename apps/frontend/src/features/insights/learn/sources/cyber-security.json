@@ -1,736 +1,961 @@
 {
   "Networking": [
     {
-      "label": "Cisco NetAcad: Networking Basics",
-      "url": "https://www.netacad.com/courses/networking-basics",
-      "kind": "official"
+      "label": "Beej's Guide to Network Concepts",
+      "url": "https://beej.us/guide/bgnet0/html/split/",
+      "kind": "book"
+    },
+    {
+      "label": "Computer Networks: A Systems Approach",
+      "url": "https://book.systemsapproach.org/",
+      "kind": "book"
     }
   ],
   "OSI model": [
     {
-      "label": "Computer Networks: A Systems Approach — Architecture",
+      "label": "Computer Networks: A Systems Approach: Architecture",
       "url": "https://book.systemsapproach.org/foundation/architecture.html",
-      "kind": "free"
+      "kind": "book"
+    },
+    {
+      "label": "Beej's Guide to Network Concepts: The layered network model",
+      "url": "https://beej.us/guide/bgnet0/html/split/the-layered-network-model.html",
+      "kind": "book"
     }
   ],
   "TCP/IP": [
     {
-      "label": "Computer Networks: A Systems Approach — Architecture",
+      "label": "Computer Networks: A Systems Approach: Architecture",
       "url": "https://book.systemsapproach.org/foundation/architecture.html",
-      "kind": "free"
+      "kind": "book"
+    },
+    {
+      "label": "High Performance Browser Networking: Building blocks of TCP",
+      "url": "https://hpbn.co/building-blocks-of-tcp/",
+      "kind": "book"
     }
   ],
   "DNS": [
     {
-      "label": "Computer Networks: A Systems Approach — Name service (DNS)",
+      "label": "Computer Networks: A Systems Approach: Name service (DNS)",
       "url": "https://book.systemsapproach.org/applications/infrastructure.html",
-      "kind": "free"
+      "kind": "book"
+    },
+    {
+      "label": "Beej's Guide to Network Concepts: Domain Name System",
+      "url": "https://beej.us/guide/bgnet0/html/split/domain-name-system-dns.html",
+      "kind": "book"
     }
   ],
   "DHCP": [
     {
+      "label": "Computer Networks: A Systems Approach: Basic internetworking",
+      "url": "https://book.systemsapproach.org/internetworking/basic-ip.html",
+      "kind": "book"
+    },
+    {
       "label": "Microsoft: DHCP overview",
       "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top",
-      "kind": "official"
+      "kind": "article"
     }
   ],
   "VLAN": [
     {
-      "label": "Computer Networks: A Systems Approach — Switching and VLANs",
+      "label": "Computer Networks: A Systems Approach: Switching and VLANs",
       "url": "https://book.systemsapproach.org/internetworking/switching.html",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Wireshark": [
     {
       "label": "Wireshark User's Guide",
       "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Linux": [
     {
       "label": "Ubuntu: The Linux command line for beginners",
       "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "OverTheWire: Bandit",
       "url": "https://overthewire.org/wargames/bandit/",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "LinuxCommand.org: Learning the shell",
+      "url": "https://linuxcommand.org/lc3_learning_the_shell.php",
+      "kind": "tutorial"
     }
   ],
   "Windows": [
     {
       "label": "Microsoft: Windows security",
       "url": "https://learn.microsoft.com/en-us/windows/security/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Active Directory": [
     {
       "label": "Microsoft: AD DS overview",
       "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Bash": [
     {
+      "label": "Greg's Wiki: BashGuide",
+      "url": "https://mywiki.wooledge.org/BashGuide",
+      "kind": "tutorial"
+    },
+    {
       "label": "GNU Bash manual",
       "url": "https://www.gnu.org/software/bash/manual/bash.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "PowerShell": [
     {
       "label": "PowerShell 101",
-      "url": "https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction",
-      "kind": "official"
+      "url": "https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction?view=powershell-7.6",
+      "kind": "docs"
     }
   ],
   "Python": [
     {
       "label": "The Python Tutorial",
       "url": "https://docs.python.org/3/tutorial/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Python Programming MOOC",
+      "url": "https://programming-25.mooc.fi/",
+      "kind": "course"
     }
   ],
   "Cybersecurity": [
     {
-      "label": "Cisco NetAcad: Introduction to Cybersecurity",
-      "url": "https://www.netacad.com/courses/introduction-to-cybersecurity",
-      "kind": "official"
+      "label": "Cyber Security Base (University of Helsinki)",
+      "url": "https://cybersecuritybase.mooc.fi/",
+      "kind": "course"
     },
     {
       "label": "MIT 6.858: Computer Systems Security",
       "url": "https://ocw.mit.edu/courses/6-858-computer-systems-security-fall-2014/",
       "kind": "lectures"
+    },
+    {
+      "label": "Ross Anderson: Security Engineering",
+      "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3.pdf",
+      "kind": "book"
     }
   ],
   "CIA triad": [
     {
-      "label": "NIST glossary: Confidentiality, integrity, availability",
-      "url": "https://csrc.nist.gov/glossary/term/confidentiality_integrity_availability",
-      "kind": "free"
+      "label": "NIST SP 800-12: An Introduction to Information Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
+      "kind": "docs"
+    },
+    {
+      "label": "Security Engineering: What is security engineering?",
+      "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch01.pdf",
+      "kind": "book"
     }
   ],
   "Defense in depth": [
     {
-      "label": "NIST glossary: Defense in depth",
-      "url": "https://csrc.nist.gov/glossary/term/defense_in_depth",
-      "kind": "free"
+      "label": "NIST SP 800-12: An Introduction to Information Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
+      "kind": "docs"
+    },
+    {
+      "label": "Security Engineering: Secure systems development",
+      "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch27.pdf",
+      "kind": "book"
     }
   ],
   "Least privilege": [
     {
-      "label": "NIST glossary: Least privilege",
-      "url": "https://csrc.nist.gov/glossary/term/least_privilege",
-      "kind": "free"
+      "label": "Saltzer and Schroeder: The protection of information in computer systems",
+      "url": "https://www.cs.virginia.edu/~evans/cs551/saltzer/",
+      "kind": "article"
+    },
+    {
+      "label": "Security Engineering: Access control",
+      "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch06.pdf",
+      "kind": "book"
     }
   ],
   "Threat modeling": [
     {
-      "label": "OWASP: Threat Modeling",
-      "url": "https://community.owasp.org/Threat_Modeling",
-      "kind": "free"
+      "label": "OWASP: Threat Modeling Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+      "kind": "docs"
     },
     {
       "label": "Threat Modeling Manifesto",
       "url": "https://www.threatmodelingmanifesto.org/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Zero Trust": [
     {
       "label": "NIST SP 800-207: Zero Trust Architecture",
       "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "CISA: Zero Trust Maturity Model",
+      "url": "https://www.cisa.gov/zero-trust-maturity-model",
+      "kind": "docs"
+    },
+    {
+      "label": "Google: BeyondCorp, a new approach to enterprise security",
+      "url": "https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/",
+      "kind": "article"
     }
   ],
   "Symmetric encryption": [
     {
+      "label": "Practical Cryptography for Developers: Symmetric ciphers",
+      "url": "https://cryptobook.nakov.com/symmetric-key-ciphers",
+      "kind": "book"
+    },
+    {
+      "label": "The Joy of Cryptography",
+      "url": "https://joyofcryptography.com/",
+      "kind": "book"
+    },
+    {
       "label": "Crypto 101",
-      "url": "https://www.crypto101.io/",
-      "kind": "free"
+      "url": "https://raw.githubusercontent.com/crypto101/crypto101.github.io/master/Crypto101.pdf",
+      "kind": "book"
     }
   ],
   "Public-key cryptography": [
     {
-      "label": "Boneh & Shoup: A Graduate Course in Applied Cryptography",
+      "label": "Practical Cryptography for Developers: Asymmetric key ciphers",
+      "url": "https://cryptobook.nakov.com/asymmetric-key-ciphers",
+      "kind": "book"
+    },
+    {
+      "label": "Boneh and Shoup: A Graduate Course in Applied Cryptography",
       "url": "https://toc.cryptobook.us/",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Hashing": [
     {
+      "label": "Practical Cryptography for Developers: Hash functions",
+      "url": "https://cryptobook.nakov.com/cryptographic-hash-functions",
+      "kind": "book"
+    },
+    {
       "label": "OWASP: Password Storage Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Digital signatures": [
     {
-      "label": "NIST: Digital signatures",
-      "url": "https://csrc.nist.gov/projects/digital-signatures",
-      "kind": "free"
+      "label": "Practical Cryptography for Developers: Digital signatures",
+      "url": "https://cryptobook.nakov.com/digital-signatures",
+      "kind": "book"
+    },
+    {
+      "label": "Boneh and Shoup: A Graduate Course in Applied Cryptography",
+      "url": "https://toc.cryptobook.us/",
+      "kind": "book"
     }
   ],
   "TLS": [
     {
-      "label": "RFC 8446: TLS 1.3",
-      "url": "https://datatracker.ietf.org/doc/html/rfc8446",
-      "kind": "official"
-    },
-    {
       "label": "The Illustrated TLS 1.3 Connection",
       "url": "https://tls13.xargs.org/",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "High Performance Browser Networking: TLS",
+      "url": "https://hpbn.co/transport-layer-security-tls/",
+      "kind": "book"
+    },
+    {
+      "label": "RFC 8446: TLS 1.3",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8446",
+      "kind": "docs"
     }
   ],
   "PKI and certificates": [
     {
+      "label": "Smallstep: Everything you should know about certificates and PKI",
+      "url": "https://smallstep.com/blog/everything-pki/",
+      "kind": "article"
+    },
+    {
       "label": "Let's Encrypt: How it works",
       "url": "https://letsencrypt.org/how-it-works/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "IAM": [
     {
       "label": "NIST SP 800-63: Digital Identity Guidelines",
       "url": "https://pages.nist.gov/800-63-4/",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "AWS: What is IAM?",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+      "kind": "docs"
     }
   ],
   "RBAC": [
     {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "kind": "docs"
+    },
+    {
       "label": "NIST: Role Based Access Control",
       "url": "https://csrc.nist.gov/projects/role-based-access-control",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Multi-factor authentication": [
     {
       "label": "OWASP: Multifactor Authentication Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "CISA: More than a password",
       "url": "https://www.cisa.gov/MFA",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "OAuth": [
     {
       "label": "OAuth 2.0",
       "url": "https://oauth.net/2/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "PortSwigger: OAuth 2.0 authentication vulnerabilities",
+      "url": "https://portswigger.net/web-security/oauth",
+      "kind": "tutorial"
+    },
+    {
+      "label": "RFC 9700: OAuth 2.0 Security Best Current Practice",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9700",
+      "kind": "docs"
     }
   ],
   "OpenID Connect": [
     {
       "label": "How OpenID Connect works",
       "url": "https://openid.net/developers/how-connect-works/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "OpenID Connect Core 1.0",
+      "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+      "kind": "docs"
     }
   ],
   "SAML": [
     {
+      "label": "OASIS: SAML 2.0 technical overview",
+      "url": "https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html",
+      "kind": "docs"
+    },
+    {
       "label": "OWASP: SAML Security Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "LDAP": [
     {
       "label": "LDAP.com: Basic LDAP concepts",
       "url": "https://ldap.com/basic-ldap-concepts/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Firewalls": [
     {
-      "label": "Computer Networks: A Systems Approach — Firewalls",
-      "url": "https://book.systemsapproach.org/security/systems.html",
-      "kind": "free"
-    },
-    {
       "label": "NIST SP 800-41: Firewalls and firewall policy",
       "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "Computer Networks: A Systems Approach: Firewalls",
+      "url": "https://book.systemsapproach.org/security/systems.html",
+      "kind": "book"
     }
   ],
   "VPN": [
     {
-      "label": "NIST SP 800-77: Guide to IPsec VPNs",
-      "url": "https://csrc.nist.gov/pubs/sp/800/77/r1/final",
-      "kind": "free"
-    },
-    {
       "label": "WireGuard: Quick start",
       "url": "https://www.wireguard.com/quickstart/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "NIST SP 800-77: Guide to IPsec VPNs",
+      "url": "https://csrc.nist.gov/pubs/sp/800/77/r1/final",
+      "kind": "docs"
     }
   ],
   "Intrusion detection systems": [
     {
-      "label": "Suricata user guide",
-      "url": "https://docs.suricata.io/en/latest/",
-      "kind": "official"
+      "label": "Suricata quickstart",
+      "url": "https://docs.suricata.io/en/latest/quickstart.html",
+      "kind": "docs"
     },
     {
       "label": "NIST SP 800-94: Intrusion detection and prevention systems",
       "url": "https://csrc.nist.gov/pubs/sp/800/94/final",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Network segmentation": [
     {
       "label": "NIST SP 800-215: Guide to a secure enterprise network landscape",
       "url": "https://csrc.nist.gov/pubs/sp/800/215/final",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Endpoint detection and response": [
     {
       "label": "Wazuh: Getting started",
       "url": "https://documentation.wazuh.com/current/getting-started/index.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Patch management": [
     {
       "label": "NIST SP 800-40: Enterprise patch management",
       "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Vulnerability management": [
     {
       "label": "CISA: Known Exploited Vulnerabilities catalog",
       "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "FIRST: CVSS",
       "url": "https://www.first.org/cvss/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "OWASP Top 10": [
     {
       "label": "OWASP Top 10",
-      "url": "https://owasp.org/projects/top-ten",
-      "kind": "official"
+      "url": "https://top10.owasp.org/2025/",
+      "kind": "docs"
     },
     {
       "label": "PortSwigger Web Security Academy",
-      "url": "https://portswigger.net/web-security",
-      "kind": "free"
+      "url": "https://portswigger.net/web-security/",
+      "kind": "course"
     }
   ],
   "SQL injection": [
     {
       "label": "PortSwigger: SQL injection",
       "url": "https://portswigger.net/web-security/sql-injection",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
       "label": "OWASP: SQL Injection Prevention Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Cross-site scripting": [
     {
       "label": "PortSwigger: Cross-site scripting",
       "url": "https://portswigger.net/web-security/cross-site-scripting",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
       "label": "OWASP: XSS Prevention Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Static application security testing": [
     {
-      "label": "OWASP: Source code analysis tools",
-      "url": "https://community.owasp.org/Source_Code_Analysis_Tools",
-      "kind": "free"
-    },
-    {
       "label": "Semgrep: Quickstart",
       "url": "https://docs.semgrep.dev/getting-started/quickstart",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "OWASP: Source code analysis tools",
+      "url": "https://community.owasp.org/Source_Code_Analysis_Tools",
+      "kind": "docs"
     }
   ],
   "OWASP ZAP": [
     {
       "label": "ZAP: Getting started",
       "url": "https://www.zaproxy.org/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "HashiCorp Vault": [
     {
       "label": "Vault: Get started",
       "url": "https://developer.hashicorp.com/vault/tutorials/get-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Secure code review": [
     {
-      "label": "OWASP Code Review Guide",
-      "url": "https://owasp.org/projects/code-review-guide",
-      "kind": "free"
+      "label": "OWASP Secure Code Review Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html",
+      "kind": "docs"
     },
     {
       "label": "OWASP ASVS",
       "url": "https://asvs.owasp.org/",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "AWS": [
     {
       "label": "AWS Well-Architected: Security pillar",
       "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/security.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Azure": [
     {
       "label": "Azure security fundamentals",
       "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/overview",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "GCP": [
     {
       "label": "Google Cloud security documentation",
       "url": "https://docs.cloud.google.com/docs/security",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Shared responsibility model": [
     {
       "label": "AWS: Shared responsibility model",
       "url": "https://aws.amazon.com/compliance/shared-responsibility-model/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Azure: Shared responsibility in the cloud",
       "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Docker": [
     {
       "label": "Docker Engine security",
       "url": "https://docs.docker.com/engine/security/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "OWASP: Docker Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html",
+      "kind": "docs"
     }
   ],
   "Kubernetes": [
     {
       "label": "Kubernetes: Security concepts",
       "url": "https://kubernetes.io/docs/concepts/security/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Kubernetes security checklist",
       "url": "https://kubernetes.io/docs/concepts/security/security-checklist/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Trivy": [
     {
       "label": "Trivy: Getting started",
       "url": "https://trivy.dev/docs/latest/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "SOC": [
     {
-      "label": "Sigma: Getting started with detection rules",
-      "url": "https://sigmahq.io/docs/guide/getting-started.html",
-      "kind": "official"
+      "label": "Palantir: Alerting and Detection Strategy framework",
+      "url": "https://github.com/palantir/alerting-detection-strategy-framework",
+      "kind": "article"
     },
     {
-      "label": "Boss of the SOC v3 dataset",
-      "url": "https://github.com/splunk/botsv3",
-      "kind": "official"
+      "label": "Sigma: Getting started with detection rules",
+      "url": "https://sigmahq.io/docs/guide/getting-started.html",
+      "kind": "docs"
     }
   ],
   "SIEM": [
     {
       "label": "Wazuh: Getting started",
       "url": "https://documentation.wazuh.com/current/getting-started/index.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Elastic Security: Get started",
+      "url": "https://www.elastic.co/docs/solutions/security/get-started",
+      "kind": "docs"
     }
   ],
   "Splunk": [
     {
       "label": "Splunk: Search tutorial",
-      "url": "https://help.splunk.com/en/splunk-enterprise/get-started/search-tutorial",
-      "kind": "official"
-    },
-    {
-      "label": "Splunk Lantern",
-      "url": "https://lantern.splunk.com/",
-      "kind": "official"
+      "url": "https://help.splunk.com/en/splunk-enterprise/get-started/search-tutorial/10.6/introduction/about-the-search-tutorial",
+      "kind": "docs"
     }
   ],
   "ELK": [
     {
       "label": "Elastic: Get started",
       "url": "https://www.elastic.co/docs/get-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Monitoring": [
     {
       "label": "NIST SP 800-137: Continuous monitoring",
       "url": "https://csrc.nist.gov/pubs/sp/800/137/final",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "Google SRE book: Monitoring distributed systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "book"
     }
   ],
   "MITRE ATT&CK": [
     {
       "label": "MITRE ATT&CK: Getting started",
-      "url": "https://attack.mitre.org/resources/getting-started/",
-      "kind": "official"
+      "url": "https://attack.mitre.org/resources/",
+      "kind": "docs"
     }
   ],
   "Threat intelligence": [
     {
-      "label": "MISP: Open source threat intelligence platform",
-      "url": "https://www.misp-project.org/",
-      "kind": "official"
+      "label": "NIST SP 800-150: Guide to cyber threat information sharing",
+      "url": "https://csrc.nist.gov/pubs/sp/800/150/final",
+      "kind": "docs"
+    },
+    {
+      "label": "David Bianco: The Pyramid of Pain",
+      "url": "https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html",
+      "kind": "article"
     }
   ],
   "Incident management": [
     {
       "label": "NIST SP 800-61: Incident response recommendations",
       "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Incident response playbooks": [
     {
       "label": "CISA: Incident and vulnerability response playbooks",
       "url": "https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Digital forensics": [
     {
       "label": "NIST SP 800-86: Integrating forensic techniques into incident response",
       "url": "https://csrc.nist.gov/pubs/sp/800/86/final",
-      "kind": "free"
+      "kind": "docs"
     },
     {
-      "label": "Autopsy",
-      "url": "https://www.autopsy.com/",
-      "kind": "official"
+      "label": "Volatility 3 documentation",
+      "url": "https://volatility3.readthedocs.io/en/latest/",
+      "kind": "docs"
     }
   ],
   "Malware analysis": [
     {
       "label": "REMnux documentation",
       "url": "https://docs.remnux.org/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Malware Unicorn: Reverse Engineering 101",
+      "url": "https://malwareunicorn.org/workshops/re101.html",
+      "kind": "tutorial"
     }
   ],
   "Disaster recovery": [
     {
       "label": "NIST SP 800-34: Contingency planning guide",
       "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Business continuity": [
     {
       "label": "Ready.gov: Business continuity planning",
       "url": "https://www.ready.gov/business-continuity-planning",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "NIST SP 800-34: Contingency planning guide",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "kind": "docs"
     }
   ],
   "Penetration testing": [
     {
-      "label": "NIST SP 800-115: Technical guide to security testing",
-      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
-      "kind": "free"
+      "label": "OWASP Web Security Testing Guide",
+      "url": "https://wstg.owasp.org/v4.2/",
+      "kind": "docs"
     },
     {
-      "label": "OWASP Web Security Testing Guide",
-      "url": "https://owasp.org/projects/web-security-testing-guide",
-      "kind": "free"
+      "label": "NIST SP 800-115: Technical guide to security testing",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "kind": "docs"
     }
   ],
   "Nmap": [
     {
       "label": "Nmap reference guide",
       "url": "https://nmap.org/book/man.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Burp Suite": [
     {
       "label": "Burp Suite: Getting started",
       "url": "https://portswigger.net/burp/documentation/desktop/getting-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Metasploit": [
     {
-      "label": "Metasploit documentation",
-      "url": "https://docs.metasploit.com/",
-      "kind": "official"
-    },
-    {
       "label": "Metasploit Unleashed",
       "url": "https://www.offsec.com/metasploit-unleashed/",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "Metasploit documentation",
+      "url": "https://docs.metasploit.com/",
+      "kind": "docs"
     }
   ],
   "Kali Linux": [
     {
       "label": "Kali Linux documentation",
       "url": "https://www.kali.org/docs/introduction/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Privilege escalation": [
     {
       "label": "GTFOBins",
       "url": "https://gtfobins.org/",
-      "kind": "free"
+      "kind": "docs"
     },
     {
-      "label": "HackTricks",
-      "url": "https://hacktricks.wiki/en/index.html",
-      "kind": "free"
+      "label": "HackTricks: Linux privilege escalation",
+      "url": "https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html",
+      "kind": "book"
+    },
+    {
+      "label": "PayloadsAllTheThings",
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
+      "kind": "docs"
     }
   ],
   "Capture the flag": [
     {
       "label": "OverTheWire wargames",
       "url": "https://overthewire.org/wargames/",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
-      "label": "picoCTF",
-      "url": "https://picoctf.org/",
-      "kind": "free"
+      "label": "CTF Field Guide",
+      "url": "https://trailofbits.github.io/ctf/",
+      "kind": "book"
     }
   ],
   "Risk management": [
     {
       "label": "NIST SP 800-30: Guide for conducting risk assessments",
       "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "NIST Risk Management Framework",
       "url": "https://csrc.nist.gov/projects/risk-management",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Compliance": [
     {
-      "label": "CIS Critical Security Controls",
-      "url": "https://www.cisecurity.org/controls",
-      "kind": "free"
+      "label": "NIST Cybersecurity Framework 2.0",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "kind": "docs"
+    },
+    {
+      "label": "CIS Critical Security Controls list",
+      "url": "https://www.cisecurity.org/controls/cis-controls-list",
+      "kind": "docs"
     }
   ],
   "ISO 27001": [
     {
-      "label": "ISO/IEC 27001",
-      "url": "https://www.iso.org/standard/27001",
-      "kind": "official"
+      "label": "ISO27k FAQ on ISMS implementation",
+      "url": "https://www.iso27001security.com/faq/implementation",
+      "kind": "article"
+    },
+    {
+      "label": "ISO27k Toolkit: ISMS templates and guides",
+      "url": "https://www.iso27001security.com/toolkit",
+      "kind": "tutorial"
     }
   ],
   "NIST": [
     {
       "label": "NIST Cybersecurity Framework",
       "url": "https://www.nist.gov/cyberframework",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "NIST Cybersecurity Framework 2.0",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "kind": "docs"
     }
   ],
   "GDPR": [
     {
-      "label": "GDPR full text",
-      "url": "https://gdpr-info.eu/",
-      "kind": "free"
+      "label": "EDPB: Data protection guide for small business",
+      "url": "https://www.edpb.europa.eu/sme_en",
+      "kind": "docs"
     },
     {
-      "label": "European Data Protection Board",
-      "url": "https://www.edpb.europa.eu/home_en",
-      "kind": "official"
+      "label": "GDPR full text",
+      "url": "https://gdpr-info.eu/",
+      "kind": "docs"
     }
   ],
   "NIS2": [
     {
       "label": "European Commission: NIS2 Directive",
       "url": "https://digital-strategy.ec.europa.eu/en/policies/nis2-directive",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "DORA": [
     {
       "label": "EIOPA: Digital Operational Resilience Act",
       "url": "https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "EBA: Operational resilience",
+      "url": "https://www.eba.europa.eu/regulation-and-policy/operational-resilience",
+      "kind": "docs"
     }
   ],
   "PCI DSS": [
     {
       "label": "PCI Security Standards Council: PCI DSS",
       "url": "https://www.pcisecuritystandards.org/standards/pci-dss/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "ISC2 Certified in Cybersecurity": [
     {
-      "label": "ISC2 CC",
-      "url": "https://www.isc2.org/certifications/cc",
-      "kind": "certification"
+      "label": "NIST SP 800-12: An Introduction to Information Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
+      "kind": "docs"
+    },
+    {
+      "label": "Cyber Security Base (University of Helsinki)",
+      "url": "https://cybersecuritybase.mooc.fi/",
+      "kind": "course"
     }
   ],
   "CompTIA Security+": [
     {
-      "label": "CompTIA Security+",
-      "url": "https://www.comptia.org/en-us/certifications/security/",
-      "kind": "certification"
+      "label": "Professor Messer: Security+ SY0-701 video course",
+      "url": "https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/",
+      "kind": "course"
+    },
+    {
+      "label": "NIST SP 800-12: An Introduction to Information Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
+      "kind": "docs"
     }
   ],
   "CEH": [
     {
-      "label": "EC-Council: Certified Ethical Hacker",
-      "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/",
-      "kind": "certification"
+      "label": "OWASP Web Security Testing Guide",
+      "url": "https://wstg.owasp.org/v4.2/",
+      "kind": "docs"
+    },
+    {
+      "label": "Metasploit Unleashed",
+      "url": "https://www.offsec.com/metasploit-unleashed/",
+      "kind": "course"
+    },
+    {
+      "label": "NIST SP 800-115: Technical guide to security testing",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "kind": "docs"
     }
   ],
   "OSCP": [
     {
-      "label": "OffSec: PEN-200 and OSCP",
-      "url": "https://www.offsec.com/courses/pen-200/",
-      "kind": "certification"
+      "label": "HackTricks: Pentesting methodology",
+      "url": "https://hacktricks.wiki/en/generic-methodologies-and-resources/pentesting-methodology.html",
+      "kind": "book"
+    },
+    {
+      "label": "Metasploit Unleashed",
+      "url": "https://www.offsec.com/metasploit-unleashed/",
+      "kind": "course"
+    },
+    {
+      "label": "GTFOBins",
+      "url": "https://gtfobins.org/",
+      "kind": "docs"
     }
   ],
   "CISM": [
     {
-      "label": "ISACA: CISM",
-      "url": "https://www.isaca.org/credentialing/cism",
-      "kind": "certification"
+      "label": "NIST SP 800-100: Information Security Handbook for Managers",
+      "url": "https://csrc.nist.gov/pubs/sp/800/100/upd1/final",
+      "kind": "docs"
+    },
+    {
+      "label": "NIST SP 800-30: Guide for conducting risk assessments",
+      "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "kind": "docs"
     }
   ],
   "CISSP": [
     {
-      "label": "ISC2 CISSP",
-      "url": "https://www.isc2.org/certifications/cissp",
-      "kind": "certification"
+      "label": "Ross Anderson: Security Engineering",
+      "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3.pdf",
+      "kind": "book"
+    },
+    {
+      "label": "NIST SP 800-12: An Introduction to Information Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
+      "kind": "docs"
     }
   ]
 }

@@ -149,7 +149,7 @@ describe('TrendsPage', () => {
   it('opens what to learn for the position', async () => {
     useServices()
     const { router } = await mountPage(TrendsPage, { at: '/trends' })
-    await click(button('What to learn and where'))
+    await click(button('See the roadmap'))
     expect(router.currentRoute.value.name).toBe('crashr-learn')
     expect(router.currentRoute.value.query.area).toBe('DevOps')
   })

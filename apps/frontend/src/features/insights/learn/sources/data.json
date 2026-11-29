@@ -3,135 +3,155 @@
     {
       "label": "SQLBolt interactive lessons",
       "url": "https://sqlbolt.com/",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
       "label": "Select Star SQL",
       "url": "https://selectstarsql.com/",
-      "kind": "free"
+      "kind": "book"
     },
     {
       "label": "PostgreSQL tutorial",
       "url": "https://www.postgresql.org/docs/current/tutorial.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Joins": [
     {
       "label": "PostgreSQL tutorial: Joins between tables",
       "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "SQLBolt: Multi-table queries with joins",
       "url": "https://sqlbolt.com/lesson/select_queries_with_joins",
-      "kind": "free"
+      "kind": "tutorial"
     }
   ],
   "Window functions": [
     {
       "label": "PostgreSQL tutorial: Window functions",
       "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "SQLite: Window functions",
       "url": "https://www.sqlite.org/windowfunctions.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Common table expressions": [
     {
       "label": "PostgreSQL: WITH queries",
       "url": "https://www.postgresql.org/docs/current/queries-with.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "SQLite: The WITH clause",
+      "url": "https://www.sqlite.org/lang_with.html",
+      "kind": "docs"
     }
   ],
   "Query optimization": [
     {
       "label": "Use The Index, Luke",
-      "url": "https://use-the-index-luke.com/",
-      "kind": "free"
+      "url": "https://use-the-index-luke.com/sql/table-of-contents",
+      "kind": "book"
     },
     {
       "label": "PostgreSQL: Using EXPLAIN",
       "url": "https://www.postgresql.org/docs/current/using-explain.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "PostgreSQL": [
     {
       "label": "PostgreSQL tutorial",
       "url": "https://www.postgresql.org/docs/current/tutorial.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "SQL Server": [
     {
       "label": "Microsoft: Write Transact-SQL statements",
       "url": "https://learn.microsoft.com/en-us/sql/t-sql/tutorial-writing-transact-sql-statements?view=sql-server-ver17",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Python": [
     {
-      "label": "Python tutorial",
+      "label": "The Python tutorial",
       "url": "https://docs.python.org/3/tutorial/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Python for Everybody",
+      "url": "https://www.py4e.com/lessons",
+      "kind": "course"
     }
   ],
   "Pandas": [
     {
       "label": "pandas getting-started tutorials",
       "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Python Data Science Handbook: Pandas",
+      "url": "https://jakevdp.github.io/PythonDataScienceHandbook/03.00-introduction-to-pandas.html",
+      "kind": "book"
     }
   ],
   "Polars": [
     {
       "label": "Polars user guide: Getting started",
       "url": "https://docs.pola.rs/user-guide/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Scala": [
     {
       "label": "Tour of Scala",
       "url": "https://docs.scala-lang.org/tour/tour-of-scala.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Scala 3 book",
+      "url": "https://docs.scala-lang.org/scala3/book/introduction.html",
+      "kind": "docs"
     }
   ],
   "Excel": [
     {
       "label": "Microsoft Excel help and learning",
       "url": "https://support.microsoft.com/en-us/excel/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Git": [
     {
       "label": "Pro Git book",
       "url": "https://git-scm.com/book/en/v2",
-      "kind": "official"
+      "kind": "book"
     }
   ],
   "Data modeling": [
     {
       "label": "Kimball Group: Dimensional modeling techniques",
       "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Power BI: Understand star schema",
       "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Normalization": [
     {
       "label": "Microsoft: Database normalization description",
       "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
-      "kind": "official"
+      "kind": "article"
     },
     {
       "label": "CMU 15-445 Database Systems",
@@ -143,43 +163,48 @@
     {
       "label": "Kimball Group: Dimensional modeling techniques",
       "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "dbt: Building a Kimball dimensional model",
+      "url": "https://docs.getdbt.com/blog/kimball-dimensional-model",
+      "kind": "tutorial"
     }
   ],
   "Star schema": [
     {
       "label": "Power BI: Understand star schema",
       "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Kimball Group: Star schemas and OLAP cubes",
       "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/star-schema-olap-cube/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Slowly changing dimensions": [
     {
       "label": "Kimball Group: Type 2 slowly changing dimension",
       "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "dbt: Snapshots",
       "url": "https://docs.getdbt.com/docs/build/snapshots",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Data Vault": [
     {
-      "label": "AutomateDV documentation",
-      "url": "https://automate-dv.readthedocs.io/en/latest/",
-      "kind": "official"
-    },
-    {
       "label": "Databricks: What is a Data Vault",
       "url": "https://www.databricks.com/blog/what-is-data-vault",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "AutomateDV documentation",
+      "url": "https://automate-dv.readthedocs.io/en/latest/",
+      "kind": "docs"
     }
   ],
   "Databases": [
@@ -187,222 +212,207 @@
       "label": "CMU 15-445 Database Systems",
       "url": "https://15445.courses.cs.cmu.edu/",
       "kind": "lectures"
+    },
+    {
+      "label": "Architecture of a Database System (paper)",
+      "url": "https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf",
+      "kind": "article"
     }
   ],
   "Data warehousing": [
     {
       "label": "Google Cloud: What is a data warehouse",
       "url": "https://cloud.google.com/learn/what-is-a-data-warehouse",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Kimball Group: DW/BI lifecycle",
       "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dw-bi-lifecycle-method/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Data lake": [
     {
       "label": "AWS: What is a data lake",
       "url": "https://aws.amazon.com/what-is/data-lake/",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Azure Data Lake Storage introduction",
       "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Lakehouse": [
     {
       "label": "Databricks: What is a data lakehouse",
       "url": "https://docs.databricks.com/aws/en/lakehouse/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Lakehouse (CIDR 2021 paper)",
       "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Parquet": [
     {
       "label": "Apache Parquet overview",
       "url": "https://parquet.apache.org/docs/overview/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Apache Iceberg": [
     {
       "label": "Apache Iceberg Spark quickstart",
       "url": "https://iceberg.apache.org/spark-quickstart/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Delta Lake": [
     {
       "label": "Delta Lake quickstart",
       "url": "https://docs.delta.io/quick-start/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Snowflake": [
     {
       "label": "Snowflake in 20 minutes",
       "url": "https://docs.snowflake.com/en/user-guide/tutorials/snowflake-in-20minutes",
-      "kind": "official"
-    },
-    {
-      "label": "Snowflake certifications (SnowPro Core)",
-      "url": "https://learn.snowflake.com/en/certifications/",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "BigQuery": [
     {
-      "label": "BigQuery quickstarts",
+      "label": "BigQuery sandbox",
+      "url": "https://docs.cloud.google.com/bigquery/docs/sandbox",
+      "kind": "docs"
+    },
+    {
+      "label": "BigQuery overview",
       "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Redshift": [
     {
       "label": "Amazon Redshift Serverless getting started",
       "url": "https://docs.aws.amazon.com/redshift/latest/gsg/new-user-serverless.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Databricks": [
     {
       "label": "Databricks: Get started",
       "url": "https://docs.databricks.com/aws/en/getting-started/",
-      "kind": "official"
-    },
-    {
-      "label": "Databricks Certified Data Engineer Associate",
-      "url": "https://www.databricks.com/learn/certification/data-engineer-associate",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "ClickHouse": [
     {
       "label": "ClickHouse quick start",
       "url": "https://clickhouse.com/docs/get-started/setup/install",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Microsoft Fabric": [
     {
       "label": "What is Microsoft Fabric",
       "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview",
-      "kind": "official"
-    },
-    {
-      "label": "Microsoft Certified: Fabric Data Engineer Associate",
-      "url": "https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "ETL": [
     {
-      "label": "AWS: What is ETL",
-      "url": "https://aws.amazon.com/what-is/etl/",
-      "kind": "free"
-    },
-    {
       "label": "DataTalksClub Data Engineering Zoomcamp",
       "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "AWS: What is ETL",
+      "url": "https://aws.amazon.com/what-is/etl/",
+      "kind": "article"
     }
   ],
   "ELT": [
     {
       "label": "AWS: ETL vs ELT",
       "url": "https://aws.amazon.com/compare/the-difference-between-etl-and-elt/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "dbt": [
     {
       "label": "dbt quickstart guides",
       "url": "https://docs.getdbt.com/guides",
-      "kind": "official"
-    },
-    {
-      "label": "dbt Learn (free courses)",
-      "url": "https://learn.getdbt.com/catalog",
-      "kind": "official"
-    },
-    {
-      "label": "dbt certification",
-      "url": "https://www.getdbt.com/dbt-certification",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "Change data capture": [
     {
       "label": "Debezium tutorial",
       "url": "https://debezium.io/documentation/reference/stable/kc-tutorial.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Airbyte": [
     {
-      "label": "Airbyte documentation",
-      "url": "https://docs.airbyte.com/",
-      "kind": "official"
+      "label": "Airbyte quickstart",
+      "url": "https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart",
+      "kind": "docs"
     }
   ],
   "AWS Glue": [
     {
       "label": "What is AWS Glue",
       "url": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "SSIS": [
     {
       "label": "SSIS: Create a project and basic package",
       "url": "https://learn.microsoft.com/en-us/sql/integration-services/ssis-how-to-create-an-etl-package?view=sql-server-ver17",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Spark": [
     {
       "label": "Spark quick start",
       "url": "https://spark.apache.org/docs/latest/quick-start.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "PySpark getting started",
       "url": "https://spark.apache.org/docs/latest/api/python/getting_started/index.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Hadoop": [
     {
       "label": "Hadoop: Setting up a single node cluster",
       "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-common/SingleCluster.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Partitioning": [
     {
       "label": "BigQuery: Partitioned tables",
       "url": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Apache Iceberg: Partitioning",
       "url": "https://iceberg.apache.org/docs/latest/partitioning/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Trino": [
     {
-      "label": "Trino overview",
-      "url": "https://trino.io/docs/current/overview.html",
-      "kind": "official"
+      "label": "Trino concepts",
+      "url": "https://trino.io/docs/current/overview/concepts.html",
+      "kind": "docs"
     }
   ],
   "Distributed systems": [
@@ -410,446 +420,436 @@
       "label": "MIT 6.5840 Distributed Systems",
       "url": "https://pdos.csail.mit.edu/6.824/",
       "kind": "lectures"
+    },
+    {
+      "label": "Distributed systems for fun and profit",
+      "url": "https://book.mixu.net/distsys/",
+      "kind": "book"
     }
   ],
   "Airflow": [
     {
       "label": "Airflow tutorial: Fundamental concepts",
       "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Dagster": [
     {
       "label": "Dagster quickstart",
       "url": "https://dagster.io/docs/getting-started/quickstart",
-      "kind": "official"
-    },
-    {
-      "label": "Dagster University",
-      "url": "https://courses.dagster.io/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Prefect": [
     {
       "label": "Prefect quickstart",
       "url": "https://www.prefect.io/docs/v3/get-started/quickstart",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Azure Data Factory": [
     {
       "label": "Azure Data Factory quickstart",
       "url": "https://learn.microsoft.com/en-us/azure/data-factory/quickstart-get-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Idempotent pipelines and backfills": [
     {
       "label": "Airflow: Best practices",
       "url": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Airflow: Catchup and backfill",
       "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Kafka": [
     {
       "label": "Apache Kafka quickstart",
       "url": "https://kafka.apache.org/quickstart/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Confluent Developer courses",
       "url": "https://developer.confluent.io/courses/",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "Flink": [
     {
       "label": "Learn Flink: Hands-on training",
       "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/overview/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Spark Structured Streaming": [
     {
       "label": "Structured Streaming programming guide",
       "url": "https://spark.apache.org/docs/latest/streaming/index.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Amazon Kinesis": [
     {
       "label": "What is Amazon Kinesis Data Streams",
       "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Schema registry": [
     {
       "label": "Confluent Schema Registry",
       "url": "https://docs.confluent.io/platform/current/schema-registry/index.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Apache Avro documentation",
       "url": "https://avro.apache.org/docs/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Event-time windowing": [
     {
-      "label": "Flink: Timely stream processing",
-      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
-      "kind": "official"
-    },
-    {
       "label": "Streaming 101",
       "url": "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Flink: Timely stream processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "kind": "docs"
     }
   ],
   "AWS": [
     {
       "label": "AWS analytics services overview",
       "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/analytics.html",
-      "kind": "official"
-    },
-    {
-      "label": "AWS Certified Data Engineer – Associate",
-      "url": "https://aws.amazon.com/certification/certified-data-engineer-associate/",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "Azure": [
     {
-      "label": "Microsoft Learn: Azure data core concepts",
+      "label": "Microsoft Learn: Explore core data concepts",
       "url": "https://learn.microsoft.com/en-us/training/paths/azure-data-fundamentals-explore-core-data-concepts/",
-      "kind": "official"
-    },
-    {
-      "label": "Microsoft Certified: Azure Data Fundamentals",
-      "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/",
-      "kind": "certification"
+      "kind": "course"
     }
   ],
   "GCP": [
     {
-      "label": "Google Cloud data analytics products",
-      "url": "https://cloud.google.com/solutions/data-analytics-and-ai",
-      "kind": "official"
+      "label": "Google Cloud overview",
+      "url": "https://docs.cloud.google.com/docs/overview",
+      "kind": "docs"
     },
     {
-      "label": "Google Cloud Professional Data Engineer",
-      "url": "https://cloud.google.com/learn/certification/data-engineer",
-      "kind": "certification"
+      "label": "BigQuery overview",
+      "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
+      "kind": "docs"
     }
   ],
   "Amazon S3": [
     {
       "label": "Getting started with Amazon S3",
       "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/GetStartedWithS3.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "IAM": [
     {
       "label": "What is IAM",
       "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Terraform": [
     {
       "label": "Terraform: Get started on AWS",
       "url": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Business intelligence": [
     {
       "label": "Kimball Group: DW/BI lifecycle",
       "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dw-bi-lifecycle-method/",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Power BI guidance",
       "url": "https://learn.microsoft.com/en-us/power-bi/guidance/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Power BI": [
     {
       "label": "Power BI Desktop: Get started",
       "url": "https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-getting-started",
-      "kind": "official"
-    },
-    {
-      "label": "Microsoft Certified: Power BI Data Analyst Associate",
-      "url": "https://learn.microsoft.com/en-us/credentials/certifications/data-analyst-associate/",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "DAX": [
     {
       "label": "DAX overview",
       "url": "https://learn.microsoft.com/en-us/dax/dax-overview",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "DAX Guide",
       "url": "https://dax.guide/",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Tableau": [
     {
       "label": "Tableau Desktop: Get started tutorial",
       "url": "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm",
-      "kind": "official"
-    },
-    {
-      "label": "Salesforce Certified Tableau Data Analyst",
-      "url": "https://trailhead.salesforce.com/credentials/tableaudataanalyst",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "Looker": [
     {
       "label": "Looker documentation: Introduction",
       "url": "https://docs.cloud.google.com/looker/docs/intro",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Apache Superset": [
     {
       "label": "Apache Superset introduction",
       "url": "https://superset.apache.org/user-docs/intro/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Dashboard design": [
     {
-      "label": "Fundamentals of Data Visualization (free book)",
-      "url": "https://clauswilke.com/dataviz/",
-      "kind": "free"
+      "label": "Fundamentals of Data Visualization",
+      "url": "https://clauswilke.com/dataviz/introduction.html",
+      "kind": "book"
     },
     {
       "label": "Tableau: Visual best practices",
       "url": "https://help.tableau.com/current/blueprint/en-us/bp_visual_best_practices.htm",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Descriptive statistics": [
     {
-      "label": "OpenIntro Statistics (free book)",
-      "url": "https://www.openintro.org/book/os/",
-      "kind": "free"
+      "label": "Introduction to Modern Statistics: Exploring numerical data",
+      "url": "https://openintro-ims.netlify.app/explore-numerical",
+      "kind": "book"
     },
     {
-      "label": "Think Stats",
-      "url": "https://allendowney.github.io/ThinkStats/",
-      "kind": "free"
+      "label": "Think Stats: Exploratory data analysis",
+      "url": "https://allendowney.github.io/ThinkStats/chap01.html",
+      "kind": "book"
     }
   ],
   "A/B testing": [
     {
       "label": "Evan Miller: How not to run an A/B test",
       "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Introduction to Modern Statistics: Hypothesis testing",
+      "url": "https://openintro-ims.netlify.app/foundations-randomization",
+      "kind": "book"
     }
   ],
   "Cohort analysis": [
     {
       "label": "Mixpanel: Retention reports",
       "url": "https://docs.mixpanel.com/docs/reports/retention",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Metric definitions": [
     {
       "label": "dbt: About MetricFlow",
       "url": "https://docs.getdbt.com/docs/build/about-metricflow",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Forecasting": [
     {
       "label": "Forecasting: Principles and Practice",
-      "url": "https://otexts.com/fpp3/",
-      "kind": "free"
+      "url": "https://otexts.com/fpp3/intro.html",
+      "kind": "book"
     }
   ],
   "Stakeholder communication": [
     {
       "label": "Analysis Function: Communicating quality, uncertainty and change",
       "url": "https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Data storytelling": [
     {
       "label": "Fundamentals of Data Visualization: Telling a story",
       "url": "https://clauswilke.com/dataviz/telling-a-story.html",
-      "kind": "free"
+      "kind": "book"
     },
     {
       "label": "Analysis Function: Data visualisation charts",
       "url": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Agile": [
     {
-      "label": "Manifesto for Agile Software Development",
-      "url": "https://agilemanifesto.org/",
-      "kind": "free"
-    },
-    {
       "label": "The Scrum Guide",
       "url": "https://scrumguides.org/scrum-guide.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Manifesto for Agile Software Development",
+      "url": "https://agilemanifesto.org/",
+      "kind": "article"
     }
   ],
   "Data quality": [
     {
       "label": "UK Government Data Quality Framework",
       "url": "https://www.gov.uk/government/publications/the-government-data-quality-framework",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Data tests": [
     {
       "label": "dbt: Data tests",
       "url": "https://docs.getdbt.com/docs/build/data-tests",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Great Expectations": [
     {
-      "label": "Great Expectations introduction",
+      "label": "Try GX Core",
+      "url": "https://docs.greatexpectations.io/docs/core/introduction/try_gx/",
+      "kind": "docs"
+    },
+    {
+      "label": "Introduction to GX Core",
       "url": "https://docs.greatexpectations.io/docs/core/introduction/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Data contracts": [
     {
       "label": "Open Data Contract Standard",
       "url": "https://bitol-io.github.io/open-data-contract-standard/latest/",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "dbt: Model contracts",
       "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Data observability": [
     {
       "label": "Elementary documentation",
       "url": "https://docs.elementary-data.com/home",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Soda documentation",
       "url": "https://docs.soda.io/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "CI/CD": [
     {
       "label": "dbt: Continuous integration",
       "url": "https://docs.getdbt.com/docs/deploy/continuous-integration",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "GitHub Actions quickstart",
       "url": "https://docs.github.com/en/actions/get-started/quickstart",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Data governance": [
     {
       "label": "Google Cloud: What is data governance",
       "url": "https://cloud.google.com/learn/what-is-data-governance",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Databricks Unity Catalog",
       "url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Data catalog": [
     {
       "label": "OpenMetadata documentation",
       "url": "https://docs.open-metadata.org/v2.1.x",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "DataHub documentation",
-      "url": "https://docs.datahub.com/",
-      "kind": "official"
+      "label": "DataHub quickstart",
+      "url": "https://docs.datahub.com/docs/quickstart",
+      "kind": "docs"
     }
   ],
   "Data lineage": [
     {
       "label": "OpenLineage documentation",
       "url": "https://openlineage.io/docs/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "GDPR": [
     {
       "label": "GDPR (official text, EUR-Lex)",
       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "ANSPDCP (Romanian data protection authority)",
       "url": "https://www.dataprotection.ro/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "RBAC": [
     {
-      "label": "Snowflake: Access control overview",
-      "url": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
-      "kind": "official"
-    },
-    {
       "label": "PostgreSQL: Database roles",
       "url": "https://www.postgresql.org/docs/current/user-manag.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Snowflake: Access control overview",
+      "url": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+      "kind": "docs"
     }
   ],
   "Compliance": [
     {
       "label": "European Commission: Data protection for business",
       "url": "https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations_en",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "EDPB data protection guide for small business",
       "url": "https://www.edpb.europa.eu/sme_en",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Documentation": [
     {
       "label": "dbt: Documentation",
       "url": "https://docs.getdbt.com/docs/build/documentation",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Google technical writing courses",
       "url": "https://developers.google.com/tech-writing",
-      "kind": "free"
+      "kind": "course"
     }
   ]
 }

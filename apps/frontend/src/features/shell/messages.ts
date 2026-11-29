@@ -12,7 +12,7 @@ export const en = {
     applications: 'Applications',
     skills: 'Skill gaps',
     trends: 'Market trends',
-    learn: 'What to learn',
+    learn: 'Roadmaps',
     preferences: 'Preferences',
   },
   /** The menus' items, by their id in the configuration (deploy/forge/stack.yaml). */
@@ -23,6 +23,7 @@ export const en = {
     'profile': 'Your profile',
     'skills': 'Skill gaps',
     'trends': 'Market trends',
+    'learn': 'Roadmaps',
     'preferences': 'Preferences',
     'sign-out': 'Sign out',
   },
@@ -46,7 +47,7 @@ export const ro: typeof en = {
     applications: 'Aplicări',
     skills: 'Competențe lipsă',
     trends: 'Tendințe pe piață',
-    learn: 'Ce să înveți',
+    learn: 'Trasee',
     preferences: 'Preferințe',
   },
   menu: {
@@ -56,6 +57,7 @@ export const ro: typeof en = {
     'profile': 'Profilul tău',
     'skills': 'Competențe lipsă',
     'trends': 'Tendințe pe piață',
+    'learn': 'Trasee',
     'preferences': 'Preferințe',
     'sign-out': 'Ieși din cont',
   },
