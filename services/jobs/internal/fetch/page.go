@@ -16,7 +16,8 @@ import (
 )
 
 // readPage reads the JobPosting of a page, in JSON-LD or in microdata, else its main text. A JSON-LD description run
-// into one line (Société Générale's) gives way to the lines of the main text it spans.
+// into one line (Société Générale's) gives way to the lines of the main text it spans, and a JobPosting with no
+// description (Avature's) takes the main text.
 func readPage(body []byte, final *url.URL) (*Page, error) {
 	doc, err := xhtml.Parse(bytes.NewReader(body))
 	if err != nil {
@@ -25,8 +26,11 @@ func readPage(body []byte, final *url.URL) (*Page, error) {
 	main := mainNode(doc)
 	if posting := findPosting(doc); posting != nil {
 		if !strings.Contains(posting.Text, "\n") {
-			if ad := adSpan(lines(main, true), posting.Text); ad != nil {
+			mainLines := lines(main, true)
+			if ad := adSpan(mainLines, posting.Text); ad != nil {
 				posting.Text = strings.Join(ad, "\n")
+			} else if content := strings.Join(mainLines, "\n"); posting.Text == "" && utf8.RuneCountInString(content) >= minMainText {
+				posting.Text = content
 			}
 		}
 		return posting, nil

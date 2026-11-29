@@ -49,6 +49,13 @@ var platforms = []platform{
 		list: (*Reader).bnrList},
 	{name: "sitemap", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: sitemapCheck,
 		list: (*Reader).sitemapList},
+	{name: "avature", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: avatureCheck,
+		list: (*Reader).avatureList},
+	{name: "mingle", boardOf: mingleBoardOf, list: (*Reader).mingleList},
+	{name: "banca-transilvania", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: btCheck,
+		list: (*Reader).btList},
+	{name: "libra", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: libraCheck,
+		list: (*Reader).libraList},
 }
 
 func leverPlatform(name, host string) platform {

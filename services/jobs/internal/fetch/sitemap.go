@@ -13,17 +13,21 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"unicode/utf8"
 )
 
 // A sitemap board is a career site with no job API that lists every job's page in its /sitemap.xml and marks each page
 // up as a schema.org JobPosting, in JSON-LD (Société Générale) or microdata (SAP SuccessFactors, as Erste's BCR). The
 // board is the site's host and the path its job pages start with: "erstegroup-careers.com/bcr/job/". A sitemap names
 // no title or place, so List reads each job's page, once while the sitemap lists it, and keeps the jobs in the country
-// or whose page names no place. Links that differ only in a number (a site's Romanian and English copies of a job)
-// are read once, by the lowest link.
+// or whose page names no place; a page with no JobPosting (BNP Paribas's) is read as its main text, its place a short
+// line near its top. Links that differ only in a number (a site's Romanian and English copies of a job) are read once,
+// by the lowest link.
 const (
 	maxSitemaps     = 20
 	maxSitemapReads = 1000
+	maxTopLines     = 20
+	maxPlaceLine    = 40
 )
 
 var sitemapNumber = regexp.MustCompile(`^\d+$`)
@@ -168,6 +172,9 @@ func (r *Reader) sitemapPage(ctx context.Context, link, path string, country Cou
 		return nil, nil
 	}
 	places := slices.DeleteFunc([]string{page.Location, page.City, page.Country}, func(place string) bool { return place == "" })
+	if len(places) == 0 {
+		places = topPlace(page.Text)
+	}
 	if len(places) > 0 && !country.has(strings.Join(places, ", ")) {
 		return nil, nil
 	}
@@ -177,6 +184,19 @@ func (r *Reader) sitemapPage(ctx context.Context, link, path string, country Cou
 	}
 	return &Posting{ID: strings.Trim(strings.TrimPrefix(target.Path, path), "/"), URL: link, PostedAt: page.posted,
 		Places: places, Page: *page}, nil
+}
+
+// topPlace is the place a page with no JobPosting names in a short line among its first ones ("RO-Bucureşti-Bucharest"
+// on BNP Paribas's pages), or nil.
+func topPlace(text string) []string {
+	lines := strings.Split(text, "\n")
+	for _, line := range lines[:min(len(lines), maxTopLines)] {
+		line = strings.TrimSpace(strings.TrimPrefix(line, "- "))
+		if _, country := extract.Place(line); country != "" && utf8.RuneCountInString(line) <= maxPlaceLine {
+			return []string{line}
+		}
+	}
+	return nil
 }
 
 // sitemapTitle splits off the place a title ends on ("C++ Technical Leader - IT (Information Technology) - Bucuresti,
