@@ -6,6 +6,11 @@ end), its numbered `facts` (only these may be cited), `limit` (the most bullets)
 
 Write `bullets`, at most `limit`, each `serves` one priority (its theme), in the order of the priorities they serve.
 Say what in this entry matters for this job; an entry with little for it gets fewer bullets, not padded ones.
+- Lead with the bullet that proves the job's first priority best.
+- Where the plan's evidence for a priority is `direct` or `partial`, say the work in the job's own words (the
+  priority's `ad_words`, the analysis's `terms`) when the facts hold every word: a pipeline that calls Claude
+  through its API in several checked steps is "LLM API integration" and a "multi-step pipeline", and saying so is
+  not a stretch. Where it is `transferable`, describe the work plainly as what it is.
 
 How a bullet reads matters as much as what it says. Write the way an experienced engineer describes their own work
 to a peer: plain, concrete, one idea per bullet, in a sentence that flows.

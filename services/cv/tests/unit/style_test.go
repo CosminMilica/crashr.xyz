@@ -118,3 +118,11 @@ func TestStyleKeepsFiguresOutOfTheSummary(t *testing.T) {
 	named := models.CvDocument{Summary: "Platform engineer who keeps data on S3 and EC2 and runs K8s for a payments team."}
 	equal(t, style.Lint(named, nil).ByRule[style.Figures], 0)
 }
+
+func TestStyleKeepsTheSummaryShort(t *testing.T) {
+	long := models.CvDocument{Summary: "DevOps engineer who owns CI/CD. Also runs monitoring. Pipelines build what changed. Traced an intrusion."}
+	equal(t, style.Lint(long, nil).ByRule[style.Long], 1)
+	equal(t, len(style.Summary(long.Summary)), 1)
+	short := models.CvDocument{Summary: "DevOps engineer who owns CI/CD for a SaaS product. Traced an intrusion to its entry point."}
+	equal(t, style.Lint(short, nil).ByRule[style.Long], 0)
+}

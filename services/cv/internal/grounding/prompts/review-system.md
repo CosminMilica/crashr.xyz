@@ -12,6 +12,7 @@ message is JSON: the analysis of what the company needs (`analysis`), the job (`
 - `formula`: the summary opens with "<title> with N years of experience". Open with what the person does for this
   job's top priority.
 - `figures`: the summary has a number in it. Take it out and keep the thought; the number stays in its bullet.
+- `long-summary`: the summary runs past 330 characters or 3 sentences. Cut it to the angle and the strongest proof.
 - `fragments`: the summary is a string of sentences that start with a bare verb. Rewrite it as one short paragraph:
   a first sentence with a subject (who the person is through their work), then the strongest proof carrying on
   from it.

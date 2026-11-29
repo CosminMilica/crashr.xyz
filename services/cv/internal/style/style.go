@@ -25,11 +25,15 @@ const (
 	Formula     = "formula"      // "<title> with N years of experience …"
 	Fragments   = "fragments"    // two or more summary sentences start with a bare verb ("Own …. Wrote ….")
 	Figures     = "figures"      // the summary has a number in it; numbers belong in the bullets
+	Long        = "long-summary" // the summary runs past MaxSummary characters or 3 sentences
 	DoubleSkill = "double-skill" // the skills name one skill twice
 )
 
 // MaxTools is how many skills one sentence may name before it reads as a list.
 const MaxTools = 2
+
+// MaxSummary is the longest summary, in characters.
+const MaxSummary = 330
 
 var (
 	ingTail = regexp.MustCompile(`,\s+(?:and\s+)?([a-z]+ing)\b`)
@@ -104,6 +108,26 @@ func (l *linter) sentence(where, text string, extra ...string) {
 	}
 }
 
+// Sentence is what reads as machine-made in one sentence alone: more than MaxTools tools, a trailing "-ing" clause, a
+// stock word. known are the skills it counts as tools.
+func Sentence(text string, known []string) []Finding {
+	l := newLinter(known)
+	l.sentence("", text)
+	return l.report.Findings
+}
+
+// Summary is what reads as machine-made in a summary as a whole: the "<title> with N years" formula, verb-first
+// fragments, figures.
+func Summary(summary string) []Finding {
+	findings := []Finding{}
+	for _, finding := range Lint(models.CvDocument{Summary: summary}, nil).Findings {
+		if finding.Rule == Formula || finding.Rule == Fragments || finding.Rule == Figures || finding.Rule == Long {
+			findings = append(findings, finding)
+		}
+	}
+	return findings
+}
+
 func (l *linter) done() Report {
 	if l.report.Sentences > 0 {
 		l.report.Score = math.Round(float64(len(l.report.Findings))/float64(l.report.Sentences)*100) / 100
@@ -121,6 +145,9 @@ func Lint(document models.CvDocument, known []string) Report {
 		if fields := strings.Fields(line); len(fields) > 0 && bareVerbs[strings.ToLower(strings.Trim(fields[0], ",.;:"))] {
 			openers = append(openers, fields[0])
 		}
+	}
+	if summary := strings.TrimSpace(document.Summary); len([]rune(summary)) > MaxSummary || len(sentences(summary)) > 3 {
+		l.add("summary", Long, fmt.Sprintf("%d characters, %d sentences", len([]rune(summary)), len(sentences(summary))))
 	}
 	if found := figure.FindAllStringSubmatch(document.Summary, -1); len(found) > 0 {
 		numbers := make([]string, 0, len(found))
