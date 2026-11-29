@@ -1,6 +1,11 @@
 {
   "Linux": [
     {
+      "label": "Linux Journey",
+      "url": "https://linuxvoyage.github.io/",
+      "kind": "course"
+    },
+    {
       "label": "Learning the Shell (from The Linux Command Line)",
       "url": "https://linuxcommand.org/lc3_learning_the_shell.php",
       "kind": "tutorial"

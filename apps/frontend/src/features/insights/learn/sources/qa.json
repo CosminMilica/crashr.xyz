@@ -333,6 +333,11 @@
   ],
   "Linux": [
     {
+      "label": "Linux Journey",
+      "url": "https://linuxvoyage.github.io/",
+      "kind": "course"
+    },
+    {
       "label": "Ubuntu: The Linux command line for beginners",
       "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
       "kind": "docs"
