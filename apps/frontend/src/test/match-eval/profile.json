@@ -1,0 +1,396 @@
+{
+  "headline": "DevOps Engineer | Software Engineer",
+  "city": "București",
+  "country": "Romania",
+  "work_modes": [
+    "remote",
+    "hybrid"
+  ],
+  "open_to_relocation": true,
+  "target_roles": [
+    "DevOps Engineer",
+    "Platform Engineer",
+    "SRE",
+    "Cloud Engineer",
+    "Full Stack Engineer"
+  ],
+  "target_seniority": [
+    "mid",
+    "junior"
+  ],
+  "skills": [
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "C++",
+    "C",
+    "Bash",
+    "AWS",
+    "Terraform",
+    "OpenTofu",
+    "Terragrunt",
+    "Kubernetes",
+    "Helm",
+    "Docker",
+    "cert-manager",
+    "RabbitMQ",
+    "Traefik",
+    "Ansible",
+    "Karpenter",
+    "Harbor",
+    "NetBird",
+    "Cloudflare",
+    "GitHub Actions",
+    "FluxCD",
+    "GitOps",
+    "Grafana",
+    "Prometheus",
+    "Alloy",
+    "Tempo",
+    "Loki",
+    "Mimir",
+    "node-exporter",
+    "MariaDB",
+    "MySQL",
+    "PostgreSQL",
+    "Oracle",
+    "MongoDB",
+    "Redis",
+    "Valkey",
+    "FastAPI",
+    "Flask",
+    "Django",
+    "Node.js",
+    "Express",
+    "Data Structures",
+    "Algorithms",
+    "Linux",
+    "Windows",
+    "Networking",
+    "PHP",
+    "Nginx"
+  ],
+  "notes": [],
+  "experience": [
+    {
+      "end": "2024-10",
+      "role": "Software Engineer",
+      "notes": [],
+      "start": "2024-07",
+      "tools": [
+        "Node.js",
+        "Flask",
+        "MongoDB",
+        "React",
+        "Redux",
+        "RabbitMQ",
+        "Docker",
+        "PyTest",
+        "Jest"
+      ],
+      "bullets": [
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Node.js",
+            "Flask",
+            "MongoDB",
+            "React"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "RabbitMQ",
+            "Docker",
+            "PyTest",
+            "Jest"
+          ]
+        }
+      ]
+    },
+    {
+      "end": "",
+      "role": "DevOps Engineer",
+      "notes": [
+        {
+          "text": "",
+          "skills": [
+            "Infrastructure as Code"
+          ]
+        },
+        {
+          "text": "",
+          "skills": [
+            "Microservices"
+          ]
+        },
+        {
+          "text": "",
+          "skills": [
+            "Monitoring"
+          ]
+        },
+        {
+          "text": "",
+          "skills": [
+            "Security"
+          ]
+        },
+        {
+          "text": "",
+          "skills": [
+            "HashiCorp Vault"
+          ]
+        },
+        {
+          "text": "",
+          "skills": [
+            "Incident management"
+          ]
+        },
+        {
+          "text": "",
+          "skills": []
+        },
+        {
+          "text": "",
+          "skills": [
+            "EKS"
+          ]
+        },
+        {
+          "text": "",
+          "skills": []
+        },
+        {
+          "text": "",
+          "skills": []
+        },
+        {
+          "text": "",
+          "skills": []
+        },
+        {
+          "text": "",
+          "skills": []
+        }
+      ],
+      "start": "2025-06",
+      "tools": [
+        "AWS",
+        "OpenTofu",
+        "Terraform",
+        "Terragrunt",
+        "Kubernetes",
+        "Helm",
+        "FluxCD",
+        "GitHub Actions",
+        "Prometheus",
+        "Mimir",
+        "Loki",
+        "Tempo",
+        "Alloy",
+        "Grafana",
+        "PostgreSQL",
+        "Valkey",
+        "Harbor",
+        "Traefik",
+        "cert-manager",
+        "Karpenter",
+        "Vault"
+      ],
+      "bullets": [
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "AWS",
+            "OpenTofu",
+            "Terraform",
+            "Terragrunt"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Kubernetes",
+            "Helm",
+            "FluxCD",
+            "GitOps"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "GitHub Actions"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Prometheus",
+            "Mimir",
+            "Loki",
+            "Tempo",
+            "Alloy",
+            "Grafana"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "PostgreSQL",
+            "Valkey",
+            "Harbor",
+            "Traefik",
+            "cert-manager",
+            "Karpenter"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": []
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "end": "",
+      "role": "Contributor, 10 merged pull requests",
+      "notes": [],
+      "start": "2026-10",
+      "tools": [
+        "Python",
+        "Go",
+        "Node.js",
+        "Rust",
+        "Helm",
+        "Kubernetes",
+        "PostgreSQL",
+        "Vitest",
+        "GitHub Actions"
+      ],
+      "bullets": [
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Go",
+            "Python"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Go"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Node.js",
+            "PostgreSQL"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Helm",
+            "Kubernetes"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Python"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Vitest",
+            "Rust"
+          ]
+        }
+      ]
+    },
+    {
+      "end": "",
+      "role": "Author, master's dissertation project",
+      "notes": [],
+      "start": "2026-10",
+      "tools": [
+        "eBPF",
+        "Rust",
+        "Aya",
+        "Go",
+        "cilium/ebpf",
+        "Linux",
+        "Kubernetes",
+        "Helm",
+        "Vue",
+        "TypeScript",
+        "Python"
+      ],
+      "bullets": [
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "eBPF",
+            "Linux"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "eBPF",
+            "Kubernetes"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "eBPF"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Rust",
+            "Go",
+            "Vue",
+            "TypeScript",
+            "Helm"
+          ]
+        },
+        {
+          "text": "",
+          "result": "",
+          "skills": [
+            "Python"
+          ]
+        }
+      ]
+    }
+  ],
+  "languages": [],
+  "certifications": []
+}
