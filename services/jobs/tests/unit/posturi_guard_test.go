@@ -33,7 +33,7 @@ func flakySite(t *testing.T) (server *httptest.Server, answer *atomic.Int32, hea
 		}
 		w.Header().Set("Content-Type", "text/html")
 		w.WriteHeader(int(answer.Load()))
-		_, _ = w.Write([]byte(posturiListPage(r.URL.Query().Get("pg_city"), 1, 1)))
+		_, _ = w.Write([]byte(posturiListPage("pg_city="+r.URL.Query().Get("pg_city"), 1, 1, 0)))
 	}))
 	t.Cleanup(server.Close)
 	return server, answer, header, hits
@@ -176,12 +176,15 @@ func TestImportStopsAPausedPlatformForTheRunAndClosesNothing(t *testing.T) {
 	for _, r := range results {
 		got = append(got, r.Board.Board)
 	}
-	same(t, got, []string{"alba", "bihor", "brasov", "northwind"})
+	same(t, got, append(slices.Clone(posturiSlugs[:12]), "northwind"))
 	if errors.Is(results[0].Err, fetch.ErrPaused) || !errors.Is(results[1].Err, fetch.ErrPaused) || !errors.Is(results[2].Err, fetch.ErrPaused) ||
-		!results[2].Partial || results[3].Err != nil || results[3].Kept != 1 || hits.Load() != 2 {
+		!results[2].Partial || results[12].Err != nil || results[12].Kept != 1 || hits.Load() != 2 {
 		t.Fatalf("results: %+v, %d requests", results, hits.Load())
 	}
 	same(t, store.closed, []string{"greenhouse/northwind"})
+	if len(store.backfilled) != 0 || store.expired != 1 {
+		t.Fatalf("no county is backfilled, and jobs past their deadline still close: %v %d", store.backfilled, store.expired)
+	}
 	if len(store.listed) != 1 || len(store.listed[0]) != 13 {
 		t.Fatalf("the boards a run does not read stay listed: %v", store.listed)
 	}
@@ -192,35 +195,33 @@ func TestImportStopsAPausedPlatformForTheRunAndClosesNothing(t *testing.T) {
 	}
 }
 
-func TestImporterSpreadsPosturiCountiesOverTheDay(t *testing.T) {
+func TestImporterReadsAPosturiCountyBackOnceThenTwoDays(t *testing.T) {
 	boards := []importer.Board{{Company: "A", Platform: "greenhouse", Board: "a"}}
-	for _, county := range posturiSlugs {
+	for _, county := range posturiSlugs[:3] {
 		boards = append(boards, importer.Board{Company: "Posturi.gov.ro", Platform: "posturi-gov", Board: county})
 	}
-	read := map[string]int{}
-	for hour := 0; hour < 24; hour += 6 {
-		lister := &fakeLister{}
-		store := &memoryImports{jobs: map[string]models.ImportedJob{}}
-		at := time.Date(2026, 11, 29, hour, 30, 0, 0, time.UTC)
-		importer.New(store, lister, boards, nil, freeLock, 0).WithClock(func() time.Time { return at }).RunOnce(context.Background())
-		counties := 0
-		for _, call := range lister.calls {
-			if board, ok := strings.CutPrefix(call, "posturi-gov/"); ok {
-				read[strings.TrimSuffix(board, "@RO")]++
-				counties++
-			}
-		}
-		if !slices.Contains(lister.calls, "greenhouse/a@RO") || counties < 10 || counties > 11 || len(store.listed[0]) != 43 {
-			t.Fatalf("%02d:30 reads %d counties: %v", hour, counties, lister.calls)
-		}
+	lister := &fakeLister{partial: map[string]bool{"arges": true}}
+	store := &memoryImports{jobs: map[string]models.ImportedJob{}}
+	im := importer.New(store, lister, boards, nil, freeLock, 0)
+	im.RunOnce(context.Background())
+	same(t, lister.calls, []string{"greenhouse/a@RO", "posturi-gov/alba@RO", "posturi-gov/arad@RO", "posturi-gov/arges@RO"})
+	same(t, lister.days, []string{"alba:45", "arad:45", "arges:45"})
+	same(t, store.backfilled, map[string]bool{"posturi-gov/alba": true, "posturi-gov/arad": true})
+	if store.expired != 1 || len(store.listed[0]) != 4 {
+		t.Fatalf("every run closes the jobs past their deadline, and reads every county: %d %v", store.expired, store.listed)
 	}
-	if len(read) != 42 {
-		t.Fatalf("every county once a day: %v", read)
+
+	lister.days = nil
+	im.RunOnce(context.Background())
+	same(t, lister.days, []string{"alba:2", "arad:2", "arges:45"})
+
+	store.backfillErr = errors.New("database down")
+	if r := im.Import(context.Background(), boards[1]); !errors.Is(r.Err, store.backfillErr) {
+		t.Fatalf("a backfill state that does not read fails the board: %+v", r)
 	}
-	for county, times := range read {
-		if times != 1 {
-			t.Errorf("%s read %d times", county, times)
-		}
+	store.backfillErr, store.expiredErr = nil, errors.New("database down")
+	if results := im.RunOnce(context.Background()); len(results) != 4 || store.expired != 3 {
+		t.Fatalf("a failed deadline close is logged: %+v", results)
 	}
 }
 

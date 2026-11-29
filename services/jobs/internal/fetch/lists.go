@@ -102,6 +102,10 @@ type Posting struct {
 	InCountry bool
 	// Employer is the job's own employer on a board that lists many (ANOFM, posturi.gov.ro); "" means the board's company.
 	Employer string
+	// Closed is a job the list shows as cancelled or suspended: the importer closes it.
+	Closed bool
+	// FormerID is the id the job was kept under before Describe read its own (posturi.gov.ro's slug).
+	FormerID string
 	Page     Page
 	describe func(ctx context.Context, r *Reader) (*Page, []string, *time.Time, error)
 }
@@ -163,6 +167,9 @@ func (r *Reader) Describe(ctx context.Context, p *Posting) error {
 	page.Title, page.Company = extract.FirstOf(page.Title, p.Page.Title), extract.FirstOf(page.Company, p.Page.Company)
 	page.City, page.Country, page.WorkMode = extract.FirstOf(page.City, p.Page.City), extract.FirstOf(page.Country, p.Page.Country), extract.FirstOf(page.WorkMode, p.Page.WorkMode)
 	page.Level = extract.FirstOf(page.Level, p.Page.Level)
+	if page.ID != "" && page.ID != p.ID {
+		p.FormerID, p.ID = p.ID, page.ID
+	}
 	p.Page, p.Places, p.describe = *page, append(p.Places, places...), nil
 	if posted != nil {
 		p.PostedAt = posted

@@ -42,6 +42,8 @@ type Job struct {
 	PostedAt *time.Time `json:"posted_at"`
 	// ClosedAt is when the job's board stopped listing it; closed jobs leave GET /jobs unless asked by id.
 	ClosedAt *time.Time `json:"closed_at"`
+	// ClosesAt is the end of the last day to apply, where the board states one.
+	ClosesAt *time.Time `json:"closes_at"`
 }
 
 type JobInput struct {
@@ -122,6 +124,7 @@ type JobCard struct {
 	Origin           string     `json:"origin"`
 	PostedAt         *time.Time `json:"posted_at"`
 	ClosedAt         *time.Time `json:"closed_at"`
+	ClosesAt         *time.Time `json:"closes_at"`
 }
 
 const (
@@ -137,7 +140,7 @@ func CardOf(j Job) JobCard {
 		Responsibilities: j.Responsibilities[:min(CardResponsibilities, len(j.Responsibilities))],
 		About:            string(about[:min(CardAbout, len(about))]), Areas: j.Areas, Domains: j.Domains, URL: j.URL, Source: j.Source,
 		RequirementsFrom: j.RequirementsFrom, Sample: j.Sample, AddedByMe: j.AddedByMe, CreatedAt: j.CreatedAt, Origin: j.Origin,
-		PostedAt: j.PostedAt, ClosedAt: j.ClosedAt}
+		PostedAt: j.PostedAt, ClosedAt: j.ClosedAt, ClosesAt: j.ClosesAt}
 }
 
 type JobList struct {
@@ -158,8 +161,11 @@ type ImportedJob struct {
 	Domains    []string
 	Origin     string
 	ExternalID string
-	Board      string
-	PostedAt   *time.Time
+	// FormerID is the id an earlier read kept the job under; the store moves that job to ExternalID.
+	FormerID string
+	Board    string
+	PostedAt *time.Time
+	ClosesAt *time.Time
 	// AdHash is a digest of the ad's text as read.
 	AdHash string
 }

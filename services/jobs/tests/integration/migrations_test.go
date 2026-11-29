@@ -340,3 +340,41 @@ func TestRollingBackTheRLSMigrationWarns(t *testing.T) {
 		t.Fatalf("rolling back 00099 warns: %v", found)
 	}
 }
+
+func TestPosturiJobsReadBeforeDeadlinesCloseAfterTheirWindow(t *testing.T) {
+	schema := testutil.NewSchema(t)
+	m := openMigrator(t, schema.URL, migrations.Embedded())
+	ctx := context.Background()
+	if _, err := m.UpTo(ctx, 112); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := schema.Admin.Exec(ctx, "SET search_path TO "+schema.Name+"; "+
+		"INSERT INTO jobs (title, source, origin, external_id, board, posted_at) VALUES "+
+		"('Contabil', 'import', 'posturi-gov', 'contabil', 'iasi', '2026-11-01T00:00:00Z'), "+
+		"('DevOps', 'import', 'greenhouse', '1', 'northwind', '2026-11-01T00:00:00Z')"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Up(ctx); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := schema.Admin.Query(ctx, "SELECT origin, closes_at FROM "+schema.Name+".jobs ORDER BY origin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	got := map[string]*time.Time{}
+	for rows.Next() {
+		var origin string
+		var closes *time.Time
+		if err := rows.Scan(&origin, &closes); err != nil {
+			t.Fatal(err)
+		}
+		got[origin] = closes
+	}
+	if got["greenhouse"] != nil || got["posturi-gov"] == nil || !got["posturi-gov"].Equal(time.Date(2026, 12, 16, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("closes_at: %v", got)
+	}
+	if !schema.HasTable(t, "board_backfills") {
+		t.Fatal("board_backfills")
+	}
+}

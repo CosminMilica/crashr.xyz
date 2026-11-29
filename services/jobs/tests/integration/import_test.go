@@ -131,8 +131,8 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 	}
 
 	fresh, err := repo.Fresh(ctx, "greenhouse", "northwind", time.Now().Add(-time.Hour))
-	if err != nil || !fresh["1"] || !fresh["2"] || len(fresh) != 2 {
-		t.Fatalf("the jobs read in the last hour: %v %v", fresh, err)
+	if err != nil || !fresh["1"] || !fresh["2"] || !fresh["https://example.com/1"] || len(fresh) != 4 {
+		t.Fatalf("the jobs read in the last hour, by id and link: %v %v", fresh, err)
 	}
 	if stale, _ := repo.Fresh(ctx, "greenhouse", "northwind", time.Now().Add(time.Hour)); len(stale) != 0 {
 		t.Fatalf("none read after now: %v", stale)
@@ -314,5 +314,90 @@ func TestBuildStartsTheImporterOnlyWhenAsked(t *testing.T) {
 	t.Setenv("JOBS_IMPORT_INTERVAL", "soon")
 	if _, err := app.Build(&cfg, pool); err == nil {
 		t.Fatal("a bad interval fails")
+	}
+}
+
+func TestPosturiJobsCloseByDeadlineAgainstPostgres(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	ctx := context.Background()
+	repo := repositories.NewPgJobRepository(pool)
+	me := identity.New(uuid.New(), uuid.NewString())
+	posturi := func(id, slug string) models.ImportedJob {
+		job := importedJob(id, "Contabil")
+		job.Origin, job.Board, job.URL = "posturi-gov", "iasi", "https://posturi.gov.ro/joburi/"+slug+"/"
+		return job
+	}
+
+	legacy := posturi("contabil-sef", "contabil-sef")
+	if _, err := repo.Import(ctx, legacy, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	listed, _ := repo.List(ctx, me, models.JobFilter{})
+	if set, err := repo.SetRequirements(ctx, me, listed[0].ID, models.RequirementsInput{MustHave: []string{"SAP"}}); err != nil || set == nil {
+		t.Fatal(err)
+	}
+	fresh, err := repo.Fresh(ctx, "posturi-gov", "iasi", time.Now().Add(-time.Hour))
+	if err != nil || !fresh["contabil-sef"] || !fresh["https://posturi.gov.ro/joburi/contabil-sef/"] {
+		t.Fatalf("a job is fresh by its id and its link: %v %v", fresh, err)
+	}
+
+	closes := time.Now().Add(48 * time.Hour).Truncate(time.Second)
+	rekeyed := posturi("59648", "contabil-sef")
+	rekeyed.FormerID, rekeyed.ClosesAt = "contabil-sef", &closes
+	if created, err := repo.Import(ctx, rekeyed, time.Now()); err != nil || created {
+		t.Fatalf("the job kept under its slug moves to its post id: %v %v", created, err)
+	}
+	moved, _ := repo.Get(ctx, me, listed[0].ID)
+	if moved.ClosesAt == nil || !moved.ClosesAt.Equal(closes) || moved.RequirementsFrom != "analysis" {
+		t.Fatalf("the same job, with its deadline and its analysis: %+v", moved)
+	}
+	if cards, _ := repo.List(ctx, me, models.JobFilter{}); len(cards) != 1 || cards[0].ClosesAt == nil {
+		t.Fatalf("one card, with closes_at: %+v", cards)
+	}
+	if _, err := repo.Import(ctx, rekeyed, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	again := posturi("contabil-sef", "contabil-sef")
+	if created, err := repo.Import(ctx, again, time.Now()); err != nil || !created {
+		t.Fatalf("a slug no job holds any more is another job: %v %v", created, err)
+	}
+	clash := posturi("59648", "contabil-sef")
+	clash.FormerID = "contabil-sef"
+	if created, err := repo.Import(ctx, clash, time.Now()); err != nil || created {
+		t.Fatalf("a post id a job holds already is not taken twice: %v %v", created, err)
+	}
+
+	past := time.Now().Add(-time.Minute)
+	expired := posturi("59700", "economist")
+	expired.ClosesAt = &past
+	if _, err := repo.Import(ctx, expired, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if closed, err := repo.CloseExpired(ctx, time.Now()); err != nil || closed != 1 {
+		t.Fatalf("only the job past its deadline closes: %d %v", closed, err)
+	}
+	if err := repo.Seen(ctx, "posturi-gov", "iasi", []string{"https://posturi.gov.ro/joburi/economist/"}, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if closed, err := repo.CloseJobs(ctx, "posturi-gov", "iasi", []string{"59648", "https://posturi.gov.ro/joburi/contabil-sef/", "other"}); err != nil || closed != 2 {
+		t.Fatalf("jobs close by id or link: %d %v", closed, err)
+	}
+	if open, _ := repo.List(ctx, me, models.JobFilter{}); len(open) != 0 {
+		t.Fatalf("all closed: %q", titles(open))
+	}
+
+	if done, err := repo.Backfilled(ctx, "posturi-gov", "iasi"); err != nil || done {
+		t.Fatalf("not backfilled yet: %v %v", done, err)
+	}
+	for range 2 {
+		if err := repo.MarkBackfilled(ctx, "posturi-gov", "iasi", time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if done, err := repo.Backfilled(ctx, "posturi-gov", "iasi"); err != nil || !done {
+		t.Fatalf("backfilled: %v %v", done, err)
+	}
+	if done, _ := repo.Backfilled(ctx, "posturi-gov", "cluj"); done {
+		t.Fatal("another county is not")
 	}
 }

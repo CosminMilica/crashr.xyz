@@ -259,16 +259,44 @@ func TestJobsKeptFromABoard(t *testing.T) {
 	}
 }
 
-// memoryImports records what the importer stores; fresh holds the ids whose descriptions count as recent.
+// memoryImports records what the importer stores; fresh holds the ids whose descriptions count as recent, backfilled
+// the boards read back already.
 type memoryImports struct {
 	jobs        map[string]models.ImportedJob
 	closed      []string
 	listed      [][]string
 	fresh       map[string]bool
 	seen        []string
+	ended       []string
+	expired     int
+	backfilled  map[string]bool
 	failWith    error
 	freshErr    error
 	unlistedErr error
+	expiredErr  error
+	backfillErr error
+}
+
+func (m *memoryImports) CloseJobs(_ context.Context, _, _ string, keys []string) (int64, error) {
+	m.ended = append(m.ended, keys...)
+	return int64(len(keys) / 2), m.failWith
+}
+
+func (m *memoryImports) CloseExpired(context.Context, time.Time) (int64, error) {
+	m.expired++
+	return 3, m.expiredErr
+}
+
+func (m *memoryImports) Backfilled(_ context.Context, origin, board string) (bool, error) {
+	return m.backfilled[origin+"/"+board], m.backfillErr
+}
+
+func (m *memoryImports) MarkBackfilled(_ context.Context, origin, board string, _ time.Time) error {
+	if m.backfilled == nil {
+		m.backfilled = map[string]bool{}
+	}
+	m.backfilled[origin+"/"+board] = true
+	return m.failWith
 }
 
 func (m *memoryImports) Fresh(context.Context, string, string, time.Time) (map[string]bool, error) {
@@ -313,7 +341,13 @@ type fakeLister struct {
 	unreadable map[string]bool
 	paused     map[string]bool
 	calls      []string
+	days       []string
 	described  []string
+}
+
+func (f *fakeLister) ListDays(ctx context.Context, platform, board string, country fetch.Country, days int) ([]fetch.Posting, bool, error) {
+	f.days = append(f.days, fmt.Sprintf("%s:%d", board, days))
+	return f.List(ctx, platform, board, country)
 }
 
 func (f *fakeLister) List(_ context.Context, platform, board string, country fetch.Country) ([]fetch.Posting, bool, error) {

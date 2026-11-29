@@ -3,6 +3,7 @@ package fetch
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"jobs/internal/extract"
@@ -17,16 +18,25 @@ import (
 )
 
 // posturi.gov.ro, the Government's portal of public-sector vacancies, lists them a county at a time on
-// /toate-posturile/?pg_city={county}&pg_page={n}, 12 cards a page, and each job has a page, /joburi/{slug}/, with the
-// announcement and its deadline; its REST API is closed, so both are read from the HTML. A board is a county, by its
-// slug (iasi); its jobs' employer is each job's institution, and a cancelled job's card is skipped. The site blocks
-// a fast reader, so its requests go one at a time, PosturiPause apart, and stop for the run after failures (guard).
+// /toate-posturile/?pg_city={county}&pg_date_from={day}&pg_date_to={day}&pg_page={n}, 12 cards a page, in a random
+// order among the jobs of one day, so paging repeats and skips jobs. A list is read by windows of days: a window of 12
+// jobs or fewer is one page, a larger one is halved, and a single day still larger is paged again until its cards
+// reach the total the page shows. Each job has a page, /joburi/{slug}/, with the announcement and a JobPosting whose
+// identifier, the WordPress post id, is the job's key; its REST API is closed, so both are read from the HTML. A board
+// is a county, by its slug (iasi); its jobs' employer is each job's institution. The site blocks a fast reader, so its
+// requests go one at a time, PosturiPause apart, and stop for the run after failures (guard).
 const (
 	posturiSite = "https://posturi.gov.ro"
 	posturiPage = 12
-	// maxPosturiJobs bounds one county's list: Bucharest, the largest, lists about 500.
-	maxPosturiJobs = 3000
+	// PosturiRecent is how many days a list reads unless asked for more: today and yesterday.
+	PosturiRecent = 2
+	// posturiPasses bounds the passes over the pages of a single day.
+	posturiPasses = 5
 )
+
+// posturiZone is Romania's standard time, the site's days; the image has no time zone data, and an hour off in summer
+// only moves a window's edge.
+var posturiZone = time.FixedZone("EET", 2*60*60)
 
 // ErrClosed is a job whose deadline has passed: the deadline is only on the job's page, so Describe fails with it and
 // the importer neither keeps nor marks the job seen, and the job closes.
@@ -45,78 +55,190 @@ func posturiCheck(board string) error {
 }
 
 var (
-	posturiDate     = regexp.MustCompile(`\d{2}\.\d{2}\.\d{4}`)
-	posturiPageLink = regexp.MustCompile(`[?&]pg_page=(\d+)`)
-	debutant        = regexp.MustCompile(`(?:^|[^\p{L}])debutant`)
-	posturiGrade    = regexp.MustCompile(`^(?:I{1,3}|IV|VI{0,3}|I[AB])$`)
+	posturiDate      = regexp.MustCompile(`\d{2}\.\d{2}\.\d{4}`)
+	posturiPageLink  = regexp.MustCompile(`[?&]pg_page=(\d+)`)
+	posturiTotal     = regexp.MustCompile(`(\d+)\s+anun`)
+	posturiSuspended = regexp.MustCompile(`^\(?\s*anuntul a fost suspendat`)
+	debutant         = regexp.MustCompile(`(?:^|[^\p{L}])debutant`)
+	posturiGrade     = regexp.MustCompile(`^(?:I{1,3}|IV|VI{0,3}|I[AB])$`)
 )
 
-func (r *Reader) posturiList(ctx context.Context, county string, _ Country) (postings []Posting, complete bool, err error) {
-	postings = []Posting{}
-	for page := 1; ; page++ {
-		if (page-1)*posturiPage >= maxPosturiJobs {
-			return postings, false, nil
+// ListDays is List over the jobs posted in the last days days, today included, on posturi-gov, whose list reads by
+// date; the other platforms list every job.
+func (r *Reader) ListDays(ctx context.Context, platform, board string, country Country, days int) ([]Posting, bool, error) {
+	if platform != "posturi-gov" {
+		return r.List(ctx, platform, board, country)
+	}
+	if err := posturiCheck(board); err != nil {
+		return nil, false, err
+	}
+	return r.posturiDays(ctx, board, max(days, 1))
+}
+
+func (r *Reader) posturiList(ctx context.Context, county string, _ Country) ([]Posting, bool, error) {
+	return r.posturiDays(ctx, county, PosturiRecent)
+}
+
+// posturiDays reads the jobs a county posted in the last days days; complete is false when a day's cards did not reach
+// its total within posturiPasses passes.
+func (r *Reader) posturiDays(ctx context.Context, county string, days int) ([]Posting, bool, error) {
+	y, m, d := r.opts.Now().In(posturiZone).Date()
+	today := time.Date(y, m, d, 0, 0, 0, 0, posturiZone)
+	l := &posturiLister{r: r, county: county, seen: map[string]bool{}, postings: []Posting{}, complete: true}
+	if err := l.window(ctx, today.AddDate(0, 0, 1-days), today); err != nil {
+		return nil, false, err
+	}
+	return l.postings, l.complete, nil
+}
+
+// posturiLister gathers a county's postings across windows, each once.
+type posturiLister struct {
+	r        *Reader
+	county   string
+	seen     map[string]bool
+	postings []Posting
+	complete bool
+}
+
+// window reads the days from to to: one page when they hold 12 jobs or fewer, else each half, down to a single day.
+func (l *posturiLister) window(ctx context.Context, from, to time.Time) error {
+	first, err := l.page(ctx, from, to, 1)
+	switch {
+	case err != nil:
+		return err
+	case first.total <= posturiPage:
+		l.add(first, nil)
+		return nil
+	case from.Before(to):
+		mid := from.AddDate(0, 0, int(to.Sub(from).Hours()/24)/2)
+		if err := l.window(ctx, from, mid); err != nil {
+			return err
 		}
-		target := &url.URL{Scheme: "https", Host: "posturi.gov.ro", Path: "/toate-posturile/",
-			RawQuery: url.Values{"pg_city": {county}, "pg_page": {strconv.Itoa(page)}}.Encode()}
-		body, err := r.polite(ctx, &r.posturi, r.opts.PosturiPause, target)
-		if err != nil {
-			return nil, false, err
+		return l.window(ctx, mid.AddDate(0, 0, 1), to)
+	}
+	return l.day(ctx, from, first)
+}
+
+// day pages a single day again until its unique cards reach the total the page shows, at most posturiPasses passes.
+func (l *posturiLister) day(ctx context.Context, day time.Time, first posturiListing) error {
+	cards := map[string]bool{}
+	l.add(first, cards)
+	pages := (first.total + posturiPage - 1) / posturiPage
+	for pass := 1; pass <= posturiPasses; pass++ {
+		for page := 1; page <= pages && len(cards) < first.total; page++ {
+			if pass == 1 && page == 1 {
+				continue
+			}
+			listing, err := l.page(ctx, day, day, page)
+			if err != nil {
+				return err
+			}
+			l.add(listing, cards)
 		}
-		listed, cards, last, err := posturiCards(body)
-		if err != nil {
-			return nil, false, fail(NoJobData, err)
+	}
+	l.complete = l.complete && len(cards) >= first.total
+	return nil
+}
+
+func (l *posturiLister) add(listing posturiListing, cards map[string]bool) {
+	for _, key := range listing.cards {
+		if cards != nil {
+			cards[key] = true
 		}
-		postings = append(postings, listed...)
-		if cards == 0 || page >= last {
-			return postings, true, nil
+	}
+	for _, posting := range listing.postings {
+		if !l.seen[posting.URL] {
+			l.seen[posting.URL] = true
+			l.postings = append(l.postings, posting)
 		}
 	}
 }
 
-// posturiCards reads a list page: the postings of its cards but the cancelled ones, how many cards it has, and the
-// last page its page links name.
-func posturiCards(page []byte) (postings []Posting, cards, last int, err error) {
+func (l *posturiLister) page(ctx context.Context, from, to time.Time, page int) (posturiListing, error) {
+	target := &url.URL{Scheme: "https", Host: "posturi.gov.ro", Path: "/toate-posturile/", RawQuery: url.Values{
+		"pg_city": {l.county}, "pg_date_from": {from.Format(time.DateOnly)}, "pg_date_to": {to.Format(time.DateOnly)},
+		"pg_page": {strconv.Itoa(page)}}.Encode()}
+	body, err := l.r.polite(ctx, &l.r.posturi, l.r.opts.PosturiPause, target)
+	if err != nil {
+		return posturiListing{}, err
+	}
+	listing, err := posturiCards(body)
+	if err != nil {
+		return posturiListing{}, fail(NoJobData, err)
+	}
+	return listing, nil
+}
+
+// posturiListing is a list page: the postings of its cards, every card's link, and the total of the window it shows.
+type posturiListing struct {
+	postings []Posting
+	cards    []string
+	total    int
+}
+
+var errNoTotal = errors.New("the list shows no total")
+
+// posturiCards reads a list page. A page without its total ("40 anunțuri") holds every job of its window only when it
+// links no further page.
+func posturiCards(page []byte) (posturiListing, error) {
 	root, err := xhtml.Parse(bytes.NewReader(page))
 	if err != nil {
-		return nil, 0, 0, err
+		return posturiListing{}, err
 	}
-	postings = []Posting{}
+	listing := posturiListing{postings: []Posting{}, cards: []string{}, total: -1}
+	last := 0
 	walk(root, func(n *xhtml.Node) bool {
 		if n.Type != xhtml.ElementNode {
 			return true
 		}
 		switch {
 		case n.Data == "a" && hasClass(n, "pg-card"):
-			cards++
-			if posting, ok := posturiCard(n); ok && !hasClass(n, "pg-card--cancelled") {
-				postings = append(postings, posting)
+			listing.cards = append(listing.cards, attr(n, "href"))
+			if posting, ok := posturiCard(n); ok {
+				listing.postings = append(listing.postings, posting)
 			}
 			return false
+		case hasClass(n, "pg-arc-sub"):
+			if m := posturiTotal.FindStringSubmatch(nodeText(n)); m != nil {
+				listing.total, _ = strconv.Atoi(m[1])
+			}
 		case hasClass(n, "page-numbers"):
 			if m := posturiPageLink.FindStringSubmatch(attr(n, "href")); m != nil {
 				number, _ := strconv.Atoi(m[1])
-				last = max(last, number)
-			} else if number, err := strconv.Atoi(strings.TrimSpace(nodeText(n))); err == nil {
 				last = max(last, number)
 			}
 		}
 		return true
 	})
-	return postings, cards, last, nil
+	if listing.total < 0 {
+		if last > 1 {
+			return posturiListing{}, errNoTotal
+		}
+		listing.total = len(listing.cards)
+	}
+	return listing, nil
 }
 
+// posturiCard reads a card. A cancelled card links to its post id (/?post_type=pg_job&p={id}) and a suspended one's
+// title starts "(Anunțul a fost suspendat)": both are Closed, with nothing to describe.
 func posturiCard(card *xhtml.Node) (Posting, bool) {
 	link, err := url.Parse(attr(card, "href"))
 	if err != nil {
 		return Posting{}, false
 	}
-	parts := strings.Split(strings.Trim(link.Path, "/"), "/")
-	if len(parts) != 2 || parts[0] != "joburi" || parts[1] == "" {
+	id, address := "", ""
+	if parts := strings.Split(strings.Trim(link.Path, "/"), "/"); len(parts) == 2 && parts[0] == "joburi" && parts[1] != "" {
+		id, address = parts[1], posturiSite+"/joburi/"+parts[1]+"/"
+	} else if post := link.Query().Get("p"); post != "" && strings.Trim(post, "0123456789") == "" {
+		id, address = post, posturiSite+"/?p="+post
+	} else {
 		return Posting{}, false
 	}
 	fields := classTexts(card, "pg-card-city", "pg-card-inst", "pg-card-h", "pg-card-published")
 	title := fields["pg-card-h"]
+	if hasClass(card, "pg-card--cancelled") || posturiSuspended.MatchString(extract.Fold(title)) {
+		return Posting{ID: id, URL: address, Closed: true, InCountry: true, Page: Page{Title: title}}, true
+	}
 	if title == "" {
 		return Posting{}, false
 	}
@@ -125,8 +247,7 @@ func posturiCard(card *xhtml.Node) (Posting, bool) {
 		posted = &at
 	}
 	place, city := posturiPlace(fields["pg-card-city"])
-	id := parts[1]
-	posting := Posting{ID: id, URL: posturiSite + "/joburi/" + id + "/", PostedAt: posted, Places: []string{place}, InCountry: true,
+	posting := Posting{ID: id, URL: address, PostedAt: posted, Places: []string{place}, InCountry: true,
 		Employer: fields["pg-card-inst"],
 		Page: Page{Title: posturiTitle(title), Company: fields["pg-card-inst"], Location: place, City: city, Country: "Romania",
 			Level: posturiLevel(title, ""), ReadFrom: "page_text"}}
@@ -197,8 +318,9 @@ func posturiLevel(title, kind string) string {
 	return ""
 }
 
-// posturiJob reads one job's page: the announcement under "Despre acest post", and its kind of post for the level. A
-// job whose deadline is before today fails with ErrClosed.
+// posturiJob reads one job's page: the announcement under "Despre acest post", its kind of post for the level, and its
+// JobPosting: the post id, the posting date, the employer and county, and the deadline. A job whose last day to apply
+// has passed fails with ErrClosed.
 func (r *Reader) posturiJob(ctx context.Context, link string, listed Page) (*Page, []string, *time.Time, error) {
 	target, err := url.Parse(link)
 	if err != nil {
@@ -212,20 +334,32 @@ func (r *Reader) posturiJob(ctx context.Context, link string, listed Page) (*Pag
 	if err != nil || job.Text == "" {
 		return nil, nil, nil, fail(NoJobData, firstError(err, errNoSuchJob))
 	}
-	if job.Deadline != nil && r.opts.Now().After(job.Deadline.AddDate(0, 0, 1)) {
+	closes := job.closesAt()
+	if closes != nil && r.opts.Now().After(*closes) {
 		return nil, nil, nil, fail(NoJobData, ErrClosed)
 	}
 	page := listed
-	page.Text = job.Text
+	page.Text, page.ID, page.ClosesAt = job.Text, job.ID, closes
+	page.Company = extract.FirstOf(listed.Company, job.Employer)
 	page.Level = extract.FirstOf(posturiLevel(listed.Title, job.Kind), listed.Level)
-	return &page, nil, nil, nil
+	var places []string
+	if listed.Location == "" && job.Region != "" {
+		page.Location, places = job.Region, []string{job.Region}
+	}
+	return &page, places, job.Posted, nil
 }
 
-// posturiAd is what a job's page says: the announcement as lines, the kind of post and the deadline.
+// posturiAd is what a job's page says: the announcement as lines, the kind of post, the deadline it shows ("Termen",
+// the end of the competition), and its JobPosting's fields.
 type posturiAd struct {
-	Text     string
-	Kind     string
-	Deadline *time.Time
+	Text         string
+	Kind         string
+	Deadline     *time.Time
+	ID           string
+	Posted       *time.Time
+	ValidThrough *time.Time
+	Employer     string
+	Region       string
 }
 
 // posturiJobPage reads a job's page.
@@ -240,9 +374,17 @@ func posturiJobPage(page []byte) (posturiAd, error) {
 			return true
 		}
 		switch {
+		case n.Data == "script" && strings.EqualFold(strings.TrimSpace(attr(n, "type")), "application/ld+json"):
+			var data any
+			if n.FirstChild != nil && json.Unmarshal([]byte(n.FirstChild.Data), &data) == nil {
+				if p := posting(data); p != nil {
+					job.readPosting(p)
+				}
+			}
+			return false
 		case hasClass(n, "pg-meta-deadline"):
-			if at, err := time.Parse(time.DateOnly, strings.TrimSpace(nodeText(n))); err == nil {
-				job.Deadline = &at
+			if at, err := time.ParseInLocation(time.DateOnly, strings.TrimSpace(nodeText(n)), posturiZone); err == nil {
+				job.Deadline = endOfDay(at)
 			}
 		case hasClass(n, "pg-pill") && strings.HasPrefix(extract.Fold(strings.TrimSpace(nodeText(n))), "functii de"):
 			job.Kind = strings.TrimSpace(nodeText(n))
@@ -259,4 +401,106 @@ func posturiJobPage(page []byte) (posturiAd, error) {
 		return true
 	})
 	return job, nil
+}
+
+func (job *posturiAd) readPosting(p map[string]any) {
+	switch id := p["identifier"].(type) {
+	case map[string]any:
+		switch value := id["value"].(type) {
+		case string:
+			job.ID = strings.TrimSpace(value)
+		case float64:
+			job.ID = strconv.FormatFloat(value, 'f', -1, 64)
+		}
+	case string:
+		job.ID = strings.TrimSpace(id)
+	}
+	if at, err := time.Parse(time.DateOnly, text(p["datePosted"])); err == nil {
+		job.Posted = &at
+	}
+	if at, err := time.Parse(time.RFC3339, text(p["validThrough"])); err == nil {
+		job.ValidThrough = &at
+	}
+	job.Employer = fromPosting(p).Company
+	if address := firstAddress(p["jobLocation"]); address != nil {
+		job.Region = text(address["addressRegion"])
+	}
+}
+
+// closesAt is the end of the last day to apply: from the announcement, else validThrough, else the deadline shown.
+func (job posturiAd) closesAt() *time.Time {
+	if day := applyBy(job.Text, job.Posted, job.ValidThrough); day != nil {
+		return day
+	}
+	if job.ValidThrough != nil {
+		return job.ValidThrough
+	}
+	return job.Deadline
+}
+
+var (
+	applyPhrase = regexp.MustCompile(`ultima zi de (?:inscriere|depunere)|data limita|depunere(?:a)? dosare(?:lor)?|se depun|` +
+		`termen(?:ul)? (?:in care se pot depune|de depunere|limita)`)
+	applyDate = regexp.MustCompile(`(\d{1,2})\s*[./]\s*(\d{1,2})\s*[./]\s*(\d{4})|(\d{1,2})\s+(ianuarie|februarie|martie|aprilie|mai|` +
+		`iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)\s+(\d{4})`)
+	applyRange = regexp.MustCompile(`^\s*(?:[-–—]|pana la|si)\s*`)
+	months     = strings.Fields("ianuarie februarie martie aprilie mai iunie iulie august septembrie octombrie noiembrie decembrie")
+)
+
+// applyReach is how far after a phrase such as "depunere dosare" its date may be.
+const applyReach = 120
+
+// applyBy reads the last day to apply from an announcement: the first date after "ultima zi de înscriere", "data
+// limită", "depunere dosare", "se depun" or "termenul de depunere", the end of a range ("26.11.2026 – 11.12.2026",
+// "până la"). Of several, the earliest between the posting date and validThrough's day wins (the site writes
+// validThrough at +03:00); nil when there is none.
+func applyBy(announcement string, posted, validThrough *time.Time) *time.Time {
+	folded := extract.Fold(announcement)
+	var best *time.Time
+	for _, phrase := range applyPhrase.FindAllStringIndex(folded, -1) {
+		after := folded[phrase[1]:min(len(folded), phrase[1]+applyReach)]
+		m := applyDate.FindStringSubmatchIndex(after)
+		if m == nil {
+			continue
+		}
+		day, end := dateOf(after, m), m[1]
+		if next := applyRange.FindStringIndex(after[end:]); next != nil {
+			if second := applyDate.FindStringSubmatchIndex(after[end+next[1]:]); second != nil && second[0] == 0 {
+				day = dateOf(after[end+next[1]:], second)
+			}
+		}
+		switch {
+		case day == nil, posted != nil && day.Before(*posted), validThrough != nil && day.After(validThrough.Add(24*time.Hour)):
+		case best == nil || day.Before(*best):
+			best = day
+		}
+	}
+	return best
+}
+
+// dateOf is the end of the day an applyDate match names, or nil.
+func dateOf(s string, m []int) *time.Time {
+	group := func(i int) string {
+		if m[2*i] < 0 {
+			return ""
+		}
+		return s[m[2*i]:m[2*i+1]]
+	}
+	day, month, year := group(1), group(2), group(3)
+	if day == "" {
+		day, month, year = group(4), strconv.Itoa(slices.Index(months, group(5))+1), group(6)
+	}
+	d, _ := strconv.Atoi(day)
+	mo, _ := strconv.Atoi(month)
+	y, _ := strconv.Atoi(year)
+	at := time.Date(y, time.Month(mo), d, 0, 0, 0, 0, posturiZone)
+	if at.Day() != d || int(at.Month()) != mo {
+		return nil
+	}
+	return endOfDay(at)
+}
+
+func endOfDay(day time.Time) *time.Time {
+	end := time.Date(day.Year(), day.Month(), day.Day(), 23, 59, 59, 0, posturiZone)
+	return &end
 }
