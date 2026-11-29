@@ -29,8 +29,9 @@ describe('ProfilePage', () => {
     expect(text()).toContain('2 roles')
     expect(text()).toContain('1 degree')
     expect(text()).toContain('2 languages')
-    expect(sectionToggle('Skills').getAttribute('aria-expanded')).toBe('true')
-    expect(sectionToggle('About you').getAttribute('aria-expanded')).toBe('false')
+    const toggles = [...document.querySelectorAll('h2')].map(title => title.closest('button')?.getAttribute('aria-expanded')).filter(Boolean)
+    expect(toggles).toHaveLength(10)
+    expect(toggles.every(expanded => expanded === 'false')).toBe(true)
     expect(button('Add a job').getAttribute('href')).toBe('/jobs/add')
   })
 
@@ -181,7 +182,7 @@ describe('ProfilePage', () => {
     for (const summary of ['0 proiecte', '0 certificări', '0 rânduri', 'Setat', '8 competențe', '2 roluri', '1 diplomă', '2 limbi', '4 realizări']) {
       expect(text()).toContain(summary)
     }
-    expect(sectionToggle('Competențe').getAttribute('aria-expanded')).toBe('true')
+    expect(sectionToggle('Competențe').getAttribute('aria-expanded')).toBe('false')
     expect(sectionToggle('Despre tine').getAttribute('aria-expanded')).toBe('false')
     expect(text()).toContain('Normă întreagă · Cloud · Iași · echipă de 6 persoane')
     expect(text()).toContain('Ce ai făcut')

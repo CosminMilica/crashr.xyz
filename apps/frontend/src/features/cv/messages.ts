@@ -88,6 +88,8 @@ export const en = {
   profileProbe: {
     title: 'Make every CV stronger',
     reading: 'Reading your profile to find what every CV would gain from…',
+    readingShort: 'Reading…',
+    later: 'Later',
     intro: 'Every CV leans on these. A number makes each one stronger; an honest range is fine when you do not know the exact figure.',
   },
   impact: {
@@ -277,6 +279,8 @@ export const ro: typeof en = {
   profileProbe: {
     title: 'Fă fiecare CV mai puternic',
     reading: 'Citim profilul tău ca să găsim ce ar câștiga fiecare CV…',
+    readingShort: 'Citim…',
+    later: 'Mai târziu',
     intro: 'Fiecare CV se sprijină pe acestea. O cifră le face mai puternice; un interval onest e în regulă când nu știi valoarea exactă.',
   },
   impact: {
