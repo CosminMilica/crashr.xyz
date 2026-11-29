@@ -106,7 +106,7 @@ Insights  { as_of, open, new_7d, closed_7d,
 | `source` | `catalog`, `import`, `link`, `text` |
 | `origin` | the job board platform of an imported job (`greenhouse`, `lever`, `lever-eu`, `ashby`, `workday`, `smartrecruiters`, `bamboohr`, `recruitee`, `workable`, `anofm`, `posturi-gov`), else `""` |
 | `posted_at` | when the board published an imported job, else `null` |
-| `closed_at` | when an imported job closed (its board stopped listing it, its last day to apply passed, or its board shows it cancelled), else `null` |
+| `closed_at` | when an imported job closed (its board stopped listing it, no list showed it for 14 days, its last day to apply passed, or its board shows it cancelled), or a job added from a link closed (its link answered 404 or 410), else `null` |
 | `closes_at` | the end of the last day to apply for an imported job, where its board states one (`posturi-gov`), else `null`; `GET /jobs` cards carry it too |
 | `read_from` | `ats_api` (the job board's public API, see below), `json_ld` (the page's schema.org `JobPosting`), `page_text` (the page's main text), `text` (pasted), `""` for catalog jobs |
 | `requirements_from` | `rules` (read when the job was added) or `analysis` (Claude's reading of the ad, through the cv service) |
@@ -288,6 +288,14 @@ With `JOBS_IMPORT=on` (Docker Compose sets it), the service reads the boards lis
   no jobs, or whose list stopped at its cap (5,000 jobs for the paged Workday and SmartRecruiters lists, read a fifth of
   a second apart), closes nothing. A run that read the followed boards also closes the jobs of every board no longer
   listed or followed; a board followed while the run went on is kept.
+- Every run also closes the imported jobs no list showed for 14 days (`importer.StaleAfter`, by `last_seen_at`), but
+  the `posturi-gov` ones, which close by deadline: the jobs of a list cut short or a board that keeps failing, which
+  the rules above never close. Shown again, they open again.
+- Every run opens again, one at a time, up to 50 links of jobs people added from a link (`source: link`) that were
+  not checked for 7 days (`checked_at`, else `created_at`; oldest first). A link that answers 404 or 410 closes its
+  job; anything else (a page that still answers, a timeout, a 5xx) keeps it open, and the link waits another week.
+  The importer runs without a tenant, so it reaches these jobs only through `jobs_unchecked` and `jobs_checked`
+  (`00115_link_checks.sql`), owned by the migrations' owner.
 - A board that fails is logged and skipped; the others still run. Answers are capped at 32 MB and 30 s.
 
 ## Snapshots
