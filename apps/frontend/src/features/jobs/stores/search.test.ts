@@ -21,7 +21,7 @@ describe('the job search store', () => {
   it('names the posted window in the summary, applies it in the browser, and resets it', () => {
     const search = useJobSearchStore()
     expect(search.postedFilter).toEqual({ window: 'any', from: '', to: '' })
-    expect(search.postedOptions.map(option => option.label)).toEqual(['Any time', 'Past day', 'Past week', 'Past 2 weeks', 'Past month', 'Custom'])
+    expect(search.postedOptions.map(option => option.label)).toEqual(['Any time', 'Past day', 'Past week', 'Past 2 weeks', 'Past month', 'Custom range'])
     search.posted = 'week'
     expect(search.filters).not.toHaveProperty('posted')
     expect(search.summary).toBe('All areas · Anywhere · Past week')

@@ -74,6 +74,10 @@ export const useJobSearchStore = defineStore('job-search', () => {
   const areaOptions = computed(() => (shownDomain.value ? DOMAIN_AREAS[shownDomain.value] : [])
     .map(area => ({ value: area, label: areaLabel(area), pressed: areas.value.includes(area) })))
   const postedFilter = computed<PostedFilter>(() => ({ window: posted.value, from: postedFrom.value, to: postedTo.value }))
+  /** The posted window as the picker shows it: the window, or the custom days once there are any. */
+  const postedText = computed(() => (posted.value === 'custom'
+    ? t.value.jobs.search.postedDays(postedFrom.value && dayLabel(postedFrom.value), postedTo.value && dayLabel(postedTo.value))
+    : t.value.jobs.search.posted[posted.value]))
   const postedOptions = computed(() => POSTED_WINDOWS.map(value => ({ value, label: t.value.jobs.search.posted[value], pressed: posted.value === value })))
   const levelOptions = computed(() => LEVELS.map(value => ({ value, label: t.value.jobs.levels[value], pressed: level.value === value })))
 
@@ -128,7 +132,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
   }
 
   return {
-    query, location, includeRemote, areas, level, companies, posted, postedFrom, postedTo, postedFilter, postedOptions, country, domains, domain, shownDomain, stage, view, prefilled, filters, anywhere,
+    query, location, includeRemote, areas, level, companies, posted, postedFrom, postedTo, postedFilter, postedOptions, postedText, country, domains, domain, shownDomain, stage, view, prefilled, filters, anywhere,
     cityOptions, domainOptions, areaOptions, levelOptions, summary, pickDomain, toggleArea, reset, prefill,
   }
 })

@@ -65,7 +65,7 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
 
     <div class="flex flex-col gap-2">
       <SectionLabel as="span">{{ t.jobs.search.postedLabel }}</SectionLabel>
-      <PostedFilter />
+      <PostedFilter size="lg" class="w-full" />
     </div>
 
     <div class="mt-1 flex flex-col gap-2">
