@@ -266,6 +266,25 @@ func (r *Reader) Read(ctx context.Context, rawURL string) (*Page, error) {
 	return readPage(body, final)
 }
 
+// Gone reports whether the job at a link is no longer there: its page answers 404 Not Found or 410 Gone. Any other
+// failure is an error, not an answer: a site that is down, slow or refuses a reader says nothing about the job, and a
+// page that still answers is taken as the job still being there.
+func (r *Reader) Gone(ctx context.Context, rawURL string) (bool, error) {
+	target, err := url.Parse(rawURL)
+	if err != nil {
+		return false, fail(FetchFailed, err)
+	}
+	if err := checkURL(target); err != nil {
+		return false, err
+	}
+	_, _, err = r.get(ctx, target, "text/html", r.opts.MaxBytes)
+	var status *statusError
+	if errors.As(err, &status) && (status.code == http.StatusNotFound || status.code == http.StatusGone) {
+		return true, nil
+	}
+	return false, err
+}
+
 func (r *Reader) readBoard(ctx context.Context, board *board) (*Page, error) {
 	api, err := url.Parse(board.api)
 	if err != nil {

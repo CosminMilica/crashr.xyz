@@ -53,6 +53,13 @@ type ImportStore interface {
 	CloseJobs(ctx context.Context, origin, board string, keys []string) (int64, error)
 	// CloseExpired closes the open jobs whose last day to apply ended before now, and returns how many.
 	CloseExpired(ctx context.Context, now time.Time) (int64, error)
+	// CloseStale closes the open jobs no list has shown since before, but those of the platforms kept (which close by
+	// their deadline), and returns how many: what a list cut short or a board that keeps failing never closes.
+	CloseStale(ctx context.Context, before time.Time, kept []string) (int64, error)
+	// Unchecked lists, oldest first and at most most, the links of jobs people added that were not checked since due.
+	Unchecked(ctx context.Context, due time.Time, most int) ([]Link, error)
+	// Checked records that a person's added job was checked now, and closes it when its link is gone.
+	Checked(ctx context.Context, id uuid.UUID, gone bool) error
 	// Backfilled reports whether a board's list was read back over its whole window once.
 	Backfilled(ctx context.Context, origin, board string) (bool, error)
 	// MarkBackfilled records that a board's list was read back over its whole window at.
@@ -313,6 +320,39 @@ func (r *PgJobRepository) CloseJobs(ctx context.Context, origin, board string, k
 
 func (r *PgJobRepository) CloseExpired(ctx context.Context, now time.Time) (int64, error) {
 	return r.closing(ctx, "closes_at < $1", now)
+}
+
+func (r *PgJobRepository) CloseStale(ctx context.Context, before time.Time, kept []string) (int64, error) {
+	return r.closing(ctx, "COALESCE(last_seen_at, created_at) < $1 AND origin <> ALL($2)", before, nonNil(kept))
+}
+
+// Link is a job a person added, by its id and the link it was read from.
+type Link struct {
+	ID  uuid.UUID
+	URL string
+}
+
+func (r *PgJobRepository) Unchecked(ctx context.Context, due time.Time, most int) ([]Link, error) {
+	var links []Link
+	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		rows, err := db.Query(ctx, "SELECT id, url FROM jobs_unchecked($1, $2)", due, most)
+		if err != nil {
+			return err
+		}
+		links, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (Link, error) {
+			var link Link
+			return link, row.Scan(&link.ID, &link.URL)
+		})
+		return err
+	})
+	return nonNil(links), err
+}
+
+func (r *PgJobRepository) Checked(ctx context.Context, id uuid.UUID, gone bool) error {
+	return r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		_, err := db.Exec(ctx, "SELECT jobs_checked($1, $2)", id, gone)
+		return err
+	})
 }
 
 // closing closes the open imported jobs where holds.

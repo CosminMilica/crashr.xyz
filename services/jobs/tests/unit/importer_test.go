@@ -10,6 +10,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
+
+	"jobs/internal/data/repositories"
 	"jobs/internal/extract"
 	"jobs/internal/fetch"
 	"jobs/internal/importer"
@@ -275,6 +278,14 @@ type memoryImports struct {
 	unlistedErr error
 	expiredErr  error
 	backfillErr error
+	// stale records each CloseStale call as its cut-off and the platforms kept; links are the added jobs due for a
+	// check, and checks what each check recorded.
+	stale      []string
+	staleErr   error
+	links      []repositories.Link
+	linksErr   error
+	checks     []string
+	checkedErr error
 }
 
 func (m *memoryImports) CloseJobs(_ context.Context, _, _ string, keys []string) (int64, error) {
@@ -285,6 +296,20 @@ func (m *memoryImports) CloseJobs(_ context.Context, _, _ string, keys []string)
 func (m *memoryImports) CloseExpired(context.Context, time.Time) (int64, error) {
 	m.expired++
 	return 3, m.expiredErr
+}
+
+func (m *memoryImports) CloseStale(_ context.Context, before time.Time, kept []string) (int64, error) {
+	m.stale = append(m.stale, before.Format(time.RFC3339)+" "+strings.Join(kept, ","))
+	return 2, m.staleErr
+}
+
+func (m *memoryImports) Unchecked(_ context.Context, due time.Time, most int) ([]repositories.Link, error) {
+	return m.links[:min(most, len(m.links))], m.linksErr
+}
+
+func (m *memoryImports) Checked(_ context.Context, id uuid.UUID, gone bool) error {
+	m.checks = append(m.checks, fmt.Sprintf("%s %t", id, gone))
+	return m.checkedErr
 }
 
 func (m *memoryImports) Backfilled(_ context.Context, origin, board string) (bool, error) {

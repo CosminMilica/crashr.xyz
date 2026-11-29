@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -129,6 +130,11 @@ type Announcer interface {
 // first complete run reads this many days back (its backfill), the later ones fetch.PosturiRecent days. Their jobs
 // close when that day passes (CloseExpired) or the list shows them cancelled, never because a list missed them.
 var dated = map[string]int{"posturi-gov": 45}
+
+// Checker tells whether the job at a link is gone; *fetch.Reader implements it.
+type Checker interface {
+	Gone(ctx context.Context, url string) (bool, error)
+}
 
 // Days reads a dated platform's list over the last days days; *fetch.Reader implements it.
 type Days interface {
@@ -288,6 +294,17 @@ const Interval = 6 * time.Hour
 // Refresh is how long a description read with an extra request stays: a job still listed is not read again before.
 const Refresh = 7 * 24 * time.Hour
 
+// StaleAfter is how long an imported job stays open without any list showing it, whatever happened to its board's
+// list: a list cut short or a board that keeps failing never closes its jobs otherwise. A job shown again reopens.
+const StaleAfter = 14 * 24 * time.Hour
+
+// CheckEvery is how often the link of a job a person added is opened again, and CheckBatch how many links one run
+// opens: a link that answers 404 or 410 closes its job.
+const (
+	CheckEvery = 7 * 24 * time.Hour
+	CheckBatch = 50
+)
+
 // FromEnv returns the importer JOBS_IMPORT=on asks for, over the boards in
 // boards.yaml and the followed ones, and how often it runs; nil without
 // JOBS_IMPORT=on.
@@ -404,8 +421,49 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 	} else if closed > 0 {
 		slog.Info("jobs past their deadline closed", "closed", closed)
 	}
+	if closed, err := im.store.CloseStale(ctx, im.now().Add(-StaleAfter), slices.Sorted(maps.Keys(dated))); err != nil {
+		slog.Error("jobs no list showed for long could not be closed", "error", err)
+	} else if closed > 0 {
+		slog.Info("jobs no list showed for long closed", "closed", closed, "after", StaleAfter)
+	}
+	im.checkLinks(ctx)
 	im.snapshot(ctx)
 	return results
+}
+
+// checkLinks opens the links of the jobs people added that were not checked within CheckEvery, at most CheckBatch,
+// and closes the ones that are gone. A link that fails otherwise is recorded as checked, so it waits for the next
+// round instead of holding up the others.
+func (im *Importer) checkLinks(ctx context.Context) {
+	checker, ok := im.lister.(Checker)
+	if !ok {
+		return
+	}
+	links, err := im.store.Unchecked(ctx, im.now().Add(-CheckEvery), CheckBatch)
+	if err != nil {
+		slog.Error("links of added jobs could not be listed", "error", err)
+		return
+	}
+	closed := 0
+	for i, link := range links {
+		if i > 0 && !sleep(ctx, im.pause/4) {
+			return
+		}
+		gone, err := checker.Gone(ctx, link.URL)
+		if err != nil {
+			slog.Warn("link of an added job could not be checked", "job_id", link.ID, "error", err)
+		}
+		if err := im.store.Checked(ctx, link.ID, gone); err != nil {
+			slog.Error("check of an added job could not be recorded", "job_id", link.ID, "error", err)
+			return
+		}
+		if gone {
+			closed++
+		}
+	}
+	if len(links) > 0 {
+		slog.Info("links of added jobs checked", "checked", len(links), "closed", closed)
+	}
 }
 
 func logResult(r Result) {
