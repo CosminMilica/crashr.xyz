@@ -52,6 +52,35 @@ describe('ProfileProbeCard', () => {
     expect(card()!.textContent).not.toContain('Skipped')
   })
 
+  it('stops asking when told to, asks for no questions while stopped, and asks again on request', async () => {
+    const { profile } = useServices(undefined, { profileProbe: { status: 'ready', questions: [question] } })
+    const asked: string[] = []
+    const listen = ({ request }: { request: Request }) => asked.push(new URL(request.url).pathname)
+    server.events.on('request:start', listen)
+    await mountPage(ProfilePage)
+    await click(sectionToggle('Make every CV stronger'))
+    await click(button('Stop asking me questions'))
+    await settle()
+    expect(profile.ask_profile_questions).toBe(false)
+    expect(sectionToggle('Make every CV stronger').textContent).toContain('Off')
+    expect(document.querySelector('[data-test="profile-probe-off"]')!.textContent).toContain('Claude will not ask you questions here')
+    expect(card()).toBeNull()
+
+    document.body.innerHTML = ''
+    asked.length = 0
+    await mountPage(ProfilePage)
+    expect(sectionToggle('Make every CV stronger').textContent).toContain('Off')
+    expect(asked.some(path => path.endsWith('/probe'))).toBe(false)
+
+    await click(sectionToggle('Make every CV stronger'))
+    await click(button('Ask me again'))
+    await settle()
+    server.events.removeListener('request:start', listen)
+    expect(profile.ask_profile_questions).toBe(true)
+    expect(asked.some(path => path.endsWith('/probe'))).toBe(true)
+    expect(card()!.textContent).toContain(question.question)
+  })
+
   it('speaks Romanian when the app does', async () => {
     useServices(undefined, { profileProbe: { status: 'ready', questions: [question] } })
     setLocale('ro')

@@ -17,6 +17,7 @@ export function sampleProfile() {
     country: 'Romania',
     work_modes: ['hybrid'] as string[],
     app_language: 'en',
+    ask_profile_questions: true,
     domains: ['it'] as string[],
     open_to_relocation: false,
     work_authorization: 'citizen',

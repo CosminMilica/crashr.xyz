@@ -90,6 +90,10 @@ export const en = {
     reading: 'Reading your profile to find what every CV would gain from…',
     readingShort: 'Reading…',
     later: 'Later',
+    off: 'Off',
+    stop: 'Stop asking me questions',
+    stopped: 'Claude will not ask you questions here. Your CVs still use everything in your profile.',
+    resume: 'Ask me again',
     intro: 'Every CV leans on these. A number makes each one stronger; an honest range is fine when you do not know the exact figure.',
   },
   impact: {
@@ -281,6 +285,10 @@ export const ro: typeof en = {
     reading: 'Citim profilul tău ca să găsim ce ar câștiga fiecare CV…',
     readingShort: 'Citim…',
     later: 'Mai târziu',
+    off: 'Oprit',
+    stop: 'Nu-mi mai pune întrebări',
+    stopped: 'Claude nu îți mai pune întrebări aici. CV-urile tale folosesc în continuare tot ce e în profil.',
+    resume: 'Întreabă-mă din nou',
     intro: 'Fiecare CV se sprijină pe acestea. O cifră le face mai puternice; un interval onest e în regulă când nu știi valoarea exactă.',
   },
   impact: {

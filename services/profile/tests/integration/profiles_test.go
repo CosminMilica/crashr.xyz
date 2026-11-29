@@ -27,7 +27,7 @@ func TestProfilePatchAgainstPostgres(t *testing.T) {
 	owner := identity.New(uuid.New(), uuid.NewString())
 
 	created, err := repo.Ensure(ctx, owner)
-	if err != nil || created.Name != "" || created.NoticePeriodWeeks != nil || created.SalaryMin != nil || created.OpenToRelocation ||
+	if err != nil || created.Name != "" || created.NoticePeriodWeeks != nil || created.SalaryMin != nil || created.OpenToRelocation || !created.AskProfileQuestions ||
 		created.WorkModes == nil || created.TargetRoles == nil || created.AdditionalInfo == nil || created.Skills == nil ||
 		created.Experience == nil || created.Projects == nil || created.Education == nil || created.Certifications == nil ||
 		created.Languages == nil {
@@ -45,7 +45,7 @@ func TestProfilePatchAgainstPostgres(t *testing.T) {
 		AvailableFrom: ptr("2027-01"), TargetRoles: []string{"Backend", "SRE"}, TargetSeniority: []string{"senior"},
 		EmploymentTypes: []string{"contract", "full_time"}, SalaryMin: models.Nullable{Set: true, Value: ptr(90000)},
 		SalaryCurrency: ptr("EUR"), SalaryPeriod: ptr("year"), AdditionalInfo: []string{"Driving licence"},
-		AppLanguage: ptr("ro"), Domains: []string{"banking", "accounting"},
+		AppLanguage: ptr("ro"), Domains: []string{"banking", "accounting"}, AskProfileQuestions: ptr(false),
 	})
 	if err != nil || patched.Name != "Ana Pop" || patched.About != "About" || patched.Country != "Romania" ||
 		!slices.Equal(patched.WorkModes, []string{"hybrid", "remote"}) || !patched.OpenToRelocation ||
@@ -53,7 +53,7 @@ func TestProfilePatchAgainstPostgres(t *testing.T) {
 		patched.AvailableFrom != "2027-01" || !slices.Equal(patched.TargetRoles, []string{"Backend", "SRE"}) ||
 		!slices.Equal(patched.EmploymentTypes, []string{"contract", "full_time"}) || *patched.SalaryMin != 90000 ||
 		patched.SalaryCurrency != "EUR" || patched.SalaryPeriod != "year" || patched.AdditionalInfo[0] != "Driving licence" ||
-		patched.AppLanguage != "ro" || !slices.Equal(patched.Domains, []string{"banking", "accounting"}) ||
+		patched.AppLanguage != "ro" || !slices.Equal(patched.Domains, []string{"banking", "accounting"}) || patched.AskProfileQuestions ||
 		!patched.UpdatedAt.After(created.UpdatedAt) {
 		t.Fatalf("patch: %+v %v", patched, err)
 	}
@@ -61,7 +61,8 @@ func TestProfilePatchAgainstPostgres(t *testing.T) {
 		NoticePeriodWeeks: models.Nullable{Set: true}, OpenToRelocation: ptr(false)})
 	if err != nil || patched.Headline != "" || len(patched.WorkModes) != 0 || patched.NoticePeriodWeeks != nil ||
 		patched.OpenToRelocation || *patched.SalaryMin != 90000 || patched.Name != "Ana Pop" ||
-		!slices.Equal(patched.TargetRoles, []string{"Backend", "SRE"}) || patched.AppLanguage != "ro" || len(patched.Domains) != 2 {
+		!slices.Equal(patched.TargetRoles, []string{"Backend", "SRE"}) || patched.AppLanguage != "ro" || len(patched.Domains) != 2 ||
+		patched.AskProfileQuestions {
 		t.Fatalf("patch changes only the sent fields: %+v %v", patched, err)
 	}
 

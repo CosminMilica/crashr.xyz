@@ -31,6 +31,7 @@ export function sampleProfile(overrides: Partial<Profile> = {}): Profile {
     additional_info: [],
     notes: [],
     app_language: 'en',
+    ask_profile_questions: true,
     domains: ['it'],
     skills: ['Python', 'SQL', 'Git', 'Linux', 'Docker', 'CI/CD', 'Bash', 'Monitoring'],
     experience: [

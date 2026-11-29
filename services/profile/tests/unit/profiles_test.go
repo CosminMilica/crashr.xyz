@@ -50,7 +50,7 @@ func (m *memoryProfiles) own(ident identity.IdentityContext) *models.Profile {
 	p := &models.Profile{ID: uuid.New(), WorkModes: []string{}, TargetRoles: []string{}, TargetSeniority: []string{},
 		EmploymentTypes: []string{}, AdditionalInfo: []string{}, Skills: []string{}, Experience: []models.Experience{},
 		Projects: []models.Project{}, Education: []models.Education{}, Certifications: []models.Certification{},
-		Languages: []models.Language{}, CreatedAt: now, UpdatedAt: now}
+		Languages: []models.Language{}, AskProfileQuestions: true, CreatedAt: now, UpdatedAt: now}
 	m.profiles[key(ident)] = p
 	return p
 }
@@ -91,6 +91,9 @@ func (m *memoryProfiles) Patch(ctx context.Context, ident identity.IdentityConte
 	}
 	if patch.OpenToRelocation != nil {
 		p.OpenToRelocation = *patch.OpenToRelocation
+	}
+	if patch.AskProfileQuestions != nil {
+		p.AskProfileQuestions = *patch.AskProfileQuestions
 	}
 	if patch.NoticePeriodWeeks.Set {
 		p.NoticePeriodWeeks = patch.NoticePeriodWeeks.Value
@@ -407,7 +410,7 @@ func TestCleanPatchEnumsListsAndNumbers(t *testing.T) {
 		{NoticePeriodWeeks: nullable("0")}, {NoticePeriodWeeks: nullable("52")},
 		{SalaryMin: nullable("100000000")}, {AvailableFrom: ptr("1950-01")}, {AvailableFrom: ptr("2100-12")},
 		{WorkAuthorization: ptr("")}, {SalaryPeriod: ptr("")}, {OpenToRelocation: ptr(true)},
-		{AppLanguage: ptr("ro")}, {AppLanguage: ptr("")}, {Domains: strs("it", "hr", "insurance")},
+		{AppLanguage: ptr("ro")}, {AppLanguage: ptr("")}, {AskProfileQuestions: ptr(false)}, {Domains: strs("it", "hr", "insurance")},
 	} {
 		if _, err := services.CleanPatch(edge); err != nil {
 			t.Fatalf("edge %+v: %v", edge, err)
@@ -616,19 +619,19 @@ func TestProfilePatchThroughRoutes(t *testing.T) {
 	handler := devHandler(newMemoryProfiles())
 	status, profile := testutil.Do(t, handler, http.MethodGet, mePath, nil)
 	if status != http.StatusOK || profile["name"] != "" || profile["notice_period_weeks"] != nil ||
-		profile["open_to_relocation"] != false || fmt.Sprint(profile["work_modes"]) != "[]" ||
+		profile["open_to_relocation"] != false || profile["ask_profile_questions"] != true || fmt.Sprint(profile["work_modes"]) != "[]" ||
 		fmt.Sprint(profile["projects"]) != "[]" || fmt.Sprint(profile["certifications"]) != "[]" || profile["id"] == nil {
 		t.Fatalf("empty profile: %d %v", status, profile)
 	}
 	status, patched := testutil.Do(t, handler, http.MethodPatch, mePath, map[string]any{
 		"name": " Ana Pop ", "headline": " Go developer ", "email": "ana@example.com", "work_modes": strs("remote", "remote"),
 		"open_to_relocation": true, "notice_period_weeks": 4, "salary_min": 5000, "salary_currency": "ron",
-		"target_roles": strs("Backend", "backend"),
+		"target_roles": strs("Backend", "backend"), "ask_profile_questions": false,
 	})
 	if status != http.StatusOK || patched["name"] != "Ana Pop" || patched["headline"] != "Go developer" ||
 		fmt.Sprint(patched["work_modes"]) != "[remote]" || patched["open_to_relocation"] != true ||
 		patched["notice_period_weeks"] != float64(4) || patched["salary_currency"] != "RON" ||
-		fmt.Sprint(patched["target_roles"]) != "[Backend]" {
+		fmt.Sprint(patched["target_roles"]) != "[Backend]" || patched["ask_profile_questions"] != false {
 		t.Fatalf("patch: %d %v", status, patched)
 	}
 	status, kept := testutil.Do(t, handler, http.MethodPatch, mePath, map[string]any{"city": "Cluj"})
