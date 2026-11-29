@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -82,6 +83,34 @@ type Importer struct {
 	follows   chan Listing
 	worker    sync.Once
 	snapshots Snapshots
+}
+
+// rotations spreads a platform's boards over the day: a run reads the share due in its part of the UTC day, so the 42
+// posturi-gov counties take four runs, each county once a day at the 6-hour Interval.
+var rotations = map[string]int{"posturi-gov": 4}
+
+// due is the boards a run at now reads: every board, but only the rotation's share of a rotated platform's.
+func (im *Importer) due(boards []Board) []Board {
+	now := im.now().UTC()
+	kept, seen := []Board{}, map[string]int{}
+	for _, b := range boards {
+		parts := rotations[b.Platform]
+		if parts > 1 {
+			index := seen[b.Platform]
+			seen[b.Platform]++
+			if index%parts != (now.Hour()*60+now.Minute())*parts/(24*60) {
+				continue
+			}
+		}
+		kept = append(kept, b)
+	}
+	return kept
+}
+
+// WithClock sets the clock the importer reads the time from.
+func (im *Importer) WithClock(now func() time.Time) *Importer {
+	im.now = now
+	return im
 }
 
 // Snapshots writes the day's counts of the open catalog jobs; repositories.PgInsightRepository implements it.
@@ -294,10 +323,10 @@ func (im *Importer) Run(ctx context.Context, interval time.Duration) {
 	}
 }
 
-// RunOnce imports the boards in turn, unless another importer holds the lock.
-// A board that fails is logged and skipped; the others still run. A run that
-// reads every board then closes the jobs of boards no longer listed or
-// followed; a board followed during the run is kept. A run that ends writes
+// RunOnce imports the boards due in this run (due) in turn, unless another importer holds the lock. A board that
+// fails is logged and skipped; the others still run. A platform paused after failures (fetch.ErrPaused) is logged
+// once, and its remaining boards are skipped as partial, closing nothing. A run that reads every board then closes
+// the jobs of boards no longer listed or followed; a board followed during the run is kept. A run that ends writes
 // the day's snapshot.
 func (im *Importer) RunOnce(ctx context.Context) []Result {
 	unlock, ok, err := im.lock(ctx)
@@ -308,14 +337,27 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 		return nil
 	}
 	defer unlock()
+	if l, ok := im.lister.(interface{ NewRun() }); ok {
+		l.NewRun()
+	}
 	boards, complete := im.allBoards(ctx)
 	results := []Result{}
-	for i, b := range boards {
+	paused := map[string]bool{}
+	for i, b := range im.due(boards) {
+		if paused[b.Platform] {
+			results = append(results, Result{Board: b, Partial: true, Err: fetch.ErrPaused})
+			continue
+		}
 		if i > 0 && !sleep(ctx, im.pause) {
 			return results
 		}
 		r := im.board(ctx, b)
-		logResult(r)
+		if errors.Is(r.Err, fetch.ErrPaused) {
+			paused[b.Platform] = true
+			slog.Warn("job platform stopped answering; its boards wait for the next run", "platform", b.Platform, "board", b.Board, "error", r.Err)
+		} else {
+			logResult(r)
+		}
 		results = append(results, r)
 	}
 	if complete {
@@ -354,8 +396,9 @@ func (im *Importer) board(ctx context.Context, b Board) Result {
 
 // imports keeps a board's listed jobs. The description of a job whose list has none is read only for the jobs the
 // list already shows as wanted, and not again within Refresh; a job whose description could not be read is still
-// listed, so it stays open. A board that lists no jobs or whose list was cut short closes nothing: the jobs missing
-// from its answer may still be open.
+// listed, so it stays open, unless its page says it closed (fetch.ErrClosed). A board that lists no jobs, whose list
+// was cut short or whose platform paused (fetch.ErrPaused) closes nothing: the jobs missing from its answer may still
+// be open.
 func (im *Importer) imports(ctx context.Context, l Listing) Result {
 	b, postings := l.Board, l.Postings
 	r := Result{Board: b, Partial: !l.Complete, Listed: len(postings)}
@@ -366,6 +409,7 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 		return r
 	}
 	described := 0
+	var paused error
 	unchanged, unread := []string{}, []string{}
 	for _, posting := range postings {
 		if !wanted(posting) {
@@ -382,7 +426,12 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 			}
 			described++
 		}
-		if err := im.lister.Describe(ctx, &posting); err != nil {
+		if err := im.lister.Describe(ctx, &posting); errors.Is(err, fetch.ErrClosed) {
+			continue
+		} else if errors.Is(err, fetch.ErrPaused) {
+			paused = err
+			break
+		} else if err != nil {
 			r.Unread++
 			unread = append(unread, posting.ID)
 			continue
@@ -406,6 +455,10 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 			return r
 		}
 		r.Kept += len(unchanged)
+	}
+	if paused != nil {
+		r.Partial, r.Err = true, paused
+		return r
 	}
 	if r.Listed > 0 && !r.Partial {
 		r.Closed, r.Err = im.store.Close(ctx, b.Platform, b.Board, seen)

@@ -3,6 +3,7 @@ package unit_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	stdhtml "html"
 	"slices"
 	"strings"
@@ -304,12 +305,13 @@ func (m *memoryImports) Close(_ context.Context, origin, board string, _ time.Ti
 
 // fakeLister answers each board with its postings, cut short for the boards in
 // partial, or fails for the boards in fail; it describes a posting by filling
-// its text, or fails for the ids in unreadable.
+// its text, or fails for the ids in unreadable, or as a paused platform for the ids in paused.
 type fakeLister struct {
 	postings   map[string][]fetch.Posting
 	fail       map[string]bool
 	partial    map[string]bool
 	unreadable map[string]bool
+	paused     map[string]bool
 	calls      []string
 	described  []string
 }
@@ -326,6 +328,9 @@ func (f *fakeLister) Describe(_ context.Context, p *fetch.Posting) error {
 	f.described = append(f.described, p.ID)
 	if f.unreadable[p.ID] {
 		return errors.New("page down")
+	}
+	if f.paused[p.ID] {
+		return fmt.Errorf("status 429: %w", fetch.ErrPaused)
 	}
 	p.Page.Text = "Requirements\n- Kubernetes"
 	return nil

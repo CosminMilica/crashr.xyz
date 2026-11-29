@@ -41,6 +41,8 @@ var platforms = []platform{
 	{name: "workable", boardOf: workableBoardOf, list: (*Reader).workableList},
 	{name: "anofm", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: anofmCheck,
 		list: (*Reader).anofmList},
+	{name: "posturi-gov", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: posturiCheck,
+		list: (*Reader).posturiList},
 }
 
 func leverPlatform(name, host string) platform {
@@ -98,7 +100,7 @@ type Posting struct {
 	PostedAt  *time.Time
 	Places    []string
 	InCountry bool
-	// Employer is the job's own employer on a board that lists many (ANOFM); "" means the board's company.
+	// Employer is the job's own employer on a board that lists many (ANOFM, posturi.gov.ro); "" means the board's company.
 	Employer string
 	Page     Page
 	describe func(ctx context.Context, r *Reader) (*Page, []string, *time.Time, error)
@@ -173,14 +175,7 @@ func (r *Reader) nextPage(ctx context.Context) error {
 	if r.opts.PagePause <= 0 {
 		return nil
 	}
-	timer := time.NewTimer(r.opts.PagePause)
-	defer timer.Stop()
-	select {
-	case <-ctx.Done():
-		return fail(FetchFailed, ctx.Err())
-	case <-timer.C:
-		return nil
-	}
+	return wait(ctx, r.opts.PagePause)
 }
 
 // maxListJobs caps the jobs one board's paged list reads (Workday, SmartRecruiters).

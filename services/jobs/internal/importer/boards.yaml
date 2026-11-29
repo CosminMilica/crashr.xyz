@@ -9,6 +9,7 @@
 #   recruitee         <board>.recruitee.com
 #   workable          apply.workable.com/<board>
 #   anofm             ANOFM's job matching portal (mediere.anofm.ro), a county by its code; each job keeps its own employer
+#   posturi-gov       the Government's public-sector vacancies (posturi.gov.ro), a county by its slug (iasi), as anofm
 boards:
   - {company: Bitdefender, platform: greenhouse, board: scbitdefendersrl}
   - {company: IONOS, platform: greenhouse, board: ionos2}
@@ -127,3 +128,45 @@ boards:
   - {company: Hitachi, platform: workday, board: hitachi.wd1.myworkdayjobs.com/hitachi}
   - {company: Renault, platform: workday, board: alliancewd.wd3.myworkdayjobs.com/renault-group-careers}
   - {company: Envipco, platform: recruitee, board: envipco}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: alba}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: arad}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: arges}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: bacau}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: bihor}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: bistrita-nasaud}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: botosani}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: braila}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: brasov}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: bucuresti}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: buzau}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: calarasi}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: caras-severin}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: cluj}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: constanta}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: covasna}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: dambovita}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: dolj}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: galati}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: giurgiu}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: gorj}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: harghita}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: hunedoara}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: ialomita}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: iasi}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: ilfov}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: maramures}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: mehedinti}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: mures}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: neamt}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: olt}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: prahova}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: salaj}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: satu-mare}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: sibiu}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: suceava}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: teleorman}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: timis}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: tulcea}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: valcea}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: vaslui}
+  - {company: Posturi.gov.ro, platform: posturi-gov, board: vrancea}
