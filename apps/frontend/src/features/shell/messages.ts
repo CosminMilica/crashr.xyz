@@ -12,6 +12,7 @@ export const en = {
     applications: 'Applications',
     skills: 'Skill gaps',
     trends: 'Market trends',
+    learn: 'What to learn',
     preferences: 'Preferences',
   },
   /** The menus' items, by their id in the configuration (deploy/forge/stack.yaml). */
@@ -45,6 +46,7 @@ export const ro: typeof en = {
     applications: 'Aplicări',
     skills: 'Competențe lipsă',
     trends: 'Tendințe pe piață',
+    learn: 'Ce să înveți',
     preferences: 'Preferințe',
   },
   menu: {

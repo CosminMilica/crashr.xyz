@@ -45,6 +45,15 @@ const ROLE_FAMILIES: Record<string, [string, RegExp][]> = {
 const counted = (names: string[], values: string[]) =>
   names.map(name => ({ name, open: values.filter(value => (value ?? '') === name).length })).filter(item => item.open > 0)
 
+/** One point a day for the last `days` up to the summing up, oldest first: the postings of that day. */
+function postingDays(days: number, posted: string[]) {
+  const last = Date.parse(INSIGHTS_AS_OF.slice(0, 10))
+  return Array.from({ length: days }, (_, index) => {
+    const day = new Date(last - (days - 1 - index) * 86_400_000).toISOString().slice(0, 10)
+    return { day, new: posted.filter(item => item === day).length }
+  })
+}
+
 /** When the fake service sums up the catalog. */
 export const INSIGHTS_AS_OF = '2026-11-28T17:00:00Z'
 
@@ -115,6 +124,7 @@ export function createJobsBackend() {
         status: 200,
         body: {
           as_of: INSIGHTS_AS_OF, open: scope.length, new_7d: scope.filter(fresh).length, closed_7d: 0, areas, skills: top, titles: common, trend,
+          postings: postingDays(Number(params.get('days') ?? 90) || 90, scope.map(job => job.created_at.slice(0, 10))),
           levels: counted(['junior', 'mid', 'senior', 'lead', ''], scope.map(job => job.level)),
           work_modes: counted(['remote', 'hybrid', 'onsite', ''], scope.map(job => job.work_mode)).sort((a, b) => b.open - a.open),
           cities: counted([...new Set(scope.map(job => job.city).filter(Boolean))], scope.map(job => job.city)).sort((a, b) => b.open - a.open || a.name.localeCompare(b.name)).slice(0, 8),

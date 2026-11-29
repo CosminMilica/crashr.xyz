@@ -10,7 +10,7 @@ import TrendsPage from './TrendsPage.vue'
 const text = () => document.body.textContent ?? ''
 const part = (id: string) => document.querySelector(`[data-test="${id}"]`)?.textContent ?? ''
 const rows = (id: string, selector = 'li') => [...document.querySelectorAll(`[data-test="${id}"] ${selector}`)].map(item => item.textContent?.trim())
-const days = (n: number) => Array.from({ length: n }, (_, index) => ({ day: `2026-11-${String(index + 10).padStart(2, '0')}`, open: 700 + index * 10, new: 5, closed: 1 }))
+const days = (n: number) => Array.from({ length: n }, (_, index) => ({ day: `2026-11-${String(29 - n + index).padStart(2, '0')}`, open: 700 + index * 10, new: 5, closed: 1 }))
 
 /** The picker's options, read by opening it with the keyboard. */
 async function positions() {
@@ -50,16 +50,22 @@ describe('TrendsPage', () => {
     expect(part('kpi-share')).toBe('Of all open jobs50%2 of 4 open jobs')
     expect(part('have-of')).toBe('You have 5 of the top 10')
     expect(rows('skills-tools', '[data-test="skill"]')).toEqual([
-      'Python100%+1 this weekYou have it', 'Terraform100%+1 this weekMissing', 'AWS50%+1 this weekMissing', 'Docker50%+1 this weekYou have it',
-      'Git50%You have it', 'Kubernetes50%+1 this weekMissing', 'Linux50%+1 this weekYou have it', 'RBAC50%Missing', 'Snowflake50%Missing', 'SQL50%You have it',
+      'Python100%+1You have it', 'Terraform100%+1Missing', 'AWS50%+1Missing', 'Docker50%+1You have it',
+      'Git50%You have it', 'Kubernetes50%+1Missing', 'Linux50%+1You have it', 'RBAC50%Missing', 'Snowflake50%Missing', 'SQL50%You have it',
     ])
     expect(rows('learn-next', 'ol li')).toEqual(['TerraformAsked in 2 of 2 jobs', 'AWSAsked in 1 of 2 jobs', 'KubernetesAsked in 1 of 2 jobs'])
     expect(rows('kinds-of-work')).toEqual(['CI/CD 100%', 'Monitoring 100%', 'Infrastructure as Code 50%'])
     expect(part('roles')).toBe('Roles in DevOpsDevOps2Most common titlesDevOps Engineer1Snowflake Administrator DevOps1')
-    expect(rows('compare', 'button')).toEqual(['DevOps2+1 this week', 'Backend1+1 this week', 'Data1', 'Sysadmin1+1 this week'])
-    expect(document.querySelector('[data-test="compare"] [aria-current="true"]')?.textContent).toContain('DevOps')
-    expect(part('trend-soon')).toBe('Trends build from the first snapshot, taken on 28 November 2026. Come back in a week to see how the market moves.')
-    expect(document.querySelector(['kpis', 'learn-next', 'skills-tools', 'kinds-of-work', 'roles', 'compare', 'trend'].map(id => `[data-test="${id}"] [style]`).join(', '))).toBeNull()
+    expect(document.querySelector('[data-test="open-panel"]')).toBeNull()
+    expect(rows('trend-legend')).toEqual(['New postings'])
+    expect(document.querySelector(['trend', 'kpis', 'learn-next', 'skills-tools', 'kinds-of-work', 'roles', 'level-location'].map(id => `[data-test="${id}"] [style]`).join(', '))).toBeNull()
+    expect([...document.querySelectorAll('section[data-test]')].map(item => item.getAttribute('data-test'))).toEqual(['trend', 'skills-tools', 'level-location', 'learn-next', 'roles', 'kinds-of-work'])
+    expect(['skills-tools', 'learn-next', 'level-location', 'roles'].map(id => document.querySelector(`[data-test="${id}"]`)?.className.match(/\border-(\d)\b/)?.[1])).toEqual(['1', '2', '3', '4'])
+    expect(document.querySelector('[data-test="skills-scroll"]')?.className).toContain('overflow-y-auto')
+    expect(document.querySelector('[data-test="roles-list"]')?.className).not.toContain('overflow')
+    expect(document.querySelector('[data-test="skills-tools"]')?.className).toContain('md:h-[27rem]')
+    expect(text()).not.toContain('Compare positions')
+    expect(text()).not.toContain('Skill trends')
   })
 
   it('splits a position into its role families, the titles in none of them last, and keeps its five most common titles', async () => {
@@ -83,32 +89,6 @@ describe('TrendsPage', () => {
     const parts = [...document.querySelectorAll('[data-test="levels"] rect')]
     expect(parts.map(part => [part.getAttribute('class'), Number(part.getAttribute('width')).toFixed(1)])).toEqual([['fill-crashr-400', '49.6'], ['fill-ink-600', '49.6']])
     expect(document.querySelector('[data-test="level-location"] [style]')).toBeNull()
-  })
-
-  it('names the tools the week’s new jobs ask for most, until snapshots show what rises and falls', async () => {
-    const { jobs } = useServices()
-    await mountPage(TrendsPage, { at: '/trends' })
-    expect(rows('newest')).toEqual(['Python+1 new job', 'Terraform+1 new job', 'AWS+1 new job', 'Docker+1 new job', 'Kubernetes+1 new job'])
-    expect(part('changes-soon')).toBe('Rising and falling skills appear after a week of daily snapshots.')
-    document.body.innerHTML = ''
-
-    jobs.trend.push({ day: '2026-11-28', open: 4, new: 1, closed: 0 })
-    await mountPage(TrendsPage, { at: '/trends' })
-    expect(part('changes-soon')).toContain('the first was taken on 28 November 2026')
-    document.body.innerHTML = ''
-
-    Object.assign(jobs.skillChanges, { 'Python': { change_7d: 3 }, 'Terraform': { change_7d: -2 }, 'CI/CD': { change_7d: 5 } })
-    await mountPage(TrendsPage, { at: '/trends' })
-    expect(part('skill-trends')).toContain('over 7 days')
-    expect(rows('rising')).toEqual(['Python+3'])
-    expect(rows('falling')).toEqual(['Terraform-2'])
-    document.body.innerHTML = ''
-
-    jobs.skillChanges.Docker = { change_30d: 4 }
-    await mountPage(TrendsPage, { at: '/trends' })
-    expect(part('skill-trends')).toContain('over 30 days')
-    expect(rows('rising')).toEqual(['Docker+4'])
-    expect(part('falling')).toContain('None yet')
   })
 
   it('opens on the position in the address, else on Find jobs’ one area', async () => {
@@ -144,13 +124,12 @@ describe('TrendsPage', () => {
     expect(all).toContain('Payables (AP) · 0')
   })
 
-  it('switches position from the comparison, and says when one has no jobs', async () => {
+  it('follows the position in the address, and says when one has no jobs', async () => {
     useServices()
     const { router } = await mountPage(TrendsPage, { at: '/trends' })
-    await click(button(/^Backend1/))
-    expect(router.currentRoute.value.query.area).toBe('Backend')
+    await router.replace({ query: { area: 'Backend' } })
+    await settle()
     expect(part('kpi-open')).toBe('Open jobs1')
-    expect(document.querySelector('[data-test="compare"] [aria-current="true"]')?.textContent).toContain('Backend')
     expect(part('learn-next')).toContain('Java')
     await router.replace({ query: { area: 'Payables' } })
     await settle()
@@ -165,6 +144,14 @@ describe('TrendsPage', () => {
     await mountPage(TrendsPage, { at: '/trends' })
     expect(await positions()).toHaveLength(35)
     expect(document.querySelector('[role="switch"]')).toBeNull()
+  })
+
+  it('opens what to learn for the position', async () => {
+    useServices()
+    const { router } = await mountPage(TrendsPage, { at: '/trends' })
+    await click(button('What to learn and where'))
+    expect(router.currentRoute.value.name).toBe('crashr-learn')
+    expect(router.currentRoute.value.query.area).toBe('DevOps')
   })
 
   it('takes the person to Find jobs filtered to the position', async () => {
@@ -185,32 +172,55 @@ describe('TrendsPage', () => {
     expect(part('learn-next')).toContain('You have every top tool DevOps jobs ask for.')
   })
 
-  it('draws the open jobs per day from a week of snapshots, and notes the first day before that', async () => {
+  it('draws open jobs and new postings as two panels over the same days', async () => {
     const { jobs } = useServices()
-    jobs.trend.push(...days(3))
+    jobs.trend.push(...days(8))
     await mountPage(TrendsPage, { at: '/trends' })
-    expect(part('trend-soon')).toContain('taken on 10 November 2026')
-    document.body.innerHTML = ''
-
-    jobs.trend.push(...days(8).slice(3))
-    await mountPage(TrendsPage, { at: '/trends' })
+    expect(part('trend')).toMatch(/^Job trends/)
+    expect(rows('trend-legend')).toEqual(['Open jobs', 'New postings'])
+    expect(document.querySelector('[data-test="open-soon"]')).toBeNull()
+    expect(document.querySelector('[data-test="open-panel"] path')).not.toBeNull()
+    expect(document.querySelectorAll('[data-test="new-panel"] rect')).toHaveLength(2)
+    expect(document.querySelectorAll('[data-test="tick"]')).toHaveLength(5)
+    expect([...document.querySelectorAll('[data-test="tick"]')].map(item => item.textContent).at(0)).toBe('31 Aug')
+    expect([...document.querySelectorAll('[data-test="tick"]')].map(item => item.textContent).at(-1)).toBe('28 Nov')
+    expect(text()).toContain('No. of jobs')
+    expect(document.querySelectorAll('[data-test="trend"] tbody tr')).toHaveLength(90)
+    expect(document.querySelector('[data-test="trend"] div.sr-only > table')).not.toBeNull()
+    expect(part('trend-readout')).toBe('28 Nov: 770 open jobs · 0 new postings')
     const chart = document.querySelector<HTMLElement>('[data-test="trend-chart"]')!
-    expect(document.querySelector('[data-test="trend-soon"]')).toBeNull()
-    expect(part('trend-readout')).toBe('17 Nov: 770 open jobs')
-    expect(document.querySelectorAll('[data-test="trend"] tbody tr')).toHaveLength(8)
     chart.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
     await settle()
-    expect(part('trend-readout')).toBe('16 Nov: 760 open jobs')
+    expect(part('trend-readout')).toBe('27 Nov: 760 open jobs · 0 new postings')
     chart.dispatchEvent(new PointerEvent('pointermove', { clientX: 10, bubbles: true }))
-    chart.getBoundingClientRect = () => ({ left: 0, width: 700, top: 0, height: 100, right: 700, bottom: 100, x: 0, y: 0, toJSON: () => ({}) })
+    chart.getBoundingClientRect = () => ({ left: 0, width: 600, top: 0, height: 100, right: 600, bottom: 100, x: 0, y: 0, toJSON: () => ({}) })
     chart.dispatchEvent(new PointerEvent('pointermove', { clientX: 0, bubbles: true }))
     await settle()
-    expect(part('trend-readout')).toBe('10 Nov: 700 open jobs')
-    expect(document.querySelectorAll('[data-test="trend-chart"] line')).toHaveLength(3)
-    expect(document.querySelector('[data-test="trend"] [style]')).toBeNull()
+    expect(part('trend-readout')).toBe('31 Aug: 0 new postings')
+    expect(document.querySelectorAll('[data-test="new-panel"] line')).toHaveLength(2)
     chart.dispatchEvent(new PointerEvent('pointerleave'))
     await settle()
-    expect(part('trend-readout')).toBe('17 Nov: 770 open jobs')
+    expect(part('trend-readout')).toBe('28 Nov: 770 open jobs · 0 new postings')
+  })
+
+  it('shows only the postings until the open jobs line has seven days, and leaves out postings the service does not send', async () => {
+    const { jobs } = useServices()
+    jobs.trend.push(...days(6))
+    await mountPage(TrendsPage, { at: '/trends' })
+    expect(document.querySelector('[data-test="open-panel"]')).toBeNull()
+    expect(rows('trend-legend')).toEqual(['New postings'])
+    expect(document.querySelector('[data-test="new-panel"]')).not.toBeNull()
+    document.body.innerHTML = ''
+
+    jobs.trend.unshift(...days(7).slice(0, 1))
+    server.use(http.get('*/api/jobs/v1/insights', ({ request }) => {
+      const answer = jobs.insights(new URL(request.url).searchParams).body as Record<string, unknown>
+      return HttpResponse.json({ ...answer, postings: undefined })
+    }))
+    await mountPage(TrendsPage, { at: '/trends' })
+    expect(document.querySelector('[data-test="new-panel"]')).toBeNull()
+    expect(rows('trend-legend')).toEqual(['Open jobs'])
+    expect(document.querySelectorAll('[data-test="tick"]').length).toBeGreaterThan(0)
   })
 
   it('waits, fails and says when there is nothing yet', async () => {
@@ -240,9 +250,9 @@ describe('TrendsPage', () => {
     expect(part('have-of')).toBe('Ai 5 din primele 10')
     expect(part('learn-next')).toContain('Cerută în 2 din 2 joburi')
     expect(part('roles')).toMatch(/^Roluri în DevOps/)
-    expect(part('trend-soon')).toContain('28 noiembrie 2026')
+    expect(part('trend')).toMatch(/^Evoluția joburilor/)
+    expect(part('trend-readout')).toBe('28 nov.: 0 anunțuri noi')
     expect(part('level-location')).toMatch(/^Nivel și locație/)
     expect(rows('work-modes')).toEqual(['Hibrid150%', 'La birou150%'])
-    expect(rows('newest')[0]).toBe('Python+1 job nou')
   })
 })

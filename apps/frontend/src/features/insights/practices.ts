@@ -23,9 +23,3 @@ export function splitSkills<T extends Pick<SkillInsight, 'name'>>(skills: T[]): 
 export function hasSkill(name: string, skills: string[]): boolean {
   return matchJob({ must_have: [name], nice_to_have: [] }, skills).matched.length > 0
 }
-
-/** Rising or falling over 30 days; nothing before the service can tell, or when it did not move. */
-export function direction(change: number | null): 'rising' | 'falling' | null {
-  if (change === null || change === 0) return null
-  return change > 0 ? 'rising' : 'falling'
-}

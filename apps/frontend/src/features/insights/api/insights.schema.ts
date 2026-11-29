@@ -23,6 +23,9 @@ export const skillInsightSchema = z.object({
 /** A job title, its seniority words and suffixes left out, and how many open jobs carry it. */
 export const titleInsightSchema = z.object({ name: z.string(), open: count })
 
+/** The jobs posted on a day, open or closed since. */
+export const postingPointSchema = z.object({ day: z.string(), new: count })
+
 export const trendPointSchema = z.object({ day: z.string(), open: count, new: count, closed: count })
 
 /** The jobs crashr imports from company boards, as `GET /api/jobs/v1/insights` sums them up. */
@@ -45,6 +48,8 @@ export const insightsSchema = z.object({
   cities: z.array(titleInsightSchema).nullish().transform(value => value ?? []),
   /** One point a day since the first snapshot. */
   trend: z.array(trendPointSchema),
+  /** One point a day for the last `days`, oldest first, the days without postings included. */
+  postings: z.array(postingPointSchema).nullish().transform(value => value ?? []),
 })
 
 export type Insights = z.infer<typeof insightsSchema>

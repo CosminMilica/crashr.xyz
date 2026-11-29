@@ -15,7 +15,7 @@ const answer = {
 
 describe('insights', () => {
   it('reads the contract, a 30-day change not sent yet as null', () => {
-    expect(insightsSchema.parse(answer)).toEqual({ ...answer, skills: [{ ...answer.skills[0]!, change_7d: null }], roles: [], roles_other: 0, levels: [], work_modes: [], cities: [] })
+    expect(insightsSchema.parse(answer)).toEqual({ ...answer, skills: [{ ...answer.skills[0]!, change_7d: null }], roles: [], roles_other: 0, levels: [], work_modes: [], cities: [], postings: [] })
     const { change_30d: _change, ...skill } = answer.skills[0]!
     expect(insightsSchema.parse({ ...answer, skills: [skill] }).skills[0]!.change_30d).toBeNull()
     expect(insightsSchema.parse({ ...answer, skills: [{ ...skill, change_30d: -0.2 }] }).skills[0]!.change_30d).toBe(-0.2)
@@ -36,6 +36,10 @@ describe('insights', () => {
     server.use(...jobsServiceHandlers().handlers)
     const all = await insightsApi.get()
     expect(all).toMatchObject({ open: 4, new_7d: 3, closed_7d: 0, trend: [] })
+    expect(all.postings).toHaveLength(90)
+    expect(all.postings.at(-1)).toEqual({ day: '2026-11-28', new: 0 })
+    expect(all.postings.filter(point => point.new)).toEqual([2, 3, 4, 1].map(n => ({ day: `2026-11-2${n}`, new: 1 })).sort((a, b) => a.day.localeCompare(b.day)))
+    expect(insightsSchema.parse({ ...answer, postings: [{ day: '2026-11-29', new: 4 }] }).postings).toEqual([{ day: '2026-11-29', new: 4 }])
     expect(all.titles).toHaveLength(4)
     expect(all.areas).toContainEqual({ name: 'DevOps', open: 2, new_7d: 1 })
     const backend = await insightsApi.get({ areas: ['Backend'] })

@@ -15,5 +15,3 @@ export const longDayLabel = (day: string) => formatDate(dayDate(day), { day: 'nu
 /** A share of 0 to 1 as a whole percent; a share above zero shows at least 1%. */
 export const percent = (share: number) => (share > 0 ? Math.max(1, Math.round(share * 100)) : 0)
 
-/** The trend needs a week of daily snapshots before its line says anything. */
-export const TREND_MIN_POINTS = 7
