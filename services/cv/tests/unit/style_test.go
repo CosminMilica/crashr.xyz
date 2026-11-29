@@ -25,7 +25,7 @@ func TestStyleFindsWhatReadsMachineMade(t *testing.T) {
 	report := style.Lint(document, []string{"Prometheus", "Loki", "Grafana", "AWS", "Terraform", "Helm", "GitHub"})
 	equal(t, report.Sentences, 7)
 	equal(t, report.ByRule, map[string]int{style.Tools: 2, style.IngTail: 2, style.Stock: 2, style.SameStart: 1, style.Uniform: 1,
-		style.Formula: 1, style.DoubleSkill: 1})
+		style.Formula: 1, style.Figures: 1, style.DoubleSkill: 1})
 	found := map[string]string{}
 	for _, finding := range report.Findings {
 		found[finding.Rule+" "+finding.Where] = finding.Text
@@ -35,7 +35,8 @@ func TestStyleFindsWhatReadsMachineMade(t *testing.T) {
 	equal(t, found["double-skill skills"], "FluxCD and Flux CD")
 	equal(t, found["formula summary"], "DevOps Engineer with 2 years of experience running Kubernetes")
 	equal(t, strings.HasPrefix(found[`same-start role "DevOps Engineer" bullet 3; role "DevOps Engineer" bullet 4`], `4 bullets start with "run"`), true)
-	equal(t, report.Score, 1.43)
+	equal(t, found["figures summary"], "2")
+	equal(t, report.Score, 1.57)
 
 	clean := style.Lint(models.CvDocument{Summary: "Platform engineer for a payments company.", Experience: []models.RoleSection{{Role: "x",
 		Bullets: []string{"Cut deploys from an hour to ten minutes.", "Moved 40 services to Kubernetes without downtime, one team at a time."}}}}, nil)
@@ -107,4 +108,13 @@ func TestStyleCountsWhereAToolRunsAsItsContextNotAsATool(t *testing.T) {
 	listed := models.CvDocument{Experience: []models.RoleSection{{Role: "DevOps Engineer", Bullets: []string{
 		"Wrote modules with OpenTofu, Terragrunt and Helm for SQL Server on Amazon RDS."}}}}
 	equal(t, style.Lint(listed, []string{"OpenTofu", "Terragrunt", "Helm", "SQL Server", "Amazon RDS"}).ByRule[style.Tools], 1)
+}
+
+func TestStyleKeepsFiguresOutOfTheSummary(t *testing.T) {
+	priced := models.CvDocument{Summary: "DevOps engineer who cut a metrics stack from $2.8k to under $0.5k a month, a 80% drop, across 30+ services."}
+	report := style.Lint(priced, nil)
+	equal(t, report.ByRule[style.Figures], 1)
+	equal(t, report.Findings[len(report.Findings)-1].Text, "$2.8k, $0.5k, 80%, 30+")
+	named := models.CvDocument{Summary: "Platform engineer who keeps data on S3 and EC2 and runs K8s for a payments team."}
+	equal(t, style.Lint(named, nil).ByRule[style.Figures], 0)
 }

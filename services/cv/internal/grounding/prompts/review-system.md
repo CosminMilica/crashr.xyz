@@ -11,6 +11,7 @@ message is JSON: the analysis of what the company needs (`analysis`), the job (`
 - `uniform`: a role's bullets are all built and sized alike. Vary them.
 - `formula`: the summary opens with "<title> with N years of experience". Open with what the person does for this
   job's top priority.
+- `figures`: the summary has a number in it. Take it out and keep the thought; the number stays in its bullet.
 - `fragments`: the summary is a string of sentences that start with a bare verb. Rewrite it as one short paragraph:
   a first sentence with a subject (who the person is through their work), then the strongest proof carrying on
   from it.
@@ -27,7 +28,9 @@ Read the draft the way you would in your first minute with it, then make it bett
 - Does the summary give an angle, or does it repeat the bullets and list tools? Does it open with the work this job
   needs most, even when that is not the person's current title? Read it aloud: does it sound like a colleague
   introducing the person, one short paragraph where each sentence follows from the one before? Rewrite one that
-  stacks unrelated claims, carries a sentence only to fit a term from the ad, or ends on a bare credential.
+  stacks unrelated claims, carries a sentence only to fit a term from the ad, or ends on a bare credential. Does it
+  echo the job lightly, or force the person's work into the job's claim? Work that is next to the job's (cutting
+  cost for a job that attributes spend) is described as what it is, in the job's direction, never as the job.
 - Does each role lead with what matters most for this job? Is anything repeated, padded or off-target that a better
   fact could replace? Are the earlier roles and projects reframed for this job, or left as they were?
 - Are the responsibilities of the analysis that the facts show the person has done visible in the bullets, in the

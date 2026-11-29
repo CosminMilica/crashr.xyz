@@ -17,6 +17,7 @@ The rules behind the prompt (`services/cv/internal/grounding/prompts/cv-system.m
 | No participle tacked onto a sentence (", delivering…"), no stock words, varied bullet shapes and first words | prompt, `internal/style`, review | the eval, 2026-11-25 |
 | The summary is an angle, not "<title> with N years of experience" and not the bullets again | prompt, `internal/style`, review | the eval, 2026-11-25 |
 | The summary reads as one short paragraph in a warm, plain voice: a first sentence with a subject, then the strongest proof carrying on from it; no verb-first fragments, stacked claims or sentences added for an ad term | prompt, `internal/style` (`fragments`), review | the owner, 2026-11-29 |
+| The summary echoes the job lightly and never claims it: work next to the job's is described as what it is, in the job's direction; no figures in the summary, numbers stay in the bullets | prompt, `internal/style` (`figures`), review | the owner, 2026-11-29 |
 | Each skill named once, whatever its spelling | `skillmap.json`, code | the eval, 2026-11-25 |
 | Quantify with the person's own numbers, never added ones | prompt, checks | [1], [5] |
 | Keep what bounds a claim ("SQL Server on Amazon RDS", test or production, the scale); name only tools in the person's skills or the job's matched requirements; no padding | prompt, review | the owner, 2026-11-29 |
