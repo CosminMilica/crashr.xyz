@@ -67,6 +67,10 @@ type Page struct {
 	ID string
 	// ClosesAt is the end of the last day to apply, where the board states one.
 	ClosesAt *time.Time
+	// Announcement is the text of the announcement a job's page attaches (posturi.gov.ro's .docx), once Announce read
+	// it; "" otherwise.
+	Announcement string
+	attachment   string
 }
 
 // Options tune a Reader. Zero values take the defaults.

@@ -43,7 +43,7 @@ var (
 		"accounting": regexp.MustCompile(`accountant|accounting|contabil|accounts (?:payable|receivable)|\b(?:ap|ar|i2c|p2p|r2r|o2c)\b|` +
 			`record to report|invoice to cash|order to cash|procure to pay|general ledger|\bgl\b|bookkeep|payroll|salarizare|` +
 			`billing|facturare|collections?\b|cash applications?|reconciliation|reconcilier|\bf&a\b|` +
-			`\btax\b|fiscal|referent financiar|economist`),
+			`\btax\b|fiscal|referent financiar|economist|\ba?adm?n?inistrator financiar|(?:responsabil|manager|director) financiar|director economic`),
 		"finance": regexp.MustCompile(`financial (?:analyst|controller|planning|reporting|manager|specialist|officer|assistant)|` +
 			`finance (?:manager|specialist|analyst|business partner|lead|director|officer|associate|assistant)|\bfp&a\b|` +
 			`\bcontroller\b|controlling|controlor financiar|specialist finance|treasury|trezorerie|analist financiar|\bcfo\b|` +
@@ -56,7 +56,7 @@ var (
 			`headhunt|people (?:partner|operations|business partner)|learning (?:and|&) development|\bl&d\b|` +
 			`training (?:specialist|coordinator|manager|consultant)|compensation|\bc&b\b|total rewards|payroll|salarizare|` +
 			`benefits (?:coordinator|specialist|analyst|advisor|manager|partner)|` +
-			`(?:administrare|inspector|referent) (?:de )?personal`),
+			`(?:administrare|inspector|referent) (?:de )?personal|\brunos\b|(?:inspector|referent|responsabil|economist) (?:de )?ru\b`),
 	}
 	areaTitles = map[string]*regexp.Regexp{
 		"DevOps":     regexp.MustCompile(`devops|dev ops|\bsre\b|site reliability|reliability engineer|platform engineer|infrastructure|\bcloud\b|kubernetes|release engineer|build engineer|mlops`),
@@ -71,7 +71,7 @@ var (
 		"Embedded":   regexp.MustCompile(`embedded|firmware|autosar|\bfpga\b`),
 		"Sysadmin": regexp.MustCompile(`sysadmin|\blinux\b|\bnetwork\b|systems? (?:engineer|administrator)|\bnoc\b|it support|help ?desk|` +
 			`(?:database|cloud|windows|server|it|system) administrator|administrator (?:de )?(?:retea|retele|sistem|sisteme|baze de date)|` +
-			`tehnician (?:retea|retele|echipamente de calcul|calculatoare)`),
+			`tehnician (?:retea|retele|echipamente de calcul|calculatoare)|informatician|analist it\b|inginer de sistem`),
 		"Product": regexp.MustCompile(`product (?:manager|owner)|\bproduct lead|technical product`),
 		"Design":  regexp.MustCompile(`\bux\b|\bui\b.*designer|product designer|ux/ui|ui/ux|interaction designer`),
 
@@ -105,7 +105,7 @@ var (
 		"Compensation & benefits": regexp.MustCompile(`compensation|benefits?\b|rewards?\b|\bc&b\b|beneficii|remunerare|payroll|salarizare|\bpay\b`),
 		"Training & development":  regexp.MustCompile(`learning|\bl&d\b|training|trainer|talent development|instructional design|formare`),
 		"HR administration": regexp.MustCompile(`hr (?:administrator|admin|assistant|operations|ops|services|shared services|coordinator)|` +
-			`personnel|people operations|\bhris\b|onboarding|employee (?:data|records|services)|(?:administrare|inspector|referent) (?:de )?(?:personal|resurse umane)`),
+			`personnel|people operations|\bhris\b|onboarding|employee (?:data|records|services)|(?:administrare|inspector|referent) (?:de )?(?:personal|resurse umane|ru\b)|\brunos\b`),
 	}
 	// sysadmin names a system administrator; "administrator" alone is also a title elsewhere (Payroll Administrator).
 	sysadmin = regexp.MustCompile(`sysadmin|\blinux\b|\bnetwork\b|systems? (?:engineer|administrator)|\bnoc\b|it support|help ?desk|` +
@@ -114,6 +114,9 @@ var (
 	// notIT are titles that only look like IT, taken out of a title before it is classified.
 	notIT = regexp.MustCompile(`business develop\w*|programator (?:de |pe )?cnc|cnc (?:programmer|programator)|test driver|` +
 		`tester (?:de )?produse|product tester|data entry|network marketing|\b(?:ar ?(?:/|&|and) ?vr|vr ?(?:/|&|and) ?ar)\b`)
+	// notEnglish are Romanian words that read as English terms, taken out of a title before it is classified: the
+	// genitive "ai" ("Membri ai Consiliului"), "asist. soc" (social), and a company's name ("SC Municipal Security SRL").
+	notEnglish = regexp.MustCompile(`\bai \p{L}+(?:ului|ei|lor|ii)\b|\b(?:asist(?:ent)?|lucrator)\.? soc\b|\bs\.?c\.? [^,;]*?\bs\.?r\.?l\b\.?`)
 	// narrower names the areas a generic "developer" or "software engineer" title belongs to instead of Backend.
 	narrower = []string{"Frontend", "Full stack", "Mobile", "QA", "Embedded", "Design"}
 )
@@ -131,7 +134,7 @@ type Classification struct {
 // developer or a server language and no narrower area; Sysadmin only for a system administrator when it is also
 // in another domain.
 func Classify(title string) Classification {
-	folded := notIT.ReplaceAllString(Fold(title), " ")
+	folded := notIT.ReplaceAllString(notEnglish.ReplaceAllString(Fold(title), " "), " ")
 	inDomain := map[string]bool{}
 	for domain, pattern := range domainTitles {
 		inDomain[domain] = pattern.MatchString(folded)

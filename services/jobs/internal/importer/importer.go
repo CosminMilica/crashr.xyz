@@ -83,6 +83,46 @@ type Importer struct {
 	follows   chan Listing
 	worker    sync.Once
 	snapshots Snapshots
+	passed    passed
+}
+
+// passed are the maybes whose announcement named none of the domains, by board and key, and when: they are not read
+// again within Refresh.
+type passed struct {
+	mu   sync.Mutex
+	when map[string]time.Time
+}
+
+func (p *passed) add(b Board, keys []string, at time.Time) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.when == nil {
+		p.when = map[string]time.Time{}
+	}
+	for key, when := range p.when {
+		if at.Sub(when) > Refresh {
+			delete(p.when, key)
+		}
+	}
+	for _, key := range keys {
+		p.when[b.Platform+"/"+b.Board+"/"+key] = at
+	}
+}
+
+func (p *passed) has(b Board, keys []string, at time.Time) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for _, key := range keys {
+		if when, ok := p.when[b.Platform+"/"+b.Board+"/"+key]; ok && at.Sub(when) <= Refresh {
+			return true
+		}
+	}
+	return false
+}
+
+// Announcer reads the announcement a public-sector job's page attaches; *fetch.Reader implements it.
+type Announcer interface {
+	Announce(ctx context.Context, posting *fetch.Posting) error
 }
 
 // dated are the platforms whose list reads by posting date and whose jobs state their last day to apply: a board's
@@ -431,13 +471,17 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 			ended = append(ended, keys(b, posting)...)
 			continue
 		}
-		if !wanted(posting) {
+		maybe, ok := wanted(b, posting)
+		if !ok {
 			continue
 		}
 		if posting.NeedsDescribe() {
 			if slices.ContainsFunc(keys(b, posting), func(key string) bool { return fresh[key] }) {
 				listed = append(listed, keys(b, posting)...)
 				unchanged++
+				continue
+			}
+			if maybe && im.passed.has(b, keys(b, posting), seen) {
 				continue
 			}
 			if described > 0 && !sleep(ctx, im.pause/4) {
@@ -457,8 +501,17 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 			listed = append(listed, keys(b, posting)...)
 			continue
 		}
+		if announcer, can := im.lister.(Announcer); maybe && can {
+			if err := announcer.Announce(ctx, &posting); errors.Is(err, fetch.ErrPaused) {
+				paused = err
+				break
+			}
+		}
 		job, ok := Job(b, posting)
 		if !ok {
+			if maybe {
+				im.passed.add(b, keys(b, posting), seen)
+			}
 			continue
 		}
 		created, err := im.store.Import(ctx, job, seen)
@@ -503,35 +556,53 @@ func keys(b Board, p fetch.Posting) []string {
 	return []string{p.ID}
 }
 
+// public are the platforms whose titles are public-sector posts (extract.Public).
+var public = map[string]bool{"posturi-gov": true}
+
 // wanted reports whether a listed job may be kept, before its description is
-// read: its title names a domain, and it is in Romania or the platform kept the
-// list to Romania.
-func wanted(p fetch.Posting) bool {
-	if len(extract.Classify(p.Page.Title).Domains) == 0 {
-		return false
+// read: its title names a domain, or it is a public-sector maybe whose
+// announcement decides, and it is in Romania or the platform kept the list to
+// Romania.
+func wanted(b Board, p fetch.Posting) (maybe, ok bool) {
+	if public[b.Platform] {
+		post := extract.Public(p.Page.Title)
+		maybe, ok = post.Maybe, post.Maybe || len(post.Domains) > 0
+	} else {
+		ok = len(extract.Classify(p.Page.Title).Domains) > 0
 	}
 	_, country := extract.Place(strings.Join(append(slices.Clone(p.Places), p.Page.Location, p.Page.City), " · "))
-	return p.InCountry || country == "Romania" || extract.IsRomania(p.Page.Country)
+	return maybe, ok && (p.InCountry || country == "Romania" || extract.IsRomania(p.Page.Country))
 }
 
 // Job turns a posting into the job to keep, or reports false when the job is
-// not based in Romania or its title names none of the domains.
+// not based in Romania or its title names none of the domains. A public-sector
+// post shows its kept posts and department as its title and its grade as its
+// level; a maybe is in the domains its announcement names (Page.Announcement,
+// else the page's text).
 func Job(b Board, p fetch.Posting) (models.ImportedJob, bool) {
 	where := strings.Join(append(slices.Clone(p.Places), p.Page.Location, p.Page.City), " · ")
 	city, country := extract.Place(where)
 	if country == "" && (p.InCountry || extract.IsRomania(p.Page.Country)) {
 		country = "Romania"
 	}
-	c := extract.Classify(p.Page.Title)
+	c, title := extract.Classify(p.Page.Title), p.Page.Title
+	if public[b.Platform] {
+		post := extract.Public(p.Page.Title).Announced(extract.FirstOf(p.Page.Announcement, p.Page.Text))
+		c, title = post.Classification, post.Title
+	}
 	if country != "Romania" || len(c.Domains) == 0 || p.ID == "" {
 		return models.ImportedJob{}, false
 	}
-	read := extract.Read(p.Page.Text, extract.Hints{Title: p.Page.Title, Company: b.Company})
+	read := extract.Read(p.Page.Text, extract.Hints{Title: title, Company: b.Company})
+	level := extract.FirstOf(read.Level, p.Page.Level)
+	if public[b.Platform] {
+		level = extract.FirstOf(p.Page.Level, read.Level)
+	}
 	return models.ImportedJob{
 		JobInput: models.JobInput{
 			Title: read.Title, Company: extract.FirstOf(p.Employer, b.Company), City: city, Country: country,
 			WorkMode: extract.FirstOf(p.Page.WorkMode, extract.WorkMode(where+" "+p.Page.Title), read.WorkMode),
-			Level:    extract.FirstOf(read.Level, p.Page.Level), YearsRequired: read.YearsRequired, MustHave: read.MustHave, NiceToHave: read.NiceToHave,
+			Level:    level, YearsRequired: read.YearsRequired, MustHave: read.MustHave, NiceToHave: read.NiceToHave,
 			Responsibilities: read.Responsibilities, Qualifications: read.Qualifications, Bonuses: read.Bonuses, About: read.About,
 			AboutCompany: read.AboutCompany, Perks: read.Perks, URL: p.URL, Source: "import", ReadFrom: p.Page.ReadFrom,
 		},
