@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { setLocale } from '@/features/common/i18n'
 import { catalogJob } from '@/test/jobs'
 import { sampleProfile } from '@/test/profile-service'
-import { hardMissing, keywordsIn, knockoutFor, levelLabel, lookFor, marketNote, matchBasis, matchJob, overLevel, titleFit, unreadLines, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, matchNotes, personOf, areasOf, seniorityGap, seniorityLine, verdictFor } from './match'
+import { claimedIn, hardMissing, keywordsIn, saysNo, knockoutFor, levelLabel, lookFor, marketNote, matchBasis, matchJob, overLevel, titleFit, unreadLines, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, matchNotes, personOf, areasOf, seniorityGap, seniorityLine, verdictFor } from './match'
 
 describe('matchJob', () => {
   it('scores the requirements the skills cover, ignoring case, a must-have twice a nice-to-have', () => {
@@ -170,6 +170,15 @@ describe('matchJob', () => {
     expect(verdictFor(10)).toMatch(/^Light/)
     expect(keywordsIn('Ran CI/CD with Go', ['CI/CD', 'Go', 'Java'])).toEqual(['CI/CD', 'Go'])
     expect(keywordsIn('Built C++ and C# services on .NET', ['C++', 'C#', '.NET', 'C'])).toEqual(['C++', 'C#', '.NET'])
+    const asked = ['Windows Server', 'SQL Server', 'SQL', 'PostgreSQL', 'Jenkins', 'GitHub Actions']
+    expect(claimedIn('No hands-on Windows Server or SQL Server administration. My database work is PostgreSQL. The closest I came is a module that provisions SQL Server on Amazon RDS.', asked))
+      .toEqual(['PostgreSQL'])
+    expect(claimedIn("I didn't use Jenkins, but I ran GitHub Actions for 30 services", asked)).toEqual(['GitHub Actions'])
+    expect(claimedIn('Nu am folosit Jenkins, dar am rulat GitHub Actions', asked)).toEqual(['GitHub Actions'])
+    expect(claimedIn('Tuned SQL Server queries for a reporting team', asked)).toEqual(['SQL Server'])
+    expect(saysNo('No, never used it')).toBe(true)
+    expect(saysNo('Nu am lucrat cu Agile')).toBe(true)
+    expect(saysNo('Ran two-week sprints with planning and retros, no surprises')).toBe(false)
   })
 })
 
