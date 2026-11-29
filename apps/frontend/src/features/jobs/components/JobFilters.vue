@@ -7,9 +7,11 @@ import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { useLocationDraft } from '../composables/useLocationDraft'
 import { marketNote } from '../match'
 import { useJobSearchStore } from '../stores/search'
+import type { CompanyOption } from '../companies'
+import CompanyFilter from './CompanyFilter.vue'
 import DomainFilter from './DomainFilter.vue'
 
-const props = defineProps<{ count: number }>()
+const props = defineProps<{ count: number, companies: CompanyOption[] }>()
 const emit = defineEmits<{ show: [] }>()
 const search = useJobSearchStore()
 const profile = useProfileQuery()
@@ -44,9 +46,13 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
       </div>
     </div>
 
+    <UFormField :label="t.jobs.search.company" :ui="{ label: 'text-xs font-extrabold tracking-wider text-muted uppercase' }">
+      <CompanyFilter :options="companies" size="lg" class="w-full" />
+    </UFormField>
+
     <div v-if="search.domains.length" class="flex flex-col gap-2">
       <SectionLabel as="span">{{ t.jobs.search.domain }}</SectionLabel>
-      <DomainFilter />
+      <DomainFilter change-link />
     </div>
 
     <div class="flex flex-col gap-2" role="group" aria-labelledby="level-label">

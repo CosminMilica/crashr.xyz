@@ -23,6 +23,25 @@ const showDeck = async (label: string) => {
   await click(button(label))
   await click(button('Swipe'))
 }
+/** The company picker's options, read by opening it with the keyboard as jsdom has no pointer capture. */
+async function companies() {
+  const trigger = input('Company') as unknown as HTMLElement
+  trigger.focus()
+  trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+  await settle()
+  return [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+}
+async function closeCompanies() {
+  document.querySelector('[role="listbox"]')?.parentElement?.querySelector('input')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  await settle()
+}
+async function pickCompany(option: string) {
+  const item = (await companies()).find(element => element.textContent?.trim() === option)
+  if (!item) throw new Error(`No company ${option}`)
+  item.click()
+  await settle()
+  await closeCompanies()
+}
 const rows = () => [...document.querySelectorAll('[data-test="job-tile"]')].map(row => row.getAttribute('aria-label'))
 
 afterEach(() => {
@@ -54,6 +73,18 @@ describe('JobSearch in swipe view', () => {
     await click(button('Filters'))
     expect(text()).toContain('Field of work')
     expect(text()).toContain('Filters for IT')
+  })
+
+  it('narrows the deck to the companies picked before showing it', async () => {
+    useServices()
+    await mountPage(JobSearch)
+    expect(text()).toContain('Company')
+    await pickCompany('Bitdefender · 1')
+    expect(useJobSearchStore().companies).toEqual(['Bitdefender'])
+    await showDeck('Show 1 job')
+    expect(text()).toContain('1 job left')
+    expect(cardTitle()).toBe('DevOps Engineer')
+    expect(text()).toContain('IT · Anywhere in Romania · Bitdefender')
   })
 
   it('shows a job a company posts in several cities once, and leaves it once one is decided', async () => {
@@ -301,6 +332,32 @@ describe('JobSearch in grid view', () => {
     expect(text()).toContain('4 jobs left, from the newest 4 of 900: narrow the filters to see the rest')
   })
 
+  it('picks companies from the bar above the grid, counting each job once, and keeps a pick other filters leave out', async () => {
+    const { jobs } = useServices()
+    const devops = jobs.jobs.find(job => job.id === seedId(2))!
+    jobs.jobs.push({ ...structuredClone(devops), id: '22222222-0000-4000-8000-000000000001', city: 'Iași' })
+    jobs.jobs.push({ ...structuredClone(devops), id: '22222222-0000-4000-8000-000000000002', title: 'Site Reliability Engineer', company: ' bitdefender' })
+    await mountPage(JobSearch)
+    expect(rows()).toHaveLength(5)
+    expect((await companies()).map(item => item.textContent?.trim())).toEqual([
+      'Bitdefender · 2', 'Amazon · 1', 'Capgemini Romania · 1', 'Carpathia Systems · 1',
+    ])
+    await closeCompanies()
+    await pickCompany('Bitdefender · 2')
+    expect(rows()).toHaveLength(2)
+    expect(text()).toContain('2 jobs left')
+    await pickCompany('Amazon · 1')
+    expect(rows()).toHaveLength(3)
+    await click(button('Cluj-Napoca'))
+    expect(rows()).toHaveLength(0)
+    expect(useJobSearchStore().companies).toEqual(['Bitdefender', 'Amazon'])
+    expect((await companies()).map(item => item.textContent?.trim())).toEqual(['Carpathia Systems · 1', 'Amazon · 0', 'Bitdefender · 0'])
+    await closeCompanies()
+    await click(button('Reset filters'))
+    expect(useJobSearchStore().companies).toEqual([])
+    expect(rows()).toHaveLength(5)
+  })
+
   it('filters from the bar above the grid, and offers to add a job', async () => {
     useServices()
     await mountPage(JobSearch)
@@ -339,7 +396,9 @@ describe('JobSearch by field of work', () => {
     expect(button('All').getAttribute('aria-pressed')).toBe('true')
     expect(text()).toContain('Pick a field above to filter by its areas.')
     expect(text()).toContain('5 jobs left')
-    expect(document.querySelector('[data-test="domain-filter"] a')?.getAttribute('href')).toBe('/preferences')
+    expect(document.querySelector('[data-test="domain-filter"] a')).toBeNull()
+    expect(document.querySelector('[data-test="change-fields"]')?.getAttribute('href')).toBe('/preferences')
+    expect(document.querySelector('[data-test="change-fields"]')?.getAttribute('aria-label')).toBe('Change your fields')
 
     await click(button('Accounting'))
     expect(button('Accounting').getAttribute('aria-pressed')).toBe('true')
@@ -385,5 +444,8 @@ describe('JobSearch by field of work', () => {
     expect(button('București').getAttribute('aria-pressed')).toBe('true')
     await click(button('Oriunde în Romania'))
     expect(useJobSearchStore().summary).toBe('Contabilitate · Oriunde în Romania')
+    expect(input('Companie').textContent).toContain('Orice companie')
+    useJobSearchStore().companies = ['A', 'B']
+    expect(useJobSearchStore().summary).toBe('Contabilitate · Oriunde în Romania · 2 companii')
   })
 })

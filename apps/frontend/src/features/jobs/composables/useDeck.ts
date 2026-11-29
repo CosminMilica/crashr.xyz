@@ -4,6 +4,7 @@ import { useApplicationsQuery, useSkipsQuery } from '@/features/applications/com
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { knownSkills } from '@/features/profile/skills'
 import type { JobCard } from '../api/jobs.schema'
+import { byCompany, companyOptions } from '../companies'
 import { matchJob, personOf, type JobMatch } from '../match'
 import { useJobSearchStore } from '../stores/search'
 import { useJobsQuery } from './useJobs'
@@ -34,7 +35,7 @@ export function useDeck() {
     const person = profile.data.value ? personOf(profile.data.value) : undefined
     return (jobs.data.value?.items ?? []).map(job => ({ ...job, ...matchJob(job, skills, person) })).sort((a, b) => b.score - a.score)
   })
-  const deck = computed<ScoredJob[]>(() => {
+  const found = computed<ScoredJob[]>(() => {
     const tracked = new Set((applications.data.value ?? []).map(item => item.job_id))
     const skipped = new Set(skips.data.value ?? [])
     const decided = new Set(scored.value.filter(job => tracked.has(job.id) || skipped.has(job.id)).map(sameJob))
@@ -46,6 +47,9 @@ export function useDeck() {
       return true
     })
   })
+  // The company filter works on the jobs the other filters find, in the browser: the service never sees it.
+  const companies = computed(() => companyOptions(found.value, search.companies))
+  const deck = computed(() => byCompany(found.value, search.companies))
   /** The jobs the service sent and how many the filters find, when it sent only the newest of them. */
   const beyond = computed(() => {
     const answer = jobs.data.value
@@ -53,5 +57,5 @@ export function useDeck() {
   })
   const loading = computed(() => jobs.isPending.value || applications.isPending.value || skips.isPending.value)
 
-  return { deck, beyond, loading, error: computed(() => jobs.isError.value) }
+  return { deck, companies, beyond, loading, error: computed(() => jobs.isError.value) }
 }

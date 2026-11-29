@@ -6,7 +6,11 @@ import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { useLocationDraft } from '../composables/useLocationDraft'
 import { marketNote } from '../match'
 import { useJobSearchStore } from '../stores/search'
+import type { CompanyOption } from '../companies'
+import CompanyFilter from './CompanyFilter.vue'
 import DomainFilter from './DomainFilter.vue'
+
+defineProps<{ companies: CompanyOption[] }>()
 
 /** The filters above the grid: every change shows its jobs at once. */
 const search = useJobSearchStore()
@@ -17,9 +21,10 @@ const note = computed(() => (profile.data.value ? marketNote(profile.data.value)
 
 <template>
   <section :aria-label="t.jobs.search.filters" class="flex flex-col gap-2.5 rounded-[14px] border border-default bg-elevated p-3.5" data-test="filter-bar">
-    <div class="flex flex-col gap-2 sm:flex-row">
+    <div class="flex flex-col gap-2 md:flex-row">
       <UInput v-model="search.query" icon="i-lucide-search" :placeholder="t.jobs.search.whatPlaceholder" :aria-label="t.jobs.search.what" class="flex-1" />
-      <UInput :model-value="location.draft.value" icon="i-lucide-map-pin" :placeholder="t.jobs.search.wherePlaceholder" :aria-label="t.jobs.search.where" class="sm:w-56" @update:model-value="location.type" />
+      <UInput :model-value="location.draft.value" icon="i-lucide-map-pin" :placeholder="t.jobs.search.wherePlaceholder" :aria-label="t.jobs.search.where" class="md:w-56" @update:model-value="location.type" />
+      <CompanyFilter :options="companies" class="w-full md:w-64" />
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <div role="group" :aria-label="t.jobs.search.city" class="flex flex-wrap gap-2">

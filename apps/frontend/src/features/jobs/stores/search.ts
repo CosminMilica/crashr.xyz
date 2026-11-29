@@ -18,6 +18,8 @@ export const useJobSearchStore = defineStore('job-search', () => {
   const includeRemote = ref(true)
   const areas = ref<string[]>([])
   const level = ref('Any')
+  /** The companies picked; Find jobs applies them to the jobs it loaded, the service never sees them. */
+  const companies = ref<string[]>([])
   /** The person's country, from their profile: the search stays in it. */
   const country = ref('')
   /** The fields of work the person picked, from their profile: the search stays in them. */
@@ -69,6 +71,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
       : shownDomain.value ? t.value.common.domains[shownDomain.value] : t.value.jobs.search.allAreas,
     location.value.trim() ? `${location.value.trim()}${includeRemote.value ? t.value.jobs.search.plusRemote : ''}` : anywhere.value,
     level.value !== 'Any' ? t.value.jobs.levels[level.value as (typeof LEVELS)[number]] : '',
+    companies.value.length === 1 ? companies.value[0]! : companies.value.length ? t.value.jobs.search.companiesPicked(companies.value.length) : '',
   ].filter(Boolean).join(' · '))
 
   function pickDomain(value: Domain | '') {
@@ -86,6 +89,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
     includeRemote.value = true
     pickDomain('')
     level.value = 'Any'
+    companies.value = []
   }
 
   /** Once per session: the city, remote work and a single target seniority from the person's preferences. */
@@ -100,7 +104,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
   }
 
   return {
-    query, location, includeRemote, areas, level, country, domains, domain, shownDomain, stage, view, prefilled, filters, anywhere,
+    query, location, includeRemote, areas, level, companies, country, domains, domain, shownDomain, stage, view, prefilled, filters, anywhere,
     cityOptions, domainOptions, areaOptions, levelOptions, summary, pickDomain, toggleArea, reset, prefill,
   }
 })

@@ -4,7 +4,9 @@ import { t } from '@/features/common/i18n'
 import { DOMAIN_ICONS } from '../api/jobs.schema'
 import { useJobSearchStore } from '../stores/search'
 
-/** The fields of work the person picked, as tabs, and the areas of the field shown, as chips. */
+/** The fields of work the person picked, as tabs, and the areas of the field shown, as chips; `changeLink` adds the
+ * link to change the fields where no header carries it. */
+defineProps<{ changeLink?: boolean }>()
 const search = useJobSearchStore()
 </script>
 
@@ -24,7 +26,7 @@ const search = useJobSearchStore()
           @click="search.pickDomain(option.value)"
         />
       </div>
-      <RouterLink :to="{ name: 'crashr-preferences' }" class="ms-auto flex min-h-9 items-center gap-1.5 text-[13px] font-bold text-crashr-300 hover:underline">
+      <RouterLink v-if="changeLink" :to="{ name: 'crashr-preferences' }" class="ms-auto flex min-h-9 items-center gap-1.5 text-[13px] font-bold text-crashr-300 hover:underline">
         <UIcon name="i-lucide-sliders-horizontal" class="size-4" />{{ t.jobs.search.changeDomains }}
       </RouterLink>
     </div>

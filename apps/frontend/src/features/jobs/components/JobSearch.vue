@@ -21,7 +21,7 @@ const views = computed(() => [
 ])
 const router = useRouter()
 const search = useJobSearchStore()
-const { deck, beyond, loading, error } = useDeck()
+const { deck, companies, beyond, loading, error } = useDeck()
 const profile = useProfileQuery()
 watch([() => profile.data.value, () => search.stage], ([person, stage]) => {
   if (!person) return
@@ -84,7 +84,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 </script>
 
 <template>
-  <JobFilters v-if="shownView === 'swipe' && search.stage === 'filters'" :count="deck.length" @show="show" />
+  <JobFilters v-if="shownView === 'swipe' && search.stage === 'filters'" :count="deck.length" :companies="companies" @show="show" />
   <div v-else class="mx-auto flex h-full w-full flex-col gap-2.5" :class="search.view === 'swipe' ? 'min-h-[560px] max-w-[560px]' : 'max-w-[1080px]'">
     <div class="flex items-center justify-between gap-2.5">
       <div class="flex min-w-0 flex-col gap-px">
@@ -93,6 +93,15 @@ onBeforeUnmount(() => window.clearTimeout(timer))
         <span class="text-[13px] font-medium text-muted">{{ results }}</span>
       </div>
       <div class="flex shrink-0 items-center gap-2">
+        <RouterLink
+          v-if="shownView === 'grid' && search.domains.length"
+          :to="{ name: 'crashr-preferences' }"
+          :aria-label="t.jobs.search.changeDomains"
+          class="flex min-h-9 items-center gap-1.5 px-1 text-[13px] font-bold text-crashr-300 hover:underline"
+          data-test="change-fields"
+        >
+          <UIcon name="i-lucide-sliders-horizontal" class="size-4" /><span class="hidden sm:inline">{{ t.jobs.search.changeDomains }}</span>
+        </RouterLink>
         <div role="group" :aria-label="t.jobs.search.view" class="flex gap-0.5 rounded-[10px] bg-accented p-0.5">
           <UButton
             v-for="option in views"
@@ -110,7 +119,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
         <UButton v-if="shownView === 'swipe'" :label="t.jobs.search.filters" color="neutral" variant="outline" @click="search.stage = 'filters'" />
       </div>
     </div>
-    <JobFilterBar v-if="shownView === 'grid'" />
+    <JobFilterBar v-if="shownView === 'grid'" :companies="companies" />
     <UAlert v-if="error" color="error" variant="subtle" :title="t.jobs.search.loadFailed" />
     <USkeleton v-else-if="loading" class="min-h-[360px] flex-1 rounded-[18px]" />
     <JobGrid
