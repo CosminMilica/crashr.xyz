@@ -24,6 +24,7 @@ export const ROUTE_PATHS: Record<string, string> = {
   'crashr-saved': '/saved',
   'crashr-applications': '/applications',
   'crashr-skills': '/skills',
+  'crashr-trends': '/trends',
   'crashr-preferences': '/preferences',
   'crashr-onboarding': '/welcome',
 }

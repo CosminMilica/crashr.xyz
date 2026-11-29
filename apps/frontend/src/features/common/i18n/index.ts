@@ -6,14 +6,15 @@ import * as cv from '@/features/cv/messages'
 import * as profile from '@/features/profile/messages'
 import * as applications from '@/features/applications/messages'
 import * as onboarding from '@/features/onboarding/messages'
+import * as insights from '@/features/insights/messages'
 import { locale } from './locale'
 
 export * from './locale'
 export * from './format'
 
 const catalogs = {
-  en: { common: common.en, shell: shell.en, jobs: jobs.en, cv: cv.en, profile: profile.en, applications: applications.en, onboarding: onboarding.en },
-  ro: { common: common.ro, shell: shell.ro, jobs: jobs.ro, cv: cv.ro, profile: profile.ro, applications: applications.ro, onboarding: onboarding.ro },
+  en: { common: common.en, shell: shell.en, jobs: jobs.en, cv: cv.en, profile: profile.en, applications: applications.en, onboarding: onboarding.en, insights: insights.en },
+  ro: { common: common.ro, shell: shell.ro, jobs: jobs.ro, cv: cv.ro, profile: profile.ro, applications: applications.ro, onboarding: onboarding.ro, insights: insights.ro },
 }
 
 export type Messages = typeof catalogs.en

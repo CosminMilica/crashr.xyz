@@ -31,11 +31,17 @@ export function requirementsOf(job: Requirements): string[] {
 const fold = (name: string) => name.trim().toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, '')
 
 const sameKey = new Map<string, string>()
+const sameName = new Map<string, string>()
 for (const group of skillMap.same) {
-  for (const name of group) sameKey.set(fold(name), fold(group[0]!))
+  for (const name of group) {
+    sameKey.set(fold(name), fold(group[0]!))
+    sameName.set(fold(name), group[0]!)
+  }
 }
 /** One key per skill, whatever name it goes by. */
 export const skillKey = (name: string) => sameKey.get(fold(name)) ?? fold(name)
+/** The skill's usual name ("Kubernetes" for "k8s"), or the name itself. */
+export const skillName = (name: string) => sameName.get(fold(name)) ?? name.trim()
 const coverBy = new Map(Object.entries(skillMap.covers).map(([umbrella, tools]) => [skillKey(umbrella), tools.map(skillKey)]))
 const families = skillMap.close.map(family => ({ category: family.category, keys: family.tools.map(skillKey) }))
 

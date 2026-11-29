@@ -72,15 +72,37 @@ type Followed interface {
 }
 
 type Importer struct {
-	store    repositories.ImportStore
-	lister   Lister
-	boards   []Board
-	followed Followed
-	lock     Lock
-	pause    time.Duration
-	now      func() time.Time
-	follows  chan Listing
-	worker   sync.Once
+	store     repositories.ImportStore
+	lister    Lister
+	boards    []Board
+	followed  Followed
+	lock      Lock
+	pause     time.Duration
+	now       func() time.Time
+	follows   chan Listing
+	worker    sync.Once
+	snapshots Snapshots
+}
+
+// Snapshots writes the day's counts of the open catalog jobs; repositories.PgInsightRepository implements it.
+type Snapshots interface {
+	Snapshot(ctx context.Context, now time.Time) error
+}
+
+// WithSnapshots has the importer write the day's snapshot when it starts and after every run.
+func (im *Importer) WithSnapshots(s Snapshots) *Importer {
+	im.snapshots = s
+	return im
+}
+
+// snapshot writes the day's snapshot; a failure is logged.
+func (im *Importer) snapshot(ctx context.Context) {
+	if im.snapshots == nil {
+		return
+	}
+	if err := im.snapshots.Snapshot(ctx, im.now()); err != nil {
+		slog.Error("job snapshot could not be written", "error", err)
+	}
 }
 
 // New imports boards, then the followed ones when followed is not nil,
@@ -229,7 +251,8 @@ func FromEnv(store repositories.ImportStore, followed Followed, pool *pgxpool.Po
 		return nil, 0, err
 	}
 	reader := fetch.New(fetch.Options{Timeout: 30 * time.Second, MaxAPIBytes: 32 << 20, PagePause: 200 * time.Millisecond})
-	return New(store, reader, boards, followed, PgLock(pool), time.Second), interval, nil
+	im := New(store, reader, boards, followed, PgLock(pool), time.Second).WithSnapshots(repositories.NewPgInsightRepository(pool))
+	return im, interval, nil
 }
 
 // ParseBoards reads a boards file and checks every entry.
@@ -256,10 +279,11 @@ func ParseBoards(raw []byte) ([]Board, error) {
 	return file.Boards, nil
 }
 
-// Run imports every board at once, then every interval, until ctx ends.
+// Run writes the day's snapshot, then imports every board at once and every interval, until ctx ends.
 func (im *Importer) Run(ctx context.Context, interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
+	im.snapshot(ctx)
 	for {
 		im.RunOnce(ctx)
 		select {
@@ -273,7 +297,8 @@ func (im *Importer) Run(ctx context.Context, interval time.Duration) {
 // RunOnce imports the boards in turn, unless another importer holds the lock.
 // A board that fails is logged and skipped; the others still run. A run that
 // reads every board then closes the jobs of boards no longer listed or
-// followed; a board followed during the run is kept.
+// followed; a board followed during the run is kept. A run that ends writes
+// the day's snapshot.
 func (im *Importer) RunOnce(ctx context.Context) []Result {
 	unlock, ok, err := im.lock(ctx)
 	if err != nil || !ok {
@@ -304,6 +329,7 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 			slog.Info("jobs of boards no longer listed closed", "closed", closed)
 		}
 	}
+	im.snapshot(ctx)
 	return results
 }
 

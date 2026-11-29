@@ -40,6 +40,7 @@ frontend:
               - { id: jobs, label: Find jobs, icon: i-lucide-search, to: crashr-jobs }
               - { id: saved, label: Saved, icon: i-lucide-heart, to: crashr-saved, badge: saved }
               - { id: applications, label: Applications, icon: i-lucide-briefcase, to: crashr-applications, badge: applications }
+              - { id: trends, label: Market trends, icon: i-lucide-trending-up, to: crashr-trends }
         account:
           - items:
               - { id: profile, label: Your profile, icon: i-lucide-user, to: crashr-profile }

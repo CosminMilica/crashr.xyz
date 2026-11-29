@@ -253,3 +253,26 @@ test('the Send to crashr bookmark brings a LinkedIn job to Add a job in one clic
   expect(new URL(app.url()).hash).toBe('');
   expect(errors).toEqual([]);
 });
+
+test('a phone reads the market for its position and switches to another', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockProfileService(page);
+  const jobs = await mockJobsService(page);
+  jobs.trend.push(...Array.from({ length: 8 }, (_, index) => ({ day: `2026-11-${20 + index}`, open: 3 + (index % 2), new: 1, closed: 0 })));
+  await mockApplicationsService(page);
+  await page.goto('/trends');
+  await expect(page.getByRole('heading', { name: 'Market trends' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Roles in DevOps' })).toBeVisible();
+  await expect(page.getByText('You have 5 of the top 10')).toBeVisible();
+  await expect(page.locator('[data-test="trend-chart"] path').first()).toBeVisible();
+  await page.locator('[data-test="compare"]').getByRole('button', { name: /^Backend/ }).click();
+  await expect(page).toHaveURL(/area=Backend/);
+  await expect(page.getByRole('heading', { name: 'Roles in Backend' })).toBeVisible();
+  const bar = await page.locator('[data-test="skill"] svg rect').nth(1).boundingBox();
+  expect(bar!.width).toBeGreaterThan(0);
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(390);
+  expect(errors).toEqual([]);
+});
