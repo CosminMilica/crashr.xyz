@@ -1,5 +1,5 @@
 // First import: it configures zod before any schema is built.
-import { cspNonce } from './providers/csp'
+import { cspNonce, nonceInsertedStyles } from './providers/csp'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { VueQueryPlugin } from '@tanstack/vue-query'
@@ -14,6 +14,8 @@ import { configureApiClient } from '@/shared/api/client'
 import { preferDarkColorMode } from '@/custom/theme/color-mode'
 
 import './styles/main.css'
+
+nonceInsertedStyles(cspNonce())
 
 async function bootstrap() {
   // Start MSW in development when enabled
