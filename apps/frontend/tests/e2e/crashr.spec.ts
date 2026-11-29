@@ -48,6 +48,7 @@ test('a phone edits the profile with the tab bar at hand', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Andrei Popescu' })).toBeVisible();
   await expect(page.locator('[data-test="avatar"]')).toHaveText('AP');
   await expect(page.getByText('Next up: add a GitHub or LinkedIn link')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Skills/ }).click();
   await page.getByLabel('Add a skill').fill('Terraform');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove Terraform' })).toBeVisible();
@@ -114,6 +115,7 @@ test('a role and an education entry are edited in place', async ({ page }) => {
   await mockJobsService(page);
   await mockApplicationsService(page);
   await page.goto('/profile');
+  await page.getByRole('button', { name: /^Experience/ }).click();
   await page.getByRole('button', { name: 'Edit DevOps Engineer' }).click();
   const roleForm = page.getByRole('form', { name: 'Edit DevOps Engineer' });
   await expect(roleForm.getByLabel('Company', { exact: true })).toHaveValue('Verde Cloud');

@@ -18,8 +18,8 @@ import SkillsEditor from '../components/SkillsEditor.vue'
 
 const { data: profile, isPending, isError, refetch } = useProfileQuery()
 const open = reactive({
-  about: false, contact: false, preferences: false, skills: true, additional: false,
-  experience: true, projects: false, education: false, certifications: false, languages: false,
+  about: false, contact: false, preferences: false, skills: false, additional: false,
+  experience: false, projects: false, education: false, certifications: false, languages: false,
 })
 
 const summaries = computed(() => {

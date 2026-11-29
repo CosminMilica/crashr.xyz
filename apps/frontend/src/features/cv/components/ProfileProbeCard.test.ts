@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { server } from '@/shared/mocks/node'
-import { button, click, input, mountPage, settle, type, useServices } from '@/test/crashr'
+import { button, click, input, mountPage, sectionToggle, settle, type, useServices } from '@/test/crashr'
 import { setLocale } from '@/features/common/i18n'
 import { sampleProfile } from '@/test/profile-service'
 import ProfileProbeCard from './ProfileProbeCard.vue'
@@ -21,7 +21,10 @@ describe('ProfileProbeCard', () => {
   it('asks what makes every CV stronger and keeps a picked range as a note of the role', async () => {
     const { profile } = useServices(undefined, { profileProbe: { status: 'ready', questions: [question, { ...question, question: 'What did it replace?', choices: [] }] } })
     await mountPage(ProfilePage)
-    expect(card()!.textContent).toContain('Make every CV stronger')
+    expect(sectionToggle('Make every CV stronger').getAttribute('aria-expanded')).toBe('false')
+    expect(sectionToggle('Make every CV stronger').textContent).toContain('0/2')
+    await click(sectionToggle('Make every CV stronger'))
+    expect(sectionToggle('Make every CV stronger').getAttribute('aria-expanded')).toBe('true')
     expect(card()!.textContent).toContain('an honest range is fine')
     expect(input('What did it replace?').getAttribute('placeholder')).toBe('Used by <number> services')
     expect(input(question.question).getAttribute('placeholder')).toBe('Pick one above, or answer in your own words')
@@ -44,6 +47,7 @@ describe('ProfileProbeCard', () => {
     expect(inSecond('Add to my profile').disabled).toBe(true)
     await click(inSecond('Skip'))
     expect(second().textContent).toContain('Skipped')
+    expect(sectionToggle('Make every CV stronger').textContent).toContain('1/2')
     await click(button('Change my mind'))
     expect(card()!.textContent).not.toContain('Skipped')
   })
@@ -63,6 +67,7 @@ describe('ProfileProbeCard', () => {
     useServices(undefined, { profileProbe: { status: 'pending', questions: [] } })
     await mountPage(ProfilePage)
     expect(document.querySelector('[data-test="profile-probe-pending"]')!.textContent).toContain('Reading your profile')
+    expect(sectionToggle('Make every CV stronger').textContent).toContain('Reading…')
     document.body.innerHTML = ''
     useServices()
     await mountPage(ProfilePage)
@@ -78,6 +83,7 @@ describe('ProfileProbeCard', () => {
     await mountPage(ProfileProbeCard, { props: { profile: services.profile } })
     server.events.removeListener('request:start', listen)
     expect(document.querySelector('[data-test="profile-probe-later"]')!.textContent).toContain('Once your profile is at least 60% complete')
+    expect(sectionToggle('Make every CV stronger').textContent).toContain('Later')
     expect(asked.some(path => path.endsWith('/probe'))).toBe(false)
     setLocale('ro')
     await settle()
