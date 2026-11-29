@@ -66,6 +66,18 @@ details on ANOFM's page. Still to do: ask ANOFM to confirm the reuse and whether
 Also checked: Hipo's RSS feeds answer empty; Jooble's API (a key per country, 100 calls a day) gives snippets only;
 Adzuna has no Romania; Careerjet's terms forbid building a job database; data.gov.ro has no vacancy lists.
 
+## 4c. posturi.gov.ro: imported (list reader rebuilt 2026-11-29)
+
+posturi.gov.ro, the Government's portal of public-sector vacancies, has about 3,300 posts. It has no feed, sitemap or
+open REST API, so the importer reads its HTML list by county (`platform: posturi-gov`, every county in `boards.yaml`)
+and by windows of posting days: jobs of the same day come back in a random order, so plain paging repeats and skips
+them. A window of 12 jobs or fewer is one page, a larger one is halved by date, and a single day still larger is paged
+again until its cards reach the total the page shows. A county's first run reads the last 45 days, later runs today and
+yesterday, one or two list requests per county. A job's id is the WordPress post id in its page's JSON-LD; it closes when its last
+day to apply passes (from the announcement, else `validThrough`) or its card shows it cancelled or suspended, never
+because a list missed it. Requests go one at a time about 3 s apart and stop for the run after two failures or a
+Retry-After: the site blocked a faster reader once. See [plans/2026-11-29-gov-jobs.md](plans/2026-11-29-gov-jobs.md).
+
 ## 5. Not now
 
 | Source | Why |

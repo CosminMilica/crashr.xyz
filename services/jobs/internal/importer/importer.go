@@ -85,26 +85,14 @@ type Importer struct {
 	snapshots Snapshots
 }
 
-// rotations spreads a platform's boards over the day: a run reads the share due in its part of the UTC day, so the 42
-// posturi-gov counties take four runs, each county once a day at the 6-hour Interval.
-var rotations = map[string]int{"posturi-gov": 4}
+// dated are the platforms whose list reads by posting date and whose jobs state their last day to apply: a board's
+// first complete run reads this many days back (its backfill), the later ones fetch.PosturiRecent days. Their jobs
+// close when that day passes (CloseExpired) or the list shows them cancelled, never because a list missed them.
+var dated = map[string]int{"posturi-gov": 45}
 
-// due is the boards a run at now reads: every board, but only the rotation's share of a rotated platform's.
-func (im *Importer) due(boards []Board) []Board {
-	now := im.now().UTC()
-	kept, seen := []Board{}, map[string]int{}
-	for _, b := range boards {
-		parts := rotations[b.Platform]
-		if parts > 1 {
-			index := seen[b.Platform]
-			seen[b.Platform]++
-			if index%parts != (now.Hour()*60+now.Minute())*parts/(24*60) {
-				continue
-			}
-		}
-		kept = append(kept, b)
-	}
-	return kept
+// Days reads a dated platform's list over the last days days; *fetch.Reader implements it.
+type Days interface {
+	ListDays(ctx context.Context, platform, board string, country fetch.Country, days int) ([]fetch.Posting, bool, error)
 }
 
 // WithClock sets the clock the importer reads the time from.
@@ -323,11 +311,11 @@ func (im *Importer) Run(ctx context.Context, interval time.Duration) {
 	}
 }
 
-// RunOnce imports the boards due in this run (due) in turn, unless another importer holds the lock. A board that
-// fails is logged and skipped; the others still run. A platform paused after failures (fetch.ErrPaused) is logged
-// once, and its remaining boards are skipped as partial, closing nothing. A run that reads every board then closes
-// the jobs of boards no longer listed or followed; a board followed during the run is kept. A run that ends writes
-// the day's snapshot.
+// RunOnce imports every board in turn, unless another importer holds the lock. A board that fails is logged and
+// skipped; the others still run. A platform paused after failures (fetch.ErrPaused) is logged once, and its remaining
+// boards are skipped as partial, closing nothing. A run that reads every board then closes the jobs of boards no longer
+// listed or followed; a board followed during the run is kept. Every run closes the jobs whose last day to apply has
+// passed. A run that ends writes the day's snapshot.
 func (im *Importer) RunOnce(ctx context.Context) []Result {
 	unlock, ok, err := im.lock(ctx)
 	if err != nil || !ok {
@@ -343,7 +331,7 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 	boards, complete := im.allBoards(ctx)
 	results := []Result{}
 	paused := map[string]bool{}
-	for i, b := range im.due(boards) {
+	for i, b := range boards {
 		if paused[b.Platform] {
 			results = append(results, Result{Board: b, Partial: true, Err: fetch.ErrPaused})
 			continue
@@ -371,6 +359,11 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 			slog.Info("jobs of boards no longer listed closed", "closed", closed)
 		}
 	}
+	if closed, err := im.store.CloseExpired(ctx, im.now()); err != nil {
+		slog.Error("jobs past their deadline could not be closed", "error", err)
+	} else if closed > 0 {
+		slog.Info("jobs past their deadline closed", "closed", closed)
+	}
 	im.snapshot(ctx)
 	return results
 }
@@ -385,20 +378,42 @@ func logResult(r Result) {
 		"partial", r.Partial, "closed", r.Closed)
 }
 
-// board lists and imports one board.
+// board lists and imports one board. A dated platform's board reads back its whole window until a run of it completes.
 func (im *Importer) board(ctx context.Context, b Board) Result {
-	l, err := im.List(ctx, b)
+	back := dated[b.Platform]
+	lister, ok := im.lister.(Days)
+	if back == 0 || !ok {
+		l, err := im.List(ctx, b)
+		if err != nil {
+			return Result{Board: b, Err: err}
+		}
+		return im.imports(ctx, l)
+	}
+	done, err := im.store.Backfilled(ctx, b.Platform, b.Board)
 	if err != nil {
 		return Result{Board: b, Err: err}
 	}
-	return im.imports(ctx, l)
+	days := back
+	if done {
+		days = fetch.PosturiRecent
+	}
+	postings, complete, err := lister.ListDays(ctx, b.Platform, b.Board, Romania, days)
+	if err != nil {
+		return Result{Board: b, Err: err}
+	}
+	r := im.imports(ctx, Listing{Board: b, Postings: postings, Complete: complete})
+	if !done && r.Err == nil && !r.Partial {
+		r.Err = im.store.MarkBackfilled(ctx, b.Platform, b.Board, im.now())
+	}
+	return r
 }
 
 // imports keeps a board's listed jobs. The description of a job whose list has none is read only for the jobs the
 // list already shows as wanted, and not again within Refresh; a job whose description could not be read is still
-// listed, so it stays open, unless its page says it closed (fetch.ErrClosed). A board that lists no jobs, whose list
-// was cut short or whose platform paused (fetch.ErrPaused) closes nothing: the jobs missing from its answer may still
-// be open.
+// listed, so it stays open. A job the list shows cancelled, or whose page says it closed (fetch.ErrClosed), closes. A
+// board that lists no jobs, whose list was cut short or whose platform paused (fetch.ErrPaused) closes nothing else:
+// the jobs missing from its answer may still be open; a dated platform's board never closes the jobs it missed.
+// A job is matched by its id or, where the list knows only its link, its URL.
 func (im *Importer) imports(ctx context.Context, l Listing) Result {
 	b, postings := l.Board, l.Postings
 	r := Result{Board: b, Partial: !l.Complete, Listed: len(postings)}
@@ -408,16 +423,21 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 		r.Err = err
 		return r
 	}
-	described := 0
+	described, unchanged := 0, 0
 	var paused error
-	unchanged, unread := []string{}, []string{}
+	listed, ended := []string{}, []string{}
 	for _, posting := range postings {
+		if posting.Closed {
+			ended = append(ended, keys(b, posting)...)
+			continue
+		}
 		if !wanted(posting) {
 			continue
 		}
 		if posting.NeedsDescribe() {
-			if fresh[posting.ID] {
-				unchanged = append(unchanged, posting.ID)
+			if slices.ContainsFunc(keys(b, posting), func(key string) bool { return fresh[key] }) {
+				listed = append(listed, keys(b, posting)...)
+				unchanged++
 				continue
 			}
 			if described > 0 && !sleep(ctx, im.pause/4) {
@@ -427,13 +447,14 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 			described++
 		}
 		if err := im.lister.Describe(ctx, &posting); errors.Is(err, fetch.ErrClosed) {
+			ended = append(ended, keys(b, posting)...)
 			continue
 		} else if errors.Is(err, fetch.ErrPaused) {
 			paused = err
 			break
 		} else if err != nil {
 			r.Unread++
-			unread = append(unread, posting.ID)
+			listed = append(listed, keys(b, posting)...)
 			continue
 		}
 		job, ok := Job(b, posting)
@@ -450,20 +471,36 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 			r.New++
 		}
 	}
-	if listed := append(unchanged, unread...); len(listed) > 0 {
+	if len(listed) > 0 {
 		if r.Err = im.store.Seen(ctx, b.Platform, b.Board, listed, seen); r.Err != nil {
 			return r
 		}
-		r.Kept += len(unchanged)
+		r.Kept += unchanged
+	}
+	if len(ended) > 0 {
+		if r.Closed, r.Err = im.store.CloseJobs(ctx, b.Platform, b.Board, ended); r.Err != nil {
+			return r
+		}
 	}
 	if paused != nil {
 		r.Partial, r.Err = true, paused
 		return r
 	}
-	if r.Listed > 0 && !r.Partial {
-		r.Closed, r.Err = im.store.Close(ctx, b.Platform, b.Board, seen)
+	if r.Listed > 0 && !r.Partial && dated[b.Platform] == 0 {
+		var closed int64
+		closed, r.Err = im.store.Close(ctx, b.Platform, b.Board, seen)
+		r.Closed += closed
 	}
 	return r
+}
+
+// keys are the keys a listed job is matched by: its id, and on a dated platform its URL too, since an id read from the
+// job's page replaces the one its list gave.
+func keys(b Board, p fetch.Posting) []string {
+	if dated[b.Platform] > 0 && p.URL != "" {
+		return []string{p.ID, p.URL}
+	}
+	return []string{p.ID}
 }
 
 // wanted reports whether a listed job may be kept, before its description is
@@ -498,8 +535,8 @@ func Job(b Board, p fetch.Posting) (models.ImportedJob, bool) {
 			Responsibilities: read.Responsibilities, Qualifications: read.Qualifications, Bonuses: read.Bonuses, About: read.About,
 			AboutCompany: read.AboutCompany, Perks: read.Perks, URL: p.URL, Source: "import", ReadFrom: p.Page.ReadFrom,
 		},
-		Areas: c.Areas, Domains: c.Domains, Origin: b.Platform, ExternalID: p.ID, Board: b.Board, PostedAt: p.PostedAt,
-		AdHash: AdHash(p.Page.Text),
+		Areas: c.Areas, Domains: c.Domains, Origin: b.Platform, ExternalID: p.ID, FormerID: p.FormerID, Board: b.Board,
+		PostedAt: p.PostedAt, ClosesAt: p.Page.ClosesAt, AdHash: AdHash(p.Page.Text),
 	}, true
 }
 

@@ -49,14 +49,22 @@ type ImportStore interface {
 	// CloseUnlisted closes the open jobs of every board but these, given as platform and board pairs, and the ones
 	// followed now, and returns how many: the jobs of a company taken off the list.
 	CloseUnlisted(ctx context.Context, origins, boards []string) (int64, error)
+	// CloseJobs closes a board's open jobs with these ids or URLs, and returns how many.
+	CloseJobs(ctx context.Context, origin, board string, keys []string) (int64, error)
+	// CloseExpired closes the open jobs whose last day to apply ended before now, and returns how many.
+	CloseExpired(ctx context.Context, now time.Time) (int64, error)
+	// Backfilled reports whether a board's list was read back over its whole window once.
+	Backfilled(ctx context.Context, origin, board string) (bool, error)
+	// MarkBackfilled records that a board's list was read back over its whole window at.
+	MarkBackfilled(ctx context.Context, origin, board string, at time.Time) error
 }
 
 const (
 	jobColumns = "id, title, company, city, country, work_mode, level, years_required, must_have, nice_to_have, " +
 		"responsibilities, qualifications, bonuses, about, about_company, product, perks, areas, domains, url, source, read_from, requirements_from, sample, " +
-		"customer_id IS NOT NULL, created_at, origin, posted_at, closed_at"
+		"customer_id IS NOT NULL, created_at, origin, posted_at, closed_at, closes_at"
 	cardColumns = "id, title, company, city, country, work_mode, level, years_required, must_have, nice_to_have, " +
-		"responsibilities, about, areas, domains, url, source, requirements_from, sample, customer_id IS NOT NULL, created_at, origin, posted_at, closed_at"
+		"responsibilities, about, areas, domains, url, source, requirements_from, sample, customer_id IS NOT NULL, created_at, origin, posted_at, closed_at, closes_at"
 	// visible keeps the catalog and the jobs of the $1 tenant.
 	visible = "(customer_id IS NULL OR customer_id = $1)"
 )
@@ -210,13 +218,21 @@ func (r *PgJobRepository) Delete(ctx context.Context, ident identity.IdentityCon
 // sameAd holds when an imported job's ad is the one last read, or was read before its digest was kept.
 const sameAd = "(jobs.ad_hash IS NULL OR jobs.ad_hash = EXCLUDED.ad_hash)"
 
+// Import moves a job kept under its FormerID to its ExternalID first, unless a job holds that id already.
 func (r *PgJobRepository) Import(ctx context.Context, j models.ImportedJob, seen time.Time) (bool, error) {
 	created := false
 	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		if j.FormerID != "" && j.FormerID != j.ExternalID {
+			if _, err := db.Exec(ctx, "UPDATE jobs SET external_id = $4 WHERE source = 'import' AND origin = $1 AND board = $2 "+
+				"AND external_id = $3 AND NOT EXISTS (SELECT 1 FROM jobs k WHERE k.source = 'import' AND k.origin = $1 "+
+				"AND k.board = $2 AND k.external_id = $4)", j.Origin, j.Board, j.FormerID, j.ExternalID); err != nil {
+				return err
+			}
+		}
 		return db.QueryRow(ctx, "INSERT INTO jobs (title, company, city, country, work_mode, level, years_required, must_have, "+
 			"nice_to_have, responsibilities, about, areas, url, source, read_from, origin, external_id, board, posted_at, last_seen_at, "+
-			"qualifications, bonuses, about_company, perks, read_at, domains, ad_hash) "+
-			"VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'import', $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $19, $24, $25) "+
+			"qualifications, bonuses, about_company, perks, read_at, domains, ad_hash, closes_at) "+
+			"VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'import', $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $19, $24, $25, $26) "+
 			"ON CONFLICT (origin, board, external_id) WHERE source = 'import' DO UPDATE SET title = EXCLUDED.title, "+
 			"company = EXCLUDED.company, city = EXCLUDED.city, country = EXCLUDED.country, work_mode = EXCLUDED.work_mode, "+
 			"level = EXCLUDED.level, years_required = EXCLUDED.years_required, "+
@@ -226,10 +242,10 @@ func (r *PgJobRepository) Import(ctx context.Context, j models.ImportedJob, seen
 			"responsibilities = EXCLUDED.responsibilities, about = EXCLUDED.about, areas = EXCLUDED.areas, domains = EXCLUDED.domains, url = EXCLUDED.url, "+
 			"qualifications = EXCLUDED.qualifications, bonuses = EXCLUDED.bonuses, about_company = EXCLUDED.about_company, perks = EXCLUDED.perks, "+
 			"read_from = EXCLUDED.read_from, board = EXCLUDED.board, posted_at = COALESCE(EXCLUDED.posted_at, jobs.posted_at), "+
-			"last_seen_at = EXCLUDED.last_seen_at, read_at = EXCLUDED.read_at, closed_at = NULL RETURNING xmax = 0",
+			"last_seen_at = EXCLUDED.last_seen_at, read_at = EXCLUDED.read_at, closes_at = EXCLUDED.closes_at, closed_at = NULL RETURNING xmax = 0",
 			j.Title, j.Company, j.City, j.Country, j.WorkMode, j.Level, j.YearsRequired, nonNil(j.MustHave), nonNil(j.NiceToHave),
 			nonNil(j.Responsibilities), j.About, nonNil(j.Areas), j.URL, j.ReadFrom, j.Origin, j.ExternalID, j.Board, j.PostedAt, seen,
-			nonNil(j.Qualifications), nonNil(j.Bonuses), j.AboutCompany, nonNil(j.Perks), nonNil(j.Domains), j.AdHash,
+			nonNil(j.Qualifications), nonNil(j.Bonuses), j.AboutCompany, nonNil(j.Perks), nonNil(j.Domains), j.AdHash, j.ClosesAt,
 		).Scan(&created)
 	})
 	return created, err
@@ -249,14 +265,21 @@ func (r *PgJobRepository) Close(ctx context.Context, origin, board string, seen 
 func (r *PgJobRepository) Fresh(ctx context.Context, origin, board string, since time.Time) (map[string]bool, error) {
 	fresh := map[string]bool{}
 	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
-		rows, err := db.Query(ctx, "SELECT external_id FROM jobs WHERE source = 'import' AND origin = $1 AND board = $2 "+
+		rows, err := db.Query(ctx, "SELECT external_id, url FROM jobs WHERE source = 'import' AND origin = $1 AND board = $2 "+
 			"AND closed_at IS NULL AND read_at >= $3", origin, board, since)
 		if err != nil {
 			return err
 		}
-		ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
-		for _, id := range ids {
-			fresh[id] = true
+		pairs, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) ([2]string, error) {
+			var pair [2]string
+			return pair, row.Scan(&pair[0], &pair[1])
+		})
+		for _, pair := range pairs {
+			for _, key := range pair {
+				if key != "" {
+					fresh[key] = true
+				}
+			}
 		}
 		return err
 	})
@@ -266,7 +289,7 @@ func (r *PgJobRepository) Fresh(ctx context.Context, origin, board string, since
 func (r *PgJobRepository) Seen(ctx context.Context, origin, board string, ids []string, seen time.Time) error {
 	return r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
 		_, err := db.Exec(ctx, "UPDATE jobs SET last_seen_at = $4 WHERE source = 'import' AND origin = $1 AND board = $2 "+
-			"AND external_id = ANY($3)", origin, board, nonNil(ids), seen)
+			"AND (external_id = ANY($3) OR url = ANY($3))", origin, board, nonNil(ids), seen)
 		return err
 	})
 }
@@ -282,6 +305,41 @@ func (r *PgJobRepository) CloseUnlisted(ctx context.Context, origins, boards []s
 		return err
 	})
 	return closed, err
+}
+
+func (r *PgJobRepository) CloseJobs(ctx context.Context, origin, board string, keys []string) (int64, error) {
+	return r.closing(ctx, "origin = $1 AND board = $2 AND (external_id = ANY($3) OR url = ANY($3))", origin, board, nonNil(keys))
+}
+
+func (r *PgJobRepository) CloseExpired(ctx context.Context, now time.Time) (int64, error) {
+	return r.closing(ctx, "closes_at < $1", now)
+}
+
+// closing closes the open imported jobs where holds.
+func (r *PgJobRepository) closing(ctx context.Context, where string, args ...any) (int64, error) {
+	var closed int64
+	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		tag, err := db.Exec(ctx, "UPDATE jobs SET closed_at = now() WHERE source = 'import' AND closed_at IS NULL AND "+where, args...)
+		closed = tag.RowsAffected()
+		return err
+	})
+	return closed, err
+}
+
+func (r *PgJobRepository) Backfilled(ctx context.Context, origin, board string) (bool, error) {
+	done := false
+	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		return db.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM board_backfills WHERE platform = $1 AND board = $2)", origin, board).Scan(&done)
+	})
+	return done, err
+}
+
+func (r *PgJobRepository) MarkBackfilled(ctx context.Context, origin, board string, at time.Time) error {
+	return r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		_, err := db.Exec(ctx, "INSERT INTO board_backfills (platform, board, done_at) VALUES ($1, $2, $3) "+
+			"ON CONFLICT (platform, board) DO UPDATE SET done_at = EXCLUDED.done_at", origin, board, at)
+		return err
+	})
 }
 
 func (r *PgJobRepository) one(ctx context.Context, ident identity.IdentityContext, query string, args ...any) (*models.Job, error) {
@@ -320,7 +378,7 @@ func scanJob(row pgx.CollectableRow) (models.Job, error) {
 	var j models.Job
 	err := row.Scan(&j.ID, &j.Title, &j.Company, &j.City, &j.Country, &j.WorkMode, &j.Level, &j.YearsRequired,
 		&j.MustHave, &j.NiceToHave, &j.Responsibilities, &j.Qualifications, &j.Bonuses, &j.About, &j.AboutCompany, &j.Product, &j.Perks, &j.Areas,
-		&j.Domains, &j.URL, &j.Source, &j.ReadFrom, &j.RequirementsFrom, &j.Sample, &j.AddedByMe, &j.CreatedAt, &j.Origin, &j.PostedAt, &j.ClosedAt)
+		&j.Domains, &j.URL, &j.Source, &j.ReadFrom, &j.RequirementsFrom, &j.Sample, &j.AddedByMe, &j.CreatedAt, &j.Origin, &j.PostedAt, &j.ClosedAt, &j.ClosesAt)
 	for _, list := range []*[]string{&j.MustHave, &j.NiceToHave, &j.Responsibilities, &j.Qualifications, &j.Bonuses, &j.Perks, &j.Areas, &j.Domains} {
 		*list = nonNil(*list)
 	}
@@ -331,7 +389,7 @@ func scanCard(row pgx.CollectableRow) (models.JobCard, error) {
 	var j models.Job
 	err := row.Scan(&j.ID, &j.Title, &j.Company, &j.City, &j.Country, &j.WorkMode, &j.Level, &j.YearsRequired,
 		&j.MustHave, &j.NiceToHave, &j.Responsibilities, &j.About, &j.Areas, &j.Domains, &j.URL, &j.Source, &j.RequirementsFrom,
-		&j.Sample, &j.AddedByMe, &j.CreatedAt, &j.Origin, &j.PostedAt, &j.ClosedAt)
+		&j.Sample, &j.AddedByMe, &j.CreatedAt, &j.Origin, &j.PostedAt, &j.ClosedAt, &j.ClosesAt)
 	for _, list := range []*[]string{&j.MustHave, &j.NiceToHave, &j.Responsibilities, &j.Areas, &j.Domains} {
 		*list = nonNil(*list)
 	}

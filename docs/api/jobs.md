@@ -82,7 +82,7 @@ Job       { id, title, company, city, country, work_mode, level, years_required,
             qualifications: [string], bonuses: [string],
             about, about_company, product, perks: [string], areas: [string], domains: [string],
             url, source, read_from, requirements_from, sample, added_by_me, created_at,
-            origin, posted_at, closed_at }
+            origin, posted_at, closed_at, closes_at }
 JobInput  { title, company, city, country, work_mode, level, years_required, must_have, nice_to_have,
             responsibilities, qualifications?, bonuses?, about, about_company?, perks?, url, source, read_from }
 JobDraft  JobInput + { host }
@@ -104,9 +104,10 @@ Insights  { as_of, open, new_7d, closed_7d,
 | `level` | `""`, `junior`, `mid`, `senior`, `lead` |
 | `years_required` | `null` or 0–40 |
 | `source` | `catalog`, `import`, `link`, `text` |
-| `origin` | the job board platform of an imported job (`greenhouse`, `lever`, `lever-eu`, `ashby`, `workday`, `smartrecruiters`, `bamboohr`, `recruitee`, `workable`), else `""` |
+| `origin` | the job board platform of an imported job (`greenhouse`, `lever`, `lever-eu`, `ashby`, `workday`, `smartrecruiters`, `bamboohr`, `recruitee`, `workable`, `anofm`, `posturi-gov`), else `""` |
 | `posted_at` | when the board published an imported job, else `null` |
-| `closed_at` | when the board stopped listing an imported job, else `null` |
+| `closed_at` | when an imported job closed (its board stopped listing it, its last day to apply passed, or its board shows it cancelled), else `null` |
+| `closes_at` | the end of the last day to apply for an imported job, where its board states one (`posturi-gov`), else `null`; `GET /jobs` cards carry it too |
 | `read_from` | `ats_api` (the job board's public API, see below), `json_ld` (the page's schema.org `JobPosting`), `page_text` (the page's main text), `text` (pasted), `""` for catalog jobs |
 | `requirements_from` | `rules` (read when the job was added) or `analysis` (Claude's reading of the ad, through the cv service) |
 | `host` | the link's host name, or `""` |
@@ -252,7 +253,7 @@ With `JOBS_IMPORT=on` (Docker Compose sets it), the service reads the boards lis
 | `recruitee` | `{board}.recruitee.com/api/offers/`: every published offer with its description and requirements |
 | `workable` | `apply.workable.com/api/v1/widget/accounts/{board}?details=true`, the widget its careers pages embed: every job with its description |
 | `anofm` | ANOFM's job matching portal: `POST mediere.anofm.ro/api/entity/vw_public_job_posting` with the county's id, 100 a page, the call its public search makes (not a documented API); a wanted job's responsibilities, requirements and terms from its page `/app/module/mediere/job/{id}`, without the contact person, email, phone or address. A board is a county code (`IS`); each job keeps its own employer, and its level comes from the experience asked |
-| `posturi-gov` | posturi.gov.ro, the Government's portal of public-sector vacancies (its REST API is closed): the HTML list `/toate-posturile/?pg_city={county}&pg_page={n}`, 12 a page to the last page it links, cancelled cards skipped; a wanted job's announcement from its page `/joburi/{slug}/` ("Despre acest post"), without the contact card. A board is a county slug (`iasi`); each job keeps its institution as employer; a job whose page shows a deadline ("Termen") before today is closed. The site blocks a fast reader: its requests go one at a time about 3 s apart, two failures in a row (timeout, no connection, 403, 429, 5xx) or a Retry-After stop it for the rest of the run without closing anything, and each run reads a quarter of the counties, by the UTC quarter of the day, so every county once a day |
+| `posturi-gov` | posturi.gov.ro, the Government's portal of public-sector vacancies (its REST API is closed): the HTML list `/toate-posturile/?pg_city={county}&pg_date_from={day}&pg_date_to={day}&pg_page={n}` by windows of posting days (ISO dates, Romanian time), since jobs of the same day come back in a random order and paging repeats and skips them. A window whose total ("40 anunțuri") is 12 or fewer is one page; a larger one is halved by date; a single day still larger is paged again, its cards counted once, until they reach the total, at most 5 passes (else the board is partial). A county's first complete run reads the last 45 days (`board_backfills` records it); later runs read today and yesterday. A wanted job's announcement from its page `/joburi/{slug}/` ("Despre acest post"), without the contact card, and its JSON-LD `JobPosting`: `identifier.value` (the WordPress post id) is the job's id, plus `datePosted`, `validThrough`, `addressRegion` and `hiringOrganization` where the card lacks them. A board is a county slug (`iasi`); each job keeps its institution as employer. `closes_at` is the last day to apply the announcement states ("ultima zi de înscriere", "data limită", "depunere dosare … – / până la", "se depun", "termenul de depunere"; the earliest between the posting date and `validThrough`), else `validThrough`. A job closes when `closes_at` passes (checked every run), when its page shows it passed, or when its card shows it cancelled or suspended ("(Anunțul a fost suspendat)"), never because a list did not show it. The site blocks a fast reader: its requests go one at a time about 3 s apart, and two failures in a row (timeout, no connection, 403, 429, 5xx) or a Retry-After stop it for the rest of the run without closing anything |
 | `workday` | `POST {host}/wday/cxs/{tenant}/{site}/jobs`, the call the career site makes (not a documented API): first to find the site's country facet named Romania (sites name it differently), else the values of its location facet that are in Romania ("Bucharest - Dacia One"), then 20 a page with them to the total it reports; a site with neither lists none; each wanted job's description from `{host}/wday/cxs/{tenant}/{site}{externalPath}` |
 
 - A job is kept when it is based in Romania (a Romanian city or the word Romania in any of its locations, the
@@ -278,7 +279,10 @@ With `JOBS_IMPORT=on` (Docker Compose sets it), the service reads the boards lis
 - A job is keyed by its platform, its board and the platform's id: a later run updates it and keeps requirements Claude's
   analysis wrote while the ad's text stays the same (`ad_hash`); when the text changes, the requirements come from the
   rules again (`requirements_from: rules`). A job the board no longer lists is closed (`closed_at`); listed again, it
-  opens again. A job whose description could not be read is still listed, so it stays open. A board that answers with
+  opens again (`posturi-gov` jobs close by deadline instead, see above). A `posturi-gov` job kept under its slug before
+  the post id became its id moves to the post id the next time its page is read (matched by the slug, so it keeps its
+  row, its id and Claude's analysis), and a list matches its jobs by id or by link; the jobs read before `closes_at`
+  existed close 45 days after they were posted unless a run reads them again (`00113_job_closes_at.sql`). A job whose description could not be read is still listed, so it stays open. A board that answers with
   no jobs, or whose list stopped at its cap (5,000 jobs for the paged Workday and SmartRecruiters lists, read a fifth of
   a second apart), closes nothing. A run that read the followed boards also closes the jobs of every board no longer
   listed or followed; a board followed while the run went on is kept.

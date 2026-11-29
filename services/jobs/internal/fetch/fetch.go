@@ -63,6 +63,10 @@ type Page struct {
 	WorkMode string
 	// Level is the level a board states outside the ad's text (junior, mid, senior); "" leaves it to the text.
 	Level string
+	// ID is the job's id as its page states it, where the list knew only its link (posturi.gov.ro); "" otherwise.
+	ID string
+	// ClosesAt is the end of the last day to apply, where the board states one.
+	ClosesAt *time.Time
 }
 
 // Options tune a Reader. Zero values take the defaults.
