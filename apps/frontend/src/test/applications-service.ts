@@ -9,7 +9,12 @@ export interface ApplicationRow {
   applied_at: string | null
   created_at: string
   updated_at: string
+  score: number | null
+  score_version: number | null
 }
+
+/** The score a save or a skip carries, as the web app sends it. */
+export interface Shown { score?: number, score_version?: number }
 interface Answer { status: number, body?: unknown }
 
 const STATUSES: Status[] = ['saved', 'cv_ready', 'applied']
@@ -26,17 +31,19 @@ const invalid = (field: string, message: string): Answer => ({
 export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
   const applications = new Map<string, ApplicationRow>()
   const skips: string[] = []
+  const skipScores = new Map<string, Shown>()
   let tick = 0
   const now = () => new Date(Date.parse(start) + 1000 * (tick += 1)).toISOString()
 
-  function put(jobId: string, status: string): Answer {
+  function put(jobId: string, status: string, shown: Shown = {}): Answer {
     if (!UUID.test(jobId)) return invalid('job_id', 'job_id must be a UUID')
     if (!STATUSES.includes(status as Status)) return invalid('status', 'status must be one of saved, cv_ready, applied')
     const at = now()
     const current = applications.get(jobId)
     const row: ApplicationRow = current
       ? { ...current }
-      : { job_id: jobId, status: status as Status, saved_at: null, cv_ready_at: null, applied_at: null, created_at: at, updated_at: at }
+      : { job_id: jobId, status: status as Status, saved_at: null, cv_ready_at: null, applied_at: null, created_at: at, updated_at: at, score: null, score_version: null }
+    if (status === 'saved' && shown.score !== undefined) Object.assign(row, { score: shown.score, score_version: shown.score_version ?? null })
     row.status = status === 'cv_ready' && current?.status === 'applied' ? 'applied' : status as Status
     row[`${status as Status}_at`] = at
     row.updated_at = at
@@ -46,6 +53,7 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
 
   return {
     applications,
+    skipScores,
     skips,
     /** Puts a job in a status, as the person would have before the test starts. */
     track(jobId: string, ...statuses: Status[]) {
@@ -60,8 +68,9 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
       return applications.delete(jobId) ? { status: 204 } : { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Application not found' } } }
     },
     listSkips: (): Answer => ({ status: 200, body: { job_ids: [...skips] } }),
-    skip(jobId: string): Answer {
+    skip(jobId: string, shown: Shown = {}): Answer {
       if (!UUID.test(jobId)) return invalid('job_id', 'job_id must be a UUID')
+      if (shown.score !== undefined) skipScores.set(jobId, shown)
       if (!skips.includes(jobId)) skips.unshift(jobId)
       return { status: 204 }
     },
@@ -89,12 +98,12 @@ export function applicationsServiceHandlers(backend: ApplicationsBackend = creat
     handlers: [
       http.get(`${BASE}/applications`, () => reply(backend.list())),
       http.put(`${BASE}/applications/:jobId`, async ({ params, request }) => {
-        const body = await request.json().catch(() => null) as { status?: string } | null
-        return reply(backend.put(String(params.jobId), body?.status ?? ''))
+        const body = await request.json().catch(() => null) as ({ status?: string } & Shown) | null
+        return reply(backend.put(String(params.jobId), body?.status ?? '', { score: body?.score, score_version: body?.score_version }))
       }),
       http.delete(`${BASE}/applications/:jobId`, ({ params }) => reply(backend.remove(String(params.jobId)))),
       http.get(`${BASE}/skips`, () => reply(backend.listSkips())),
-      http.put(`${BASE}/skips/:jobId`, ({ params }) => reply(backend.skip(String(params.jobId)))),
+      http.put(`${BASE}/skips/:jobId`, async ({ params, request }) => reply(backend.skip(String(params.jobId), await request.json().catch(() => ({})) as Shown))),
       http.delete(`${BASE}/skips/:jobId`, ({ params }) => reply(backend.unskip(String(params.jobId)))),
       http.delete(`${BASE}/skips`, () => reply(backend.clearSkips())),
     ],

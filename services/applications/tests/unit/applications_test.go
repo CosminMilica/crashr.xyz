@@ -36,11 +36,12 @@ type memoryApplications struct {
 	mu           sync.Mutex
 	applications map[string][]models.Application
 	skips        map[string][]uuid.UUID
+	skipScores   map[uuid.UUID]models.Score
 	fail         error
 }
 
 func newMemoryApplications() *memoryApplications {
-	return &memoryApplications{applications: map[string][]models.Application{}, skips: map[string][]uuid.UUID{}}
+	return &memoryApplications{applications: map[string][]models.Application{}, skips: map[string][]uuid.UUID{}, skipScores: map[uuid.UUID]models.Score{}}
 }
 
 func ownerKey(ident identity.IdentityContext) string {
@@ -56,7 +57,7 @@ func (m *memoryApplications) List(_ context.Context, ident identity.IdentityCont
 	return append([]models.Application{}, m.applications[ownerKey(ident)]...), nil
 }
 
-func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityContext, jobID uuid.UUID, status string) (*models.Application, error) {
+func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityContext, jobID uuid.UUID, status string, score models.Score) (*models.Application, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.fail != nil {
@@ -65,9 +66,15 @@ func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityConte
 	now := time.Now()
 	list := m.applications[ownerKey(ident)]
 	application := models.Application{JobID: jobID, Status: status, CreatedAt: now}
+	if status == "saved" {
+		application.Score = score
+	}
 	list = slices.DeleteFunc(list, func(a models.Application) bool {
 		if a.JobID == jobID {
 			application.CreatedAt = a.CreatedAt
+			if application.Score.Score == nil {
+				application.Score = a.Score
+			}
 			return true
 		}
 		return false
@@ -98,11 +105,14 @@ func (m *memoryApplications) Skips(_ context.Context, ident identity.IdentityCon
 	return append([]uuid.UUID{}, m.skips[ownerKey(ident)]...), nil
 }
 
-func (m *memoryApplications) Skip(_ context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {
+func (m *memoryApplications) Skip(_ context.Context, ident identity.IdentityContext, jobID uuid.UUID, score models.Score) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.fail != nil {
 		return m.fail
+	}
+	if score.Score != nil {
+		m.skipScores[jobID] = score
 	}
 	list := slices.DeleteFunc(m.skips[ownerKey(ident)], func(id uuid.UUID) bool { return id == jobID })
 	m.skips[ownerKey(ident)] = append([]uuid.UUID{jobID}, list...)
@@ -164,6 +174,15 @@ func TestApplicationsThroughRoutes(t *testing.T) {
 			t.Fatalf("PUT %s %s: %d %v", tc.job, tc.status, status, body)
 		}
 	}
+	scored := uuid.NewString()
+	status, body := testutil.Do(t, handler, http.MethodPut, applicationsPath+"/"+scored, map[string]any{"status": "saved", "score": 72, "score_version": 1})
+	if status != http.StatusOK || body["score"] != float64(72) || body["score_version"] != float64(1) {
+		t.Fatalf("saved with the score shown: %d %v", status, body)
+	}
+	if _, body := testutil.Do(t, handler, http.MethodPut, applicationsPath+"/"+scored, map[string]any{"status": "cv_ready"}); body["score"] != float64(72) {
+		t.Fatalf("the score stays with a later status: %v", body)
+	}
+	testutil.Do(t, handler, http.MethodDelete, applicationsPath+"/"+scored, nil)
 	_, list := testutil.Do(t, handler, http.MethodGet, applicationsPath, nil)
 	items := list["items"].([]any)
 	if len(items) != 2 || items[0].(map[string]any)["job_id"] != first || items[0].(map[string]any)["status"] != "applied" ||
@@ -189,7 +208,14 @@ func TestApplicationsThroughRoutes(t *testing.T) {
 }
 
 func TestSkipsThroughRoutes(t *testing.T) {
-	handler := devApplications(newMemoryApplications())
+	repo := newMemoryApplications()
+	handler := devApplications(repo)
+	scored := uuid.New()
+	if status, _ := testutil.Do(t, handler, http.MethodPut, skipsPath+"/"+scored.String(), map[string]any{"score": 31, "score_version": 1}); status != http.StatusNoContent ||
+		*repo.skipScores[scored].Score != 31 || *repo.skipScores[scored].ScoreVersion != 1 {
+		t.Fatalf("skip with the score shown: %d %v", status, repo.skipScores)
+	}
+	testutil.Do(t, handler, http.MethodDelete, skipsPath+"/"+scored.String(), nil)
 	first, second := uuid.NewString(), uuid.NewString()
 	for _, job := range []string{first, second, second} {
 		if status, _ := testutil.Do(t, handler, http.MethodPut, skipsPath+"/"+job, nil); status != http.StatusNoContent {
@@ -226,6 +252,13 @@ func TestApplicationRequestValidation(t *testing.T) {
 		{http.MethodPut, applicationsPath + "/" + job, "{", nil},
 		{http.MethodPut, applicationsPath + "/not-a-uuid", map[string]any{"status": "saved"}, "job_id"},
 		{http.MethodDelete, applicationsPath + "/42", nil, "job_id"},
+		{http.MethodPut, applicationsPath + "/" + job, map[string]any{"status": "saved", "score": 101, "score_version": 1}, "score"},
+		{http.MethodPut, applicationsPath + "/" + job, map[string]any{"status": "saved", "score_version": 1}, "score"},
+		{http.MethodPut, applicationsPath + "/" + job, map[string]any{"status": "saved", "score": 50}, "score_version"},
+		{http.MethodPut, applicationsPath + "/" + job, map[string]any{"status": "saved", "score": 50, "score_version": 0}, "score_version"},
+		{http.MethodPut, applicationsPath + "/" + job, map[string]any{"status": "saved", "score": "high", "score_version": 1}, "score"},
+		{http.MethodPut, skipsPath + "/" + job, map[string]any{"score": -1, "score_version": 1}, "score"},
+		{http.MethodPut, skipsPath + "/" + job, "{", nil},
 		{http.MethodPut, skipsPath + "/nope", nil, "job_id"},
 		{http.MethodDelete, skipsPath + "/nope", nil, "job_id"},
 	} {

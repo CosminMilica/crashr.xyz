@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SCORE_VERSION } from '@/features/jobs/match'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { button, click, input, mountPage, settle, type, useServices as useAllServices } from '@/test/crashr'
@@ -147,10 +148,11 @@ describe('JobSearch in swipe view', () => {
     await mountPage(JobSearch)
     await showDeck('Show 4 jobs')
     expect(cardTitle()).toBe('DevOps Engineer')
+    const shown = Number(document.querySelector('[aria-label$="% match"]')!.textContent!.replace(/\D/g, ''))
 
     await click(button('Save this job'))
     await wait(260)
-    expect(applications.applications.get(seedId(2))?.status).toBe('saved')
+    expect(applications.applications.get(seedId(2))).toMatchObject({ status: 'saved', score: shown, score_version: SCORE_VERSION })
     expect(cvs.analyses).toEqual([seedId(2)])
     expect(text()).toContain('Saved · DevOps Engineer')
     await click(button('Undo'))
@@ -159,6 +161,7 @@ describe('JobSearch in swipe view', () => {
 
     await click(button('Skip this job'))
     await wait(260)
+    expect(applications.skipScores.get(seedId(2))).toEqual({ score: shown, score_version: SCORE_VERSION })
     expect(text()).toContain('Skipped · DevOps Engineer')
     await click(button('Undo'))
     expect(applications.skips.length).toBe(0)

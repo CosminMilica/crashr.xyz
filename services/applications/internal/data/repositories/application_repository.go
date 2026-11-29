@@ -23,16 +23,16 @@ import (
 // skips. Put applies the status rules of docs/api/applications.md.
 type ApplicationRepository interface {
 	List(ctx context.Context, ident identity.IdentityContext) ([]models.Application, error)
-	Put(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, status string) (*models.Application, error)
+	Put(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, status string, score models.Score) (*models.Application, error)
 	Delete(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) (bool, error)
 	Skips(ctx context.Context, ident identity.IdentityContext) ([]uuid.UUID, error)
-	Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error
+	Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, score models.Score) error
 	Unskip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error
 	ClearSkips(ctx context.Context, ident identity.IdentityContext) error
 }
 
 const (
-	applicationColumns = "job_id, status, saved_at, cv_ready_at, applied_at, created_at, updated_at"
+	applicationColumns = "job_id, status, saved_at, cv_ready_at, applied_at, created_at, updated_at, score, score_version"
 	// owner matches the $1 tenant.
 	owner = "customer_id = $1"
 )
@@ -40,12 +40,15 @@ const (
 // putApplication creates the application with the status's timestamp, or
 // moves an existing one: cv_ready keeps an applied application applied, a
 // status the application is not already in gets a new timestamp, and every
-// other timestamp is kept.
-const putApplication = `INSERT INTO applications (customer_id, subject, job_id, status, saved_at, cv_ready_at, applied_at)
+// other timestamp is kept. A score is taken only with saved, and kept through
+// the later statuses.
+const putApplication = `INSERT INTO applications (customer_id, subject, job_id, status, saved_at, cv_ready_at, applied_at, score, score_version)
 VALUES ($1, $2, $3, $4::text,
         CASE WHEN $4::text = 'saved' THEN NOW() END,
         CASE WHEN $4::text = 'cv_ready' THEN NOW() END,
-        CASE WHEN $4::text = 'applied' THEN NOW() END)
+        CASE WHEN $4::text = 'applied' THEN NOW() END,
+        CASE WHEN $4::text = 'saved' THEN $5::smallint END,
+        CASE WHEN $4::text = 'saved' THEN $6::smallint END)
 ON CONFLICT (customer_id, job_id) DO UPDATE SET
     status = CASE WHEN EXCLUDED.status = 'cv_ready' AND applications.status = 'applied' THEN 'applied'
                   ELSE EXCLUDED.status END,
@@ -55,6 +58,8 @@ ON CONFLICT (customer_id, job_id) DO UPDATE SET
                        ELSE applications.cv_ready_at END,
     applied_at = CASE WHEN EXCLUDED.status = 'applied' AND applications.status <> 'applied' THEN NOW()
                       ELSE applications.applied_at END,
+    score = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score ELSE applications.score END,
+    score_version = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score_version ELSE applications.score_version END,
     updated_at = NOW()
 RETURNING ` + applicationColumns
 
@@ -105,10 +110,10 @@ func (r *PgApplicationRepository) List(ctx context.Context, ident identity.Ident
 	return nonNil(items), nil
 }
 
-func (r *PgApplicationRepository) Put(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, status string) (*models.Application, error) {
+func (r *PgApplicationRepository) Put(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, status string, score models.Score) (*models.Application, error) {
 	var application models.Application
 	err := r.run(ctx, ident, func(db DBTX) error {
-		rows, err := db.Query(ctx, putApplication, ident.TenantID, ident.Subject, jobID, status)
+		rows, err := db.Query(ctx, putApplication, ident.TenantID, ident.Subject, jobID, status, score.Score, score.ScoreVersion)
 		if err != nil {
 			return err
 		}
@@ -141,10 +146,14 @@ func (r *PgApplicationRepository) Skips(ctx context.Context, ident identity.Iden
 	return nonNil(ids), nil
 }
 
-// Skip records the skip; skipping again moves it to the top.
-func (r *PgApplicationRepository) Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {
-	_, err := r.exec(ctx, ident, "INSERT INTO skips (customer_id, job_id, subject) VALUES ($1, $2, $3) "+
-		"ON CONFLICT (customer_id, job_id) DO UPDATE SET skipped_at = NOW()", jobID, ident.Subject)
+// Skip records the skip with the score shown; skipping again moves it to the top and keeps the earlier score when
+// none is sent.
+func (r *PgApplicationRepository) Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, score models.Score) error {
+	_, err := r.exec(ctx, ident, "INSERT INTO skips (customer_id, job_id, subject, score, score_version) VALUES ($1, $2, $3, $4, $5) "+
+		"ON CONFLICT (customer_id, job_id) DO UPDATE SET skipped_at = NOW(), "+
+		"score = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score ELSE skips.score END, "+
+		"score_version = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score_version ELSE skips.score_version END",
+		jobID, ident.Subject, score.Score, score.ScoreVersion)
 	return err
 }
 
@@ -181,7 +190,7 @@ func (r *PgApplicationRepository) run(ctx context.Context, ident identity.Identi
 
 func scanApplication(row pgx.CollectableRow) (models.Application, error) {
 	var a models.Application
-	err := row.Scan(&a.JobID, &a.Status, &a.SavedAt, &a.CVReadyAt, &a.AppliedAt, &a.CreatedAt, &a.UpdatedAt)
+	err := row.Scan(&a.JobID, &a.Status, &a.SavedAt, &a.CVReadyAt, &a.AppliedAt, &a.CreatedAt, &a.UpdatedAt, &a.Score.Score, &a.ScoreVersion)
 	return a, err
 }
 

@@ -29,7 +29,7 @@ function changed(current: Application | undefined, jobId: string, status: Applic
   const now = new Date().toISOString()
   const next: Application = current
     ? { ...current }
-    : { job_id: jobId, status, saved_at: null, cv_ready_at: null, applied_at: null, created_at: now, updated_at: now }
+    : { job_id: jobId, status, saved_at: null, cv_ready_at: null, applied_at: null, created_at: now, updated_at: now, score: null, score_version: null }
   next.status = status === 'cv_ready' && current?.status === 'applied' ? 'applied' : status
   next[`${status}_at`] = now
   next.updated_at = now
@@ -77,9 +77,10 @@ export function useApplicationMutations() {
   const settle = (key: readonly unknown[]) => () =>
     count(key, -1) === 0 ? client.invalidateQueries({ queryKey: key }) : undefined
 
-  const setStatus = useMutation<Application, Error, { jobId: string, status: ApplicationStatus }, { previous?: Application[] }>({
+  // A save carries the match score the person saw (score), kept with the application for the score's calibration.
+  const setStatus = useMutation<Application, Error, { jobId: string, status: ApplicationStatus, score?: number }, { previous?: Application[] }>({
     mutationFn: inOrder('application', ({ jobId }: { jobId: string }) => jobId,
-      ({ jobId, status }: { jobId: string, status: ApplicationStatus }) => applicationsApi.setStatus(jobId, status)),
+      ({ jobId, status, score }: { jobId: string, status: ApplicationStatus, score?: number }) => applicationsApi.setStatus(jobId, status, score)),
     onMutate: ({ jobId, status }) => optimistic<Application[]>(applicationKeys.list, list => [
       changed(list.find(item => item.job_id === jobId), jobId, status),
       ...list.filter(item => item.job_id !== jobId),
@@ -93,9 +94,9 @@ export function useApplicationMutations() {
     onError: rollback<Application[]>(applicationKeys.list),
     onSettled: settle(applicationKeys.list),
   })
-  const skip = useMutation<void, Error, string, { previous?: string[] }>({
-    mutationFn: inOrder('skip', (jobId: string) => jobId, (jobId: string) => applicationsApi.skip(jobId)),
-    onMutate: jobId => optimistic<string[]>(applicationKeys.skips, ids => [...ids.filter(id => id !== jobId), jobId])(),
+  const skip = useMutation<void, Error, { jobId: string, score?: number }, { previous?: string[] }>({
+    mutationFn: inOrder('skip', ({ jobId }: { jobId: string }) => jobId, ({ jobId, score }: { jobId: string, score?: number }) => applicationsApi.skip(jobId, score)),
+    onMutate: ({ jobId }) => optimistic<string[]>(applicationKeys.skips, ids => [...ids.filter(id => id !== jobId), jobId])(),
     onError: rollback<string[]>(applicationKeys.skips),
     onSettled: settle(applicationKeys.skips),
   })

@@ -12,6 +12,7 @@ import (
 
 	"applications/internal/data/repositories"
 	"applications/internal/identity"
+	"applications/internal/models"
 	"applications/migrations"
 	"applications/tests/testutil"
 )
@@ -26,7 +27,7 @@ func TestRLSKeepsEachTenantsApplications(t *testing.T) {
 	job, skipped := uuid.New(), uuid.New()
 
 	put(t, repo, ana, job, "saved")
-	if err := repo.Skip(ctx, ana, skipped); err != nil {
+	if err := repo.Skip(ctx, ana, skipped, models.Score{}); err != nil {
 		t.Fatal(err)
 	}
 	if list, err := repo.List(ctx, bob); err != nil || len(list) != 0 {

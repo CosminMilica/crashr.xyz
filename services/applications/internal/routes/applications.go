@@ -56,7 +56,23 @@ func registerSkips(router chi.Router, applications *services.ApplicationService)
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
-	router.Put("/{job_id}", noContent(applications.Skip))
+	router.Put("/{job_id}", handle(func(w http.ResponseWriter, r *http.Request) error {
+		jobID, err := pathJobID(r)
+		if err != nil {
+			return err
+		}
+		var score models.Score
+		if r.ContentLength != 0 {
+			if err := decode(r, &score); err != nil {
+				return err
+			}
+		}
+		if err := applications.Skip(r.Context(), requestIdentity(r), jobID, score); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}))
 	router.Delete("/{job_id}", noContent(applications.Unskip))
 }
 

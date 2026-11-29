@@ -24,6 +24,8 @@ export const applicationSchema = z.object({
   applied_at: when,
   created_at: when,
   updated_at: when,
+  score: z.number().nullish().transform(value => value ?? null),
+  score_version: z.number().nullish().transform(value => value ?? null),
 })
 
 export type Application = z.infer<typeof applicationSchema>

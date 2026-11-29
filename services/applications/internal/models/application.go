@@ -17,10 +17,19 @@ type Application struct {
 	AppliedAt *time.Time `json:"applied_at"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
+	Score
+}
+
+// Score is the match score the person saw when they saved or skipped the job, and the version of the formula that
+// gave it; both are nil when the client sent none.
+type Score struct {
+	Score        *int `json:"score"`
+	ScoreVersion *int `json:"score_version"`
 }
 
 type StatusInput struct {
 	Status string `json:"status"`
+	Score
 }
 
 type ApplicationList struct {
