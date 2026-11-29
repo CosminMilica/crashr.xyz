@@ -6,6 +6,11 @@
       "kind": "course"
     },
     {
+      "label": "freeCodeCamp: Introduction to Linux, full course",
+      "url": "https://www.youtube.com/watch?v=sWbUDq4S6Y8",
+      "kind": "video"
+    },
+    {
       "label": "Learning the Shell (from The Linux Command Line)",
       "url": "https://linuxcommand.org/lc3_learning_the_shell.php",
       "kind": "tutorial"
@@ -28,9 +33,19 @@
       "kind": "lectures"
     },
     {
+      "label": "freeCodeCamp: Bash scripting tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=tK9Oc6AEnR4",
+      "kind": "video"
+    },
+    {
       "label": "Greg's Wiki: BashGuide",
       "url": "https://mywiki.wooledge.org/BashGuide",
       "kind": "tutorial"
+    },
+    {
+      "label": "Exercism: Bash track (free account)",
+      "url": "https://exercism.org/tracks/bash",
+      "kind": "practice"
     },
     {
       "label": "GNU Bash reference manual",
@@ -45,9 +60,19 @@
       "kind": "tutorial"
     },
     {
+      "label": "Learn Linux TV: systemd explained",
+      "url": "https://www.youtube.com/watch?v=Kzpm-rGAXos",
+      "kind": "video"
+    },
+    {
       "label": "Understanding systemd units and unit files",
       "url": "https://www.digitalocean.com/community/tutorials/understanding-systemd-units-and-unit-files",
       "kind": "tutorial"
+    },
+    {
+      "label": "Lennart Poettering: systemd for Administrators, part 1",
+      "url": "https://0pointer.net/blog/projects/systemd-for-admins-1.html",
+      "kind": "article"
     },
     {
       "label": "systemd.service manual page",
@@ -62,9 +87,19 @@
       "kind": "tutorial"
     },
     {
+      "label": "ByteByteGo: How SSH really works",
+      "url": "https://www.youtube.com/watch?v=rlMfRa7vfO8",
+      "kind": "video"
+    },
+    {
       "label": "Arch Wiki: OpenSSH",
       "url": "https://wiki.archlinux.org/title/OpenSSH",
       "kind": "tutorial"
+    },
+    {
+      "label": "Smallstep: If you're not using SSH certificates you're doing SSH wrong",
+      "url": "https://smallstep.com/blog/use-ssh-certificates/",
+      "kind": "article"
     },
     {
       "label": "OpenSSH manual pages",
@@ -79,9 +114,19 @@
       "kind": "tutorial"
     },
     {
+      "label": "Learn Linux TV: Understanding file and directory permissions",
+      "url": "https://www.youtube.com/watch?v=4e669hSjaX8",
+      "kind": "video"
+    },
+    {
       "label": "Arch Wiki: File permissions and attributes",
       "url": "https://wiki.archlinux.org/title/File_permissions_and_attributes",
       "kind": "tutorial"
+    },
+    {
+      "label": "Red Hat: Linux file permissions explained",
+      "url": "https://www.redhat.com/en/blog/linux-file-permissions-explained",
+      "kind": "article"
     }
   ],
   "Networking": [
@@ -91,9 +136,24 @@
       "kind": "book"
     },
     {
+      "label": "Practical Networking: How data moves through the internet",
+      "url": "https://www.youtube.com/watch?v=YJGGYKAV4pA",
+      "kind": "video"
+    },
+    {
       "label": "Cloudflare Learning: What is the network layer?",
       "url": "https://www.cloudflare.com/learning/network-layer/what-is-the-network-layer/",
       "kind": "article"
+    },
+    {
+      "label": "Beej's Guide to Network Programming",
+      "url": "https://beej.us/guide/bgnet/",
+      "kind": "book"
+    },
+    {
+      "label": "An Introduction to Computer Networks (Dordal)",
+      "url": "https://intronetworks.cs.luc.edu/",
+      "kind": "book"
     }
   ],
   "TCP and UDP": [
@@ -103,9 +163,19 @@
       "kind": "book"
     },
     {
+      "label": "Hussein Nasser: TCP vs UDP crash course",
+      "url": "https://www.youtube.com/watch?v=qqRYkcta6IE",
+      "kind": "video"
+    },
+    {
       "label": "Cloudflare Learning: What is TCP/IP?",
       "url": "https://www.cloudflare.com/learning/ddos/glossary/tcp-ip/",
       "kind": "article"
+    },
+    {
+      "label": "High Performance Browser Networking: Building blocks of TCP",
+      "url": "https://hpbn.co/building-blocks-of-tcp/",
+      "kind": "book"
     }
   ],
   "Subnetting and CIDR": [
@@ -113,6 +183,11 @@
       "label": "Understanding IP addresses, subnets and CIDR notation",
       "url": "https://www.digitalocean.com/community/tutorials/understanding-ip-addresses-subnets-and-cidr-notation-for-networking",
       "kind": "tutorial"
+    },
+    {
+      "label": "Practical Networking: Subnetting Mastery (playlist)",
+      "url": "https://www.youtube.com/playlist?list=PLIFyRwBY_4bQUE4IB5c4VPRyDoLgOdExE",
+      "kind": "video"
     },
     {
       "label": "Cloudflare Learning: What is a subnet?",
@@ -132,8 +207,18 @@
       "kind": "article"
     },
     {
+      "label": "NetworkChuck: What is DNS?",
+      "url": "https://www.youtube.com/watch?v=NiQTs9DbtW4",
+      "kind": "video"
+    },
+    {
       "label": "Mess With DNS (Julia Evans, interactive)",
       "url": "https://messwithdns.net/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Julia Evans: Implement DNS in a weekend",
+      "url": "https://implement-dns.wizardzines.com/",
       "kind": "tutorial"
     },
     {
@@ -149,6 +234,21 @@
       "kind": "tutorial"
     },
     {
+      "label": "ByteByteGo: HTTP/1 vs HTTP/2 vs HTTP/3",
+      "url": "https://www.youtube.com/watch?v=UMwQjFzTQXw",
+      "kind": "video"
+    },
+    {
+      "label": "High Performance Browser Networking: Brief history of HTTP",
+      "url": "https://hpbn.co/brief-history-of-http/",
+      "kind": "book"
+    },
+    {
+      "label": "HTTP/3 explained (Daniel Stenberg)",
+      "url": "https://http3-explained.haxx.se/",
+      "kind": "book"
+    },
+    {
       "label": "RFC 9110: HTTP Semantics",
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
       "kind": "docs"
@@ -161,9 +261,24 @@
       "kind": "article"
     },
     {
+      "label": "Computerphile: TLS handshake explained",
+      "url": "https://www.youtube.com/watch?v=86cQJ0MMses",
+      "kind": "video"
+    },
+    {
       "label": "The Illustrated TLS 1.3 Connection",
       "url": "https://tls13.xargs.org/",
       "kind": "article"
+    },
+    {
+      "label": "High Performance Browser Networking: TLS",
+      "url": "https://hpbn.co/transport-layer-security-tls/",
+      "kind": "book"
+    },
+    {
+      "label": "badssl.com: test clients against broken TLS",
+      "url": "https://badssl.com/",
+      "kind": "practice"
     }
   ],
   "Firewalls": [
@@ -171,6 +286,11 @@
       "label": "Cloudflare Learning: What is a firewall?",
       "url": "https://www.cloudflare.com/learning/security/what-is-a-firewall/",
       "kind": "article"
+    },
+    {
+      "label": "HackerSploit: UFW complete guide",
+      "url": "https://www.youtube.com/watch?v=-CzvPjZ9hp8",
+      "kind": "video"
     },
     {
       "label": "UFW essentials: common firewall rules",
@@ -181,6 +301,11 @@
       "label": "nftables in 10 minutes",
       "url": "https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes",
       "kind": "docs"
+    },
+    {
+      "label": "Iptables tutorial (Oskar Andreasson)",
+      "url": "https://www.frozentux.net/iptables-tutorial/iptables-tutorial.html",
+      "kind": "tutorial"
     }
   ],
   "VPN": [
@@ -190,9 +315,19 @@
       "kind": "article"
     },
     {
+      "label": "Black Hat: WireGuard, next generation secure network tunnel",
+      "url": "https://www.youtube.com/watch?v=88GyLoZbDNw",
+      "kind": "video"
+    },
+    {
       "label": "WireGuard quick start",
       "url": "https://www.wireguard.com/quickstart/",
       "kind": "docs"
+    },
+    {
+      "label": "Tailscale: How Tailscale works",
+      "url": "https://tailscale.com/blog/how-tailscale-works",
+      "kind": "article"
     }
   ],
   "Python": [
@@ -200,6 +335,21 @@
       "label": "The Python Tutorial",
       "url": "https://docs.python.org/3/tutorial/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Learn Python, full course for beginners",
+      "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "kind": "video"
+    },
+    {
+      "label": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "book"
+    },
+    {
+      "label": "Python for Everybody",
+      "url": "https://www.py4e.com/",
+      "kind": "course"
     }
   ],
   "Go": [
@@ -207,6 +357,11 @@
       "label": "A Tour of Go",
       "url": "https://go.dev/tour/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Learn Go programming",
+      "url": "https://www.youtube.com/watch?v=YS4e4q9oBaU",
+      "kind": "video"
     },
     {
       "label": "Go by Example",
@@ -217,6 +372,11 @@
       "label": "Go: Get started tutorial",
       "url": "https://go.dev/doc/tutorial/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "Exercism: Go track (free account)",
+      "url": "https://exercism.org/tracks/go",
+      "kind": "practice"
     }
   ],
   "PowerShell": [
@@ -229,6 +389,21 @@
       "label": "What is PowerShell?",
       "url": "https://learn.microsoft.com/en-us/powershell/scripting/overview",
       "kind": "docs"
+    },
+    {
+      "label": "Learn PowerShell in Y minutes",
+      "url": "https://learnxinyminutes.com/powershell/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "PSKoans: learn PowerShell through koans",
+      "url": "https://github.com/PowerShellOrg/PSKoans",
+      "kind": "practice"
+    },
+    {
+      "label": "PowerShell Practice and Style guide",
+      "url": "https://poshcode.gitbook.io/powershell-practice-and-style/",
+      "kind": "book"
     }
   ],
   "YAML": [
@@ -236,6 +411,16 @@
       "label": "Learn YAML in Y minutes",
       "url": "https://learnxinyminutes.com/yaml/",
       "kind": "tutorial"
+    },
+    {
+      "label": "TechWorld with Nana: YAML tutorial",
+      "url": "https://www.youtube.com/watch?v=1uFVr15xDGg",
+      "kind": "video"
+    },
+    {
+      "label": "The YAML document from hell",
+      "url": "https://ruuda.nl/2023/the-yaml-document-from-hell",
+      "kind": "article"
     },
     {
       "label": "YAML 1.2.2 specification",
@@ -250,6 +435,21 @@
       "kind": "docs"
     },
     {
+      "label": "Earthly: The ultimate jq tutorial",
+      "url": "https://www.youtube.com/watch?v=m9dhrq9iRHA",
+      "kind": "video"
+    },
+    {
+      "label": "jqplay: jq playground",
+      "url": "https://play.jqlang.org/",
+      "kind": "practice"
+    },
+    {
+      "label": "Earthly: An introduction to jq",
+      "url": "https://earthly.dev/blog/jq-select/",
+      "kind": "article"
+    },
+    {
       "label": "jq manual",
       "url": "https://jqlang.org/manual/",
       "kind": "docs"
@@ -262,6 +462,11 @@
       "kind": "book"
     },
     {
+      "label": "freeCodeCamp: Git and GitHub for beginners",
+      "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+      "kind": "video"
+    },
+    {
       "label": "Learn Git Branching (interactive)",
       "url": "https://learngitbranching.js.org/",
       "kind": "tutorial"
@@ -270,6 +475,11 @@
       "label": "MIT Missing Semester: Version control (Git)",
       "url": "https://missing.csail.mit.edu/2020/version-control/",
       "kind": "lectures"
+    },
+    {
+      "label": "Oh My Git! (open-source learning game)",
+      "url": "https://ohmygit.org/",
+      "kind": "practice"
     }
   ],
   "Trunk-based development": [
@@ -277,6 +487,11 @@
       "label": "Trunk Based Development",
       "url": "https://trunkbaseddevelopment.com/",
       "kind": "article"
+    },
+    {
+      "label": "Dave Farley: Continuous integration vs feature branch workflow",
+      "url": "https://www.youtube.com/watch?v=v4Ijkq6Myfc",
+      "kind": "video"
     },
     {
       "label": "DORA: Trunk-based development",
@@ -296,8 +511,23 @@
       "kind": "article"
     },
     {
+      "label": "PyGotham 2018: How to do code reviews like a human",
+      "url": "https://www.youtube.com/watch?v=0t4_MfHgb_A",
+      "kind": "video"
+    },
+    {
       "label": "How to make your code reviewer fall in love with you",
       "url": "https://mtlynch.io/code-review-love/",
+      "kind": "article"
+    },
+    {
+      "label": "Software Engineering at Google: Code review",
+      "url": "https://abseil.io/resources/swe-book/html/ch09.html",
+      "kind": "book"
+    },
+    {
+      "label": "Conventional Comments",
+      "url": "https://conventionalcomments.org/",
       "kind": "article"
     }
   ],
@@ -306,6 +536,11 @@
       "label": "Manifesto for Agile Software Development",
       "url": "https://agilemanifesto.org/",
       "kind": "article"
+    },
+    {
+      "label": "GOTO 2015: Agile is Dead (Dave Thomas)",
+      "url": "https://www.youtube.com/watch?v=a-BOSpxYJ9M",
+      "kind": "video"
     },
     {
       "label": "Principles behind the Agile Manifesto",
@@ -325,6 +560,11 @@
       "kind": "docs"
     },
     {
+      "label": "GOTO 2018: Containers from scratch (Liz Rice)",
+      "url": "https://www.youtube.com/watch?v=8fi7uSYlOdc",
+      "kind": "video"
+    },
+    {
       "label": "Julia Evans: What even is a container?",
       "url": "https://jvns.ca/blog/2016/10/10/what-even-is-a-container/",
       "kind": "article"
@@ -333,6 +573,11 @@
       "label": "Kubernetes docs: Containers",
       "url": "https://kubernetes.io/docs/concepts/containers/",
       "kind": "docs"
+    },
+    {
+      "label": "Eric Chiang: Containers from scratch",
+      "url": "https://ericchiang.github.io/post/containers-from-scratch/",
+      "kind": "tutorial"
     }
   ],
   "Docker": [
@@ -342,12 +587,27 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Docker tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=3c-iBn73dDE",
+      "kind": "video"
+    },
+    {
       "label": "Docker Curriculum",
       "url": "https://docker-curriculum.com/",
       "kind": "tutorial"
+    },
+    {
+      "label": "Play with Docker classroom",
+      "url": "https://training.play-with-docker.com/",
+      "kind": "practice"
     }
   ],
   "BuildKit": [
+    {
+      "label": "Ardan Labs: Docker BuildKit tutorial",
+      "url": "https://www.youtube.com/watch?v=3B89b_gXAPU",
+      "kind": "video"
+    },
     {
       "label": "Docker docs: BuildKit",
       "url": "https://docs.docker.com/build/buildkit/",
@@ -362,6 +622,11 @@
       "label": "Docker docs: Build cache",
       "url": "https://docs.docker.com/build/cache/",
       "kind": "docs"
+    },
+    {
+      "label": "Depot: BuildKit in depth",
+      "url": "https://depot.dev/blog/buildkit-in-depth",
+      "kind": "article"
     }
   ],
   "Podman": [
@@ -371,9 +636,19 @@
       "kind": "docs"
     },
     {
+      "label": "Learn Linux TV: Podman tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=MP2HyN7Bark",
+      "kind": "video"
+    },
+    {
       "label": "Podman tutorial: basic setup and use",
       "url": "https://github.com/podman-container-tools/podman/blob/main/docs/tutorials/podman_tutorial.md",
       "kind": "docs"
+    },
+    {
+      "label": "Red Hat: What is Podman?",
+      "url": "https://www.redhat.com/en/topics/containers/what-is-podman",
+      "kind": "article"
     }
   ],
   "containerd": [
@@ -381,12 +656,37 @@
       "label": "containerd: Getting started",
       "url": "https://github.com/containerd/containerd/blob/main/docs/getting-started.md",
       "kind": "docs"
+    },
+    {
+      "label": "KubeCon: containerd deep dive (Stephen Day)",
+      "url": "https://www.youtube.com/watch?v=3AynH3c0F8M",
+      "kind": "video"
+    },
+    {
+      "label": "nerdctl: Docker-compatible CLI for containerd",
+      "url": "https://github.com/containerd/nerdctl",
+      "kind": "docs"
+    },
+    {
+      "label": "Kubernetes blog: Don't panic, Kubernetes and Docker",
+      "url": "https://kubernetes.io/blog/2020/12/02/dont-panic-kubernetes-and-docker/",
+      "kind": "article"
     }
   ],
   "Harbor": [
     {
+      "label": "KubeCon: Intro to Harbor",
+      "url": "https://www.youtube.com/watch?v=REgvBPH369M",
+      "kind": "video"
+    },
+    {
       "label": "Harbor documentation",
       "url": "https://goharbor.io/docs/",
+      "kind": "docs"
+    },
+    {
+      "label": "Harbor on GitHub",
+      "url": "https://github.com/goharbor/harbor",
       "kind": "docs"
     }
   ],
@@ -395,6 +695,11 @@
       "label": "Overview of Amazon Web Services",
       "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/introduction.html",
       "kind": "docs"
+    },
+    {
+      "label": "Be A Better Dev: Intro to AWS, the most important services",
+      "url": "https://www.youtube.com/watch?v=FDEpdNdFglI",
+      "kind": "video"
     },
     {
       "label": "AWS hands-on tutorials",
@@ -414,6 +719,11 @@
       "kind": "course"
     },
     {
+      "label": "John Savill: Azure Master Class, part 1",
+      "url": "https://www.youtube.com/watch?v=BqNbzeuxTaE",
+      "kind": "video"
+    },
+    {
       "label": "Azure Fundamentals: Describe Azure architecture and services",
       "url": "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/",
       "kind": "course"
@@ -426,12 +736,22 @@
       "kind": "docs"
     },
     {
+      "label": "NeuralNine: Google Cloud crash course",
+      "url": "https://www.youtube.com/watch?v=aNLjh3S1IXg",
+      "kind": "video"
+    },
+    {
       "label": "Google Cloud overview",
       "url": "https://docs.cloud.google.com/docs/overview",
       "kind": "docs"
     }
   ],
   "IAM": [
+    {
+      "label": "AWS re:Invent: Become an IAM policy master in 60 minutes",
+      "url": "https://www.youtube.com/watch?v=YQsK4MtsELU",
+      "kind": "video"
+    },
     {
       "label": "AWS IAM user guide",
       "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
@@ -450,6 +770,11 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: AWS VPC beginner to pro",
+      "url": "https://www.youtube.com/watch?v=g2JOHLHh4rI",
+      "kind": "video"
+    },
+    {
       "label": "How Amazon VPC works",
       "url": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html",
       "kind": "docs"
@@ -462,9 +787,19 @@
       "kind": "docs"
     },
     {
+      "label": "AWS re:Invent 2024: Dive deep on Amazon S3",
+      "url": "https://www.youtube.com/watch?v=NXehLy7IiPM",
+      "kind": "video"
+    },
+    {
       "label": "What is Amazon S3?",
       "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
       "kind": "docs"
+    },
+    {
+      "label": "Werner Vogels: Diving deep on S3 consistency",
+      "url": "https://www.allthingsdistributed.com/2021/04/s3-strong-consistency.html",
+      "kind": "article"
     }
   ],
   "Serverless": [
@@ -472,6 +807,11 @@
       "label": "Martin Fowler: Serverless Architectures",
       "url": "https://martinfowler.com/articles/serverless.html",
       "kind": "article"
+    },
+    {
+      "label": "AWS re:Invent 2019: AWS Lambda under the hood",
+      "url": "https://www.youtube.com/watch?v=xmacMfbrG28",
+      "kind": "video"
     },
     {
       "label": "AWS Lambda: Getting started",
@@ -491,6 +831,11 @@
       "kind": "docs"
     },
     {
+      "label": "FinOps Foundation: What is FinOps?",
+      "url": "https://www.youtube.com/watch?v=Y-c_xw9bHFw",
+      "kind": "video"
+    },
+    {
       "label": "FinOps Framework",
       "url": "https://www.finops.org/framework/",
       "kind": "docs"
@@ -508,6 +853,11 @@
       "kind": "article"
     },
     {
+      "label": "freeCodeCamp: Infrastructure as Code crash course",
+      "url": "https://www.youtube.com/watch?v=EtEb40LE5zQ",
+      "kind": "video"
+    },
+    {
       "label": "HashiCorp: What is infrastructure as code?",
       "url": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started/infrastructure-as-code",
       "kind": "docs"
@@ -520,15 +870,40 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Terraform course on AWS",
+      "url": "https://www.youtube.com/watch?v=SLB_c_ayRMo",
+      "kind": "video"
+    },
+    {
       "label": "Terraform language documentation",
       "url": "https://developer.hashicorp.com/terraform/language",
       "kind": "docs"
+    },
+    {
+      "label": "Terraform Best Practices (Anton Babenko)",
+      "url": "https://www.terraform-best-practices.com/",
+      "kind": "book"
     }
   ],
   "OpenTofu": [
     {
       "label": "OpenTofu: Introduction",
       "url": "https://opentofu.org/docs/intro/",
+      "kind": "docs"
+    },
+    {
+      "label": "Kubesimplify: Master OpenTofu, hands-on",
+      "url": "https://www.youtube.com/watch?v=BZ2TLtf3yFg",
+      "kind": "video"
+    },
+    {
+      "label": "Killercoda: OpenTofu scenarios (free account)",
+      "url": "https://killercoda.com/opentofu",
+      "kind": "practice"
+    },
+    {
+      "label": "OpenTofu on GitHub",
+      "url": "https://github.com/opentofu/opentofu",
       "kind": "docs"
     }
   ],
@@ -537,6 +912,16 @@
       "label": "Pulumi: Get started",
       "url": "https://www.pulumi.com/up/",
       "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: Pulumi explained",
+      "url": "https://www.youtube.com/watch?v=vIjeiDcsR3Q",
+      "kind": "video"
+    },
+    {
+      "label": "Pulumi examples (GitHub)",
+      "url": "https://github.com/pulumi/examples",
+      "kind": "practice"
     }
   ],
   "CloudFormation": [
@@ -546,9 +931,19 @@
       "kind": "docs"
     },
     {
+      "label": "Digital Cloud Training: AWS CloudFormation for beginners",
+      "url": "https://www.youtube.com/watch?v=2gT1dvbppg8",
+      "kind": "video"
+    },
+    {
       "label": "CloudFormation: Create your first stack",
       "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/gettingstarted.walkthrough.html",
       "kind": "docs"
+    },
+    {
+      "label": "AWS CloudFormation sample templates (GitHub)",
+      "url": "https://github.com/aws-cloudformation/aws-cloudformation-templates",
+      "kind": "practice"
     }
   ],
   "Ansible": [
@@ -558,15 +953,35 @@
       "kind": "docs"
     },
     {
+      "label": "Jeff Geerling: Ansible 101, episode 1",
+      "url": "https://www.youtube.com/watch?v=goclfp6a2IQ",
+      "kind": "video"
+    },
+    {
       "label": "Ansible playbooks introduction",
       "url": "https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html",
       "kind": "docs"
+    },
+    {
+      "label": "Ansible for DevOps examples (Jeff Geerling)",
+      "url": "https://github.com/geerlingguy/ansible-for-devops",
+      "kind": "practice"
     }
   ],
   "Packer": [
     {
       "label": "Packer: Get started with Docker",
       "url": "https://developer.hashicorp.com/packer/tutorials/docker-get-started",
+      "kind": "docs"
+    },
+    {
+      "label": "KodeKloud: HashiCorp Packer tutorial",
+      "url": "https://www.youtube.com/watch?v=OmQRpi3CSjU",
+      "kind": "video"
+    },
+    {
+      "label": "Packer: Build an image on AWS",
+      "url": "https://developer.hashicorp.com/packer/tutorials/aws-get-started",
       "kind": "docs"
     }
   ],
@@ -577,8 +992,18 @@
       "kind": "article"
     },
     {
+      "label": "Fireship: DevOps CI/CD explained in 100 seconds",
+      "url": "https://www.youtube.com/watch?v=scEDHsr3APg",
+      "kind": "video"
+    },
+    {
       "label": "DORA: Continuous delivery",
       "url": "https://dora.dev/capabilities/continuous-delivery/",
+      "kind": "article"
+    },
+    {
+      "label": "MinimumCD: minimum viable continuous delivery",
+      "url": "https://minimumcd.org/",
       "kind": "article"
     }
   ],
@@ -589,9 +1014,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: GitHub Actions tutorial",
+      "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+      "kind": "video"
+    },
+    {
       "label": "Understanding GitHub Actions",
       "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
       "kind": "docs"
+    },
+    {
+      "label": "GitHub Skills: Hello GitHub Actions",
+      "url": "https://github.com/skills/hello-github-actions",
+      "kind": "practice"
     }
   ],
   "GitLab CI": [
@@ -601,9 +1036,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: GitLab CI/CD crash course",
+      "url": "https://www.youtube.com/watch?v=qP8kir2GUgo",
+      "kind": "video"
+    },
+    {
       "label": "GitLab CI/CD: Create a complex pipeline",
       "url": "https://docs.gitlab.com/ci/quick_start/tutorial/",
       "kind": "docs"
+    },
+    {
+      "label": "GitLab CI/CD examples",
+      "url": "https://docs.gitlab.com/ci/examples/",
+      "kind": "practice"
     }
   ],
   "Jenkins": [
@@ -613,9 +1058,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Jenkins tutorial",
+      "url": "https://www.youtube.com/watch?v=f4idgaq2VqA",
+      "kind": "video"
+    },
+    {
       "label": "Jenkins handbook: Pipeline",
       "url": "https://www.jenkins.io/doc/book/pipeline/",
       "kind": "docs"
+    },
+    {
+      "label": "Jenkins pipeline examples (GitHub)",
+      "url": "https://github.com/jenkinsci/pipeline-examples",
+      "kind": "practice"
     }
   ],
   "Azure DevOps": [
@@ -625,9 +1080,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Azure DevOps tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=4BibQ69MD8c",
+      "kind": "video"
+    },
+    {
       "label": "What is Azure Pipelines?",
       "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines",
       "kind": "docs"
+    },
+    {
+      "label": "Azure DevOps Labs",
+      "url": "https://azuredevopslabs.com/",
+      "kind": "practice"
     }
   ],
   "Artifactory": [
@@ -635,6 +1100,16 @@
       "label": "JFrog Artifactory: Getting started",
       "url": "https://docs.jfrog.com/artifactory/docs/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "JFrog: Artifact management with Artifactory",
+      "url": "https://www.youtube.com/watch?v=bKp1Vif9oO4",
+      "kind": "video"
+    },
+    {
+      "label": "JFrog project examples (GitHub)",
+      "url": "https://github.com/jfrog/project-examples",
+      "kind": "practice"
     }
   ],
   "Kubernetes": [
@@ -642,6 +1117,11 @@
       "label": "Kubernetes basics tutorial",
       "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
       "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: Kubernetes tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=X48VuDVv0do",
+      "kind": "video"
     },
     {
       "label": "Kubernetes overview",
@@ -652,6 +1132,11 @@
       "label": "Kubernetes the Hard Way",
       "url": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
       "kind": "tutorial"
+    },
+    {
+      "label": "Killercoda: Kubernetes playground (free account)",
+      "url": "https://killercoda.com/playgrounds/scenario/kubernetes",
+      "kind": "practice"
     }
   ],
   "Helm": [
@@ -661,19 +1146,49 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Helm and Helm charts explained",
+      "url": "https://www.youtube.com/watch?v=-ykwb1d0DXU",
+      "kind": "video"
+    },
+    {
       "label": "Helm chart template guide",
       "url": "https://helm.sh/docs/chart_template_guide/getting_started/",
       "kind": "docs"
+    },
+    {
+      "label": "Killercoda: Helm scenarios (free account)",
+      "url": "https://killercoda.com/helm",
+      "kind": "practice"
     }
   ],
   "Kustomize": [
     {
+      "label": "DevOps Toolkit: Kustomize explained",
+      "url": "https://www.youtube.com/watch?v=Twtbg6LFnAg",
+      "kind": "video"
+    },
+    {
       "label": "Declarative management of Kubernetes objects using Kustomize",
       "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
       "kind": "docs"
+    },
+    {
+      "label": "kubectl book: Kustomize introduction",
+      "url": "https://kubectl.docs.kubernetes.io/guides/introduction/kustomize/",
+      "kind": "docs"
+    },
+    {
+      "label": "Kustomize examples (GitHub)",
+      "url": "https://github.com/kubernetes-sigs/kustomize/tree/master/examples",
+      "kind": "practice"
     }
   ],
   "RBAC": [
+    {
+      "label": "That DevOps Guy: Understanding Kubernetes RBAC",
+      "url": "https://www.youtube.com/watch?v=jvhKOAyD8S8",
+      "kind": "video"
+    },
     {
       "label": "Kubernetes: Using RBAC authorization",
       "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -683,9 +1198,19 @@
       "label": "Kubernetes: RBAC good practices",
       "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
       "kind": "docs"
+    },
+    {
+      "label": "Learnk8s: Limiting access to Kubernetes resources with RBAC",
+      "url": "https://learnkube.com/rbac-kubernetes",
+      "kind": "article"
     }
   ],
   "Kubernetes operators": [
+    {
+      "label": "TechWorld with Nana: Kubernetes operators explained",
+      "url": "https://www.youtube.com/watch?v=ha3LjlD6g7g",
+      "kind": "video"
+    },
     {
       "label": "Kubernetes: Operator pattern",
       "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
@@ -695,6 +1220,11 @@
       "label": "Kubebuilder book: Quick start",
       "url": "https://book.kubebuilder.io/quick-start",
       "kind": "docs"
+    },
+    {
+      "label": "Operator SDK: Go operator tutorial",
+      "url": "https://sdk.operatorframework.io/docs/building-operators/golang/tutorial/",
+      "kind": "tutorial"
     }
   ],
   "Karpenter": [
@@ -704,16 +1234,41 @@
       "kind": "docs"
     },
     {
+      "label": "Containers from the Couch: Karpenter at KubeCon",
+      "url": "https://www.youtube.com/watch?v=qxWJRUF6JJc",
+      "kind": "video"
+    },
+    {
       "label": "Karpenter concepts",
       "url": "https://karpenter.sh/docs/concepts/",
+      "kind": "docs"
+    },
+    {
+      "label": "AWS News Blog: Introducing Karpenter",
+      "url": "https://aws.amazon.com/blogs/aws/introducing-karpenter-an-open-source-high-performance-kubernetes-cluster-autoscaler/",
+      "kind": "article"
+    },
+    {
+      "label": "EKS best practices: Karpenter",
+      "url": "https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html",
       "kind": "docs"
     }
   ],
   "OpenShift": [
     {
+      "label": "IBM Technology: What is OpenShift?",
+      "url": "https://www.youtube.com/watch?v=KTN_QBuDplo",
+      "kind": "video"
+    },
+    {
       "label": "OKD (community OpenShift) documentation",
       "url": "https://docs.okd.io/latest/welcome/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "Red Hat: Red Hat OpenShift vs. Kubernetes",
+      "url": "https://www.redhat.com/en/technologies/cloud-computing/openshift/red-hat-openshift-kubernetes",
+      "kind": "article"
     }
   ],
   "Load balancing": [
@@ -721,6 +1276,11 @@
       "label": "Sam Rose: Load balancing (interactive)",
       "url": "https://samwho.dev/load-balancing/",
       "kind": "article"
+    },
+    {
+      "label": "ByteByteGo: Top 6 load balancing algorithms",
+      "url": "https://www.youtube.com/watch?v=dBmxNsS3BGE",
+      "kind": "video"
     },
     {
       "label": "Cloudflare Learning: What is load balancing?",
@@ -740,9 +1300,19 @@
       "kind": "docs"
     },
     {
+      "label": "Hussein Nasser: NGINX crash course",
+      "url": "https://www.youtube.com/watch?v=hcw-NjOh8r0",
+      "kind": "video"
+    },
+    {
       "label": "How nginx processes a request",
       "url": "https://nginx.org/en/docs/http/request_processing.html",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: The NGINX handbook",
+      "url": "https://www.freecodecamp.org/news/the-nginx-handbook/",
+      "kind": "tutorial"
     }
   ],
   "HAProxy": [
@@ -750,6 +1320,11 @@
       "label": "The four essential sections of an HAProxy configuration",
       "url": "https://www.haproxy.com/blog/the-four-essential-sections-of-an-haproxy-configuration",
       "kind": "article"
+    },
+    {
+      "label": "Hussein Nasser: HAProxy crash course",
+      "url": "https://www.youtube.com/watch?v=qYnA2DFEELw",
+      "kind": "video"
     },
     {
       "label": "HAProxy documentation",
@@ -764,6 +1339,11 @@
       "kind": "docs"
     },
     {
+      "label": "Christian Lempa: Traefik tutorial",
+      "url": "https://www.youtube.com/watch?v=-hfejNXqOzA",
+      "kind": "video"
+    },
+    {
       "label": "Traefik: Configuration overview",
       "url": "https://doc.traefik.io/traefik/getting-started/configuration-overview/",
       "kind": "docs"
@@ -776,16 +1356,36 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Istio and service mesh explained",
+      "url": "https://www.youtube.com/watch?v=16fgzklcF7Y",
+      "kind": "video"
+    },
+    {
       "label": "What is Istio?",
       "url": "https://istio.io/latest/docs/overview/what-is-istio/",
       "kind": "docs"
+    },
+    {
+      "label": "Killercoda: Istio scenarios (free account)",
+      "url": "https://killercoda.com/istio",
+      "kind": "practice"
     }
   ],
   "GitOps": [
     {
+      "label": "TechWorld with Nana: What is GitOps?",
+      "url": "https://www.youtube.com/watch?v=f5EpcWp0THw",
+      "kind": "video"
+    },
+    {
       "label": "OpenGitOps principles",
       "url": "https://opengitops.dev/",
       "kind": "docs"
+    },
+    {
+      "label": "GitLab: What is GitOps?",
+      "url": "https://about.gitlab.com/topics/gitops/",
+      "kind": "article"
     }
   ],
   "Argo CD": [
@@ -795,9 +1395,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Argo CD tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=MeU5_k9ssrs",
+      "kind": "video"
+    },
+    {
       "label": "Argo CD: Core concepts",
       "url": "https://argo-cd.readthedocs.io/en/stable/core_concepts/",
       "kind": "docs"
+    },
+    {
+      "label": "Killercoda: Argo scenarios (free account)",
+      "url": "https://killercoda.com/argoproj",
+      "kind": "practice"
     }
   ],
   "Flux CD": [
@@ -807,9 +1417,19 @@
       "kind": "docs"
     },
     {
+      "label": "That DevOps Guy: Introduction to Flux CD",
+      "url": "https://www.youtube.com/watch?v=X5W_706-jSY",
+      "kind": "video"
+    },
+    {
       "label": "Flux: Core concepts",
       "url": "https://fluxcd.io/flux/concepts/",
       "kind": "docs"
+    },
+    {
+      "label": "Flux example: Kustomize and Helm repo",
+      "url": "https://github.com/fluxcd/flux2-kustomize-helm-example",
+      "kind": "practice"
     }
   ],
   "Argo Rollouts": [
@@ -819,9 +1439,19 @@
       "kind": "docs"
     },
     {
+      "label": "CNCF: Progressive delivery with Argo Rollouts",
+      "url": "https://www.youtube.com/watch?v=tnB0TwEqNFA",
+      "kind": "video"
+    },
+    {
       "label": "Argo Rollouts: Concepts",
       "url": "https://argo-rollouts.readthedocs.io/en/stable/concepts/",
       "kind": "docs"
+    },
+    {
+      "label": "Argo Rollouts demo application",
+      "url": "https://github.com/argoproj/rollouts-demo",
+      "kind": "practice"
     }
   ],
   "Blue-green deployment": [
@@ -831,9 +1461,19 @@
       "kind": "article"
     },
     {
+      "label": "ByteByteGo: Top 5 deployment strategies",
+      "url": "https://www.youtube.com/watch?v=AWVTKBUnoIg",
+      "kind": "video"
+    },
+    {
       "label": "AWS whitepaper: Blue/green deployments",
       "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/welcome.html",
       "kind": "docs"
+    },
+    {
+      "label": "Red Hat: What is blue green deployment?",
+      "url": "https://www.redhat.com/en/topics/devops/what-is-blue-green-deployment",
+      "kind": "article"
     }
   ],
   "Canary releases": [
@@ -843,9 +1483,19 @@
       "kind": "article"
     },
     {
+      "label": "Semaphore: Canary deployment explained",
+      "url": "https://www.youtube.com/watch?v=dRAJVUaV958",
+      "kind": "video"
+    },
+    {
       "label": "SRE Workbook: Canarying releases",
       "url": "https://sre.google/workbook/canarying-releases/",
       "kind": "book"
+    },
+    {
+      "label": "Flagger: progressive delivery operator",
+      "url": "https://docs.flagger.app/",
+      "kind": "docs"
     }
   ],
   "Monitoring": [
@@ -855,8 +1505,18 @@
       "kind": "book"
     },
     {
+      "label": "SREcon19: Why does my monitoring suck?",
+      "url": "https://www.youtube.com/watch?v=yECW_OlYz9k",
+      "kind": "video"
+    },
+    {
       "label": "Brendan Gregg: The USE method",
       "url": "https://www.brendangregg.com/usemethod.html",
+      "kind": "article"
+    },
+    {
+      "label": "Grafana blog: The RED method",
+      "url": "https://grafana.com/blog/the-red-method-how-to-instrument-your-services/",
       "kind": "article"
     }
   ],
@@ -867,9 +1527,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: How Prometheus monitoring works",
+      "url": "https://www.youtube.com/watch?v=h4Sl21AKiDg",
+      "kind": "video"
+    },
+    {
       "label": "Prometheus overview",
       "url": "https://prometheus.io/docs/introduction/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "PromLabs: PromQL cheat sheet",
+      "url": "https://promlabs.com/promql-cheat-sheet/",
+      "kind": "article"
     }
   ],
   "Grafana": [
@@ -879,9 +1549,19 @@
       "kind": "docs"
     },
     {
+      "label": "Grafana: Understanding dashboards",
+      "url": "https://www.youtube.com/watch?v=vTiIkdDwT-0",
+      "kind": "video"
+    },
+    {
       "label": "Grafana fundamentals tutorial",
       "url": "https://grafana.com/tutorials/grafana-fundamentals/",
       "kind": "docs"
+    },
+    {
+      "label": "Grafana Play: live demo dashboards",
+      "url": "https://play.grafana.org/",
+      "kind": "practice"
     }
   ],
   "Loki": [
@@ -889,12 +1569,32 @@
       "label": "Grafana Loki: Get started",
       "url": "https://grafana.com/docs/loki/latest/get-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Techno Tim: Meet Grafana Loki",
+      "url": "https://www.youtube.com/watch?v=h_GGd7HfKQ8",
+      "kind": "video"
+    },
+    {
+      "label": "Grafana blog: Loki, Prometheus-inspired open-source logging",
+      "url": "https://grafana.com/blog/loki-prometheus-inspired-open-source-logging-for-cloud-natives/",
+      "kind": "article"
     }
   ],
   "ELK": [
     {
       "label": "Elastic: Get started",
       "url": "https://www.elastic.co/docs/get-started",
+      "kind": "docs"
+    },
+    {
+      "label": "Elastic: What is the Elastic Stack?",
+      "url": "https://www.youtube.com/watch?v=hO7HBVZJX_Q",
+      "kind": "video"
+    },
+    {
+      "label": "Logstash introduction",
+      "url": "https://www.elastic.co/docs/reference/logstash",
       "kind": "docs"
     }
   ],
@@ -905,9 +1605,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: OpenTelemetry course",
+      "url": "https://www.youtube.com/watch?v=r8UvWSX3KA8",
+      "kind": "video"
+    },
+    {
       "label": "OpenTelemetry: Observability primer",
       "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
       "kind": "docs"
+    },
+    {
+      "label": "OpenTelemetry Demo (Astronomy Shop)",
+      "url": "https://github.com/open-telemetry/opentelemetry-demo",
+      "kind": "practice"
     }
   ],
   "Jaeger": [
@@ -915,6 +1625,16 @@
       "label": "Jaeger: Getting started",
       "url": "https://www.jaegertracing.io/docs/latest/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "KubeCon: Intro to Jaeger",
+      "url": "https://www.youtube.com/watch?v=WRntQsUajow",
+      "kind": "video"
+    },
+    {
+      "label": "Jaeger HotROD demo application",
+      "url": "https://github.com/jaegertracing/jaeger/tree/main/examples/hotrod",
+      "kind": "practice"
     }
   ],
   "Datadog": [
@@ -922,6 +1642,16 @@
       "label": "Getting started with Datadog",
       "url": "https://docs.datadoghq.com/getting_started/",
       "kind": "docs"
+    },
+    {
+      "label": "Thetips4you: Datadog 101",
+      "url": "https://www.youtube.com/watch?v=Js06FTU3nXo",
+      "kind": "video"
+    },
+    {
+      "label": "Datadog Learning Center (free account)",
+      "url": "https://learn.datadoghq.com/",
+      "kind": "course"
     }
   ],
   "HashiCorp Vault": [
@@ -929,6 +1659,11 @@
       "label": "Vault: Get started tutorials",
       "url": "https://developer.hashicorp.com/vault/tutorials/get-started",
       "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: HashiCorp Vault for beginners",
+      "url": "https://www.youtube.com/watch?v=klyAhaklGNU",
+      "kind": "video"
     },
     {
       "label": "What is Vault?",
@@ -941,12 +1676,32 @@
       "label": "External Secrets Operator: Getting started",
       "url": "https://external-secrets.io/latest/introduction/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Infisical: External Secrets Operator explained",
+      "url": "https://www.youtube.com/watch?v=Wnh9mF_BpWo",
+      "kind": "video"
+    },
+    {
+      "label": "External Secrets Operator on GitHub",
+      "url": "https://github.com/external-secrets/external-secrets",
+      "kind": "docs"
     }
   ],
   "Trivy": [
     {
       "label": "Trivy: Getting started",
       "url": "https://trivy.dev/docs/latest/getting-started/",
+      "kind": "docs"
+    },
+    {
+      "label": "Aqua Security: Getting started with Trivy (live tutorial)",
+      "url": "https://www.youtube.com/watch?v=sjDA9CgYWLU",
+      "kind": "video"
+    },
+    {
+      "label": "Trivy on GitHub",
+      "url": "https://github.com/aquasecurity/trivy",
       "kind": "docs"
     }
   ],
@@ -957,9 +1712,19 @@
       "kind": "docs"
     },
     {
+      "label": "KubeCon: Sigstore, how we started and where we are headed",
+      "url": "https://www.youtube.com/watch?v=PVhRQFS9Njg",
+      "kind": "video"
+    },
+    {
       "label": "Sigstore overview",
       "url": "https://docs.sigstore.dev/about/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "Chainguard Academy: An introduction to Cosign",
+      "url": "https://www.chainguard.dev/docs/open-source/sigstore/cosign/an-introduction-to-cosign",
+      "kind": "tutorial"
     }
   ],
   "SBOM": [
@@ -967,6 +1732,16 @@
       "label": "CISA: Software Bill of Materials",
       "url": "https://www.cisa.gov/topics/information-communications-technology-supply-chain-security/sbom",
       "kind": "article"
+    },
+    {
+      "label": "InfoWorld: SBOM explained",
+      "url": "https://www.youtube.com/watch?v=Uk_wBAm05lI",
+      "kind": "video"
+    },
+    {
+      "label": "SPDX: open standard for SBOMs",
+      "url": "https://spdx.dev/",
+      "kind": "docs"
     },
     {
       "label": "CycloneDX specification overview",
@@ -981,12 +1756,27 @@
       "kind": "docs"
     },
     {
+      "label": "KubeCon: Open Policy Agent intro and deep dive",
+      "url": "https://www.youtube.com/watch?v=hENwFyrtm1g",
+      "kind": "video"
+    },
+    {
       "label": "OPA: Policy language (Rego)",
       "url": "https://www.openpolicyagent.org/docs/policy-language",
       "kind": "docs"
+    },
+    {
+      "label": "Rego Playground",
+      "url": "https://play.openpolicyagent.org/",
+      "kind": "practice"
     }
   ],
   "CIS Benchmarks": [
+    {
+      "label": "KodeKloud: CIS benchmarking with kube-bench",
+      "url": "https://www.youtube.com/watch?v=yt5KuYjMPvg",
+      "kind": "video"
+    },
     {
       "label": "CIS Benchmarks",
       "url": "https://www.cisecurity.org/cis-benchmarks",
@@ -1005,6 +1795,11 @@
       "kind": "book"
     },
     {
+      "label": "GOTO 2018: Site Reliability Engineering at Google",
+      "url": "https://www.youtube.com/watch?v=d2wn_E1jxn4",
+      "kind": "video"
+    },
+    {
       "label": "Google: The Site Reliability Workbook",
       "url": "https://sre.google/workbook/table-of-contents/",
       "kind": "book"
@@ -1017,6 +1812,11 @@
       "kind": "book"
     },
     {
+      "label": "Google Cloud Tech: The art of SLOs",
+      "url": "https://www.youtube.com/watch?v=E3ReKuJ8ewA",
+      "kind": "video"
+    },
+    {
       "label": "SRE book: Service level objectives",
       "url": "https://sre.google/sre-book/service-level-objectives/",
       "kind": "book"
@@ -1025,6 +1825,11 @@
       "label": "SRE Workbook: Error budget policy",
       "url": "https://sre.google/workbook/error-budget-policy/",
       "kind": "book"
+    },
+    {
+      "label": "Google Cloud blog: SRE fundamentals, SLIs vs SLAs vs SLOs",
+      "url": "https://cloud.google.com/blog/products/devops-sre/sre-fundamentals-slis-slas-and-slos",
+      "kind": "article"
     }
   ],
   "Incident management": [
@@ -1032,6 +1837,11 @@
       "label": "SRE book: Managing incidents",
       "url": "https://sre.google/sre-book/managing-incidents/",
       "kind": "book"
+    },
+    {
+      "label": "SREcon17: Measuring incident management at Atlassian",
+      "url": "https://www.youtube.com/watch?v=Bn0V84BWFs8",
+      "kind": "video"
     },
     {
       "label": "SRE Workbook: Incident response",
@@ -1042,6 +1852,11 @@
       "label": "PagerDuty incident response guide",
       "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide",
       "kind": "article"
+    },
+    {
+      "label": "Atlassian: Incident management handbook",
+      "url": "https://www.atlassian.com/incident-management/handbook",
+      "kind": "article"
     }
   ],
   "Blameless postmortems": [
@@ -1051,19 +1866,49 @@
       "kind": "book"
     },
     {
+      "label": "North Bay Python: The blameless post mortem",
+      "url": "https://www.youtube.com/watch?v=C_nywn1aR44",
+      "kind": "video"
+    },
+    {
       "label": "SRE Workbook: Postmortem culture",
       "url": "https://sre.google/workbook/postmortem-culture/",
       "kind": "book"
+    },
+    {
+      "label": "Dan Luu: A collection of postmortems",
+      "url": "https://github.com/danluu/post-mortems",
+      "kind": "article"
+    },
+    {
+      "label": "Atlassian: How to run a blameless postmortem",
+      "url": "https://www.atlassian.com/incident-management/postmortem/blameless",
+      "kind": "article"
     }
   ],
   "Backup": [
     {
+      "label": "That DevOps Guy: Kubernetes backups with Velero",
+      "url": "https://www.youtube.com/watch?v=zybLTQER0yY",
+      "kind": "video"
+    },
+    {
       "label": "Velero documentation",
       "url": "https://velero.io/docs/",
       "kind": "docs"
+    },
+    {
+      "label": "Backblaze: The 3-2-1 backup strategy",
+      "url": "https://www.backblaze.com/blog/the-3-2-1-backup-strategy/",
+      "kind": "article"
     }
   ],
   "Disaster recovery": [
+    {
+      "label": "ByteMonk: Disaster recovery, RTO, RPO and failover",
+      "url": "https://www.youtube.com/watch?v=OmASCUJEVy8",
+      "kind": "video"
+    },
     {
       "label": "AWS whitepaper: Disaster recovery of workloads on AWS",
       "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html",
@@ -1082,9 +1927,19 @@
       "kind": "article"
     },
     {
+      "label": "AWS re:Invent 2022: Chaos engineering at Netflix",
+      "url": "https://www.youtube.com/watch?v=Xbn65E-BQhA",
+      "kind": "video"
+    },
+    {
       "label": "LitmusChaos documentation",
       "url": "https://docs.litmuschaos.io/",
       "kind": "docs"
+    },
+    {
+      "label": "Gremlin: Chaos engineering, history, principles and practice",
+      "url": "https://www.gremlin.com/community/tutorials/chaos-engineering-the-history-principles-and-practice",
+      "kind": "article"
     }
   ]
 }

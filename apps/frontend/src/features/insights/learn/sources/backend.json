@@ -6,9 +6,24 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Java programming for beginners",
+      "url": "https://www.youtube.com/watch?v=A74TOX803D0",
+      "kind": "video"
+    },
+    {
       "label": "University of Helsinki: Java Programming MOOC",
       "url": "https://java-programming.mooc.fi/",
       "kind": "course"
+    },
+    {
+      "label": "Exercism: Java track (free account)",
+      "url": "https://exercism.org/tracks/java",
+      "kind": "practice"
+    },
+    {
+      "label": "Think Java, 2nd edition",
+      "url": "https://greenteapress.com/wp/think-java-2e/",
+      "kind": "book"
     }
   ],
   "Go": [
@@ -16,6 +31,11 @@
       "label": "A Tour of Go",
       "url": "https://go.dev/tour/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Learn Go programming",
+      "url": "https://www.youtube.com/watch?v=YS4e4q9oBaU",
+      "kind": "video"
     },
     {
       "label": "Go by Example",
@@ -26,6 +46,11 @@
       "label": "Go: Get started tutorial",
       "url": "https://go.dev/doc/tutorial/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "Exercism: Go track (free account)",
+      "url": "https://exercism.org/tracks/go",
+      "kind": "practice"
     }
   ],
   "Python": [
@@ -33,6 +58,21 @@
       "label": "The Python Tutorial",
       "url": "https://docs.python.org/3/tutorial/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Learn Python, full course for beginners",
+      "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "kind": "video"
+    },
+    {
+      "label": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "book"
+    },
+    {
+      "label": "Python for Everybody",
+      "url": "https://www.py4e.com/",
+      "kind": "course"
     }
   ],
   "C#": [
@@ -42,16 +82,41 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: C# full course for beginners",
+      "url": "https://www.youtube.com/watch?v=GhQdlIFylQ8",
+      "kind": "video"
+    },
+    {
       "label": "C# tutorials for beginners",
       "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/tutorials/",
       "kind": "docs"
+    },
+    {
+      "label": "Exercism: C# track (free account)",
+      "url": "https://exercism.org/tracks/csharp",
+      "kind": "practice"
     }
   ],
   "TypeScript": [
     {
+      "label": "freeCodeCamp: Learn TypeScript",
+      "url": "https://www.youtube.com/watch?v=30LWjhZzg50",
+      "kind": "video"
+    },
+    {
       "label": "The TypeScript Handbook",
       "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
       "kind": "docs"
+    },
+    {
+      "label": "TypeScript Deep Dive (Basarat)",
+      "url": "https://basarat.gitbook.io/typescript/",
+      "kind": "book"
+    },
+    {
+      "label": "Type Challenges",
+      "url": "https://github.com/type-challenges/type-challenges",
+      "kind": "practice"
     }
   ],
   "Node.js": [
@@ -61,9 +126,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Node.js and Express.js full course",
+      "url": "https://www.youtube.com/watch?v=Oe421EPjeBE",
+      "kind": "video"
+    },
+    {
       "label": "Full Stack Open: Programming a server with Node.js and Express",
       "url": "https://fullstackopen.com/en/part3",
       "kind": "course"
+    },
+    {
+      "label": "NodeSchool workshoppers",
+      "url": "https://nodeschool.io/",
+      "kind": "practice"
     }
   ],
   "Data structures": [
@@ -73,9 +148,19 @@
       "kind": "lectures"
     },
     {
+      "label": "freeCodeCamp: Data structures easy to advanced",
+      "url": "https://www.youtube.com/watch?v=RBSGKlAvoiM",
+      "kind": "video"
+    },
+    {
       "label": "Open Data Structures (Java edition, online)",
       "url": "https://opendatastructures.org/ods-java/",
       "kind": "book"
+    },
+    {
+      "label": "VisuAlgo: visualising data structures and algorithms",
+      "url": "https://visualgo.net/en",
+      "kind": "practice"
     }
   ],
   "Algorithms": [
@@ -85,12 +170,27 @@
       "kind": "lectures"
     },
     {
+      "label": "freeCodeCamp: Algorithms and data structures for beginners",
+      "url": "https://www.youtube.com/watch?v=8hly31xKli0",
+      "kind": "video"
+    },
+    {
       "label": "Jeff Erickson: Algorithms (PDF)",
       "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/Algorithms-JeffE.pdf",
       "kind": "book"
+    },
+    {
+      "label": "Project Euler",
+      "url": "https://projecteuler.net/",
+      "kind": "practice"
     }
   ],
   "OOP": [
+    {
+      "label": "freeCodeCamp: Intro to object-oriented programming",
+      "url": "https://www.youtube.com/watch?v=SiBw7os-_zI",
+      "kind": "video"
+    },
     {
       "label": "dev.java: Object-oriented programming in Java",
       "url": "https://dev.java/learn/language/oop/",
@@ -109,6 +209,11 @@
       "kind": "article"
     },
     {
+      "label": "Alex Hyett: SOLID principles explained",
+      "url": "https://www.youtube.com/watch?v=kF7rQmSRlq0",
+      "kind": "video"
+    },
+    {
       "label": "Robert C. Martin: Solid Relevance",
       "url": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html",
       "kind": "article"
@@ -121,8 +226,18 @@
       "kind": "tutorial"
     },
     {
+      "label": "Fireship: 10 design patterns explained in 10 minutes",
+      "url": "https://www.youtube.com/watch?v=tv-_1er1mWI",
+      "kind": "video"
+    },
+    {
       "label": "Python Design Patterns (Brandon Rhodes)",
       "url": "https://python-patterns.guide/",
+      "kind": "book"
+    },
+    {
+      "label": "Game Programming Patterns (Robert Nystrom)",
+      "url": "https://gameprogrammingpatterns.com/contents.html",
       "kind": "book"
     }
   ],
@@ -133,8 +248,18 @@
       "kind": "docs"
     },
     {
+      "label": "Google I/O 2012: Go concurrency patterns (Rob Pike)",
+      "url": "https://www.youtube.com/watch?v=f6kdp27TYZs",
+      "kind": "video"
+    },
+    {
       "label": "The Little Book of Semaphores (PDF)",
       "url": "https://greenteapress.com/semaphores/LittleBookOfSemaphores.pdf",
+      "kind": "book"
+    },
+    {
+      "label": "Is Parallel Programming Hard, And, If So, What Can You Do About It?",
+      "url": "https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html",
       "kind": "book"
     }
   ],
@@ -145,6 +270,11 @@
       "kind": "book"
     },
     {
+      "label": "freeCodeCamp: Git and GitHub for beginners",
+      "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+      "kind": "video"
+    },
+    {
       "label": "Learn Git Branching (interactive)",
       "url": "https://learngitbranching.js.org/",
       "kind": "tutorial"
@@ -153,6 +283,11 @@
       "label": "MIT Missing Semester: Version control (Git)",
       "url": "https://missing.csail.mit.edu/2020/version-control/",
       "kind": "lectures"
+    },
+    {
+      "label": "Oh My Git! (open-source learning game)",
+      "url": "https://ohmygit.org/",
+      "kind": "practice"
     }
   ],
   "Code review": [
@@ -162,8 +297,23 @@
       "kind": "article"
     },
     {
+      "label": "PyGotham 2018: How to do code reviews like a human",
+      "url": "https://www.youtube.com/watch?v=0t4_MfHgb_A",
+      "kind": "video"
+    },
+    {
       "label": "How to make your code reviewer fall in love with you",
       "url": "https://mtlynch.io/code-review-love/",
+      "kind": "article"
+    },
+    {
+      "label": "Software Engineering at Google: Code review",
+      "url": "https://abseil.io/resources/swe-book/html/ch09.html",
+      "kind": "book"
+    },
+    {
+      "label": "Conventional Comments",
+      "url": "https://conventionalcomments.org/",
       "kind": "article"
     }
   ],
@@ -172,6 +322,11 @@
       "label": "Manifesto for Agile Software Development",
       "url": "https://agilemanifesto.org/",
       "kind": "article"
+    },
+    {
+      "label": "GOTO 2015: Agile is Dead (Dave Thomas)",
+      "url": "https://www.youtube.com/watch?v=a-BOSpxYJ9M",
+      "kind": "video"
     },
     {
       "label": "Principles behind the Agile Manifesto",
@@ -186,9 +341,19 @@
   ],
   "Scrum": [
     {
+      "label": "David McLachlan: The Scrum Guide, full course",
+      "url": "https://www.youtube.com/watch?v=s3y95I79D_Q",
+      "kind": "video"
+    },
+    {
       "label": "The Scrum Guide",
       "url": "https://scrumguides.org/scrum-guide.html",
       "kind": "docs"
+    },
+    {
+      "label": "Atlassian: What is scrum?",
+      "url": "https://www.atlassian.com/agile/scrum",
+      "kind": "article"
     }
   ],
   "Linux": [
@@ -196,6 +361,11 @@
       "label": "Linux Journey",
       "url": "https://linuxvoyage.github.io/",
       "kind": "course"
+    },
+    {
+      "label": "freeCodeCamp: Introduction to Linux, full course",
+      "url": "https://www.youtube.com/watch?v=sWbUDq4S6Y8",
+      "kind": "video"
     },
     {
       "label": "Learning the Shell (from The Linux Command Line)",
@@ -220,8 +390,18 @@
       "kind": "article"
     },
     {
+      "label": "NetworkChuck: What is DNS?",
+      "url": "https://www.youtube.com/watch?v=NiQTs9DbtW4",
+      "kind": "video"
+    },
+    {
       "label": "Mess With DNS (Julia Evans, interactive)",
       "url": "https://messwithdns.net/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Julia Evans: Implement DNS in a weekend",
+      "url": "https://implement-dns.wizardzines.com/",
       "kind": "tutorial"
     },
     {
@@ -237,6 +417,21 @@
       "kind": "tutorial"
     },
     {
+      "label": "ByteByteGo: HTTP/1 vs HTTP/2 vs HTTP/3",
+      "url": "https://www.youtube.com/watch?v=UMwQjFzTQXw",
+      "kind": "video"
+    },
+    {
+      "label": "High Performance Browser Networking: Brief history of HTTP",
+      "url": "https://hpbn.co/brief-history-of-http/",
+      "kind": "book"
+    },
+    {
+      "label": "HTTP/3 explained (Daniel Stenberg)",
+      "url": "https://http3-explained.haxx.se/",
+      "kind": "book"
+    },
+    {
       "label": "RFC 9110: HTTP Semantics",
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
       "kind": "docs"
@@ -249,9 +444,24 @@
       "kind": "article"
     },
     {
+      "label": "Computerphile: TLS handshake explained",
+      "url": "https://www.youtube.com/watch?v=86cQJ0MMses",
+      "kind": "video"
+    },
+    {
       "label": "The Illustrated TLS 1.3 Connection",
       "url": "https://tls13.xargs.org/",
       "kind": "article"
+    },
+    {
+      "label": "High Performance Browser Networking: TLS",
+      "url": "https://hpbn.co/transport-layer-security-tls/",
+      "kind": "book"
+    },
+    {
+      "label": "badssl.com: test clients against broken TLS",
+      "url": "https://badssl.com/",
+      "kind": "practice"
     }
   ],
   "WebSockets": [
@@ -259,6 +469,11 @@
       "label": "MDN: The WebSocket API",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
       "kind": "tutorial"
+    },
+    {
+      "label": "Hussein Nasser: WebSockets crash course",
+      "url": "https://www.youtube.com/watch?v=2Nt-ZrNP22A",
+      "kind": "video"
     },
     {
       "label": "javascript.info: WebSocket",
@@ -273,6 +488,11 @@
   ],
   "Spring Boot": [
     {
+      "label": "freeCodeCamp: Spring Boot tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=vtPkZShrvXQ",
+      "kind": "video"
+    },
+    {
       "label": "Spring guide: Building an application with Spring Boot",
       "url": "https://spring.io/guides/gs/spring-boot/",
       "kind": "docs"
@@ -281,6 +501,11 @@
       "label": "Spring guide: Building a RESTful web service",
       "url": "https://spring.io/guides/gs/rest-service/",
       "kind": "docs"
+    },
+    {
+      "label": "Spring PetClinic sample application",
+      "url": "https://github.com/spring-projects/spring-petclinic",
+      "kind": "practice"
     }
   ],
   ".NET": [
@@ -288,6 +513,16 @@
       "label": "Tutorial: Create a web API with ASP.NET Core",
       "url": "https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api",
       "kind": "docs"
+    },
+    {
+      "label": "Julio Casal: ASP.NET Core full course for beginners",
+      "url": "https://www.youtube.com/watch?v=YbRe4iIVYJk",
+      "kind": "video"
+    },
+    {
+      "label": "eShop reference application",
+      "url": "https://github.com/dotnet/eShop",
+      "kind": "practice"
     }
   ],
   "Django": [
@@ -297,8 +532,18 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Django crash course",
+      "url": "https://www.youtube.com/watch?v=0roB7wZMLqI",
+      "kind": "video"
+    },
+    {
       "label": "Django Girls tutorial",
       "url": "https://tutorial.djangogirls.org/en/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "MDN: Django web framework tutorial",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Django",
       "kind": "tutorial"
     }
   ],
@@ -307,6 +552,21 @@
       "label": "FastAPI tutorial",
       "url": "https://fastapi.tiangolo.com/tutorial/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: FastAPI course for beginners",
+      "url": "https://www.youtube.com/watch?v=tLKKmouUams",
+      "kind": "video"
+    },
+    {
+      "label": "TestDriven.io: Developing and testing an async API with FastAPI and pytest",
+      "url": "https://testdriven.io/blog/fastapi-crud/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Full Stack FastAPI template",
+      "url": "https://github.com/fastapi/full-stack-fastapi-template",
+      "kind": "practice"
     }
   ],
   "NestJS": [
@@ -314,6 +574,16 @@
       "label": "NestJS: First steps",
       "url": "https://docs.nestjs.com/first-steps",
       "kind": "docs"
+    },
+    {
+      "label": "Traversy Media: NestJS crash course",
+      "url": "https://www.youtube.com/watch?v=wqhNoDE6pb4",
+      "kind": "video"
+    },
+    {
+      "label": "NestJS sample projects (GitHub)",
+      "url": "https://github.com/nestjs/nest/tree/master/sample",
+      "kind": "practice"
     }
   ],
   "Express.js": [
@@ -323,9 +593,19 @@
       "kind": "tutorial"
     },
     {
+      "label": "Traversy Media: Express crash course",
+      "url": "https://www.youtube.com/watch?v=L72fhGm1tfE",
+      "kind": "video"
+    },
+    {
       "label": "Express: Getting started",
       "url": "https://expressjs.com/en/starter/installing/",
       "kind": "docs"
+    },
+    {
+      "label": "Express examples (GitHub)",
+      "url": "https://github.com/expressjs/express/tree/master/examples",
+      "kind": "practice"
     }
   ],
   "REST APIs": [
@@ -335,16 +615,36 @@
       "kind": "article"
     },
     {
+      "label": "IBM Technology: What is a REST API?",
+      "url": "https://www.youtube.com/watch?v=lsMQRaeKNDk",
+      "kind": "video"
+    },
+    {
       "label": "Roy Fielding: REST architectural style (dissertation, ch. 5)",
       "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm",
+      "kind": "article"
+    },
+    {
+      "label": "Zalando RESTful API guidelines",
+      "url": "https://opensource.zalando.com/restful-api-guidelines/",
       "kind": "article"
     }
   ],
   "OpenAPI": [
     {
+      "label": "FOSDEM: Introduction to the OpenAPI Specification",
+      "url": "https://www.youtube.com/watch?v=EjezAA7YYys",
+      "kind": "video"
+    },
+    {
       "label": "OpenAPI documentation",
       "url": "https://learn.openapis.org/",
       "kind": "docs"
+    },
+    {
+      "label": "Swagger Editor (online)",
+      "url": "https://editor.swagger.io/",
+      "kind": "practice"
     },
     {
       "label": "OpenAPI Specification (latest)",
@@ -359,6 +659,11 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: GraphQL course for beginners",
+      "url": "https://www.youtube.com/watch?v=5199E50O7SI",
+      "kind": "video"
+    },
+    {
       "label": "How to GraphQL",
       "url": "https://www.howtographql.com/",
       "kind": "tutorial"
@@ -371,9 +676,19 @@
       "kind": "docs"
     },
     {
+      "label": "IBM Technology: What is gRPC?",
+      "url": "https://www.youtube.com/watch?v=hVrwuMnCtok",
+      "kind": "video"
+    },
+    {
       "label": "gRPC core concepts",
       "url": "https://grpc.io/docs/what-is-grpc/core-concepts/",
       "kind": "docs"
+    },
+    {
+      "label": "gRPC examples (GitHub)",
+      "url": "https://github.com/grpc/grpc/tree/master/examples",
+      "kind": "practice"
     }
   ],
   "Protocol Buffers": [
@@ -383,9 +698,19 @@
       "kind": "docs"
     },
     {
+      "label": "Hussein Nasser: Protocol Buffers crash course",
+      "url": "https://www.youtube.com/watch?v=46O73On0gyI",
+      "kind": "video"
+    },
+    {
       "label": "Protocol Buffers language guide (proto3)",
       "url": "https://protobuf.dev/programming-guides/proto3/",
       "kind": "docs"
+    },
+    {
+      "label": "Martin Kleppmann: Schema evolution in Avro, Protocol Buffers and Thrift",
+      "url": "https://martin.kleppmann.com/2012/12/05/schema-evolution-in-avro-protocol-buffers-thrift.html",
+      "kind": "article"
     }
   ],
   "API versioning": [
@@ -393,6 +718,11 @@
       "label": "Google AIP-185: API versioning",
       "url": "https://google.aip.dev/185",
       "kind": "article"
+    },
+    {
+      "label": "Erik Wilde: What is API versioning?",
+      "url": "https://www.youtube.com/watch?v=vsb4ZkUytrU",
+      "kind": "video"
     },
     {
       "label": "Stripe: API versioning",
@@ -405,6 +735,11 @@
       "label": "Stripe: Designing robust APIs with idempotency",
       "url": "https://stripe.com/blog/idempotency",
       "kind": "article"
+    },
+    {
+      "label": "Alex Hyett: Idempotency and how to implement it",
+      "url": "https://www.youtube.com/watch?v=XAccGbtl3Z8",
+      "kind": "video"
     },
     {
       "label": "Brandur: Implementing Stripe-like idempotency keys in Postgres",
@@ -424,6 +759,11 @@
       "kind": "article"
     },
     {
+      "label": "ByteByteGo: Rate limiter system design",
+      "url": "https://www.youtube.com/watch?v=YXkOdWBwqaA",
+      "kind": "video"
+    },
+    {
       "label": "Cloudflare Learning: What is rate limiting?",
       "url": "https://www.cloudflare.com/learning/bots/what-is-rate-limiting/",
       "kind": "article"
@@ -441,6 +781,11 @@
       "kind": "tutorial"
     },
     {
+      "label": "freeCodeCamp: SQL full database course",
+      "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+      "kind": "video"
+    },
+    {
       "label": "PostgreSQL tutorial: the SQL language",
       "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
       "kind": "docs"
@@ -449,6 +794,11 @@
       "label": "Select Star SQL",
       "url": "https://selectstarsql.com/",
       "kind": "book"
+    },
+    {
+      "label": "SQL Murder Mystery",
+      "url": "https://mystery.knightlab.com/",
+      "kind": "practice"
     }
   ],
   "PostgreSQL": [
@@ -456,6 +806,21 @@
       "label": "PostgreSQL tutorial",
       "url": "https://www.postgresql.org/docs/current/tutorial.html",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Learn PostgreSQL, full course",
+      "url": "https://www.youtube.com/watch?v=qw--VYLpxG4",
+      "kind": "video"
+    },
+    {
+      "label": "PostgreSQL Exercises",
+      "url": "https://pgexercises.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "The Internals of PostgreSQL (Hironobu Suzuki)",
+      "url": "https://www.interdb.jp/pg/",
+      "kind": "book"
     }
   ],
   "MySQL": [
@@ -463,6 +828,11 @@
       "label": "MySQL 8.4 tutorial",
       "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html",
       "kind": "docs"
+    },
+    {
+      "label": "Fireship: MySQL, the basics",
+      "url": "https://www.youtube.com/watch?v=Cz3WcZLRaWc",
+      "kind": "video"
     },
     {
       "label": "PlanetScale: MySQL for Developers",
@@ -475,6 +845,16 @@
       "label": "Tutorial: Write Transact-SQL statements",
       "url": "https://learn.microsoft.com/en-us/sql/t-sql/tutorial-writing-transact-sql-statements",
       "kind": "docs"
+    },
+    {
+      "label": "Frank Liu: SQL tutorial for beginners with SQL Server",
+      "url": "https://www.youtube.com/watch?v=voTZUMw23pg",
+      "kind": "video"
+    },
+    {
+      "label": "SQL Server sample databases (GitHub)",
+      "url": "https://github.com/microsoft/sql-server-samples",
+      "kind": "practice"
     }
   ],
   "Data modeling": [
@@ -482,6 +862,11 @@
       "label": "Microsoft: Database design basics",
       "url": "https://support.microsoft.com/en-us/access/database-design-basics",
       "kind": "article"
+    },
+    {
+      "label": "freeCodeCamp: Database design course",
+      "url": "https://www.youtube.com/watch?v=ztHopE5Wnpc",
+      "kind": "video"
     },
     {
       "label": "PostgreSQL docs: Data definition",
@@ -501,9 +886,19 @@
       "kind": "book"
     },
     {
+      "label": "Hussein Nasser: What is a database index?",
+      "url": "https://www.youtube.com/watch?v=Jemuod4wKWo",
+      "kind": "video"
+    },
+    {
       "label": "PostgreSQL docs: Indexes",
       "url": "https://www.postgresql.org/docs/current/indexes-intro.html",
       "kind": "docs"
+    },
+    {
+      "label": "PlanetScale: How do database indexes work?",
+      "url": "https://planetscale.com/blog/how-do-database-indexes-work",
+      "kind": "article"
     }
   ],
   "Transactions and isolation levels": [
@@ -511,6 +906,11 @@
       "label": "PostgreSQL tutorial: Transactions",
       "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
       "kind": "docs"
+    },
+    {
+      "label": "Hussein Nasser: ACID transactions explained by example",
+      "url": "https://www.youtube.com/watch?v=pomxJOFVcQs",
+      "kind": "video"
     },
     {
       "label": "PostgreSQL docs: Transaction isolation",
@@ -530,6 +930,11 @@
       "kind": "docs"
     },
     {
+      "label": "Marco Codes: Hibernate and JPA crash course",
+      "url": "https://www.youtube.com/watch?v=xHminZ9Dxm4",
+      "kind": "video"
+    },
+    {
       "label": "Spring guide: Accessing data with JPA",
       "url": "https://spring.io/guides/gs/accessing-data-jpa/",
       "kind": "docs"
@@ -542,9 +947,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Redis course",
+      "url": "https://www.youtube.com/watch?v=XCsS_NVAa1g",
+      "kind": "video"
+    },
+    {
       "label": "Redis data types",
       "url": "https://redis.io/docs/latest/develop/data-types/",
       "kind": "docs"
+    },
+    {
+      "label": "Architecture Notes: Redis explained",
+      "url": "https://architecturenotes.co/p/redis",
+      "kind": "article"
     }
   ],
   "Caching strategies": [
@@ -554,20 +969,40 @@
       "kind": "article"
     },
     {
+      "label": "ByteByteGo: Cache systems every developer should know",
+      "url": "https://www.youtube.com/watch?v=dGAgxozNWFE",
+      "kind": "video"
+    },
+    {
       "label": "Amazon ElastiCache: Caching strategies",
       "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html",
       "kind": "docs"
+    },
+    {
+      "label": "Facebook: Scaling Memcache at Facebook (paper)",
+      "url": "https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf",
+      "kind": "article"
     }
   ],
   "MongoDB": [
     {
-      "label": "MongoDB manual",
-      "url": "https://www.mongodb.com/docs/manual/",
-      "kind": "docs"
+      "label": "Web Dev Simplified: MongoDB crash course",
+      "url": "https://www.youtube.com/watch?v=ofme2o29ngU",
+      "kind": "video"
     },
     {
       "label": "MongoDB CRUD operations",
       "url": "https://www.mongodb.com/docs/manual/crud/",
+      "kind": "docs"
+    },
+    {
+      "label": "MongoDB University (free account)",
+      "url": "https://learn.mongodb.com/",
+      "kind": "course"
+    },
+    {
+      "label": "MongoDB manual",
+      "url": "https://www.mongodb.com/docs/manual/",
       "kind": "docs"
     }
   ],
@@ -576,6 +1011,16 @@
       "label": "Elasticsearch quickstarts",
       "url": "https://www.elastic.co/docs/solutions/search/get-started/quickstarts",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Elasticsearch course for beginners",
+      "url": "https://www.youtube.com/watch?v=a4HBKEda_F8",
+      "kind": "video"
+    },
+    {
+      "label": "Elastic: Elasticsearch from the bottom up",
+      "url": "https://www.elastic.co/blog/found-elasticsearch-from-the-bottom-up",
+      "kind": "article"
     }
   ],
   "DynamoDB": [
@@ -585,9 +1030,19 @@
       "kind": "docs"
     },
     {
+      "label": "AWS re:Invent 2018: DynamoDB advanced design patterns (Rick Houlihan)",
+      "url": "https://www.youtube.com/watch?v=HaEPXoXVf2k",
+      "kind": "video"
+    },
+    {
       "label": "DynamoDB core components",
       "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html",
       "kind": "docs"
+    },
+    {
+      "label": "The DynamoDB Guide (Alex DeBrie)",
+      "url": "https://www.dynamodbguide.com/",
+      "kind": "article"
     }
   ],
   "Kafka": [
@@ -595,6 +1050,11 @@
       "label": "Apache Kafka: Introduction",
       "url": "https://kafka.apache.org/intro/",
       "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: Kafka tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=QkdkLdMBuL0",
+      "kind": "video"
     },
     {
       "label": "Apache Kafka quickstart",
@@ -612,6 +1072,16 @@
       "label": "RabbitMQ tutorials",
       "url": "https://www.rabbitmq.com/tutorials",
       "kind": "docs"
+    },
+    {
+      "label": "IBM Technology: What is RabbitMQ?",
+      "url": "https://www.youtube.com/watch?v=7rkeORD4jSw",
+      "kind": "video"
+    },
+    {
+      "label": "CloudAMQP: RabbitMQ for beginners",
+      "url": "https://www.cloudamqp.com/blog/part1-rabbitmq-for-beginners-what-is-rabbitmq/",
+      "kind": "article"
     }
   ],
   "NATS": [
@@ -619,6 +1089,11 @@
       "label": "What is NATS?",
       "url": "https://docs.nats.io/concepts/what-is-nats",
       "kind": "docs"
+    },
+    {
+      "label": "Synadia: Getting started with NATS",
+      "url": "https://www.youtube.com/watch?v=hjXIUPZ7ArM",
+      "kind": "video"
     },
     {
       "label": "NATS by Example",
@@ -633,12 +1108,22 @@
       "kind": "article"
     },
     {
+      "label": "GOTO 2017: The many meanings of event-driven architecture (Martin Fowler)",
+      "url": "https://www.youtube.com/watch?v=STKCRSUsyP0",
+      "kind": "video"
+    },
+    {
       "label": "AWS: What is event-driven architecture?",
       "url": "https://aws.amazon.com/what-is/eda/",
       "kind": "article"
     }
   ],
   "Transactional outbox": [
+    {
+      "label": "Confluent: The transactional outbox pattern",
+      "url": "https://www.youtube.com/watch?v=5YLpjPmsPCA",
+      "kind": "video"
+    },
     {
       "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
       "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
@@ -648,6 +1133,11 @@
       "label": "Debezium: Reliable data exchange with the outbox pattern",
       "url": "https://debezium.io/blog/2019/02/19/reliable-microservices-data-exchange-with-the-outbox-pattern/",
       "kind": "article"
+    },
+    {
+      "label": "microservices.io: Transactional outbox pattern",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "kind": "article"
     }
   ],
   "Change data capture": [
@@ -655,6 +1145,16 @@
       "label": "Debezium tutorial",
       "url": "https://debezium.io/documentation/reference/stable/kc-tutorial.html",
       "kind": "docs"
+    },
+    {
+      "label": "Tributary Data: What is Debezium?",
+      "url": "https://www.youtube.com/watch?v=xkjCXXqDnp4",
+      "kind": "video"
+    },
+    {
+      "label": "Confluent: What is change data capture?",
+      "url": "https://www.confluent.io/learn/change-data-capture/",
+      "kind": "article"
     }
   ],
   "Testing": [
@@ -664,9 +1164,19 @@
       "kind": "article"
     },
     {
+      "label": "Google TechTalks: Automated testing patterns and smells",
+      "url": "https://www.youtube.com/watch?v=Pq6LHFM4JvE",
+      "kind": "video"
+    },
+    {
       "label": "Software Engineering at Google: Testing overview",
       "url": "https://abseil.io/resources/swe-book/html/ch11.html",
       "kind": "book"
+    },
+    {
+      "label": "Google Testing Blog: Just say no to more end-to-end tests",
+      "url": "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html",
+      "kind": "article"
     }
   ],
   "Unit testing": [
@@ -676,8 +1186,18 @@
       "kind": "book"
     },
     {
+      "label": "Kent Beck: What makes tests good",
+      "url": "https://www.youtube.com/watch?v=lXTwxMxNx-Y",
+      "kind": "video"
+    },
+    {
       "label": "Martin Fowler: UnitTest",
       "url": "https://martinfowler.com/bliki/UnitTest.html",
+      "kind": "article"
+    },
+    {
+      "label": "Kent Beck: Test Desiderata",
+      "url": "https://testdesiderata.com/",
       "kind": "article"
     }
   ],
@@ -688,16 +1208,36 @@
       "kind": "book"
     },
     {
+      "label": "DevTernity: TDD, where did it all go wrong (Ian Cooper)",
+      "url": "https://www.youtube.com/watch?v=EZ05e7EMOLM",
+      "kind": "video"
+    },
+    {
       "label": "Martin Fowler: TestDrivenDevelopment",
       "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
       "kind": "article"
+    },
+    {
+      "label": "Kata-Log: coding katas",
+      "url": "https://kata-log.rocks/",
+      "kind": "practice"
     }
   ],
   "JUnit": [
     {
+      "label": "freeCodeCamp: JUnit 5 crash course",
+      "url": "https://www.youtube.com/watch?v=flpmSXVTqBI",
+      "kind": "video"
+    },
+    {
       "label": "JUnit user guide",
       "url": "https://docs.junit.org/current/overview.html",
       "kind": "docs"
+    },
+    {
+      "label": "JUnit examples (GitHub)",
+      "url": "https://github.com/junit-team/junit-examples",
+      "kind": "practice"
     }
   ],
   "pytest": [
@@ -707,9 +1247,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: pytest tutorial",
+      "url": "https://www.youtube.com/watch?v=cHYq1MRoyI0",
+      "kind": "video"
+    },
+    {
       "label": "pytest: How to use fixtures",
       "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
       "kind": "docs"
+    },
+    {
+      "label": "Ned Batchelder: Getting started testing",
+      "url": "https://nedbatchelder.com/text/test0",
+      "kind": "article"
     }
   ],
   "Testcontainers": [
@@ -717,9 +1267,24 @@
       "label": "Testcontainers: Getting started",
       "url": "https://testcontainers.com/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "IntelliJ IDEA: Testcontainers from zero to hero",
+      "url": "https://www.youtube.com/watch?v=v3eQCIWLYOw",
+      "kind": "video"
+    },
+    {
+      "label": "Testcontainers workshop (GitHub)",
+      "url": "https://github.com/testcontainers/workshop",
+      "kind": "practice"
     }
   ],
   "Contract testing": [
+    {
+      "label": "PactFlow: Introduction to contract testing, part 1",
+      "url": "https://www.youtube.com/watch?v=U05q0zJsKsU",
+      "kind": "video"
+    },
     {
       "label": "Pact documentation",
       "url": "https://docs.pact.io/",
@@ -729,6 +1294,11 @@
       "label": "Martin Fowler: ContractTest",
       "url": "https://martinfowler.com/bliki/ContractTest.html",
       "kind": "article"
+    },
+    {
+      "label": "Pact workshop (JavaScript)",
+      "url": "https://github.com/pact-foundation/pact-workshop-js",
+      "kind": "practice"
     }
   ],
   "k6": [
@@ -736,9 +1306,24 @@
       "label": "Grafana k6: Get started",
       "url": "https://grafana.com/docs/k6/latest/get-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Alex Hyett: Performance testing with k6",
+      "url": "https://www.youtube.com/watch?v=ghuo8m7AXEM",
+      "kind": "video"
+    },
+    {
+      "label": "QuickPizza: k6 demo app and examples",
+      "url": "https://github.com/grafana/quickpizza",
+      "kind": "practice"
     }
   ],
   "OWASP Top 10": [
+    {
+      "label": "Aikido Security: OWASP Top 10 2025 guide",
+      "url": "https://www.youtube.com/watch?v=Jzr0Jdnq_EI",
+      "kind": "video"
+    },
     {
       "label": "OWASP Top Ten",
       "url": "https://owasp.org/projects/top-ten",
@@ -753,6 +1338,11 @@
       "label": "OWASP API Security Top 10",
       "url": "https://api-security.owasp.org/",
       "kind": "docs"
+    },
+    {
+      "label": "PortSwigger Web Security Academy (free account)",
+      "url": "https://portswigger.net/web-security",
+      "kind": "practice"
     }
   ],
   "OAuth": [
@@ -760,6 +1350,11 @@
       "label": "OAuth 2.0 Simplified (Aaron Parecki)",
       "url": "https://www.oauth.com/",
       "kind": "book"
+    },
+    {
+      "label": "OktaDev: OAuth 2.0 and OpenID Connect in plain English",
+      "url": "https://www.youtube.com/watch?v=996OiexHze0",
+      "kind": "video"
     },
     {
       "label": "OAuth 2.0",
@@ -779,6 +1374,11 @@
       "kind": "article"
     },
     {
+      "label": "Web Dev Simplified: What is JWT?",
+      "url": "https://www.youtube.com/watch?v=7Q17ubqLfaM",
+      "kind": "video"
+    },
+    {
       "label": "RFC 7519: JSON Web Token",
       "url": "https://www.rfc-editor.org/rfc/rfc7519.html",
       "kind": "docs"
@@ -789,6 +1389,16 @@
       "label": "Keycloak: Get started with Docker",
       "url": "https://www.keycloak.org/getting-started/getting-started-docker",
       "kind": "docs"
+    },
+    {
+      "label": "Milan Jovanović: Getting started with Keycloak",
+      "url": "https://www.youtube.com/watch?v=neqUYC61tUM",
+      "kind": "video"
+    },
+    {
+      "label": "Keycloak quickstarts (GitHub)",
+      "url": "https://github.com/keycloak/keycloak-quickstarts",
+      "kind": "practice"
     }
   ],
   "HashiCorp Vault": [
@@ -796,6 +1406,11 @@
       "label": "Vault: Get started tutorials",
       "url": "https://developer.hashicorp.com/vault/tutorials/get-started",
       "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: HashiCorp Vault for beginners",
+      "url": "https://www.youtube.com/watch?v=klyAhaklGNU",
+      "kind": "video"
     },
     {
       "label": "What is Vault?",
@@ -810,8 +1425,18 @@
       "kind": "article"
     },
     {
+      "label": "GOTO 2014: Microservices (Martin Fowler)",
+      "url": "https://www.youtube.com/watch?v=wgdBVIX9ifA",
+      "kind": "video"
+    },
+    {
       "label": "Azure Architecture Center: Microservices architecture style",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices",
+      "kind": "article"
+    },
+    {
+      "label": "Chris Richardson: microservices.io patterns",
+      "url": "https://microservices.io/patterns/microservices.html",
       "kind": "article"
     }
   ],
@@ -822,9 +1447,19 @@
       "kind": "lectures"
     },
     {
+      "label": "Martin Kleppmann: Distributed systems lecture series (playlist)",
+      "url": "https://www.youtube.com/playlist?list=PLeKd45zvjcDFUEv_ohr_HdUFe97RItdiB",
+      "kind": "video"
+    },
+    {
       "label": "Martin Kleppmann: Distributed systems lecture notes (Cambridge)",
       "url": "https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf",
       "kind": "lectures"
+    },
+    {
+      "label": "Distributed systems for fun and profit (Mikito Takada)",
+      "url": "https://book.mixu.net/distsys/",
+      "kind": "book"
     }
   ],
   "Domain-driven design": [
@@ -834,9 +1469,19 @@
       "kind": "article"
     },
     {
+      "label": "DDD Europe 2019: What is DDD (Eric Evans)",
+      "url": "https://www.youtube.com/watch?v=pMuiVlnGqjk",
+      "kind": "video"
+    },
+    {
       "label": "Microsoft: Domain analysis for microservices",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis",
       "kind": "article"
+    },
+    {
+      "label": "DDD Crew: Starter modelling process",
+      "url": "https://github.com/ddd-crew/ddd-starter-modelling-process",
+      "kind": "practice"
     }
   ],
   "CAP theorem": [
@@ -844,6 +1489,11 @@
       "label": "Eric Brewer: CAP twelve years later",
       "url": "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/",
       "kind": "article"
+    },
+    {
+      "label": "ByteByteGo: CAP theorem simplified",
+      "url": "https://www.youtube.com/watch?v=BHqjEjzAicA",
+      "kind": "video"
     },
     {
       "label": "Martin Kleppmann: Please stop calling databases CP or AP",
@@ -858,9 +1508,19 @@
       "kind": "article"
     },
     {
+      "label": "ByteMonk: Saga pattern for distributed transactions",
+      "url": "https://www.youtube.com/watch?v=d2z78guUR4g",
+      "kind": "video"
+    },
+    {
       "label": "AWS Prescriptive Guidance: Saga orchestration pattern",
       "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html",
       "kind": "docs"
+    },
+    {
+      "label": "microservices.io: Saga pattern",
+      "url": "https://microservices.io/patterns/data/saga.html",
+      "kind": "article"
     }
   ],
   "CQRS": [
@@ -868,6 +1528,11 @@
       "label": "Martin Fowler: CQRS",
       "url": "https://martinfowler.com/bliki/CQRS.html",
       "kind": "article"
+    },
+    {
+      "label": "DDD Europe: A decade of DDD, CQRS and event sourcing (Greg Young)",
+      "url": "https://www.youtube.com/watch?v=LDW0QWie21s",
+      "kind": "video"
     },
     {
       "label": "Azure Architecture Center: CQRS pattern",
@@ -882,9 +1547,19 @@
       "kind": "article"
     },
     {
+      "label": "Nick Chapsas: The circuit breaker pattern",
+      "url": "https://www.youtube.com/watch?v=5_Bt_OEg0no",
+      "kind": "video"
+    },
+    {
       "label": "Azure Architecture Center: Circuit Breaker pattern",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
       "kind": "article"
+    },
+    {
+      "label": "Resilience4j: CircuitBreaker",
+      "url": "https://resilience4j.readme.io/docs/circuitbreaker",
+      "kind": "docs"
     }
   ],
   "Docker": [
@@ -894,9 +1569,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Docker tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=3c-iBn73dDE",
+      "kind": "video"
+    },
+    {
       "label": "Docker Curriculum",
       "url": "https://docker-curriculum.com/",
       "kind": "tutorial"
+    },
+    {
+      "label": "Play with Docker classroom",
+      "url": "https://training.play-with-docker.com/",
+      "kind": "practice"
     }
   ],
   "Kubernetes": [
@@ -906,9 +1591,24 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Kubernetes tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=X48VuDVv0do",
+      "kind": "video"
+    },
+    {
       "label": "Kubernetes overview",
       "url": "https://kubernetes.io/docs/concepts/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "Killercoda: Kubernetes playground (free account)",
+      "url": "https://killercoda.com/playgrounds/scenario/kubernetes",
+      "kind": "practice"
+    },
+    {
+      "label": "Kubernetes the Hard Way",
+      "url": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
+      "kind": "practice"
     }
   ],
   "CI/CD": [
@@ -918,8 +1618,18 @@
       "kind": "article"
     },
     {
+      "label": "Fireship: DevOps CI/CD explained in 100 seconds",
+      "url": "https://www.youtube.com/watch?v=scEDHsr3APg",
+      "kind": "video"
+    },
+    {
       "label": "DORA: Continuous delivery",
       "url": "https://dora.dev/capabilities/continuous-delivery/",
+      "kind": "article"
+    },
+    {
+      "label": "MinimumCD: minimum viable continuous delivery",
+      "url": "https://minimumcd.org/",
       "kind": "article"
     }
   ],
@@ -930,9 +1640,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: GitHub Actions tutorial",
+      "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+      "kind": "video"
+    },
+    {
       "label": "Understanding GitHub Actions",
       "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
       "kind": "docs"
+    },
+    {
+      "label": "GitHub Skills: Hello GitHub Actions",
+      "url": "https://github.com/skills/hello-github-actions",
+      "kind": "practice"
     }
   ],
   "AWS": [
@@ -940,6 +1660,11 @@
       "label": "Overview of Amazon Web Services",
       "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/introduction.html",
       "kind": "docs"
+    },
+    {
+      "label": "Be A Better Dev: Intro to AWS, the most important services",
+      "url": "https://www.youtube.com/watch?v=FDEpdNdFglI",
+      "kind": "video"
     },
     {
       "label": "AWS hands-on tutorials",
@@ -959,6 +1684,11 @@
       "kind": "article"
     },
     {
+      "label": "AWS re:Invent 2019: AWS Lambda under the hood",
+      "url": "https://www.youtube.com/watch?v=xmacMfbrG28",
+      "kind": "video"
+    },
+    {
       "label": "AWS Lambda: Getting started",
       "url": "https://docs.aws.amazon.com/lambda/latest/dg/getting-started.html",
       "kind": "docs"
@@ -976,9 +1706,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Terraform course on AWS",
+      "url": "https://www.youtube.com/watch?v=SLB_c_ayRMo",
+      "kind": "video"
+    },
+    {
       "label": "Terraform language documentation",
       "url": "https://developer.hashicorp.com/terraform/language",
       "kind": "docs"
+    },
+    {
+      "label": "Terraform Best Practices (Anton Babenko)",
+      "url": "https://www.terraform-best-practices.com/",
+      "kind": "book"
     }
   ],
   "Monitoring": [
@@ -988,8 +1728,18 @@
       "kind": "book"
     },
     {
+      "label": "SREcon19: Why does my monitoring suck?",
+      "url": "https://www.youtube.com/watch?v=yECW_OlYz9k",
+      "kind": "video"
+    },
+    {
       "label": "Brendan Gregg: The USE method",
       "url": "https://www.brendangregg.com/usemethod.html",
+      "kind": "article"
+    },
+    {
+      "label": "Grafana blog: The RED method",
+      "url": "https://grafana.com/blog/the-red-method-how-to-instrument-your-services/",
       "kind": "article"
     }
   ],
@@ -1000,8 +1750,18 @@
       "kind": "article"
     },
     {
+      "label": "GopherCon 2016: Structured logging and you",
+      "url": "https://www.youtube.com/watch?v=Iqw38rsjurM",
+      "kind": "video"
+    },
+    {
       "label": "Go blog: Structured logging with slog",
       "url": "https://go.dev/blog/slog",
+      "kind": "article"
+    },
+    {
+      "label": "Honeycomb: Structured events are the basis of observability",
+      "url": "https://www.honeycomb.io/blog/structured-events-basis-observability",
       "kind": "article"
     }
   ],
@@ -1012,9 +1772,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: OpenTelemetry course",
+      "url": "https://www.youtube.com/watch?v=r8UvWSX3KA8",
+      "kind": "video"
+    },
+    {
       "label": "OpenTelemetry: Observability primer",
       "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
       "kind": "docs"
+    },
+    {
+      "label": "OpenTelemetry Demo (Astronomy Shop)",
+      "url": "https://github.com/open-telemetry/opentelemetry-demo",
+      "kind": "practice"
     }
   ],
   "Prometheus": [
@@ -1024,9 +1794,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: How Prometheus monitoring works",
+      "url": "https://www.youtube.com/watch?v=h4Sl21AKiDg",
+      "kind": "video"
+    },
+    {
       "label": "Prometheus overview",
       "url": "https://prometheus.io/docs/introduction/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "PromLabs: PromQL cheat sheet",
+      "url": "https://promlabs.com/promql-cheat-sheet/",
+      "kind": "article"
     }
   ],
   "Grafana": [
@@ -1036,9 +1816,19 @@
       "kind": "docs"
     },
     {
+      "label": "Grafana: Understanding dashboards",
+      "url": "https://www.youtube.com/watch?v=vTiIkdDwT-0",
+      "kind": "video"
+    },
+    {
       "label": "Grafana fundamentals tutorial",
       "url": "https://grafana.com/tutorials/grafana-fundamentals/",
       "kind": "docs"
+    },
+    {
+      "label": "Grafana Play: live demo dashboards",
+      "url": "https://play.grafana.org/",
+      "kind": "practice"
     }
   ],
   "Profiling": [
@@ -1048,9 +1838,19 @@
       "kind": "article"
     },
     {
+      "label": "YOW! 2022: Brendan Gregg, the developer's guide to flame graphs",
+      "url": "https://www.youtube.com/watch?v=VMpTU15rIZY",
+      "kind": "video"
+    },
+    {
       "label": "Go: Diagnostics",
       "url": "https://go.dev/doc/diagnostics",
       "kind": "docs"
+    },
+    {
+      "label": "Go blog: Profiling Go programs",
+      "url": "https://go.dev/blog/pprof",
+      "kind": "article"
     }
   ]
 }

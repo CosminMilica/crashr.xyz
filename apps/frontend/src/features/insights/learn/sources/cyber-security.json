@@ -9,6 +9,16 @@
       "label": "Computer Networks: A Systems Approach",
       "url": "https://book.systemsapproach.org/",
       "kind": "book"
+    },
+    {
+      "label": "freeCodeCamp: Computer networking fundamentals course",
+      "url": "https://www.youtube.com/watch?v=fQbBPa0ADvs",
+      "kind": "video"
+    },
+    {
+      "label": "Professor Messer: Network+ N10-009 video course",
+      "url": "https://www.professormesser.com/network-plus/n10-009/n10-009-video/n10-009-training-course/",
+      "kind": "video"
     }
   ],
   "OSI model": [
@@ -21,6 +31,16 @@
       "label": "Beej's Guide to Network Concepts: The layered network model",
       "url": "https://beej.us/guide/bgnet0/html/split/the-layered-network-model.html",
       "kind": "book"
+    },
+    {
+      "label": "Cloudflare: What is the OSI model?",
+      "url": "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/",
+      "kind": "article"
+    },
+    {
+      "label": "Practical Networking: OSI model, a practical perspective",
+      "url": "https://www.youtube.com/watch?v=LkolbURrtTs",
+      "kind": "video"
     }
   ],
   "TCP/IP": [
@@ -33,6 +53,11 @@
       "label": "High Performance Browser Networking: Building blocks of TCP",
       "url": "https://hpbn.co/building-blocks-of-tcp/",
       "kind": "book"
+    },
+    {
+      "label": "HackerSploit: TCP 3-way handshake explained",
+      "url": "https://www.youtube.com/watch?v=fSFeIdMZ_3I",
+      "kind": "video"
     }
   ],
   "DNS": [
@@ -45,6 +70,21 @@
       "label": "Beej's Guide to Network Concepts: Domain Name System",
       "url": "https://beej.us/guide/bgnet0/html/split/domain-name-system-dns.html",
       "kind": "book"
+    },
+    {
+      "label": "Julia Evans: Mess With DNS",
+      "url": "https://messwithdns.net/",
+      "kind": "practice"
+    },
+    {
+      "label": "Cloudflare: What is DNS?",
+      "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+      "kind": "article"
+    },
+    {
+      "label": "NetworkChuck: What is DNS?",
+      "url": "https://www.youtube.com/watch?v=NiQTs9DbtW4",
+      "kind": "video"
     }
   ],
   "DHCP": [
@@ -57,6 +97,11 @@
       "label": "Microsoft: DHCP overview",
       "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top",
       "kind": "article"
+    },
+    {
+      "label": "Antisyphon Training: Master DHCP in 20 minutes",
+      "url": "https://www.youtube.com/watch?v=DDEeq2Ps3Uk",
+      "kind": "video"
     }
   ],
   "VLAN": [
@@ -64,6 +109,16 @@
       "label": "Computer Networks: A Systems Approach: Switching and VLANs",
       "url": "https://book.systemsapproach.org/internetworking/switching.html",
       "kind": "book"
+    },
+    {
+      "label": "Professor Messer: VLANs and trunking",
+      "url": "https://www.professormesser.com/network-plus/n10-009/n10-009-video/vlans-and-trunking-n10-009/",
+      "kind": "video"
+    },
+    {
+      "label": "PowerCert: Subnets vs VLANs",
+      "url": "https://www.youtube.com/watch?v=6_giEv20En0",
+      "kind": "video"
     }
   ],
   "Wireshark": [
@@ -71,6 +126,21 @@
       "label": "Wireshark User's Guide",
       "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
       "kind": "docs"
+    },
+    {
+      "label": "Chris Greer: Learn Wireshark, tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=OU-A2EmVrKQ",
+      "kind": "video"
+    },
+    {
+      "label": "Wireshark: Sample captures",
+      "url": "https://wiki.wireshark.org/SampleCaptures",
+      "kind": "practice"
+    },
+    {
+      "label": "Malware-Traffic-Analysis.net: Training exercises",
+      "url": "https://www.malware-traffic-analysis.net/training-exercises.html",
+      "kind": "practice"
     }
   ],
   "Linux": [
@@ -93,6 +163,11 @@
       "label": "LinuxCommand.org: Learning the shell",
       "url": "https://linuxcommand.org/lc3_learning_the_shell.php",
       "kind": "tutorial"
+    },
+    {
+      "label": "NetworkChuck: Linux for hackers, episode 1",
+      "url": "https://www.youtube.com/watch?v=VbEx7B_PTOE",
+      "kind": "video"
     }
   ],
   "Windows": [
@@ -100,6 +175,16 @@
       "label": "Microsoft: Windows security",
       "url": "https://learn.microsoft.com/en-us/windows/security/",
       "kind": "docs"
+    },
+    {
+      "label": "TryHackMe: Windows Fundamentals 1 (free account)",
+      "url": "https://tryhackme.com/room/windowsfundamentals1xbx",
+      "kind": "practice"
+    },
+    {
+      "label": "Mark Russinovich: Malware hunting with the Sysinternals tools",
+      "url": "https://www.youtube.com/watch?v=A_TPZxuTzBU",
+      "kind": "video"
     }
   ],
   "Active Directory": [
@@ -107,6 +192,16 @@
       "label": "Microsoft: AD DS overview",
       "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview",
       "kind": "docs"
+    },
+    {
+      "label": "The Hacker Recipes",
+      "url": "https://www.thehacker.recipes/",
+      "kind": "book"
+    },
+    {
+      "label": "Connected Cookie: Active Directory explained in 5 minutes",
+      "url": "https://www.youtube.com/watch?v=OfXJlmuoc20",
+      "kind": "video"
     }
   ],
   "Bash": [
@@ -119,6 +214,16 @@
       "label": "GNU Bash manual",
       "url": "https://www.gnu.org/software/bash/manual/bash.html",
       "kind": "docs"
+    },
+    {
+      "label": "Exercism: Bash track",
+      "url": "https://exercism.org/tracks/bash",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Bash scripting tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=tK9Oc6AEnR4",
+      "kind": "video"
     }
   ],
   "PowerShell": [
@@ -126,6 +231,21 @@
       "label": "PowerShell 101",
       "url": "https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction?view=powershell-7.6",
       "kind": "docs"
+    },
+    {
+      "label": "Learn X in Y minutes: PowerShell",
+      "url": "https://learnxinyminutes.com/powershell/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Exercism: PowerShell track",
+      "url": "https://exercism.org/tracks/powershell",
+      "kind": "practice"
+    },
+    {
+      "label": "K12 Engineer: Learn PowerShell in less than 2 hours",
+      "url": "https://www.youtube.com/watch?v=ZOoCaWyifmI",
+      "kind": "video"
     }
   ],
   "Python": [
@@ -138,6 +258,21 @@
       "label": "Python Programming MOOC",
       "url": "https://programming-25.mooc.fi/",
       "kind": "course"
+    },
+    {
+      "label": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "book"
+    },
+    {
+      "label": "Exercism: Python track",
+      "url": "https://exercism.org/tracks/python",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Learn Python full course",
+      "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "kind": "video"
     }
   ],
   "Cybersecurity": [
@@ -155,9 +290,19 @@
       "label": "Ross Anderson: Security Engineering",
       "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3.pdf",
       "kind": "book"
+    },
+    {
+      "label": "CS50's Introduction to Cybersecurity",
+      "url": "https://cs50.harvard.edu/cybersecurity/",
+      "kind": "lectures"
     }
   ],
   "CIA triad": [
+    {
+      "label": "Professor Messer: The CIA triad",
+      "url": "https://www.youtube.com/watch?v=SBcDGb9l6yo",
+      "kind": "video"
+    },
     {
       "label": "NIST SP 800-12: An Introduction to Information Security",
       "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
@@ -167,9 +312,19 @@
       "label": "Security Engineering: What is security engineering?",
       "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch01.pdf",
       "kind": "book"
+    },
+    {
+      "label": "IBM Technology: What is the CIA triad?",
+      "url": "https://www.youtube.com/watch?v=kPPFNrlN3zo",
+      "kind": "video"
     }
   ],
   "Defense in depth": [
+    {
+      "label": "CISA: Improving ICS cybersecurity with defense-in-depth",
+      "url": "https://www.cisa.gov/sites/default/files/recommended_practices/NCCIC_ICS-CERT_Defense_in_Depth_2016_S508C.pdf",
+      "kind": "article"
+    },
     {
       "label": "NIST SP 800-12: An Introduction to Information Security",
       "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
@@ -179,6 +334,11 @@
       "label": "Security Engineering: Secure systems development",
       "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch27.pdf",
       "kind": "book"
+    },
+    {
+      "label": "NCSC: 10 Steps to Cyber Security",
+      "url": "https://www.ncsc.gov.uk/collection/10-steps",
+      "kind": "docs"
     }
   ],
   "Least privilege": [
@@ -191,6 +351,16 @@
       "label": "Security Engineering: Access control",
       "url": "https://www.cl.cam.ac.uk/archive/rja14/Papers/SEv3-ch06.pdf",
       "kind": "book"
+    },
+    {
+      "label": "AWS: IAM security best practices",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Google Cloud Tech: What is the principle of least privilege?",
+      "url": "https://www.youtube.com/watch?v=8GZ6516Kao4",
+      "kind": "video"
     }
   ],
   "Threat modeling": [
@@ -203,9 +373,29 @@
       "label": "Threat Modeling Manifesto",
       "url": "https://www.threatmodelingmanifesto.org/",
       "kind": "article"
+    },
+    {
+      "label": "Adam Shostack: Threat modeling resources",
+      "url": "https://shostack.org/resources/threat-modeling",
+      "kind": "article"
+    },
+    {
+      "label": "Elevation of Privilege card game",
+      "url": "https://github.com/adamshostack/eop",
+      "kind": "practice"
+    },
+    {
+      "label": "Adam Shostack: Threat modeling in the age of AI (DEF CON 32)",
+      "url": "https://www.youtube.com/watch?v=tYOJeChUM4M",
+      "kind": "video"
     }
   ],
   "Zero Trust": [
+    {
+      "label": "Google: BeyondCorp, a new approach to enterprise security",
+      "url": "https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/",
+      "kind": "article"
+    },
     {
       "label": "NIST SP 800-207: Zero Trust Architecture",
       "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
@@ -217,9 +407,9 @@
       "kind": "docs"
     },
     {
-      "label": "Google: BeyondCorp, a new approach to enterprise security",
-      "url": "https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/",
-      "kind": "article"
+      "label": "IBM Technology: Zero trust explained",
+      "url": "https://www.youtube.com/watch?v=yn6CPQ9RioA",
+      "kind": "video"
     }
   ],
   "Symmetric encryption": [
@@ -237,6 +427,16 @@
       "label": "Crypto 101",
       "url": "https://raw.githubusercontent.com/crypto101/crypto101.github.io/master/Crypto101.pdf",
       "kind": "book"
+    },
+    {
+      "label": "Cryptopals crypto challenges",
+      "url": "https://cryptopals.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Computerphile: AES explained",
+      "url": "https://www.youtube.com/watch?v=O4xNJsjtN6E",
+      "kind": "video"
     }
   ],
   "Public-key cryptography": [
@@ -249,6 +449,16 @@
       "label": "Boneh and Shoup: A Graduate Course in Applied Cryptography",
       "url": "https://toc.cryptobook.us/",
       "kind": "book"
+    },
+    {
+      "label": "Computerphile: Public key cryptography",
+      "url": "https://www.youtube.com/watch?v=GSIDS_lvRv4",
+      "kind": "video"
+    },
+    {
+      "label": "CryptoHack (free account)",
+      "url": "https://cryptohack.org/",
+      "kind": "practice"
     }
   ],
   "Hashing": [
@@ -261,6 +471,16 @@
       "label": "OWASP: Password Storage Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
       "kind": "docs"
+    },
+    {
+      "label": "Computerphile: Hashing algorithms and security",
+      "url": "https://www.youtube.com/watch?v=b4b8ktEV4Bg",
+      "kind": "video"
+    },
+    {
+      "label": "Troy Hunt: Our password hashing has no clothes",
+      "url": "https://www.troyhunt.com/our-password-hashing-has-no-clothes/",
+      "kind": "article"
     }
   ],
   "Digital signatures": [
@@ -273,6 +493,16 @@
       "label": "Boneh and Shoup: A Graduate Course in Applied Cryptography",
       "url": "https://toc.cryptobook.us/",
       "kind": "book"
+    },
+    {
+      "label": "Computerphile: What are digital signatures?",
+      "url": "https://www.youtube.com/watch?v=s22eJ1eVLTU",
+      "kind": "video"
+    },
+    {
+      "label": "Cloudflare: A primer on elliptic curve cryptography",
+      "url": "https://blog.cloudflare.com/a-relatively-easy-to-understand-primer-on-elliptic-curve-cryptography/",
+      "kind": "article"
     }
   ],
   "TLS": [
@@ -290,6 +520,16 @@
       "label": "RFC 8446: TLS 1.3",
       "url": "https://datatracker.ietf.org/doc/html/rfc8446",
       "kind": "docs"
+    },
+    {
+      "label": "Cloudflare: What happens in a TLS handshake?",
+      "url": "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/",
+      "kind": "article"
+    },
+    {
+      "label": "Computerphile: TLS handshake explained",
+      "url": "https://www.youtube.com/watch?v=86cQJ0MMses",
+      "kind": "video"
     }
   ],
   "PKI and certificates": [
@@ -302,9 +542,29 @@
       "label": "Let's Encrypt: How it works",
       "url": "https://letsencrypt.org/how-it-works/",
       "kind": "docs"
+    },
+    {
+      "label": "Cloudflare: What is an SSL certificate?",
+      "url": "https://www.cloudflare.com/learning/ssl/what-is-an-ssl-certificate/",
+      "kind": "article"
+    },
+    {
+      "label": "badssl.com",
+      "url": "https://badssl.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "IBM Technology: What is public key infrastructure?",
+      "url": "https://www.youtube.com/watch?v=0ctat6RBrFo",
+      "kind": "video"
     }
   ],
   "IAM": [
+    {
+      "label": "IBM Technology: Identity and access management",
+      "url": "https://www.youtube.com/watch?v=aNj36g7fSsU",
+      "kind": "video"
+    },
     {
       "label": "NIST SP 800-63: Digital Identity Guidelines",
       "url": "https://pages.nist.gov/800-63-4/",
@@ -326,6 +586,11 @@
       "label": "NIST: Role Based Access Control",
       "url": "https://csrc.nist.gov/projects/role-based-access-control",
       "kind": "docs"
+    },
+    {
+      "label": "IBM Technology: RBAC vs ABAC",
+      "url": "https://www.youtube.com/watch?v=rvZ35YW4t5k",
+      "kind": "video"
     }
   ],
   "Multi-factor authentication": [
@@ -337,6 +602,16 @@
     {
       "label": "CISA: More than a password",
       "url": "https://www.cisa.gov/MFA",
+      "kind": "article"
+    },
+    {
+      "label": "Computerphile: Two factor authentication",
+      "url": "https://www.youtube.com/watch?v=ZXFYT-BG2So",
+      "kind": "video"
+    },
+    {
+      "label": "Microsoft: Your Pa$$word doesn't matter",
+      "url": "https://techcommunity.microsoft.com/blog/microsoft-entra-blog/your-paword-doesnt-matter/731984",
       "kind": "article"
     }
   ],
@@ -355,6 +630,16 @@
       "label": "RFC 9700: OAuth 2.0 Security Best Current Practice",
       "url": "https://datatracker.ietf.org/doc/html/rfc9700",
       "kind": "docs"
+    },
+    {
+      "label": "Aaron Parecki: OAuth 2 simplified",
+      "url": "https://aaronparecki.com/oauth-2-simplified/",
+      "kind": "article"
+    },
+    {
+      "label": "OktaDev: OAuth 2.0 and OpenID Connect in plain English",
+      "url": "https://www.youtube.com/watch?v=996OiexHze0",
+      "kind": "video"
     }
   ],
   "OpenID Connect": [
@@ -367,9 +652,24 @@
       "label": "OpenID Connect Core 1.0",
       "url": "https://openid.net/specs/openid-connect-core-1_0.html",
       "kind": "docs"
+    },
+    {
+      "label": "Okta: An illustrated guide to OAuth and OpenID Connect",
+      "url": "https://developer.okta.com/blog/2019/10/21/illustrated-guide-to-oauth-and-oidc",
+      "kind": "article"
+    },
+    {
+      "label": "Nate Barbettini: OAuth and OpenID Connect in plain English (GOTO)",
+      "url": "https://www.youtube.com/watch?v=sSy5-3IkXHE",
+      "kind": "video"
     }
   ],
   "SAML": [
+    {
+      "label": "PortSwigger Research: SAML roulette",
+      "url": "https://portswigger.net/research/saml-roulette-the-hacker-always-wins",
+      "kind": "article"
+    },
     {
       "label": "OASIS: SAML 2.0 technical overview",
       "url": "https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html",
@@ -379,6 +679,11 @@
       "label": "OWASP: SAML Security Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html",
       "kind": "docs"
+    },
+    {
+      "label": "OktaDev: A developer's guide to SAML",
+      "url": "https://www.youtube.com/watch?v=l-6QSEqDJPo",
+      "kind": "video"
     }
   ],
   "LDAP": [
@@ -386,9 +691,29 @@
       "label": "LDAP.com: Basic LDAP concepts",
       "url": "https://ldap.com/basic-ldap-concepts/",
       "kind": "article"
+    },
+    {
+      "label": "OpenLDAP: Introduction to directory services",
+      "url": "https://www.openldap.org/doc/admin26/intro.html",
+      "kind": "docs"
+    },
+    {
+      "label": "OWASP: LDAP Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.html",
+      "kind": "docs"
+    },
+    {
+      "label": "CBT Nuggets: What is LDAP?",
+      "url": "https://www.youtube.com/watch?v=vy3e6ekuqqg",
+      "kind": "video"
     }
   ],
   "Firewalls": [
+    {
+      "label": "Cloudflare: What is a firewall?",
+      "url": "https://www.cloudflare.com/learning/security/what-is-a-firewall/",
+      "kind": "article"
+    },
     {
       "label": "NIST SP 800-41: Firewalls and firewall policy",
       "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
@@ -398,6 +723,16 @@
       "label": "Computer Networks: A Systems Approach: Firewalls",
       "url": "https://book.systemsapproach.org/security/systems.html",
       "kind": "book"
+    },
+    {
+      "label": "Ubuntu Server: Firewalls",
+      "url": "https://ubuntu.com/server/docs/how-to/security/firewalls/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "PowerCert: What is a firewall?",
+      "url": "https://www.youtube.com/watch?v=kDEX1HXybrU",
+      "kind": "video"
     }
   ],
   "VPN": [
@@ -410,6 +745,16 @@
       "label": "NIST SP 800-77: Guide to IPsec VPNs",
       "url": "https://csrc.nist.gov/pubs/sp/800/77/r1/final",
       "kind": "docs"
+    },
+    {
+      "label": "Cloudflare: What is a VPN?",
+      "url": "https://www.cloudflare.com/learning/access-management/what-is-a-vpn/",
+      "kind": "article"
+    },
+    {
+      "label": "PowerCert: VPN explained",
+      "url": "https://www.youtube.com/watch?v=R-JUOpCgTZc",
+      "kind": "video"
     }
   ],
   "Intrusion detection systems": [
@@ -422,13 +767,33 @@
       "label": "NIST SP 800-94: Intrusion detection and prevention systems",
       "url": "https://csrc.nist.gov/pubs/sp/800/94/final",
       "kind": "docs"
+    },
+    {
+      "label": "Security Onion documentation",
+      "url": "https://docs.securityonion.net/en/2.4/",
+      "kind": "docs"
+    },
+    {
+      "label": "HackerSploit: Introduction to Suricata IDS",
+      "url": "https://www.youtube.com/watch?v=91i7InHVOso",
+      "kind": "video"
     }
   ],
   "Network segmentation": [
     {
+      "label": "CISA: Layering network security through segmentation",
+      "url": "https://www.cisa.gov/sites/default/files/publications/layering-network-security-segmentation_infographic_508_0.pdf",
+      "kind": "article"
+    },
+    {
       "label": "NIST SP 800-215: Guide to a secure enterprise network landscape",
       "url": "https://csrc.nist.gov/pubs/sp/800/215/final",
       "kind": "docs"
+    },
+    {
+      "label": "NordLayer: What is network segmentation?",
+      "url": "https://www.youtube.com/watch?v=ouvqTP3RajU",
+      "kind": "video"
     }
   ],
   "Endpoint detection and response": [
@@ -436,12 +801,32 @@
       "label": "Wazuh: Getting started",
       "url": "https://documentation.wazuh.com/current/getting-started/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "Velociraptor documentation",
+      "url": "https://docs.velociraptor.app/",
+      "kind": "docs"
+    },
+    {
+      "label": "IBM Technology: What is EDR?",
+      "url": "https://www.youtube.com/watch?v=55GaIolVVqI",
+      "kind": "video"
     }
   ],
   "Patch management": [
     {
+      "label": "JumpCloud: What is patch management?",
+      "url": "https://www.youtube.com/watch?v=NvOwsO-GtiM",
+      "kind": "video"
+    },
+    {
       "label": "NIST SP 800-40: Enterprise patch management",
       "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
+      "kind": "docs"
+    },
+    {
+      "label": "NCSC: Vulnerability management",
+      "url": "https://www.ncsc.gov.uk/collection/vulnerability-management",
       "kind": "docs"
     }
   ],
@@ -455,6 +840,16 @@
       "label": "FIRST: CVSS",
       "url": "https://www.first.org/cvss/",
       "kind": "docs"
+    },
+    {
+      "label": "NCSC: Vulnerability management",
+      "url": "https://www.ncsc.gov.uk/collection/vulnerability-management",
+      "kind": "docs"
+    },
+    {
+      "label": "Professor Messer: Analyzing vulnerabilities",
+      "url": "https://www.youtube.com/watch?v=eyVy1gKCuAU",
+      "kind": "video"
     }
   ],
   "OWASP Top 10": [
@@ -467,6 +862,16 @@
       "label": "PortSwigger Web Security Academy",
       "url": "https://portswigger.net/web-security/",
       "kind": "course"
+    },
+    {
+      "label": "OWASP Juice Shop",
+      "url": "https://owasp.org/projects/juice-shop",
+      "kind": "practice"
+    },
+    {
+      "label": "TryHackMe: OWASP Top 10 2021 (free account)",
+      "url": "https://tryhackme.com/room/owasptop102021",
+      "kind": "practice"
     }
   ],
   "SQL injection": [
@@ -479,6 +884,16 @@
       "label": "OWASP: SQL Injection Prevention Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
       "kind": "docs"
+    },
+    {
+      "label": "Computerphile: Running an SQL injection attack",
+      "url": "https://www.youtube.com/watch?v=ciNHn38EyRc",
+      "kind": "video"
+    },
+    {
+      "label": "DVWA: Damn Vulnerable Web Application",
+      "url": "https://github.com/digininja/DVWA",
+      "kind": "practice"
     }
   ],
   "Cross-site scripting": [
@@ -491,6 +906,16 @@
       "label": "OWASP: XSS Prevention Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
       "kind": "docs"
+    },
+    {
+      "label": "Google XSS game",
+      "url": "https://xss-game.appspot.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Computerphile: Cracking websites with cross site scripting",
+      "url": "https://www.youtube.com/watch?v=L5l9lSnNMxg",
+      "kind": "video"
     }
   ],
   "Static application security testing": [
@@ -503,6 +928,16 @@
       "label": "OWASP: Source code analysis tools",
       "url": "https://community.owasp.org/Source_Code_Analysis_Tools",
       "kind": "docs"
+    },
+    {
+      "label": "CodeQL: About CodeQL",
+      "url": "https://codeql.github.com/docs/codeql-overview/about-codeql/",
+      "kind": "docs"
+    },
+    {
+      "label": "Semgrep: Interactive tutorial",
+      "url": "https://semgrep.dev/learn",
+      "kind": "practice"
     }
   ],
   "OWASP ZAP": [
@@ -510,12 +945,37 @@
       "label": "ZAP: Getting started",
       "url": "https://www.zaproxy.org/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Pwning OWASP Juice Shop",
+      "url": "https://pwning.owasp-juice.shop/",
+      "kind": "book"
+    },
+    {
+      "label": "KodeKloud: OWASP ZAP tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=fK2jHKFtWoo",
+      "kind": "video"
     }
   ],
   "HashiCorp Vault": [
     {
       "label": "Vault: Get started",
       "url": "https://developer.hashicorp.com/vault/tutorials/get-started",
+      "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: HashiCorp Vault tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=klyAhaklGNU",
+      "kind": "video"
+    },
+    {
+      "label": "OWASP: Secrets Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "kind": "docs"
+    },
+    {
+      "label": "OpenBao documentation",
+      "url": "https://openbao.org/docs/",
       "kind": "docs"
     }
   ],
@@ -529,6 +989,16 @@
       "label": "OWASP ASVS",
       "url": "https://asvs.owasp.org/",
       "kind": "docs"
+    },
+    {
+      "label": "Hacksplaining lessons",
+      "url": "https://www.hacksplaining.com/lessons",
+      "kind": "practice"
+    },
+    {
+      "label": "OWASP DevSlop: How to do code review the offensive security way",
+      "url": "https://www.youtube.com/watch?v=fb-t3WWHsMQ",
+      "kind": "video"
     }
   ],
   "AWS": [
@@ -536,6 +1006,16 @@
       "label": "AWS Well-Architected: Security pillar",
       "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/security.html",
       "kind": "docs"
+    },
+    {
+      "label": "CloudGoat",
+      "url": "https://github.com/RhinoSecurityLabs/cloudgoat",
+      "kind": "practice"
+    },
+    {
+      "label": "AWS re:Invent 2020: Security best practices the Well-Architected way",
+      "url": "https://www.youtube.com/watch?v=wfIVI-M7lbQ",
+      "kind": "video"
     }
   ],
   "Azure": [
@@ -543,6 +1023,21 @@
       "label": "Azure security fundamentals",
       "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/overview",
       "kind": "docs"
+    },
+    {
+      "label": "Microsoft cloud security benchmark",
+      "url": "https://learn.microsoft.com/en-us/security/benchmark/azure/introduction",
+      "kind": "docs"
+    },
+    {
+      "label": "HackTricks Cloud: Azure security",
+      "url": "https://cloud.hacktricks.wiki/en/pentesting-cloud/azure-security/index.html",
+      "kind": "book"
+    },
+    {
+      "label": "AzureGoat",
+      "url": "https://github.com/ine-labs/AzureGoat",
+      "kind": "practice"
     }
   ],
   "GCP": [
@@ -550,6 +1045,21 @@
       "label": "Google Cloud security documentation",
       "url": "https://docs.cloud.google.com/docs/security",
       "kind": "docs"
+    },
+    {
+      "label": "HackTricks Cloud: GCP security",
+      "url": "https://cloud.hacktricks.wiki/en/pentesting-cloud/gcp-security/index.html",
+      "kind": "book"
+    },
+    {
+      "label": "GCPGoat",
+      "url": "https://github.com/ine-labs/GCPGoat",
+      "kind": "practice"
+    },
+    {
+      "label": "Google Cloud: Security ecosystem overview",
+      "url": "https://www.youtube.com/watch?v=MbbUOZwt5ZI",
+      "kind": "video"
     }
   ],
   "Shared responsibility model": [
@@ -562,6 +1072,16 @@
       "label": "Azure: Shared responsibility in the cloud",
       "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
       "kind": "docs"
+    },
+    {
+      "label": "Google Cloud: Shared responsibilities and shared fate",
+      "url": "https://docs.cloud.google.com/architecture/framework/security/shared-responsibility-shared-fate",
+      "kind": "docs"
+    },
+    {
+      "label": "AWS: Simplify the shared responsibility model",
+      "url": "https://www.youtube.com/watch?v=o13js0hIO_o",
+      "kind": "video"
     }
   ],
   "Docker": [
@@ -574,6 +1094,16 @@
       "label": "OWASP: Docker Security Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html",
       "kind": "docs"
+    },
+    {
+      "label": "Snyk: 10 Docker image security best practices",
+      "url": "https://snyk.io/blog/10-docker-image-security-best-practices/",
+      "kind": "article"
+    },
+    {
+      "label": "IBM Technology: Container security explained",
+      "url": "https://www.youtube.com/watch?v=b_euX_M82uI",
+      "kind": "video"
     }
   ],
   "Kubernetes": [
@@ -586,6 +1116,16 @@
       "label": "Kubernetes security checklist",
       "url": "https://kubernetes.io/docs/concepts/security/security-checklist/",
       "kind": "docs"
+    },
+    {
+      "label": "Kubernetes Goat",
+      "url": "https://madhuakula.com/kubernetes-goat/",
+      "kind": "practice"
+    },
+    {
+      "label": "Ian Lewis: Kubernetes security best practices (CNCF)",
+      "url": "https://www.youtube.com/watch?v=wqsUfvRyYpw",
+      "kind": "video"
     }
   ],
   "Trivy": [
@@ -593,6 +1133,16 @@
       "label": "Trivy: Getting started",
       "url": "https://trivy.dev/docs/latest/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Trivy on GitHub",
+      "url": "https://github.com/aquasecurity/trivy",
+      "kind": "docs"
+    },
+    {
+      "label": "Aqua Security: Container image scanning with Trivy",
+      "url": "https://www.youtube.com/watch?v=-IH5inFyEqU",
+      "kind": "video"
     }
   ],
   "SOC": [
@@ -605,6 +1155,21 @@
       "label": "Sigma: Getting started with detection rules",
       "url": "https://sigmahq.io/docs/guide/getting-started.html",
       "kind": "docs"
+    },
+    {
+      "label": "CyberDefenders blue team labs (free account)",
+      "url": "https://cyberdefenders.org/blueteam-ctf-challenges/",
+      "kind": "practice"
+    },
+    {
+      "label": "Splunk Boss of the SOC v3 dataset",
+      "url": "https://github.com/splunk/botsv3",
+      "kind": "practice"
+    },
+    {
+      "label": "IBM Technology: Security operations center explained",
+      "url": "https://www.youtube.com/watch?v=OHkWXFheSKM",
+      "kind": "video"
     }
   ],
   "SIEM": [
@@ -617,6 +1182,16 @@
       "label": "Elastic Security: Get started",
       "url": "https://www.elastic.co/docs/solutions/security/get-started",
       "kind": "docs"
+    },
+    {
+      "label": "IBM Technology: What is SIEM?",
+      "url": "https://www.youtube.com/watch?v=9RfsRn7m7OE",
+      "kind": "video"
+    },
+    {
+      "label": "Splunk Boss of the SOC v1 dataset",
+      "url": "https://github.com/splunk/botsv1",
+      "kind": "practice"
     }
   ],
   "Splunk": [
@@ -624,6 +1199,16 @@
       "label": "Splunk: Search tutorial",
       "url": "https://help.splunk.com/en/splunk-enterprise/get-started/search-tutorial/10.6/introduction/about-the-search-tutorial",
       "kind": "docs"
+    },
+    {
+      "label": "Splunk Boss of the SOC v3 dataset",
+      "url": "https://github.com/splunk/botsv3",
+      "kind": "practice"
+    },
+    {
+      "label": "Jon Good: Splunk tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=3CiRs6WaWaU",
+      "kind": "video"
     }
   ],
   "ELK": [
@@ -631,9 +1216,24 @@
       "label": "Elastic: Get started",
       "url": "https://www.elastic.co/docs/get-started",
       "kind": "docs"
+    },
+    {
+      "label": "Logz.io: The complete guide to the ELK stack",
+      "url": "https://logz.io/learn/complete-guide-elk-stack/",
+      "kind": "article"
+    },
+    {
+      "label": "Security Onion documentation",
+      "url": "https://docs.securityonion.net/en/2.4/",
+      "kind": "docs"
     }
   ],
   "Monitoring": [
+    {
+      "label": "F5: OWASP security logging and monitoring failures",
+      "url": "https://www.youtube.com/watch?v=t_VWIGfkakc",
+      "kind": "video"
+    },
     {
       "label": "NIST SP 800-137: Continuous monitoring",
       "url": "https://csrc.nist.gov/pubs/sp/800/137/final",
@@ -643,6 +1243,11 @@
       "label": "Google SRE book: Monitoring distributed systems",
       "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
       "kind": "book"
+    },
+    {
+      "label": "CISA: Best practices for event logging and threat detection",
+      "url": "https://www.cisa.gov/resources-tools/resources/best-practices-event-logging-and-threat-detection",
+      "kind": "docs"
     }
   ],
   "MITRE ATT&CK": [
@@ -650,24 +1255,64 @@
       "label": "MITRE ATT&CK: Getting started",
       "url": "https://attack.mitre.org/resources/",
       "kind": "docs"
+    },
+    {
+      "label": "ATT&CK Navigator",
+      "url": "https://mitre-attack.github.io/attack-navigator/",
+      "kind": "practice"
+    },
+    {
+      "label": "Atomic Red Team",
+      "url": "https://github.com/redcanaryco/atomic-red-team",
+      "kind": "practice"
+    },
+    {
+      "label": "MITRE: ATT&CK framework",
+      "url": "https://www.youtube.com/watch?v=Yxv1suJYMI8",
+      "kind": "video"
     }
   ],
   "Threat intelligence": [
+    {
+      "label": "David Bianco: The Pyramid of Pain",
+      "url": "https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html",
+      "kind": "article"
+    },
     {
       "label": "NIST SP 800-150: Guide to cyber threat information sharing",
       "url": "https://csrc.nist.gov/pubs/sp/800/150/final",
       "kind": "docs"
     },
     {
-      "label": "David Bianco: The Pyramid of Pain",
-      "url": "https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html",
+      "label": "MITRE ATT&CK: CTI training",
+      "url": "https://attack.mitre.org/resources/learn-more-about-attack/training/cti/",
+      "kind": "course"
+    },
+    {
+      "label": "The Diamond Model of Intrusion Analysis",
+      "url": "https://www.activeresponse.org/wp-content/uploads/2013/07/diamond.pdf",
       "kind": "article"
+    },
+    {
+      "label": "Adam Goss: Cyber threat intelligence explained",
+      "url": "https://www.youtube.com/watch?v=vDygXGJzWCY",
+      "kind": "video"
     }
   ],
   "Incident management": [
     {
+      "label": "Mike Chapple: Incident response process",
+      "url": "https://www.youtube.com/watch?v=-uwENcQzXj8",
+      "kind": "video"
+    },
+    {
       "label": "NIST SP 800-61: Incident response recommendations",
       "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "kind": "docs"
+    },
+    {
+      "label": "PagerDuty Incident Response",
+      "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide",
       "kind": "docs"
     }
   ],
@@ -676,9 +1321,24 @@
       "label": "CISA: Incident and vulnerability response playbooks",
       "url": "https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks",
       "kind": "docs"
+    },
+    {
+      "label": "Microsoft: Incident response playbooks",
+      "url": "https://learn.microsoft.com/en-us/security/zero-trust/security-operations-incident-response-playbooks",
+      "kind": "docs"
+    },
+    {
+      "label": "CERT Société Générale: Incident Response Methodologies",
+      "url": "https://github.com/certsocietegenerale/IRM",
+      "kind": "docs"
     }
   ],
   "Digital forensics": [
+    {
+      "label": "13Cubed: Introduction to Windows forensics",
+      "url": "https://www.youtube.com/watch?v=VYROU-ZwZX8",
+      "kind": "video"
+    },
     {
       "label": "NIST SP 800-86: Integrating forensic techniques into incident response",
       "url": "https://csrc.nist.gov/pubs/sp/800/86/final",
@@ -688,6 +1348,11 @@
       "label": "Volatility 3 documentation",
       "url": "https://volatility3.readthedocs.io/en/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "Digital Corpora",
+      "url": "https://digitalcorpora.org/",
+      "kind": "practice"
     }
   ],
   "Malware analysis": [
@@ -700,12 +1365,32 @@
       "label": "Malware Unicorn: Reverse Engineering 101",
       "url": "https://malwareunicorn.org/workshops/re101.html",
       "kind": "tutorial"
+    },
+    {
+      "label": "Flare-On challenges",
+      "url": "https://flare-on.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "crow: An introduction to malware analysis",
+      "url": "https://www.youtube.com/watch?v=-cIxKeJp4xo",
+      "kind": "video"
     }
   ],
   "Disaster recovery": [
     {
+      "label": "ByteMonk: Disaster recovery, RTO, RPO and failover",
+      "url": "https://www.youtube.com/watch?v=OmASCUJEVy8",
+      "kind": "video"
+    },
+    {
       "label": "NIST SP 800-34: Contingency planning guide",
       "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "kind": "docs"
+    },
+    {
+      "label": "AWS: Disaster recovery of workloads on AWS",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html",
       "kind": "docs"
     }
   ],
@@ -719,6 +1404,16 @@
       "label": "NIST SP 800-34: Contingency planning guide",
       "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
       "kind": "docs"
+    },
+    {
+      "label": "Mike Clayton: What is a business continuity plan?",
+      "url": "https://www.youtube.com/watch?v=G9JANBmTdqA",
+      "kind": "video"
+    },
+    {
+      "label": "Databarracks: How to write a business continuity plan",
+      "url": "https://www.youtube.com/watch?v=AWvpJhT52iQ",
+      "kind": "video"
     }
   ],
   "Penetration testing": [
@@ -731,6 +1426,16 @@
       "label": "NIST SP 800-115: Technical guide to security testing",
       "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
       "kind": "docs"
+    },
+    {
+      "label": "The Cyber Mentor: Ethical hacking in 12 hours",
+      "url": "https://www.youtube.com/watch?v=fNzpcB7ODxQ",
+      "kind": "video"
+    },
+    {
+      "label": "Hack The Box: Starting Point (free account)",
+      "url": "https://app.hackthebox.com/starting-point",
+      "kind": "practice"
     }
   ],
   "Nmap": [
@@ -738,6 +1443,16 @@
       "label": "Nmap reference guide",
       "url": "https://nmap.org/book/man.html",
       "kind": "docs"
+    },
+    {
+      "label": "NetworkChuck: Nmap tutorial",
+      "url": "https://www.youtube.com/watch?v=4t4kBkMsDbQ",
+      "kind": "video"
+    },
+    {
+      "label": "HackTricks: Pentesting network",
+      "url": "https://hacktricks.wiki/en/generic-methodologies-and-resources/pentesting-network/index.html",
+      "kind": "book"
     }
   ],
   "Burp Suite": [
@@ -745,6 +1460,16 @@
       "label": "Burp Suite: Getting started",
       "url": "https://portswigger.net/burp/documentation/desktop/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "John Hammond: Burp Suite basics",
+      "url": "https://www.youtube.com/watch?v=G3hpAeoZ4ek",
+      "kind": "video"
+    },
+    {
+      "label": "OWASP Juice Shop",
+      "url": "https://owasp.org/projects/juice-shop",
+      "kind": "practice"
     }
   ],
   "Metasploit": [
@@ -757,6 +1482,16 @@
       "label": "Metasploit documentation",
       "url": "https://docs.metasploit.com/",
       "kind": "docs"
+    },
+    {
+      "label": "Metasploitable 2",
+      "url": "https://docs.rapid7.com/metasploit/metasploitable-2/",
+      "kind": "practice"
+    },
+    {
+      "label": "Hacker Joe: The ultimate Metasploit tutorial",
+      "url": "https://www.youtube.com/watch?v=xuYZNJCvHgQ",
+      "kind": "video"
     }
   ],
   "Kali Linux": [
@@ -764,6 +1499,16 @@
       "label": "Kali Linux documentation",
       "url": "https://www.kali.org/docs/introduction/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Linux for ethical hackers",
+      "url": "https://www.youtube.com/watch?v=lZAoFs75_cs",
+      "kind": "video"
+    },
+    {
+      "label": "William Shotts: The Linux Command Line",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "kind": "book"
     }
   ],
   "Privilege escalation": [
@@ -781,6 +1526,11 @@
       "label": "PayloadsAllTheThings",
       "url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
       "kind": "docs"
+    },
+    {
+      "label": "The Cyber Mentor: Linux privilege escalation for beginners",
+      "url": "https://www.youtube.com/watch?v=ZTnwg3qCdVM",
+      "kind": "video"
     }
   ],
   "Capture the flag": [
@@ -793,9 +1543,24 @@
       "label": "CTF Field Guide",
       "url": "https://trailofbits.github.io/ctf/",
       "kind": "book"
+    },
+    {
+      "label": "LiveOverflow: What is CTF?",
+      "url": "https://www.youtube.com/watch?v=8ev9ZX9J45A",
+      "kind": "video"
+    },
+    {
+      "label": "CTFtime",
+      "url": "https://ctftime.org/",
+      "kind": "practice"
     }
   ],
   "Risk management": [
+    {
+      "label": "SANS: Understanding cybersecurity risk management",
+      "url": "https://www.youtube.com/watch?v=k36LmS_3bH0",
+      "kind": "video"
+    },
     {
       "label": "NIST SP 800-30: Guide for conducting risk assessments",
       "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
@@ -804,6 +1569,11 @@
     {
       "label": "NIST Risk Management Framework",
       "url": "https://csrc.nist.gov/projects/risk-management",
+      "kind": "docs"
+    },
+    {
+      "label": "NCSC: Risk management",
+      "url": "https://www.ncsc.gov.uk/collection/risk-management",
       "kind": "docs"
     }
   ],
@@ -817,6 +1587,11 @@
       "label": "CIS Critical Security Controls list",
       "url": "https://www.cisecurity.org/controls/cis-controls-list",
       "kind": "docs"
+    },
+    {
+      "label": "NCSC: Cyber Assessment Framework",
+      "url": "https://www.ncsc.gov.uk/collection/cyber-assessment-framework",
+      "kind": "docs"
     }
   ],
   "ISO 27001": [
@@ -829,6 +1604,16 @@
       "label": "ISO27k Toolkit: ISMS templates and guides",
       "url": "https://www.iso27001security.com/toolkit",
       "kind": "tutorial"
+    },
+    {
+      "label": "Advisera: What is ISO 27001?",
+      "url": "https://advisera.com/27001academy/what-is-iso-27001/",
+      "kind": "article"
+    },
+    {
+      "label": "GRC Solutions: What is ISO 27001?",
+      "url": "https://www.youtube.com/watch?v=x792wXSeAhA",
+      "kind": "video"
     }
   ],
   "NIST": [
@@ -841,6 +1626,11 @@
       "label": "NIST Cybersecurity Framework 2.0",
       "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
       "kind": "docs"
+    },
+    {
+      "label": "NIST: The Cybersecurity Framework 2.0",
+      "url": "https://www.youtube.com/watch?v=pPPiaGU12Og",
+      "kind": "video"
     }
   ],
   "GDPR": [
@@ -853,6 +1643,11 @@
       "label": "GDPR full text",
       "url": "https://gdpr-info.eu/",
       "kind": "docs"
+    },
+    {
+      "label": "Privacy Kitchen: The 7 principles of GDPR",
+      "url": "https://www.youtube.com/watch?v=NcHSD3fWJiQ",
+      "kind": "video"
     }
   ],
   "NIS2": [
@@ -860,9 +1655,29 @@
       "label": "European Commission: NIS2 Directive",
       "url": "https://digital-strategy.ec.europa.eu/en/policies/nis2-directive",
       "kind": "docs"
+    },
+    {
+      "label": "ENISA: NIS2 Directive",
+      "url": "https://www.enisa.europa.eu/topics/state-of-cybersecurity-in-the-eu/cybersecurity-policies/nis-directive-2",
+      "kind": "docs"
+    },
+    {
+      "label": "EUR-Lex: NIS2 Directive full text",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
+      "kind": "docs"
+    },
+    {
+      "label": "Dejan Kosutic: NIS2 directive, 8 key requirements",
+      "url": "https://www.youtube.com/watch?v=pxVjAMs_h3g",
+      "kind": "video"
     }
   ],
   "DORA": [
+    {
+      "label": "risk3sixty: DORA, everything you need to know",
+      "url": "https://www.youtube.com/watch?v=9iFDNM1pZMc",
+      "kind": "video"
+    },
     {
       "label": "EIOPA: Digital Operational Resilience Act",
       "url": "https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en",
@@ -872,16 +1687,36 @@
       "label": "EBA: Operational resilience",
       "url": "https://www.eba.europa.eu/regulation-and-policy/operational-resilience",
       "kind": "docs"
+    },
+    {
+      "label": "EUR-Lex: DORA full text",
+      "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+      "kind": "docs"
     }
   ],
   "PCI DSS": [
     {
+      "label": "Stripe: A guide to PCI compliance",
+      "url": "https://stripe.com/guides/pci-compliance",
+      "kind": "article"
+    },
+    {
       "label": "PCI Security Standards Council: PCI DSS",
       "url": "https://www.pcisecuritystandards.org/standards/pci-dss/",
       "kind": "docs"
+    },
+    {
+      "label": "GRC Solutions: What is PCI DSS?",
+      "url": "https://www.youtube.com/watch?v=szVmMxWORBc",
+      "kind": "video"
     }
   ],
   "ISC2 Certified in Cybersecurity": [
+    {
+      "label": "Computer Networks Decoded: ISC2 Certified in Cybersecurity course",
+      "url": "https://www.youtube.com/watch?v=KOxT4hJX5h8",
+      "kind": "video"
+    },
     {
       "label": "NIST SP 800-12: An Introduction to Information Security",
       "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
@@ -903,6 +1738,11 @@
       "label": "NIST SP 800-12: An Introduction to Information Security",
       "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
       "kind": "docs"
+    },
+    {
+      "label": "Computer Networks Decoded: Security+ SY0-701 full course",
+      "url": "https://www.youtube.com/watch?v=iBy5PdTpIYs",
+      "kind": "video"
     }
   ],
   "CEH": [
@@ -920,6 +1760,11 @@
       "label": "NIST SP 800-115: Technical guide to security testing",
       "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
       "kind": "docs"
+    },
+    {
+      "label": "The Cyber Mentor: Ethical hacking in 12 hours",
+      "url": "https://www.youtube.com/watch?v=fNzpcB7ODxQ",
+      "kind": "video"
     }
   ],
   "OSCP": [
@@ -937,9 +1782,24 @@
       "label": "GTFOBins",
       "url": "https://gtfobins.org/",
       "kind": "docs"
+    },
+    {
+      "label": "Hack The Box: Starting Point (free account)",
+      "url": "https://app.hackthebox.com/starting-point",
+      "kind": "practice"
+    },
+    {
+      "label": "IppSec: HackTheBox Cap walkthrough",
+      "url": "https://www.youtube.com/watch?v=O_z6o2xuvlw",
+      "kind": "video"
     }
   ],
   "CISM": [
+    {
+      "label": "Destination Certification: CISM domain 1 mind map",
+      "url": "https://www.youtube.com/watch?v=ilYUYHL-_VU",
+      "kind": "video"
+    },
     {
       "label": "NIST SP 800-100: Information Security Handbook for Managers",
       "url": "https://csrc.nist.gov/pubs/sp/800/100/upd1/final",
@@ -948,6 +1808,11 @@
     {
       "label": "NIST SP 800-30: Guide for conducting risk assessments",
       "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "kind": "docs"
+    },
+    {
+      "label": "NCSC: Board Toolkit",
+      "url": "https://www.ncsc.gov.uk/collection/board-toolkit",
       "kind": "docs"
     }
   ],
@@ -961,6 +1826,11 @@
       "label": "NIST SP 800-12: An Introduction to Information Security",
       "url": "https://csrc.nist.gov/pubs/sp/800/12/r1/final",
       "kind": "docs"
+    },
+    {
+      "label": "CertCrush: CISSP full course",
+      "url": "https://www.youtube.com/watch?v=GeeQCwtSwUc",
+      "kind": "video"
     }
   ]
 }
