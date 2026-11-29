@@ -46,8 +46,8 @@ describe('validation messages', () => {
     expect(messages(profilePatchSchema.safeParse({
       target_roles: Array(11).fill('Dev'),
       additional_info: Array(11).fill('x'),
-      notes: Array(31).fill({ text: 'x', skills: [] }),
-    }))).toEqual(['At most 10 target roles', 'At most 10 lines', 'At most 30 notes'])
+      notes: Array(101).fill({ text: 'x', skills: [] }),
+    }))).toEqual(['At most 10 target roles', 'At most 10 lines', 'At most 100 notes'])
   })
 
   it('says every rule in Romanian', () => {
@@ -68,9 +68,9 @@ describe('validation messages', () => {
       target_roles: Array(11).fill('Dev'),
       salary_currency: 'euro',
       additional_info: Array(11).fill('x'),
-      notes: Array(31).fill({ text: 'x', skills: [] }),
+      notes: Array(101).fill({ text: 'x', skills: [] }),
     }))).toEqual([
-      'Cel mult 52', 'Cel mult 10 roluri dorite', 'Folosește un cod din trei litere, de ex. EUR', 'Cel mult 10 rânduri', 'Cel mult 30 de notițe',
+      'Cel mult 52', 'Cel mult 10 roluri dorite', 'Folosește un cod din trei litere, de ex. EUR', 'Cel mult 10 rânduri', 'Cel mult 100 de notițe',
     ])
   })
 })

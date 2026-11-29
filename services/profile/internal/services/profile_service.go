@@ -360,7 +360,7 @@ func (c *cleaner) bullets(values *[]models.Bullet) {
 
 // Limits of notes.
 const (
-	MaxNotes    = 30
+	MaxNotes    = 100
 	MaxNoteText = 1000
 )
 
