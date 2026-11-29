@@ -382,6 +382,26 @@ export function keywordsIn(text: string, keywords: string[]): string[] {
   return keywords.filter(keyword => new RegExp(`(^|[^\\p{L}\\p{N}_+#])${escape(keyword)}($|[^\\p{L}\\p{N}_+#])`, 'iu').test(text))
 }
 
+const NEGATION = /(^|[^\p{L}])(no|not|never|none|without|nor|nu|fără|niciodată|niciun|nicio)([^\p{L}]|$)|n't\b/iu
+
+/**
+ * The keywords an answer claims: named in it, never inside a longer keyword it names ("SQL" in "SQL Server"), and
+ * never in a sentence that negates ("No hands-on SQL Server work" claims nothing).
+ */
+export function claimedIn(text: string, keywords: string[]): string[] {
+  const named = keywordsIn(text, keywords)
+  const sentences = text.split(/[.;!?\n]+|\b(?:but|however)\b|(?<![\p{L}])(?:dar|însă)(?![\p{L}])/iu)
+  return named.filter(keyword =>
+    !named.some(longer => longer.length > keyword.length && keywordsIn(longer, [keyword]).length > 0)
+    && !sentences.some(sentence => NEGATION.test(sentence) && keywordsIn(sentence, [keyword]).length > 0))
+}
+
+/** Whether an answer says no ("No, never used it", "Nu am lucrat cu…") rather than describing the work. */
+export function saysNo(text: string): boolean {
+  const first = text.trim().split(/[.;!?\n,]+/)[0] ?? ''
+  return NEGATION.test(first)
+}
+
 export function verdictFor(score: number): string {
   const words = t.value.jobs.match
   if (score >= 80) return words.strong

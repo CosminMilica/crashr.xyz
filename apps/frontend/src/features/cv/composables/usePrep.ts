@@ -1,7 +1,7 @@
 import { computed, reactive, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { locale, t } from '@/features/common/i18n'
 import type { Job } from '@/features/jobs/api/jobs.schema'
-import { keywordsIn, matchJob, matchNotes, personOf, requirementsOf } from '@/features/jobs/match'
+import { claimedIn, keywordsIn, matchJob, matchNotes, personOf, requirementsOf, saysNo } from '@/features/jobs/match'
 import type { Bullet, Profile } from '@/features/profile/api/profile.schema'
 import { monthRange } from '@/features/profile/format'
 import { bulletLine, knownSkills } from '@/features/profile/skills'
@@ -77,11 +77,11 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
     state.places[key] = id
   }
 
-  const addGap = (skill: string) => answers.add(gapKey(skill), whereOf(gapKey(skill)), () => [skill])
+  const addGap = (skill: string) => answers.add(gapKey(skill), whereOf(gapKey(skill)), text => (saysNo(text) ? [] : [skill]))
   /** An answer to one of Claude's questions becomes a note of the role or project it is about. */
   const answerProbe = (index: number, question: ProbeQuestion) =>
-    answers.add(probeKey(index), question.place, text => keywordsIn(text, keywords.value))
-  const claimYes = (index: number) => answers.add(claimKey(index), whereOf(claimKey(index)), text => keywordsIn(text, keywords.value))
+    answers.add(probeKey(index), question.place, text => claimedIn(text, keywords.value))
+  const claimYes = (index: number) => answers.add(claimKey(index), whereOf(claimKey(index)), text => claimedIn(text, keywords.value))
 
   /** The person's own highlights that share one of the job's keywords with a responsibility. */
   function suggestionsFor(responsibility: string) {
