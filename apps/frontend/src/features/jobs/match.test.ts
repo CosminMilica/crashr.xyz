@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { setLocale } from '@/features/common/i18n'
 import { catalogJob } from '@/test/jobs'
 import { sampleProfile } from '@/test/profile-service'
-import { keywordsIn, knockoutFor, levelLabel, lookFor, marketNote, matchJob, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, seniorityGap, seniorityLine, verdictFor } from './match'
+import { keywordsIn, knockoutFor, levelLabel, lookFor, marketNote, matchJob, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, matchNotes, personOf, areasOf, seniorityGap, seniorityLine, verdictFor } from './match'
 
 describe('matchJob', () => {
   it('scores the requirements the skills cover, ignoring case, a must-have twice a nice-to-have', () => {
@@ -15,21 +15,48 @@ describe('matchJob', () => {
   })
 
   it('lowers the score by a tenth for each year short of what the job asks, down to half, and says so', () => {
-    const job = { must_have: ['Networking'], nice_to_have: [], level: 'lead' as const, years_required: null }
-    expect(matchJob(job, ['Networking']).score).toBe(100)
-    const lead = matchJob(job, ['Networking'], 2)
+    const job = { must_have: ['Networking', 'TCP/IP', 'Cisco'], nice_to_have: [], level: 'lead' as const, years_required: null }
+    const at = (years: number) => ({ years, areas: [] })
+    expect(matchJob(job, ['Networking', 'TCP/IP', 'Cisco']).score).toBe(100)
+    const lead = matchJob(job, ['Networking', 'TCP/IP', 'Cisco'], at(2))
     expect([lead.skills, lead.score, lead.seniority]).toEqual([100, 50, { asked: 7, have: 2, level: 'lead' }])
     expect(lead.verdict).toBe(verdictFor(50))
-    expect(matchJob({ ...job, level: 'senior' as const }, ['Networking'], 2).score).toBe(70)
-    expect(matchJob({ ...job, years_required: 3 }, ['Networking'], 2)).toMatchObject({ score: 90, seniority: { asked: 3, have: 2, level: '' } })
-    expect(matchJob({ ...job, level: 'mid' as const }, ['Networking'], 2)).toMatchObject({ score: 100, seniority: null })
-    expect(matchJob({ ...job, level: 'junior' as const }, ['Networking'], 0).seniority).toBeNull()
-    expect(matchJob({ ...job, level: '' as const }, ['Networking'], 0).score).toBe(100)
-    expect(matchJob(job, [], 2).score).toBe(0)
-    expect(matchJob({ ...job, level: 'mid' as const, title: 'DevOps Team Leader' }, ['Networking'], 2)).toMatchObject({ score: 50, seniority: { asked: 7, level: 'lead' } })
-    expect(matchJob({ ...job, level: '' as const, title: 'Sr. Cloud Engineer' }, ['Networking'], 2).score).toBe(70)
-    expect(matchJob({ ...job, level: 'lead' as const, title: 'Senior Engineer' }, ['Networking'], 2).seniority?.level).toBe('lead')
-    expect(matchJob({ ...job, level: 'junior' as const, title: 'Tech Leadership Program' }, ['Networking'], 0).seniority).toBeNull()
+    expect(matchJob({ ...job, level: 'senior' as const }, ['Networking', 'TCP/IP', 'Cisco'], at(2)).score).toBe(70)
+    expect(matchJob({ ...job, years_required: 3 }, ['Networking', 'TCP/IP', 'Cisco'], at(2))).toMatchObject({ score: 90, seniority: { asked: 3, have: 2, level: '' } })
+    expect(matchJob({ ...job, level: 'mid' as const }, ['Networking', 'TCP/IP', 'Cisco'], at(2))).toMatchObject({ score: 100, seniority: null })
+    expect(matchJob({ ...job, level: 'junior' as const }, ['Networking', 'TCP/IP', 'Cisco'], at(0)).seniority).toBeNull()
+    expect(matchJob({ ...job, level: '' as const }, ['Networking', 'TCP/IP', 'Cisco'], at(0)).score).toBe(100)
+    expect(matchJob(job, [], at(2)).score).toBe(0)
+    expect(matchJob({ ...job, level: 'mid' as const, title: 'DevOps Team Leader' }, ['Networking', 'TCP/IP', 'Cisco'], at(2))).toMatchObject({ score: 50, seniority: { asked: 7, level: 'lead' } })
+    expect(matchJob({ ...job, level: '' as const, title: 'Sr. Cloud Engineer' }, ['Networking', 'TCP/IP', 'Cisco'], at(2)).score).toBe(70)
+    expect(matchJob({ ...job, level: 'lead' as const, title: 'Senior Engineer' }, ['Networking', 'TCP/IP', 'Cisco'], at(2)).seniority?.level).toBe('lead')
+    expect(matchJob({ ...job, level: 'junior' as const, title: 'Tech Leadership Program' }, ['Networking', 'TCP/IP', 'Cisco'], at(0)).seniority).toBeNull()
+  })
+
+  it('halves the score of a role outside the person\'s areas and says so, counting close areas as a fit', () => {
+    const job = { must_have: ['SQL', 'Jira', 'Figma'], nice_to_have: [], areas: ['Product'], level: '' as const, years_required: null }
+    const devops = { years: 4, areas: ['DevOps', 'Backend'] }
+    expect(matchJob(job, ['SQL', 'Jira', 'Figma'], devops)).toMatchObject({ skills: 100, score: 50, role: { job: ['Product'], person: ['DevOps', 'Backend'] } })
+    expect(matchJob({ ...job, areas: ['Sysadmin'] }, ['SQL', 'Jira', 'Figma'], devops).role).toBeNull()
+    expect(matchJob({ ...job, areas: ['Full stack'] }, ['SQL', 'Jira', 'Figma'], devops).role).toBeNull()
+    expect(matchJob(job, ['SQL', 'Jira', 'Figma'], { years: 4, areas: [] }).role).toBeNull()
+    expect(matchNotes(matchJob(job, ['SQL', 'Jira', 'Figma'], devops))).toEqual(['Product role: your experience and target roles are in DevOps, Backend.'])
+  })
+
+  it('draws the skills toward 50% when the ad gives fewer than three requirements, only for a person', () => {
+    const job = { must_have: ['SQL'], nice_to_have: [], areas: ['Product'], level: '' as const, years_required: null }
+    expect(matchJob(job, ['SQL']).score).toBe(100)
+    const thin = matchJob(job, ['SQL'], { years: 2, areas: ['Product'] })
+    expect([thin.skills, thin.score, thin.thin]).toEqual([75, 75, 1])
+    expect(matchNotes(thin)).toEqual(['Only 1 requirement read from this ad, so this is a rough guess.'])
+    expect(matchJob(job, ['SQL'], { years: 2, areas: ['DevOps', 'Backend'] }).score).toBe(38)
+    expect(matchJob({ ...job, must_have: [] }, [], { years: 2, areas: [] })).toMatchObject({ score: 0, thin: 0 })
+  })
+
+  it('reads the person\'s areas from their target roles, past roles and headline', () => {
+    const person = personOf({ target_roles: ['Site Reliability Engineer'], headline: 'DevOps Engineer | Software Engineer', experience: [{ role: 'Analist de date', start: '2022-01' }] } as never, new Date('2026-11-29'))
+    expect(person).toEqual({ years: 4, areas: ['DevOps', 'Data', 'Backend'] })
+    expect(areasOf('Product Owner')).toEqual(['Product'])
   })
 
   it('knows other names, umbrella terms and close tools', () => {

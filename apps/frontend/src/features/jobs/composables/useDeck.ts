@@ -2,10 +2,9 @@ import { computed, toRef } from 'vue'
 import { refDebounced } from '@vueuse/core'
 import { useApplicationsQuery, useSkipsQuery } from '@/features/applications/composables/useApplications'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
-import { yearsOfExperience } from '@/features/profile/format'
 import { knownSkills } from '@/features/profile/skills'
 import type { JobCard } from '../api/jobs.schema'
-import { matchJob, type JobMatch } from '../match'
+import { matchJob, personOf, type JobMatch } from '../match'
 import { useJobSearchStore } from '../stores/search'
 import { useJobsQuery } from './useJobs'
 
@@ -32,8 +31,8 @@ export function useDeck() {
   // Scoring reads only the jobs and the skills, so saving or skipping a job does not score them all again.
   const scored = computed<ScoredJob[]>(() => {
     const skills = profile.data.value ? knownSkills(profile.data.value) : []
-    const years = profile.data.value ? yearsOfExperience(profile.data.value, new Date()) : undefined
-    return (jobs.data.value?.items ?? []).map(job => ({ ...job, ...matchJob(job, skills, years) })).sort((a, b) => b.score - a.score)
+    const person = profile.data.value ? personOf(profile.data.value) : undefined
+    return (jobs.data.value?.items ?? []).map(job => ({ ...job, ...matchJob(job, skills, person) })).sort((a, b) => b.score - a.score)
   })
   const deck = computed<ScoredJob[]>(() => {
     const tracked = new Set((applications.data.value ?? []).map(item => item.job_id))

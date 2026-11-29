@@ -1,7 +1,10 @@
 package unit_test
 
 import (
+	"encoding/json"
 	"fmt"
+	"maps"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -339,5 +342,19 @@ func TestReadKeepsTheAdsOwnLines(t *testing.T) {
 	}
 	if about := extract.Read("T\nAbout Endava\n- Founded in 2000", extract.Hints{Company: "Endava"}); about.AboutCompany != "Founded in 2000" {
 		t.Fatalf("About {company}: %+v", about)
+	}
+}
+
+func TestTheWebAppHoldsTheAreaPatterns(t *testing.T) {
+	raw, err := os.ReadFile("../../../../apps/frontend/src/features/jobs/areas.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var theirs map[string]string
+	if err := json.Unmarshal(raw, &theirs); err != nil {
+		t.Fatal(err)
+	}
+	if !maps.Equal(theirs, extract.AreaPatterns()) {
+		t.Fatal("apps/frontend/src/features/jobs/areas.json must hold extract.AreaPatterns(); regenerate it from the Go patterns")
 	}
 }

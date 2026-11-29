@@ -7,11 +7,10 @@ import KeywordChips from '@/features/common/components/KeywordChips.vue'
 import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
-import { yearsOfExperience } from '@/features/profile/format'
 import { knownSkills } from '@/features/profile/skills'
 import FollowCompanyCard from '../components/FollowCompanyCard.vue'
 import { analyzeImported, useJobQuery } from '../composables/useJobs'
-import { lookFor, matchJob, placeOf, seniorityLine, sourceLine, tagline } from '../match'
+import { lookFor, matchJob, matchNotes, personOf, placeOf, sourceLine, tagline } from '../match'
 
 const props = defineProps<{ id: string }>()
 const { data: job, isPending, isError } = useJobQuery(() => props.id)
@@ -20,7 +19,7 @@ const { statuses } = useApplicationStatuses()
 const { setStatus, remove } = useApplicationMutations()
 
 const match = computed(() => (job.value
-  ? matchJob(job.value, profile.data.value ? knownSkills(profile.data.value) : [], profile.data.value ? yearsOfExperience(profile.data.value, new Date()) : undefined)
+  ? matchJob(job.value, profile.data.value ? knownSkills(profile.data.value) : [], profile.data.value ? personOf(profile.data.value) : undefined)
   : null))
 const status = computed(() => statuses.value.get(props.id))
 const lists = computed(() => (job.value
@@ -63,7 +62,7 @@ function toggleSave() {
             <ScoreTile :score="match.score" />
             <span class="text-[15px] leading-snug font-bold">{{ match.verdict }}</span>
           </div>
-          <p v-if="match.seniority" class="m-0 text-sm font-semibold text-warning" data-test="seniority">{{ seniorityLine(match.seniority) }}</p>
+          <p v-for="note in matchNotes(match)" :key="note" class="m-0 text-sm font-semibold text-warning" data-test="match-note">{{ note }}</p>
           <KeywordChips :matched="match.matched" :related="match.related" :missing="match.missing" size="md" />
           <p v-if="job.requirements_from === 'analysis'" data-test="requirements-from" class="m-0 text-xs text-muted">{{ t.jobs.jobPage.fromClaude }}</p>
         </div>
