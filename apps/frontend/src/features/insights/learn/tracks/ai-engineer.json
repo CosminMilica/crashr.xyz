@@ -1,0 +1,389 @@
+{
+  "id": "ai-engineer",
+  "title": {
+    "en": "AI engineer",
+    "ro": "Inginer AI"
+  },
+  "intro": {
+    "en": "Builds products on top of foundation models: wires LLM APIs, retrieval and tools into reliable, measured and affordable features.",
+    "ro": "Construiește produse peste modele fundamentale: leagă API-uri LLM, căutare și unelte în funcționalități fiabile, măsurate și cu costuri ținute sub control."
+  },
+  "areas": [
+    "AI"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "Engineering foundations",
+        "ro": "Fundamente de inginerie"
+      },
+      "items": [
+        {
+          "name": "Python"
+        },
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "FastAPI"
+        },
+        {
+          "name": "REST APIs"
+        },
+        {
+          "name": "Async programming"
+        },
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "Git",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "How language models work",
+        "ro": "Cum funcționează modelele de limbaj"
+      },
+      "items": [
+        {
+          "name": "LLMs"
+        },
+        {
+          "name": "Transformer architecture"
+        },
+        {
+          "name": "Tokenization"
+        },
+        {
+          "name": "Context window"
+        },
+        {
+          "name": "Sampling parameters"
+        },
+        {
+          "name": "Open-weight models"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Model APIs",
+        "ro": "API-urile modelelor"
+      },
+      "items": [
+        {
+          "name": "OpenAI API"
+        },
+        {
+          "name": "Claude API"
+        },
+        {
+          "name": "Gemini API"
+        },
+        {
+          "name": "Streaming responses"
+        },
+        {
+          "name": "Structured outputs"
+        },
+        {
+          "name": "Multimodal inputs"
+        },
+        {
+          "name": "Rate limits and retries"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Prompt engineering",
+        "ro": "Scrierea prompturilor"
+      },
+      "items": [
+        {
+          "name": "Prompt engineering"
+        },
+        {
+          "name": "System prompts"
+        },
+        {
+          "name": "Few-shot prompting"
+        },
+        {
+          "name": "Chain-of-thought prompting"
+        },
+        {
+          "name": "Prompt templates"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Embeddings and vector search",
+        "ro": "Embeddings și căutare vectorială"
+      },
+      "items": [
+        {
+          "name": "Embeddings"
+        },
+        {
+          "name": "Semantic search"
+        },
+        {
+          "name": "Vector databases"
+        },
+        {
+          "name": "pgvector"
+        },
+        {
+          "name": "Qdrant"
+        },
+        {
+          "name": "Approximate nearest neighbour search"
+        },
+        {
+          "name": "Hybrid search"
+        },
+        {
+          "name": "Elasticsearch"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Retrieval-augmented generation",
+        "ro": "Generare augmentată cu documente"
+      },
+      "items": [
+        {
+          "name": "RAG"
+        },
+        {
+          "name": "Document parsing"
+        },
+        {
+          "name": "Chunking strategies"
+        },
+        {
+          "name": "Reranking"
+        },
+        {
+          "name": "Query rewriting"
+        },
+        {
+          "name": "Citations and grounding"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Agents and tool use",
+        "ro": "Agenți și unelte"
+      },
+      "items": [
+        {
+          "name": "Function calling"
+        },
+        {
+          "name": "MCP"
+        },
+        {
+          "name": "Agent loops"
+        },
+        {
+          "name": "Agent memory"
+        },
+        {
+          "name": "Multi-agent systems"
+        },
+        {
+          "name": "LangGraph"
+        },
+        {
+          "name": "Human-in-the-loop approvals"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "LLM app frameworks",
+        "ro": "Framework-uri pentru aplicații LLM"
+      },
+      "items": [
+        {
+          "name": "LangChain"
+        },
+        {
+          "name": "LlamaIndex"
+        },
+        {
+          "name": "Hugging Face Transformers"
+        },
+        {
+          "name": "Vercel AI SDK"
+        },
+        {
+          "name": "DSPy"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Evaluation",
+        "ro": "Evaluare"
+      },
+      "items": [
+        {
+          "name": "LLM evaluation"
+        },
+        {
+          "name": "Golden datasets"
+        },
+        {
+          "name": "LLM-as-a-judge"
+        },
+        {
+          "name": "RAG evaluation"
+        },
+        {
+          "name": "promptfoo"
+        },
+        {
+          "name": "Error analysis"
+        },
+        {
+          "name": "Testing"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Guardrails and safety",
+        "ro": "Protecții și siguranță"
+      },
+      "items": [
+        {
+          "name": "Prompt injection"
+        },
+        {
+          "name": "Guardrails"
+        },
+        {
+          "name": "PII redaction"
+        },
+        {
+          "name": "Hallucination mitigation"
+        },
+        {
+          "name": "Red teaming"
+        },
+        {
+          "name": "OWASP Top 10 for LLMs"
+        },
+        {
+          "name": "EU AI Act"
+        },
+        {
+          "name": "Security"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Fine-tuning and adaptation",
+        "ro": "Fine-tuning și adaptarea modelelor"
+      },
+      "items": [
+        {
+          "name": "Fine-tuning"
+        },
+        {
+          "name": "LoRA"
+        },
+        {
+          "name": "Instruction datasets"
+        },
+        {
+          "name": "Preference tuning"
+        },
+        {
+          "name": "PyTorch"
+        },
+        {
+          "name": "Hugging Face Hub"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Serving, latency and cost",
+        "ro": "Servire, latență și cost"
+      },
+      "items": [
+        {
+          "name": "vLLM"
+        },
+        {
+          "name": "Ollama"
+        },
+        {
+          "name": "Quantization"
+        },
+        {
+          "name": "Prompt caching"
+        },
+        {
+          "name": "Semantic caching"
+        },
+        {
+          "name": "Model routing"
+        },
+        {
+          "name": "Token cost management"
+        },
+        {
+          "name": "Kubernetes"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "LLMOps and cloud platforms",
+        "ro": "LLMOps și platforme cloud"
+      },
+      "items": [
+        {
+          "name": "LLM tracing"
+        },
+        {
+          "name": "Monitoring"
+        },
+        {
+          "name": "OpenTelemetry"
+        },
+        {
+          "name": "Prompt versioning"
+        },
+        {
+          "name": "CI/CD"
+        },
+        {
+          "name": "AWS"
+        },
+        {
+          "name": "Azure"
+        },
+        {
+          "name": "GCP"
+        },
+        {
+          "name": "Code review",
+          "habit": true
+        }
+      ]
+    }
+  ]
+}

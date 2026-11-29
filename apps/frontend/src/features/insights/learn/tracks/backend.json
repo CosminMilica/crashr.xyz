@@ -1,0 +1,393 @@
+{
+  "id": "backend",
+  "title": {
+    "en": "Backend",
+    "ro": "Backend"
+  },
+  "intro": {
+    "en": "A backend engineer builds the services behind an application: APIs, business logic, data storage, messaging and the reliability and security that hold them together.",
+    "ro": "Un inginer backend construiește serviciile din spatele unei aplicații: API-uri, logică de business, stocarea datelor, mesagerie, plus fiabilitatea și securitatea care le țin împreună."
+  },
+  "areas": [
+    "Backend"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "A main programming language",
+        "ro": "Un limbaj de programare principal"
+      },
+      "items": [
+        {
+          "name": "Java"
+        },
+        {
+          "name": "Go"
+        },
+        {
+          "name": "Python"
+        },
+        {
+          "name": "C#"
+        },
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "Node.js"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Computer science fundamentals",
+        "ro": "Fundamente de informatică"
+      },
+      "items": [
+        {
+          "name": "Data structures"
+        },
+        {
+          "name": "Algorithms"
+        },
+        {
+          "name": "OOP"
+        },
+        {
+          "name": "SOLID"
+        },
+        {
+          "name": "Design patterns"
+        },
+        {
+          "name": "Concurrency"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Team practices",
+        "ro": "Practici de echipă"
+      },
+      "items": [
+        {
+          "name": "Git",
+          "habit": true
+        },
+        {
+          "name": "Code review",
+          "habit": true
+        },
+        {
+          "name": "Agile",
+          "habit": true
+        },
+        {
+          "name": "Scrum",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "How the web works",
+        "ro": "Cum funcționează webul"
+      },
+      "items": [
+        {
+          "name": "Linux"
+        },
+        {
+          "name": "DNS"
+        },
+        {
+          "name": "HTTP"
+        },
+        {
+          "name": "TLS"
+        },
+        {
+          "name": "WebSockets"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Backend frameworks",
+        "ro": "Framework-uri backend"
+      },
+      "items": [
+        {
+          "name": "Spring Boot"
+        },
+        {
+          "name": ".NET"
+        },
+        {
+          "name": "Django"
+        },
+        {
+          "name": "FastAPI"
+        },
+        {
+          "name": "NestJS"
+        },
+        {
+          "name": "Express.js"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "API design",
+        "ro": "Designul API-urilor"
+      },
+      "items": [
+        {
+          "name": "REST APIs"
+        },
+        {
+          "name": "OpenAPI"
+        },
+        {
+          "name": "GraphQL"
+        },
+        {
+          "name": "gRPC"
+        },
+        {
+          "name": "Protocol Buffers"
+        },
+        {
+          "name": "API versioning"
+        },
+        {
+          "name": "Idempotency"
+        },
+        {
+          "name": "Rate limiting"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Relational databases",
+        "ro": "Baze de date relaționale"
+      },
+      "items": [
+        {
+          "name": "SQL"
+        },
+        {
+          "name": "PostgreSQL"
+        },
+        {
+          "name": "MySQL"
+        },
+        {
+          "name": "SQL Server"
+        },
+        {
+          "name": "Data modeling"
+        },
+        {
+          "name": "Database indexing"
+        },
+        {
+          "name": "Transactions and isolation levels"
+        },
+        {
+          "name": "Hibernate"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "NoSQL and caching",
+        "ro": "NoSQL și caching"
+      },
+      "items": [
+        {
+          "name": "Redis"
+        },
+        {
+          "name": "Caching strategies"
+        },
+        {
+          "name": "MongoDB"
+        },
+        {
+          "name": "Elasticsearch"
+        },
+        {
+          "name": "DynamoDB"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Messaging and events",
+        "ro": "Mesagerie și evenimente"
+      },
+      "items": [
+        {
+          "name": "Kafka"
+        },
+        {
+          "name": "RabbitMQ"
+        },
+        {
+          "name": "NATS"
+        },
+        {
+          "name": "Event-driven architecture"
+        },
+        {
+          "name": "Transactional outbox"
+        },
+        {
+          "name": "Change data capture"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Testing",
+        "ro": "Testare"
+      },
+      "items": [
+        {
+          "name": "Testing"
+        },
+        {
+          "name": "Unit testing"
+        },
+        {
+          "name": "TDD"
+        },
+        {
+          "name": "JUnit"
+        },
+        {
+          "name": "pytest"
+        },
+        {
+          "name": "Testcontainers"
+        },
+        {
+          "name": "Contract testing"
+        },
+        {
+          "name": "k6"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Application security",
+        "ro": "Securitatea aplicațiilor"
+      },
+      "items": [
+        {
+          "name": "OWASP Top 10"
+        },
+        {
+          "name": "OAuth"
+        },
+        {
+          "name": "JWT"
+        },
+        {
+          "name": "Keycloak"
+        },
+        {
+          "name": "HashiCorp Vault"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Architecture and distributed systems",
+        "ro": "Arhitectură și sisteme distribuite"
+      },
+      "items": [
+        {
+          "name": "Microservices"
+        },
+        {
+          "name": "Distributed systems"
+        },
+        {
+          "name": "Domain-driven design"
+        },
+        {
+          "name": "CAP theorem"
+        },
+        {
+          "name": "Saga pattern"
+        },
+        {
+          "name": "CQRS"
+        },
+        {
+          "name": "Circuit breaker"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Shipping to production",
+        "ro": "Livrarea în producție"
+      },
+      "items": [
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "Kubernetes"
+        },
+        {
+          "name": "CI/CD"
+        },
+        {
+          "name": "GitHub Actions"
+        },
+        {
+          "name": "AWS"
+        },
+        {
+          "name": "Serverless"
+        },
+        {
+          "name": "Terraform"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Observability and performance",
+        "ro": "Observabilitate și performanță"
+      },
+      "items": [
+        {
+          "name": "Monitoring"
+        },
+        {
+          "name": "Structured logging"
+        },
+        {
+          "name": "OpenTelemetry"
+        },
+        {
+          "name": "Prometheus"
+        },
+        {
+          "name": "Grafana"
+        },
+        {
+          "name": "Profiling"
+        }
+      ]
+    }
+  ]
+}

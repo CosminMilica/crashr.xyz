@@ -1,0 +1,400 @@
+{
+  "id": "data",
+  "title": {
+    "en": "Data",
+    "ro": "Date"
+  },
+  "intro": {
+    "en": "Moves, models and explains data: builds reliable pipelines and warehouses, then turns them into metrics and dashboards people trust.",
+    "ro": "Mută, modelează și explică datele: construiește pipeline-uri și depozite de date fiabile, apoi le transformă în metrici și dashboard-uri de încredere."
+  },
+  "areas": [
+    "Data"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "SQL",
+        "ro": "SQL"
+      },
+      "items": [
+        {
+          "name": "SQL"
+        },
+        {
+          "name": "Joins"
+        },
+        {
+          "name": "Window functions"
+        },
+        {
+          "name": "Common table expressions"
+        },
+        {
+          "name": "Query optimization"
+        },
+        {
+          "name": "PostgreSQL"
+        },
+        {
+          "name": "SQL Server"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Programming for data",
+        "ro": "Programare pentru date"
+      },
+      "items": [
+        {
+          "name": "Python"
+        },
+        {
+          "name": "Pandas"
+        },
+        {
+          "name": "Polars"
+        },
+        {
+          "name": "Scala"
+        },
+        {
+          "name": "Excel"
+        },
+        {
+          "name": "Git",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Data modeling",
+        "ro": "Modelarea datelor"
+      },
+      "items": [
+        {
+          "name": "Data modeling"
+        },
+        {
+          "name": "Normalization"
+        },
+        {
+          "name": "Dimensional modeling"
+        },
+        {
+          "name": "Star schema"
+        },
+        {
+          "name": "Slowly changing dimensions"
+        },
+        {
+          "name": "Data Vault"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Storage and table formats",
+        "ro": "Stocare și formate de tabele"
+      },
+      "items": [
+        {
+          "name": "Databases"
+        },
+        {
+          "name": "Data warehousing"
+        },
+        {
+          "name": "Data lake"
+        },
+        {
+          "name": "Lakehouse"
+        },
+        {
+          "name": "Parquet"
+        },
+        {
+          "name": "Apache Iceberg"
+        },
+        {
+          "name": "Delta Lake"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Cloud warehouses",
+        "ro": "Depozite de date în cloud"
+      },
+      "items": [
+        {
+          "name": "Snowflake"
+        },
+        {
+          "name": "BigQuery"
+        },
+        {
+          "name": "Redshift"
+        },
+        {
+          "name": "Databricks"
+        },
+        {
+          "name": "ClickHouse"
+        },
+        {
+          "name": "Microsoft Fabric"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "ETL and ELT",
+        "ro": "ETL și ELT"
+      },
+      "items": [
+        {
+          "name": "ETL"
+        },
+        {
+          "name": "ELT"
+        },
+        {
+          "name": "dbt"
+        },
+        {
+          "name": "Change data capture"
+        },
+        {
+          "name": "Airbyte"
+        },
+        {
+          "name": "AWS Glue"
+        },
+        {
+          "name": "SSIS"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Distributed processing",
+        "ro": "Procesare distribuită"
+      },
+      "items": [
+        {
+          "name": "Spark"
+        },
+        {
+          "name": "Hadoop"
+        },
+        {
+          "name": "Partitioning"
+        },
+        {
+          "name": "Trino"
+        },
+        {
+          "name": "Distributed systems"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Orchestration",
+        "ro": "Orchestrare"
+      },
+      "items": [
+        {
+          "name": "Airflow"
+        },
+        {
+          "name": "Dagster"
+        },
+        {
+          "name": "Prefect"
+        },
+        {
+          "name": "Azure Data Factory"
+        },
+        {
+          "name": "Idempotent pipelines and backfills"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Streaming",
+        "ro": "Streaming"
+      },
+      "items": [
+        {
+          "name": "Kafka"
+        },
+        {
+          "name": "Flink"
+        },
+        {
+          "name": "Spark Structured Streaming"
+        },
+        {
+          "name": "Amazon Kinesis"
+        },
+        {
+          "name": "Schema registry"
+        },
+        {
+          "name": "Event-time windowing"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Cloud data platforms",
+        "ro": "Platforme de date în cloud"
+      },
+      "items": [
+        {
+          "name": "AWS"
+        },
+        {
+          "name": "Azure"
+        },
+        {
+          "name": "GCP"
+        },
+        {
+          "name": "Amazon S3"
+        },
+        {
+          "name": "IAM"
+        },
+        {
+          "name": "Terraform"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "BI and visualisation",
+        "ro": "BI și vizualizare"
+      },
+      "items": [
+        {
+          "name": "Business intelligence"
+        },
+        {
+          "name": "Power BI"
+        },
+        {
+          "name": "DAX"
+        },
+        {
+          "name": "Tableau"
+        },
+        {
+          "name": "Looker"
+        },
+        {
+          "name": "Apache Superset"
+        },
+        {
+          "name": "Dashboard design"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Analytics and collaboration",
+        "ro": "Analiză și colaborare"
+      },
+      "items": [
+        {
+          "name": "Descriptive statistics"
+        },
+        {
+          "name": "A/B testing"
+        },
+        {
+          "name": "Cohort analysis"
+        },
+        {
+          "name": "Metric definitions"
+        },
+        {
+          "name": "Forecasting"
+        },
+        {
+          "name": "Stakeholder communication",
+          "habit": true
+        },
+        {
+          "name": "Data storytelling",
+          "habit": true
+        },
+        {
+          "name": "Agile",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Data quality and testing",
+        "ro": "Calitatea și testarea datelor"
+      },
+      "items": [
+        {
+          "name": "Data quality"
+        },
+        {
+          "name": "Data tests"
+        },
+        {
+          "name": "Great Expectations"
+        },
+        {
+          "name": "Data contracts"
+        },
+        {
+          "name": "Data observability"
+        },
+        {
+          "name": "CI/CD"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Governance and security",
+        "ro": "Guvernanță și securitate"
+      },
+      "items": [
+        {
+          "name": "Data governance"
+        },
+        {
+          "name": "Data catalog"
+        },
+        {
+          "name": "Data lineage"
+        },
+        {
+          "name": "GDPR"
+        },
+        {
+          "name": "RBAC"
+        },
+        {
+          "name": "Compliance"
+        },
+        {
+          "name": "Documentation",
+          "habit": true
+        }
+      ]
+    }
+  ]
+}

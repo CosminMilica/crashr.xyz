@@ -1,0 +1,383 @@
+{
+  "id": "cyber-security",
+  "title": {
+    "en": "Cyber security",
+    "ro": "Securitate cibernetică"
+  },
+  "intro": {
+    "en": "Cyber security specialists protect an organisation's systems, networks and data by hardening them, detecting attacks, responding to incidents and testing defences.",
+    "ro": "Specialiștii în securitate cibernetică protejează sistemele, rețelele și datele unei organizații: le securizează, detectează atacurile, răspund la incidente și testează apărarea."
+  },
+  "areas": [
+    "Security"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "Networking foundations",
+        "ro": "Bazele rețelisticii"
+      },
+      "items": [
+        {
+          "name": "Networking"
+        },
+        {
+          "name": "OSI model"
+        },
+        {
+          "name": "TCP/IP"
+        },
+        {
+          "name": "DNS"
+        },
+        {
+          "name": "DHCP"
+        },
+        {
+          "name": "VLAN"
+        },
+        {
+          "name": "Wireshark"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Operating systems and scripting",
+        "ro": "Sisteme de operare și scripting"
+      },
+      "items": [
+        {
+          "name": "Linux"
+        },
+        {
+          "name": "Windows"
+        },
+        {
+          "name": "Active Directory"
+        },
+        {
+          "name": "Bash"
+        },
+        {
+          "name": "PowerShell"
+        },
+        {
+          "name": "Python"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Security concepts",
+        "ro": "Concepte de securitate"
+      },
+      "items": [
+        {
+          "name": "Cybersecurity"
+        },
+        {
+          "name": "CIA triad"
+        },
+        {
+          "name": "Defense in depth"
+        },
+        {
+          "name": "Least privilege"
+        },
+        {
+          "name": "Threat modeling"
+        },
+        {
+          "name": "Zero Trust"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Cryptography",
+        "ro": "Criptografie"
+      },
+      "items": [
+        {
+          "name": "Symmetric encryption"
+        },
+        {
+          "name": "Public-key cryptography"
+        },
+        {
+          "name": "Hashing"
+        },
+        {
+          "name": "Digital signatures"
+        },
+        {
+          "name": "TLS"
+        },
+        {
+          "name": "PKI and certificates"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Identity and access",
+        "ro": "Identitate și acces"
+      },
+      "items": [
+        {
+          "name": "IAM"
+        },
+        {
+          "name": "RBAC"
+        },
+        {
+          "name": "Multi-factor authentication"
+        },
+        {
+          "name": "OAuth"
+        },
+        {
+          "name": "OpenID Connect"
+        },
+        {
+          "name": "SAML"
+        },
+        {
+          "name": "LDAP"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Network and endpoint security",
+        "ro": "Securitatea rețelei și a endpoint-urilor"
+      },
+      "items": [
+        {
+          "name": "Firewalls"
+        },
+        {
+          "name": "VPN"
+        },
+        {
+          "name": "Intrusion detection systems"
+        },
+        {
+          "name": "Network segmentation"
+        },
+        {
+          "name": "Endpoint detection and response"
+        },
+        {
+          "name": "Patch management"
+        },
+        {
+          "name": "Vulnerability management"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Application security",
+        "ro": "Securitatea aplicațiilor"
+      },
+      "items": [
+        {
+          "name": "OWASP Top 10"
+        },
+        {
+          "name": "SQL injection"
+        },
+        {
+          "name": "Cross-site scripting"
+        },
+        {
+          "name": "Static application security testing"
+        },
+        {
+          "name": "OWASP ZAP"
+        },
+        {
+          "name": "HashiCorp Vault"
+        },
+        {
+          "name": "Secure code review",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Cloud and container security",
+        "ro": "Securitatea cloud și a containerelor"
+      },
+      "items": [
+        {
+          "name": "AWS"
+        },
+        {
+          "name": "Azure"
+        },
+        {
+          "name": "GCP"
+        },
+        {
+          "name": "Shared responsibility model"
+        },
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "Kubernetes"
+        },
+        {
+          "name": "Trivy"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "SOC and detection",
+        "ro": "SOC și detecție"
+      },
+      "items": [
+        {
+          "name": "SOC"
+        },
+        {
+          "name": "SIEM"
+        },
+        {
+          "name": "Splunk"
+        },
+        {
+          "name": "ELK"
+        },
+        {
+          "name": "Monitoring"
+        },
+        {
+          "name": "MITRE ATT&CK"
+        },
+        {
+          "name": "Threat intelligence"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Incident response and forensics",
+        "ro": "Răspuns la incidente și criminalistică digitală"
+      },
+      "items": [
+        {
+          "name": "Incident management"
+        },
+        {
+          "name": "Incident response playbooks"
+        },
+        {
+          "name": "Digital forensics"
+        },
+        {
+          "name": "Malware analysis"
+        },
+        {
+          "name": "Disaster recovery"
+        },
+        {
+          "name": "Business continuity"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Offensive security",
+        "ro": "Securitate ofensivă"
+      },
+      "items": [
+        {
+          "name": "Penetration testing"
+        },
+        {
+          "name": "Nmap"
+        },
+        {
+          "name": "Burp Suite"
+        },
+        {
+          "name": "Metasploit"
+        },
+        {
+          "name": "Kali Linux"
+        },
+        {
+          "name": "Privilege escalation"
+        },
+        {
+          "name": "Capture the flag",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Governance, risk and compliance",
+        "ro": "Guvernanță, risc și conformitate"
+      },
+      "items": [
+        {
+          "name": "Risk management"
+        },
+        {
+          "name": "Compliance"
+        },
+        {
+          "name": "ISO 27001"
+        },
+        {
+          "name": "NIST"
+        },
+        {
+          "name": "GDPR"
+        },
+        {
+          "name": "NIS2"
+        },
+        {
+          "name": "DORA"
+        },
+        {
+          "name": "PCI DSS"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Certifications",
+        "ro": "Certificări"
+      },
+      "items": [
+        {
+          "name": "ISC2 Certified in Cybersecurity"
+        },
+        {
+          "name": "CompTIA Security+"
+        },
+        {
+          "name": "CEH"
+        },
+        {
+          "name": "OSCP"
+        },
+        {
+          "name": "CISM"
+        },
+        {
+          "name": "CISSP"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "id": "machine-learning",
+  "title": {
+    "en": "Machine learning",
+    "ro": "Machine learning"
+  },
+  "intro": {
+    "en": "Turns data into predictive models: frames the problem, engineers features, trains and evaluates models from linear regression to deep networks.",
+    "ro": "Transformă datele în modele predictive: formulează problema, construiește trăsăturile, antrenează și evaluează modele, de la regresie liniară la rețele neuronale adânci."
+  },
+  "areas": [
+    "AI",
+    "Data"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "Linear algebra and calculus",
+        "ro": "Algebră liniară și analiză matematică"
+      },
+      "items": [
+        {
+          "name": "Linear algebra"
+        },
+        {
+          "name": "Matrix decompositions"
+        },
+        {
+          "name": "Multivariable calculus"
+        },
+        {
+          "name": "Gradient descent"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Probability and statistics",
+        "ro": "Probabilități și statistică"
+      },
+      "items": [
+        {
+          "name": "Probability"
+        },
+        {
+          "name": "Probability distributions"
+        },
+        {
+          "name": "Bayes' theorem"
+        },
+        {
+          "name": "Maximum likelihood estimation"
+        },
+        {
+          "name": "Hypothesis testing"
+        },
+        {
+          "name": "Bayesian inference"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Python for machine learning",
+        "ro": "Python pentru machine learning"
+      },
+      "items": [
+        {
+          "name": "Python"
+        },
+        {
+          "name": "NumPy"
+        },
+        {
+          "name": "Pandas"
+        },
+        {
+          "name": "Matplotlib"
+        },
+        {
+          "name": "Jupyter"
+        },
+        {
+          "name": "SQL"
+        },
+        {
+          "name": "Git",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Learning fundamentals",
+        "ro": "Bazele învățării automate"
+      },
+      "items": [
+        {
+          "name": "Machine learning"
+        },
+        {
+          "name": "Supervised learning"
+        },
+        {
+          "name": "Unsupervised learning"
+        },
+        {
+          "name": "Bias-variance trade-off"
+        },
+        {
+          "name": "Regularization"
+        },
+        {
+          "name": "Cross-validation"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Supervised algorithms",
+        "ro": "Algoritmi supervizați"
+      },
+      "items": [
+        {
+          "name": "Linear regression"
+        },
+        {
+          "name": "Logistic regression"
+        },
+        {
+          "name": "Decision trees"
+        },
+        {
+          "name": "Random forests"
+        },
+        {
+          "name": "Gradient boosting"
+        },
+        {
+          "name": "XGBoost"
+        },
+        {
+          "name": "Support vector machines"
+        },
+        {
+          "name": "k-nearest neighbours"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Clustering and dimensionality reduction",
+        "ro": "Clustering și reducerea dimensionalității"
+      },
+      "items": [
+        {
+          "name": "k-means clustering"
+        },
+        {
+          "name": "DBSCAN"
+        },
+        {
+          "name": "Principal component analysis"
+        },
+        {
+          "name": "t-SNE and UMAP"
+        },
+        {
+          "name": "Anomaly detection"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Feature engineering",
+        "ro": "Construirea trăsăturilor"
+      },
+      "items": [
+        {
+          "name": "Feature engineering"
+        },
+        {
+          "name": "Missing-value imputation"
+        },
+        {
+          "name": "Categorical encoding"
+        },
+        {
+          "name": "Feature scaling"
+        },
+        {
+          "name": "Feature selection"
+        },
+        {
+          "name": "Data leakage"
+        },
+        {
+          "name": "Imbalanced data"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Model evaluation",
+        "ro": "Evaluarea modelelor"
+      },
+      "items": [
+        {
+          "name": "Classification metrics"
+        },
+        {
+          "name": "ROC and AUC"
+        },
+        {
+          "name": "Regression metrics"
+        },
+        {
+          "name": "Hyperparameter tuning"
+        },
+        {
+          "name": "Probability calibration"
+        },
+        {
+          "name": "Model interpretability"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Deep learning",
+        "ro": "Deep learning"
+      },
+      "items": [
+        {
+          "name": "Deep learning"
+        },
+        {
+          "name": "Neural networks"
+        },
+        {
+          "name": "Backpropagation"
+        },
+        {
+          "name": "Optimizers"
+        },
+        {
+          "name": "Dropout and batch normalization"
+        },
+        {
+          "name": "Convolutional neural networks"
+        },
+        {
+          "name": "Recurrent neural networks"
+        },
+        {
+          "name": "Transformer architecture"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Frameworks",
+        "ro": "Framework-uri"
+      },
+      "items": [
+        {
+          "name": "scikit-learn"
+        },
+        {
+          "name": "PyTorch"
+        },
+        {
+          "name": "TensorFlow"
+        },
+        {
+          "name": "Keras"
+        },
+        {
+          "name": "JAX"
+        },
+        {
+          "name": "Hugging Face Transformers"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Computer vision",
+        "ro": "Viziune computerizată"
+      },
+      "items": [
+        {
+          "name": "OpenCV"
+        },
+        {
+          "name": "Image classification"
+        },
+        {
+          "name": "Object detection"
+        },
+        {
+          "name": "Image segmentation"
+        },
+        {
+          "name": "Data augmentation"
+        },
+        {
+          "name": "Transfer learning"
+        },
+        {
+          "name": "Vision transformers"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Natural language processing",
+        "ro": "Procesarea limbajului natural"
+      },
+      "items": [
+        {
+          "name": "NLP"
+        },
+        {
+          "name": "Text preprocessing"
+        },
+        {
+          "name": "Word embeddings"
+        },
+        {
+          "name": "BERT"
+        },
+        {
+          "name": "Named entity recognition"
+        },
+        {
+          "name": "spaCy"
+        },
+        {
+          "name": "LLMs"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Specialised problems",
+        "ro": "Probleme specializate"
+      },
+      "items": [
+        {
+          "name": "Forecasting"
+        },
+        {
+          "name": "Recommender systems"
+        },
+        {
+          "name": "Reinforcement learning"
+        },
+        {
+          "name": "Generative models"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Experimentation",
+        "ro": "Experimente și reproductibilitate"
+      },
+      "items": [
+        {
+          "name": "A/B testing"
+        },
+        {
+          "name": "MLflow"
+        },
+        {
+          "name": "Weights & Biases"
+        },
+        {
+          "name": "DVC"
+        },
+        {
+          "name": "Model serving"
+        },
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "Model monitoring"
+        },
+        {
+          "name": "Reading research papers",
+          "habit": true
+        }
+      ]
+    }
+  ]
+}

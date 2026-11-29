@@ -1,0 +1,960 @@
+{
+  "Python": [
+    {
+      "label": "Python tutorial",
+      "url": "https://docs.python.org/3/tutorial/",
+      "kind": "official"
+    },
+    {
+      "label": "asyncio documentation",
+      "url": "https://docs.python.org/3/library/asyncio.html",
+      "kind": "official"
+    }
+  ],
+  "TypeScript": [
+    {
+      "label": "TypeScript handbook",
+      "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+      "kind": "official"
+    }
+  ],
+  "FastAPI": [
+    {
+      "label": "FastAPI tutorial",
+      "url": "https://fastapi.tiangolo.com/tutorial/",
+      "kind": "official"
+    }
+  ],
+  "REST APIs": [
+    {
+      "label": "MDN: An overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "kind": "free"
+    },
+    {
+      "label": "Microsoft REST API guidelines",
+      "url": "https://github.com/microsoft/api-guidelines",
+      "kind": "free"
+    }
+  ],
+  "Async programming": [
+    {
+      "label": "Python asyncio documentation",
+      "url": "https://docs.python.org/3/library/asyncio.html",
+      "kind": "official"
+    },
+    {
+      "label": "MDN: Asynchronous JavaScript",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS",
+      "kind": "free"
+    }
+  ],
+  "Docker": [
+    {
+      "label": "Docker getting started",
+      "url": "https://docs.docker.com/learn/",
+      "kind": "official"
+    }
+  ],
+  "Git": [
+    {
+      "label": "Pro Git book",
+      "url": "https://git-scm.com/book/en/v2",
+      "kind": "official"
+    }
+  ],
+  "LLMs": [
+    {
+      "label": "Hugging Face LLM course",
+      "url": "https://huggingface.co/learn/llm-course/chapter1/1",
+      "kind": "free"
+    },
+    {
+      "label": "Google ML Crash Course: Large language models",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm",
+      "kind": "free"
+    },
+    {
+      "label": "Stanford CS336: Language Modeling from Scratch",
+      "url": "https://cs336.stanford.edu/",
+      "kind": "lectures"
+    }
+  ],
+  "Transformer architecture": [
+    {
+      "label": "The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "kind": "free"
+    },
+    {
+      "label": "Attention Is All You Need (paper)",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "kind": "free"
+    },
+    {
+      "label": "Stanford CS224N",
+      "url": "https://web.stanford.edu/class/cs224n/",
+      "kind": "lectures"
+    }
+  ],
+  "Tokenization": [
+    {
+      "label": "Hugging Face LLM course: Tokenizers",
+      "url": "https://huggingface.co/learn/llm-course/chapter6/1",
+      "kind": "free"
+    },
+    {
+      "label": "tiktoken",
+      "url": "https://github.com/openai/tiktoken",
+      "kind": "official"
+    }
+  ],
+  "Context window": [
+    {
+      "label": "Claude docs: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+      "kind": "official"
+    }
+  ],
+  "Sampling parameters": [
+    {
+      "label": "Transformers: Generation strategies",
+      "url": "https://huggingface.co/docs/transformers/generation_strategies",
+      "kind": "official"
+    },
+    {
+      "label": "Hugging Face: How to generate text",
+      "url": "https://huggingface.co/blog/how-to-generate",
+      "kind": "free"
+    }
+  ],
+  "Open-weight models": [
+    {
+      "label": "Hugging Face Hub: Models",
+      "url": "https://huggingface.co/docs/hub/models",
+      "kind": "official"
+    },
+    {
+      "label": "Ollama model library",
+      "url": "https://ollama.com/library",
+      "kind": "official"
+    }
+  ],
+  "OpenAI API": [
+    {
+      "label": "OpenAI API quickstart",
+      "url": "https://developers.openai.com/api/docs/quickstart",
+      "kind": "official"
+    }
+  ],
+  "Claude API": [
+    {
+      "label": "Claude API: Get started",
+      "url": "https://platform.claude.com/docs/en/get-started",
+      "kind": "official"
+    }
+  ],
+  "Gemini API": [
+    {
+      "label": "Gemini API quickstart",
+      "url": "https://aistudio.google.com/docs/get-started",
+      "kind": "official"
+    }
+  ],
+  "Streaming responses": [
+    {
+      "label": "Claude docs: Streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+      "kind": "official"
+    },
+    {
+      "label": "OpenAI: Streaming API responses",
+      "url": "https://developers.openai.com/api/docs/guides/streaming-responses",
+      "kind": "official"
+    }
+  ],
+  "Structured outputs": [
+    {
+      "label": "OpenAI: Structured outputs",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "kind": "official"
+    },
+    {
+      "label": "Gemini API: Structured output",
+      "url": "https://aistudio.google.com/docs/structured-output",
+      "kind": "official"
+    }
+  ],
+  "Multimodal inputs": [
+    {
+      "label": "Claude docs: Vision",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/vision",
+      "kind": "official"
+    },
+    {
+      "label": "Gemini API: Image understanding",
+      "url": "https://aistudio.google.com/docs/image-understanding",
+      "kind": "official"
+    }
+  ],
+  "Rate limits and retries": [
+    {
+      "label": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits",
+      "kind": "official"
+    },
+    {
+      "label": "OpenAI: Rate limits",
+      "url": "https://developers.openai.com/api/docs/guides/rate-limits",
+      "kind": "official"
+    }
+  ],
+  "Prompt engineering": [
+    {
+      "label": "Claude docs: Prompt engineering overview",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+      "kind": "official"
+    },
+    {
+      "label": "Prompt Engineering Guide",
+      "url": "https://www.promptingguide.ai/",
+      "kind": "free"
+    }
+  ],
+  "System prompts": [
+    {
+      "label": "Claude prompting best practices: Give Claude a role",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role",
+      "kind": "official"
+    }
+  ],
+  "Few-shot prompting": [
+    {
+      "label": "Claude prompting best practices: Use examples",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+      "kind": "official"
+    },
+    {
+      "label": "Prompt Engineering Guide: Few-shot prompting",
+      "url": "https://www.promptingguide.ai/techniques/fewshot",
+      "kind": "free"
+    }
+  ],
+  "Chain-of-thought prompting": [
+    {
+      "label": "Claude prompting best practices: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#leverage-thinking-and-interleaved-thinking-capabilities",
+      "kind": "official"
+    },
+    {
+      "label": "Chain-of-Thought Prompting (paper)",
+      "url": "https://arxiv.org/abs/2201.11903",
+      "kind": "free"
+    }
+  ],
+  "Prompt templates": [
+    {
+      "label": "Claude prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "kind": "official"
+    },
+    {
+      "label": "Jinja template designer documentation",
+      "url": "https://jinja.palletsprojects.com/en/stable/templates/",
+      "kind": "official"
+    }
+  ],
+  "Embeddings": [
+    {
+      "label": "Google ML Crash Course: Embeddings",
+      "url": "https://developers.google.com/machine-learning/crash-course/embeddings",
+      "kind": "free"
+    },
+    {
+      "label": "Sentence Transformers documentation",
+      "url": "https://sbert.net/",
+      "kind": "official"
+    },
+    {
+      "label": "OpenAI: Vector embeddings",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings",
+      "kind": "official"
+    }
+  ],
+  "Semantic search": [
+    {
+      "label": "Sentence Transformers: Semantic search",
+      "url": "https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html",
+      "kind": "official"
+    },
+    {
+      "label": "Hugging Face LLM course: Semantic search with FAISS",
+      "url": "https://huggingface.co/learn/llm-course/chapter5/6",
+      "kind": "free"
+    }
+  ],
+  "Vector databases": [
+    {
+      "label": "Pinecone: What is a vector database",
+      "url": "https://www.pinecone.io/learn/vector-database/",
+      "kind": "free"
+    },
+    {
+      "label": "Weaviate concepts",
+      "url": "https://docs.weaviate.io/weaviate/concepts",
+      "kind": "official"
+    }
+  ],
+  "pgvector": [
+    {
+      "label": "pgvector",
+      "url": "https://github.com/pgvector/pgvector",
+      "kind": "official"
+    }
+  ],
+  "Qdrant": [
+    {
+      "label": "Qdrant quickstart",
+      "url": "https://qdrant.tech/documentation/quickstart/",
+      "kind": "official"
+    }
+  ],
+  "Approximate nearest neighbour search": [
+    {
+      "label": "Faiss wiki",
+      "url": "https://github.com/facebookresearch/faiss/wiki",
+      "kind": "official"
+    },
+    {
+      "label": "HNSW (paper)",
+      "url": "https://arxiv.org/abs/1603.09320",
+      "kind": "free"
+    }
+  ],
+  "Hybrid search": [
+    {
+      "label": "Weaviate: Hybrid search",
+      "url": "https://docs.weaviate.io/weaviate/search/hybrid",
+      "kind": "official"
+    },
+    {
+      "label": "Qdrant: Hybrid queries",
+      "url": "https://qdrant.tech/documentation/search/hybrid-queries/",
+      "kind": "official"
+    }
+  ],
+  "Elasticsearch": [
+    {
+      "label": "Elasticsearch: Search solutions",
+      "url": "https://www.elastic.co/docs/solutions/search",
+      "kind": "official"
+    },
+    {
+      "label": "Elasticsearch: Vector search",
+      "url": "https://www.elastic.co/docs/solutions/search/vector",
+      "kind": "official"
+    }
+  ],
+  "RAG": [
+    {
+      "label": "Retrieval-Augmented Generation (paper)",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "kind": "free"
+    },
+    {
+      "label": "LlamaIndex: Introduction to RAG",
+      "url": "https://developers.llamaindex.ai/python/framework/understanding/rag/",
+      "kind": "official"
+    },
+    {
+      "label": "Anthropic: Contextual retrieval",
+      "url": "https://www.anthropic.com/research/contextual-retrieval",
+      "kind": "free"
+    }
+  ],
+  "Document parsing": [
+    {
+      "label": "Docling documentation",
+      "url": "https://docling-project.github.io/docling/",
+      "kind": "official"
+    },
+    {
+      "label": "Unstructured open source",
+      "url": "https://docs.unstructured.io/open-source/introduction/overview",
+      "kind": "official"
+    }
+  ],
+  "Chunking strategies": [
+    {
+      "label": "Pinecone: Chunking strategies",
+      "url": "https://www.pinecone.io/learn/chunking-strategies/",
+      "kind": "free"
+    },
+    {
+      "label": "LangChain: Text splitters",
+      "url": "https://docs.langchain.com/oss/python/integrations/splitters",
+      "kind": "official"
+    }
+  ],
+  "Reranking": [
+    {
+      "label": "Sentence Transformers: Cross-encoders",
+      "url": "https://sbert.net/examples/cross_encoder/applications/README.html",
+      "kind": "official"
+    },
+    {
+      "label": "Cohere: Rerank overview",
+      "url": "https://docs.cohere.com/docs/rerank-overview",
+      "kind": "official"
+    }
+  ],
+  "Query rewriting": [
+    {
+      "label": "LlamaIndex: Query transformations",
+      "url": "https://developers.llamaindex.ai/python/framework/optimizing/advanced_retrieval/query_transformations/",
+      "kind": "official"
+    },
+    {
+      "label": "HyDE (paper)",
+      "url": "https://arxiv.org/abs/2212.10496",
+      "kind": "free"
+    }
+  ],
+  "Citations and grounding": [
+    {
+      "label": "Claude docs: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+      "kind": "official"
+    },
+    {
+      "label": "Gemini API: Grounding with Google Search",
+      "url": "https://aistudio.google.com/docs/google-search",
+      "kind": "official"
+    }
+  ],
+  "Function calling": [
+    {
+      "label": "Claude docs: Tool use",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+      "kind": "official"
+    },
+    {
+      "label": "OpenAI: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling",
+      "kind": "official"
+    },
+    {
+      "label": "Gemini API: Function calling",
+      "url": "https://aistudio.google.com/docs/function-calling",
+      "kind": "official"
+    }
+  ],
+  "MCP": [
+    {
+      "label": "Model Context Protocol: Introduction",
+      "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+      "kind": "official"
+    }
+  ],
+  "Agent loops": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "kind": "free"
+    },
+    {
+      "label": "ReAct (paper)",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "kind": "free"
+    }
+  ],
+  "Agent memory": [
+    {
+      "label": "LangGraph: Memory",
+      "url": "https://docs.langchain.com/oss/python/concepts/memory",
+      "kind": "official"
+    },
+    {
+      "label": "Claude docs: Memory tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+      "kind": "official"
+    }
+  ],
+  "Multi-agent systems": [
+    {
+      "label": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system",
+      "kind": "free"
+    },
+    {
+      "label": "OpenAI Agents SDK",
+      "url": "https://openai.github.io/openai-agents-python/",
+      "kind": "official"
+    }
+  ],
+  "LangGraph": [
+    {
+      "label": "LangGraph overview",
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+      "kind": "official"
+    }
+  ],
+  "Human-in-the-loop approvals": [
+    {
+      "label": "LangGraph: Interrupts (human-in-the-loop)",
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+      "kind": "official"
+    }
+  ],
+  "LangChain": [
+    {
+      "label": "LangChain overview",
+      "url": "https://docs.langchain.com/oss/python/langchain/overview",
+      "kind": "official"
+    }
+  ],
+  "LlamaIndex": [
+    {
+      "label": "LlamaIndex starter tutorial",
+      "url": "https://developers.llamaindex.ai/python/framework/getting_started/starter_example/",
+      "kind": "official"
+    }
+  ],
+  "Hugging Face Transformers": [
+    {
+      "label": "Transformers quick tour",
+      "url": "https://huggingface.co/docs/transformers/quicktour",
+      "kind": "official"
+    },
+    {
+      "label": "Hugging Face LLM course",
+      "url": "https://huggingface.co/learn/llm-course/chapter1/1",
+      "kind": "free"
+    }
+  ],
+  "Vercel AI SDK": [
+    {
+      "label": "AI SDK introduction",
+      "url": "https://ai-sdk.dev/docs/introduction",
+      "kind": "official"
+    }
+  ],
+  "DSPy": [
+    {
+      "label": "DSPy documentation",
+      "url": "https://dspy.ai/current/",
+      "kind": "official"
+    }
+  ],
+  "LLM evaluation": [
+    {
+      "label": "Claude docs: Create strong empirical evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "kind": "official"
+    },
+    {
+      "label": "Hugging Face evaluation guidebook",
+      "url": "https://github.com/huggingface/evaluation-guidebook",
+      "kind": "free"
+    }
+  ],
+  "Golden datasets": [
+    {
+      "label": "OpenAI: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+      "kind": "official"
+    },
+    {
+      "label": "Hugging Face evaluation guidebook",
+      "url": "https://github.com/huggingface/evaluation-guidebook",
+      "kind": "free"
+    }
+  ],
+  "LLM-as-a-judge": [
+    {
+      "label": "Hugging Face cookbook: Using LLM-as-a-judge",
+      "url": "https://huggingface.co/learn/cookbook/llm_judge",
+      "kind": "free"
+    },
+    {
+      "label": "Judging LLM-as-a-Judge (paper)",
+      "url": "https://arxiv.org/abs/2306.05685",
+      "kind": "free"
+    }
+  ],
+  "RAG evaluation": [
+    {
+      "label": "Ragas documentation",
+      "url": "https://docs.ragas.io/en/stable/",
+      "kind": "official"
+    }
+  ],
+  "promptfoo": [
+    {
+      "label": "promptfoo introduction",
+      "url": "https://www.promptfoo.dev/docs/intro/",
+      "kind": "official"
+    }
+  ],
+  "Error analysis": [
+    {
+      "label": "Hamel Husain: Your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/",
+      "kind": "free"
+    }
+  ],
+  "Testing": [
+    {
+      "label": "pytest: Get started",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html",
+      "kind": "official"
+    }
+  ],
+  "Prompt injection": [
+    {
+      "label": "OWASP GenAI: LLM01 Prompt injection",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "kind": "free"
+    },
+    {
+      "label": "Claude docs: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+      "kind": "official"
+    }
+  ],
+  "Guardrails": [
+    {
+      "label": "NVIDIA NeMo Guardrails",
+      "url": "https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/overview",
+      "kind": "official"
+    },
+    {
+      "label": "Guardrails AI",
+      "url": "https://github.com/guardrails-ai/guardrails",
+      "kind": "official"
+    }
+  ],
+  "PII redaction": [
+    {
+      "label": "Microsoft Presidio",
+      "url": "https://presidio.dataprivacystack.org/",
+      "kind": "official"
+    }
+  ],
+  "Hallucination mitigation": [
+    {
+      "label": "Claude docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+      "kind": "official"
+    }
+  ],
+  "Red teaming": [
+    {
+      "label": "promptfoo: LLM red teaming",
+      "url": "https://www.promptfoo.dev/docs/red-team/",
+      "kind": "official"
+    },
+    {
+      "label": "PyRIT",
+      "url": "https://github.com/Azure/PyRIT",
+      "kind": "official"
+    },
+    {
+      "label": "garak",
+      "url": "https://github.com/NVIDIA/garak",
+      "kind": "official"
+    }
+  ],
+  "OWASP Top 10 for LLMs": [
+    {
+      "label": "OWASP Top 10 for LLM applications",
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "kind": "free"
+    }
+  ],
+  "EU AI Act": [
+    {
+      "label": "EU AI Act (official text, EUR-Lex)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "kind": "official"
+    },
+    {
+      "label": "EU AI Act explorer",
+      "url": "https://artificialintelligenceact.eu/",
+      "kind": "free"
+    }
+  ],
+  "Security": [
+    {
+      "label": "NIST AI Risk Management Framework",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "kind": "official"
+    },
+    {
+      "label": "OWASP Top 10",
+      "url": "https://owasp.org/projects/top-ten",
+      "kind": "free"
+    }
+  ],
+  "Fine-tuning": [
+    {
+      "label": "Hugging Face LLM course: Fine-tuning a pretrained model",
+      "url": "https://huggingface.co/learn/llm-course/chapter3/1",
+      "kind": "free"
+    },
+    {
+      "label": "TRL: SFT trainer",
+      "url": "https://huggingface.co/docs/trl/sft_trainer",
+      "kind": "official"
+    },
+    {
+      "label": "OpenAI: Model optimization and fine-tuning",
+      "url": "https://developers.openai.com/api/docs/guides/model-optimization",
+      "kind": "official"
+    }
+  ],
+  "LoRA": [
+    {
+      "label": "PEFT documentation",
+      "url": "https://huggingface.co/docs/peft/index",
+      "kind": "official"
+    },
+    {
+      "label": "LoRA (paper)",
+      "url": "https://arxiv.org/abs/2106.09685",
+      "kind": "free"
+    },
+    {
+      "label": "QLoRA (paper)",
+      "url": "https://arxiv.org/abs/2305.14314",
+      "kind": "free"
+    }
+  ],
+  "Instruction datasets": [
+    {
+      "label": "Hugging Face Datasets documentation",
+      "url": "https://huggingface.co/docs/datasets/index",
+      "kind": "official"
+    },
+    {
+      "label": "Hugging Face smol course",
+      "url": "https://github.com/huggingface/smol-course",
+      "kind": "free"
+    }
+  ],
+  "Preference tuning": [
+    {
+      "label": "TRL: DPO trainer",
+      "url": "https://huggingface.co/docs/trl/dpo_trainer",
+      "kind": "official"
+    },
+    {
+      "label": "Direct Preference Optimization (paper)",
+      "url": "https://arxiv.org/abs/2305.18290",
+      "kind": "free"
+    }
+  ],
+  "PyTorch": [
+    {
+      "label": "PyTorch: Learn the basics",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+      "kind": "official"
+    }
+  ],
+  "Hugging Face Hub": [
+    {
+      "label": "Hugging Face Hub documentation",
+      "url": "https://huggingface.co/docs/hub/index",
+      "kind": "official"
+    }
+  ],
+  "vLLM": [
+    {
+      "label": "vLLM quickstart",
+      "url": "https://docs.vllm.ai/en/latest/getting_started/quickstart/",
+      "kind": "official"
+    }
+  ],
+  "Ollama": [
+    {
+      "label": "Ollama documentation",
+      "url": "https://docs.ollama.com/",
+      "kind": "official"
+    },
+    {
+      "label": "Ollama on GitHub",
+      "url": "https://github.com/ollama/ollama",
+      "kind": "official"
+    }
+  ],
+  "Quantization": [
+    {
+      "label": "Transformers: Quantization overview",
+      "url": "https://huggingface.co/docs/transformers/main/en/quantization/overview",
+      "kind": "official"
+    },
+    {
+      "label": "llama.cpp",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "kind": "official"
+    }
+  ],
+  "Prompt caching": [
+    {
+      "label": "Claude docs: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "kind": "official"
+    },
+    {
+      "label": "OpenAI: Prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "kind": "official"
+    }
+  ],
+  "Semantic caching": [
+    {
+      "label": "RedisVL: Semantic caching for LLMs",
+      "url": "https://docs.redisvl.com/en/latest/user_guide/03_llmcache.html",
+      "kind": "official"
+    },
+    {
+      "label": "GPTCache",
+      "url": "https://github.com/zilliztech/GPTCache",
+      "kind": "official"
+    }
+  ],
+  "Model routing": [
+    {
+      "label": "LiteLLM documentation",
+      "url": "https://docs.litellm.ai/docs/",
+      "kind": "official"
+    },
+    {
+      "label": "RouteLLM",
+      "url": "https://github.com/lm-sys/RouteLLM",
+      "kind": "official"
+    }
+  ],
+  "Token cost management": [
+    {
+      "label": "Claude docs: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "kind": "official"
+    },
+    {
+      "label": "OpenAI: Batch API",
+      "url": "https://developers.openai.com/api/docs/guides/batch",
+      "kind": "official"
+    }
+  ],
+  "Kubernetes": [
+    {
+      "label": "Kubernetes basics tutorial",
+      "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+      "kind": "official"
+    },
+    {
+      "label": "KServe documentation",
+      "url": "https://kserve.github.io/website/",
+      "kind": "official"
+    }
+  ],
+  "LLM tracing": [
+    {
+      "label": "Langfuse documentation",
+      "url": "https://langfuse.com/docs",
+      "kind": "official"
+    },
+    {
+      "label": "Arize Phoenix documentation",
+      "url": "https://arize.com/docs/phoenix",
+      "kind": "official"
+    }
+  ],
+  "Monitoring": [
+    {
+      "label": "Google SRE book: Monitoring distributed systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "free"
+    },
+    {
+      "label": "Prometheus: Getting started",
+      "url": "https://prometheus.io/docs/prometheus/latest/getting_started/",
+      "kind": "official"
+    }
+  ],
+  "OpenTelemetry": [
+    {
+      "label": "OpenTelemetry: Getting started",
+      "url": "https://opentelemetry.io/docs/getting-started/",
+      "kind": "official"
+    },
+    {
+      "label": "OpenTelemetry semantic conventions for generative AI",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai",
+      "kind": "official"
+    }
+  ],
+  "Prompt versioning": [
+    {
+      "label": "Langfuse: Prompt management",
+      "url": "https://langfuse.com/docs/prompt-management/overview",
+      "kind": "official"
+    },
+    {
+      "label": "MLflow Prompt Registry",
+      "url": "https://mlflow.org/docs/latest/genai/prompt-registry/",
+      "kind": "official"
+    }
+  ],
+  "CI/CD": [
+    {
+      "label": "GitHub Actions quickstart",
+      "url": "https://docs.github.com/en/actions/get-started/quickstart",
+      "kind": "official"
+    }
+  ],
+  "AWS": [
+    {
+      "label": "Amazon Bedrock user guide",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+      "kind": "official"
+    },
+    {
+      "label": "AWS Certified AI Practitioner",
+      "url": "https://aws.amazon.com/certification/certified-ai-practitioner/",
+      "kind": "certification"
+    }
+  ],
+  "Azure": [
+    {
+      "label": "Microsoft Foundry documentation",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/",
+      "kind": "official"
+    },
+    {
+      "label": "Microsoft Certified: Azure AI Engineer Associate",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/",
+      "kind": "certification"
+    }
+  ],
+  "GCP": [
+    {
+      "label": "Gemini Enterprise Agent Platform (formerly Vertex AI): models",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models",
+      "kind": "official"
+    },
+    {
+      "label": "Google Cloud Generative AI Leader certification",
+      "url": "https://cloud.google.com/learn/certification/generative-ai-leader",
+      "kind": "certification"
+    }
+  ],
+  "Code review": [
+    {
+      "label": "Google engineering practices: Code review",
+      "url": "https://google.github.io/eng-practices/review/",
+      "kind": "free"
+    }
+  ]
+}

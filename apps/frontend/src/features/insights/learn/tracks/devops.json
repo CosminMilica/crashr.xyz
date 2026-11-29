@@ -1,0 +1,401 @@
+{
+  "id": "devops",
+  "title": {
+    "en": "DevOps",
+    "ro": "DevOps"
+  },
+  "intro": {
+    "en": "A DevOps engineer builds and runs the platform that takes code from a commit to production: infrastructure, pipelines, containers, observability and reliability.",
+    "ro": "Un inginer DevOps construiește și operează platforma care duce codul de la commit până în producție: infrastructură, pipeline-uri, containere, observabilitate și fiabilitate."
+  },
+  "areas": [
+    "DevOps"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "Linux and the shell",
+        "ro": "Linux și linia de comandă"
+      },
+      "items": [
+        {
+          "name": "Linux"
+        },
+        {
+          "name": "Bash"
+        },
+        {
+          "name": "systemd"
+        },
+        {
+          "name": "SSH"
+        },
+        {
+          "name": "File permissions"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Networking fundamentals",
+        "ro": "Bazele rețelisticii"
+      },
+      "items": [
+        {
+          "name": "Networking"
+        },
+        {
+          "name": "TCP and UDP"
+        },
+        {
+          "name": "Subnetting and CIDR"
+        },
+        {
+          "name": "DNS"
+        },
+        {
+          "name": "HTTP"
+        },
+        {
+          "name": "TLS"
+        },
+        {
+          "name": "Firewalls"
+        },
+        {
+          "name": "VPN"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Scripting and configuration formats",
+        "ro": "Scripting și formate de configurare"
+      },
+      "items": [
+        {
+          "name": "Python"
+        },
+        {
+          "name": "Go"
+        },
+        {
+          "name": "PowerShell"
+        },
+        {
+          "name": "YAML"
+        },
+        {
+          "name": "jq"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Working as a team",
+        "ro": "Lucrul în echipă"
+      },
+      "items": [
+        {
+          "name": "Git",
+          "habit": true
+        },
+        {
+          "name": "Trunk-based development",
+          "habit": true
+        },
+        {
+          "name": "Code review",
+          "habit": true
+        },
+        {
+          "name": "Agile",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Containers",
+        "ro": "Containere"
+      },
+      "items": [
+        {
+          "name": "Containers"
+        },
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "BuildKit"
+        },
+        {
+          "name": "Podman"
+        },
+        {
+          "name": "containerd"
+        },
+        {
+          "name": "Harbor"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Cloud platforms",
+        "ro": "Platforme cloud"
+      },
+      "items": [
+        {
+          "name": "AWS"
+        },
+        {
+          "name": "Azure"
+        },
+        {
+          "name": "GCP"
+        },
+        {
+          "name": "IAM"
+        },
+        {
+          "name": "Amazon VPC"
+        },
+        {
+          "name": "Amazon S3"
+        },
+        {
+          "name": "Serverless"
+        },
+        {
+          "name": "FinOps"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Infrastructure as Code",
+        "ro": "Infrastructură ca cod"
+      },
+      "items": [
+        {
+          "name": "Infrastructure as Code"
+        },
+        {
+          "name": "Terraform"
+        },
+        {
+          "name": "OpenTofu"
+        },
+        {
+          "name": "Pulumi"
+        },
+        {
+          "name": "CloudFormation"
+        },
+        {
+          "name": "Ansible"
+        },
+        {
+          "name": "Packer"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Continuous integration and delivery",
+        "ro": "Integrare și livrare continuă"
+      },
+      "items": [
+        {
+          "name": "CI/CD"
+        },
+        {
+          "name": "GitHub Actions"
+        },
+        {
+          "name": "GitLab CI"
+        },
+        {
+          "name": "Jenkins"
+        },
+        {
+          "name": "Azure DevOps"
+        },
+        {
+          "name": "Artifactory"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Kubernetes",
+        "ro": "Kubernetes"
+      },
+      "items": [
+        {
+          "name": "Kubernetes"
+        },
+        {
+          "name": "Helm"
+        },
+        {
+          "name": "Kustomize"
+        },
+        {
+          "name": "RBAC"
+        },
+        {
+          "name": "Kubernetes operators"
+        },
+        {
+          "name": "Karpenter"
+        },
+        {
+          "name": "OpenShift"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Traffic and web servers",
+        "ro": "Trafic și servere web"
+      },
+      "items": [
+        {
+          "name": "Load balancing"
+        },
+        {
+          "name": "Nginx"
+        },
+        {
+          "name": "HAProxy"
+        },
+        {
+          "name": "Traefik"
+        },
+        {
+          "name": "Istio"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "GitOps and progressive delivery",
+        "ro": "GitOps și livrare progresivă"
+      },
+      "items": [
+        {
+          "name": "GitOps"
+        },
+        {
+          "name": "Argo CD"
+        },
+        {
+          "name": "Flux CD"
+        },
+        {
+          "name": "Argo Rollouts"
+        },
+        {
+          "name": "Blue-green deployment"
+        },
+        {
+          "name": "Canary releases"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Observability",
+        "ro": "Observabilitate"
+      },
+      "items": [
+        {
+          "name": "Monitoring"
+        },
+        {
+          "name": "Prometheus"
+        },
+        {
+          "name": "Grafana"
+        },
+        {
+          "name": "Loki"
+        },
+        {
+          "name": "ELK"
+        },
+        {
+          "name": "OpenTelemetry"
+        },
+        {
+          "name": "Jaeger"
+        },
+        {
+          "name": "Datadog"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Security and the supply chain",
+        "ro": "Securitate și lanțul de livrare"
+      },
+      "items": [
+        {
+          "name": "HashiCorp Vault"
+        },
+        {
+          "name": "External Secrets Operator"
+        },
+        {
+          "name": "Trivy"
+        },
+        {
+          "name": "Sigstore"
+        },
+        {
+          "name": "SBOM"
+        },
+        {
+          "name": "Open Policy Agent"
+        },
+        {
+          "name": "CIS Benchmarks"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Reliability and operations",
+        "ro": "Fiabilitate și operare"
+      },
+      "items": [
+        {
+          "name": "SRE"
+        },
+        {
+          "name": "SLOs and error budgets"
+        },
+        {
+          "name": "Incident management",
+          "habit": true
+        },
+        {
+          "name": "Blameless postmortems",
+          "habit": true
+        },
+        {
+          "name": "Backup"
+        },
+        {
+          "name": "Disaster recovery"
+        },
+        {
+          "name": "Chaos engineering"
+        }
+      ]
+    }
+  ]
+}
