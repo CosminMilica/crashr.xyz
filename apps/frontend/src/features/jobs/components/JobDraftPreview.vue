@@ -22,7 +22,7 @@ const skills = computed(() => (props.profile ? knownSkills(props.profile) : []))
 const have = computed(() => new Set(skills.value.map(skill => skill.toLowerCase())))
 const match = computed(() => matchJob(draft.value, skills.value, props.profile ? personOf(props.profile) : undefined))
 const knockout = computed(() => (props.profile ? knockoutFor(draft.value, props.profile) : ''))
-const years = computed(() => matchNotes(match.value).join(' '))
+const years = computed(() => matchNotes(match.value).filter(note => note !== knockout.value).join(' '))
 
 function remove(list: 'must_have' | 'nice_to_have', item: string) {
   draft.value = { ...draft.value, [list]: draft.value[list].filter(other => other !== item) }
