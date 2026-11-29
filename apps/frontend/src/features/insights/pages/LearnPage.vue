@@ -7,7 +7,7 @@ import { knownSkills } from '@/features/profile/skills'
 import RoadmapNode from '../components/RoadmapNode.vue'
 import { useInsightsQuery } from '../composables/useInsights'
 import { roadmapOf } from '../learn/roadmap'
-import { COMMUNITY_ROADMAPS, TRACKS, trackFor } from '../learn/tracks'
+import { TRACKS, trackFor } from '../learn/tracks'
 
 const route = useRoute()
 /** The position the person came from, so the way back opens on it. */
@@ -109,12 +109,5 @@ const toggle = (name: string) => {
         <div v-else class="hidden min-[900px]:order-1 min-[900px]:block min-[900px]:flex-[1_1_18rem]" />
       </li>
     </ol>
-
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-default pt-4">
-      <a :href="COMMUNITY_ROADMAPS[track.id]" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-extrabold text-crashr-400 no-underline">
-        {{ t.insights.communityRoadmap }}
-        <UIcon name="i-lucide-arrow-up-right" class="size-4" />
-      </a>
-    </div>
   </div>
 </template>

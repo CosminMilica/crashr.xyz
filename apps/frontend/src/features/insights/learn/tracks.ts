@@ -39,19 +39,6 @@ const order = (id: string) => (TRACK_IDS as readonly string[]).indexOf(id)
 
 export const TRACKS: Track[] = Object.values(trackFiles).filter(track => order(track.id) >= 0).sort((a, b) => order(a.id) - order(b.id))
 
-/** The community roadmap each track links to, which roadmap.sh allows (its content is not reused here). */
-export const COMMUNITY_ROADMAPS: Record<string, string> = {
-  'frontend': 'https://roadmap.sh/frontend',
-  'backend': 'https://roadmap.sh/backend',
-  'devops': 'https://roadmap.sh/devops',
-  'mlops': 'https://roadmap.sh/mlops',
-  'ai-engineer': 'https://roadmap.sh/ai-engineer',
-  'machine-learning': 'https://roadmap.sh/machine-learning',
-  'data': 'https://roadmap.sh/data-engineer',
-  'cyber-security': 'https://roadmap.sh/cyber-security',
-  'qa': 'https://roadmap.sh/qa',
-}
-
 /** The track a Market trends position opens on. */
 const TRACK_OF_AREA: Record<string, string> = {
   'Frontend': 'frontend', 'Full stack': 'frontend', 'Mobile': 'frontend', 'Backend': 'backend', 'DevOps': 'devops', 'Sysadmin': 'devops',
