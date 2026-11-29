@@ -41,7 +41,7 @@ const visible = computed(() => props.deck.slice(0, shown.value))
             <span class="text-xs font-bold text-toned">{{ [tagline(job), sourceLine(job)].filter(Boolean).join(' · ') }}</span>
             <span v-for="note in matchNotes(job)" :key="note" class="text-xs font-semibold text-warning" data-test="match-note">{{ note }}</span>
           </span>
-          <ScoreTile :score="job.score" size="sm" />
+          <ScoreTile :score="job.score" :rough="job.rough" size="sm" />
         </div>
         <KeywordChips :matched="job.matched.slice(0, 3)" :related="job.related.slice(0, 1)" :missing="job.missing.slice(0, 2)" />
         <div class="mt-auto flex flex-wrap items-center gap-2 pt-1">

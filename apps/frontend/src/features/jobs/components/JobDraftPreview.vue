@@ -48,7 +48,7 @@ const set = (patch: Partial<JobDraft>) => {
 
     <div class="flex flex-col gap-2.5 rounded-[14px] bg-accented p-3.5" data-test="draft-match">
       <div class="flex items-center gap-3">
-        <ScoreTile :score="match.score" label />
+        <ScoreTile :score="match.score" :rough="match.rough" label />
         <span class="text-sm leading-snug font-bold">{{ match.verdict }}</span>
       </div>
       <p v-if="knockout" role="note" class="m-0 flex items-start gap-2 rounded-[10px] bg-ember-950 px-3 py-2.5 text-[13px] leading-snug font-semibold text-ember-100" data-test="knockout">

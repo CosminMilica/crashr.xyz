@@ -31,7 +31,7 @@ describe('AddJobPage', () => {
     expect(button('Link').getAttribute('aria-selected')).toBe('true')
     await readLink('https://careers.northwind.example/jobs/platform-engineer')
     expect(text()).toContain('Read from the job data on careers.northwind.example. Fix anything we got wrong.')
-    expect(document.querySelector('[data-test="draft-match"]')!.textContent).toContain('38%')
+    expect(document.querySelector('[data-test="draft-match"]')!.textContent).toContain('40%')
     expect(document.querySelector('[data-test="knockout"]')!.textContent).toBe('Based in Cluj-Napoca, hybrid. You live in Iași and are not open to relocation.')
     expect(document.querySelector('[data-test="years"]')).toBeNull()
     expect(button('Remove Linux').className).toContain('bg-crashr-900')

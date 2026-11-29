@@ -5,7 +5,7 @@ import { yearsOfExperience } from '@/features/profile/format'
 import areaPatterns from './areas.json' with { type: 'json' }
 import skillMap from './skillmap.json' with { type: 'json' }
 
-type Requirements = Pick<Job, 'must_have' | 'nice_to_have'> & Partial<Pick<Job, 'level' | 'years_required' | 'title' | 'areas'>>
+type Requirements = Pick<Job, 'must_have' | 'nice_to_have'> & Partial<Pick<Job, 'level' | 'years_required' | 'title' | 'areas' | 'qualifications'>>
 
 /** A requirement the person has not used but knows a close equivalent of (Argo CD for someone who uses FluxCD). */
 export interface RelatedSkill {
@@ -37,8 +37,11 @@ export interface JobMatch {
   skills: number
   seniority: SeniorityGap | null
   role: RoleGap | null
-  /** How many requirements the ad gave, when too few to trust the skills alone. */
-  thin: number
+  /** The requirements read from the ad, and its requirement lines that name none of them (unreadLines). */
+  read: number
+  unread: number
+  /** Too few requirements read, or fewer than the lines left unread: the score is a rough guess. */
+  rough: boolean
   score: number
   verdict: string
 }
@@ -77,8 +80,25 @@ export function roleGap(job: Partial<Pick<Job, 'areas'>>, areas: string[]): Role
   return asked.length && areas.length && !asked.some(fits) ? { job: asked, person: areas } : null
 }
 
-/** Fewer requirements than this and the skills alone say little: they are drawn toward an even 50%. */
+/** Fewer requirements read than this and the score is a rough guess. */
 const FEW_REQUIREMENTS = 3
+
+/** The weight of an even 50% every scored job starts with, so a few matched requirements never make a full match. */
+const PRIOR = 10
+
+/** A requirement line the skills dictionary did not read weighs between a nice-to-have and a must-have, met by half. */
+const UNREAD_WEIGHT = 3
+
+/**
+ * Lines the score leaves to other checks: a trait rather than something a profile shows, English (asked of nearly
+ * every ad), or years of experience (seniorityGap reads them).
+ */
+const UNCHECKED = new RegExp([
+  /communicat|team ?player|team spirit|problem[- ]solv|attitude|motivat|eager|passion|self[- ]starter|detail[- ]oriented/,
+  /proactive|curious|willing|ownership|interpersonal|emotional intelligence|fast[- ]paced|ability to (?:work|learn|adapt|thrive|analy)/,
+  /comunicare|spirit de echipa|orientat|dornic|pasiune|seriozitate|\benglish\b|\bengleza\b/,
+  /\d+\s*\+?\s*(?:(?:-|to)\s*\d+\s*)?(?:years?|yrs|ani)\b/,
+].map(rule => rule.source).join('|'), 'u')
 
 /** The years a level usually asks for when the ad gives no number. */
 const LEVEL_YEARS: Record<string, number> = { mid: 2, senior: 5, lead: 7 }
@@ -124,13 +144,28 @@ export const skillKey = (name: string) => sameKey.get(fold(name)) ?? fold(name)
 export const skillName = (name: string) => sameName.get(fold(name)) ?? name.trim()
 const coverBy = new Map(Object.entries(skillMap.covers).map(([umbrella, tools]) => [skillKey(umbrella), tools.map(skillKey)]))
 const families = skillMap.close.map(family => ({ category: family.category, keys: family.tools.map(skillKey) }))
+const namesByKey = new Map(skillMap.same.map(group => [skillKey(group[0]!), group]))
+
+/**
+ * The ad's requirement lines that name none of the requirements read from it, under any of their names: what it
+ * asks for that the score cannot check (BGP, a certification, a degree). Lines of under three words, headings
+ * (ending in a colon) and the lines other checks own (UNCHECKED) are left out.
+ */
+export function unreadLines(job: Requirements): string[] {
+  const names = requirementsOf(job).flatMap(item => namesByKey.get(skillKey(item)) ?? [item]).filter(name => name.trim())
+  const named = names.length ? new RegExp(`(^|[^\\p{L}\\p{N}_+#])(?:${names.map(escape).join('|')})($|[^\\p{L}\\p{N}_+#])`, 'iu') : null
+  return (job.qualifications ?? []).filter(line => line.trim().split(/\s+/).length >= 3 && !line.trim().endsWith(':')
+    && !UNCHECKED.test(foldTitle(line).replace(/[–—]/g, '-')) && !named?.test(line))
+}
 
 /**
  * How the job's requirements line up with a set of skills (skillmap.json, the cv service's copy): a requirement
  * is matched when the person has it under any of its names or has a tool that proves it (GitHub Actions proves
  * CI/CD), related when they have a close equivalent, missing otherwise. A must-have counts twice a
- * nice-to-have; a related one counts half. Given the person's years, a job that asks for more lowers the score
- * (seniorityGap); without them the score is the skills alone.
+ * nice-to-have; a related one counts half. Given the person, the score is honest about what it could not read:
+ * each unread requirement line (unreadLines) counts as met by half, every job starts from an even 50% worth PRIOR,
+ * and a job that asks for more years (seniorityGap) or another area (roleGap) scores lower. Without the person the
+ * score is the skills alone, as Prepare your CV and the cv service count them.
  */
 export function matchJob(job: Requirements, skills: string[], person?: Person): JobMatch {
   const have = new Map<string, string>()
@@ -165,13 +200,18 @@ export function matchJob(job: Requirements, skills: string[], person?: Person): 
       missing.push(item)
     }
   }
-  const count = requirementsOf(job).length
-  const thin = person && count && count < FEW_REQUIREMENTS ? count : 0
-  const skillScore = total ? Math.round(((thin ? got + 2 : got) / (thin ? total + 4 : total)) * 100) : 0
+  const read = requirementsOf(job).length
+  const unread = person ? unreadLines(job).length : 0
+  const rough = Boolean(person) && read + unread > 0 && (read < FEW_REQUIREMENTS || read < unread)
+  const skillScore = !total && !unread
+    ? 0
+    : person
+      ? Math.round(((got + (unread * UNREAD_WEIGHT + PRIOR) / 2) / (total + unread * UNREAD_WEIGHT + PRIOR)) * 100)
+      : Math.round((got / total) * 100)
   const seniority = person ? seniorityGap(job, person.years) : null
   const role = person ? roleGap(job, person.areas) : null
   const score = Math.round(skillScore * seniorityFactor(seniority) * (role ? 0.5 : 1))
-  return { matched, related, missing, skills: skillScore, seniority, role, thin, score, verdict: verdictFor(score) }
+  return { matched, related, missing, skills: skillScore, seniority, role, read, unread, rough, score, verdict: verdictFor(score) }
 }
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -253,11 +293,16 @@ export function seniorityLine(gap: SeniorityGap | null): string {
   return gap.level ? t.value.jobs.match.levelYears(levelLabel(gap.level), gap.asked, gap.have) : t.value.jobs.match.years(gap.asked, gap.have)
 }
 
-/** Why the score is lower than the skills alone: seniority, role and a thin ad. */
-export function matchNotes(match: Pick<JobMatch, 'seniority' | 'role' | 'thin'>): string[] {
+/** Why the score is lower than the skills alone, or less sure: seniority, role and an ad read only in part. */
+export function matchNotes(match: Pick<JobMatch, 'seniority' | 'role' | 'read' | 'unread' | 'rough'>): string[] {
   const words = t.value.jobs.match
   const role = match.role ? words.roleElsewhere(match.role.job.map(areaLabel).join(', '), match.role.person.map(areaLabel).join(', ')) : ''
-  return [seniorityLine(match.seniority), role, match.thin ? words.thin(match.thin) : ''].filter(Boolean)
+  return [seniorityLine(match.seniority), role, match.rough ? words.rough(match.read, match.read + match.unread) : ''].filter(Boolean)
+}
+
+/** "Based on 4 of 9 requirements in the ad."; empty when the ad gave none. */
+export function matchBasis(match: Pick<JobMatch, 'read' | 'unread'>): string {
+  return match.read + match.unread ? t.value.jobs.match.basedOn(match.read, match.read + match.unread) : ''
 }
 
 export function levelLabel(level: string): string {
