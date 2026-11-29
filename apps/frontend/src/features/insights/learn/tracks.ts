@@ -33,7 +33,7 @@ const trackFiles = import.meta.glob<Track>('./tracks/*.json', { eager: true, imp
 const sourceFiles = import.meta.glob<Record<string, Source[]>>('./sources/*.json', { eager: true, import: 'default' })
 
 /** The tracks in the order the page lists them. */
-export const TRACK_IDS = ['frontend', 'backend', 'devops', 'mlops', 'ai-engineer', 'machine-learning', 'data', 'cyber-security', 'qa'] as const
+export const TRACK_IDS = ['devops', 'mlops', 'cyber-security', 'ai-engineer', 'machine-learning', 'data', 'backend', 'frontend', 'qa'] as const
 
 const order = (id: string) => (TRACK_IDS as readonly string[]).indexOf(id)
 
