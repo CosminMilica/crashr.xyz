@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { setLocale } from '@/features/common/i18n'
 import { catalogJob } from '@/test/jobs'
 import { sampleProfile } from '@/test/profile-service'
-import { keywordsIn, knockoutFor, levelLabel, lookFor, marketNote, matchBasis, matchJob, unreadLines, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, matchNotes, personOf, areasOf, seniorityGap, seniorityLine, verdictFor } from './match'
+import { hardMissing, keywordsIn, knockoutFor, levelLabel, lookFor, marketNote, matchBasis, matchJob, overLevel, titleFit, unreadLines, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, matchNotes, personOf, areasOf, seniorityGap, seniorityLine, verdictFor } from './match'
 
 describe('matchJob', () => {
   it('scores the requirements the skills cover, ignoring case, a must-have twice a nice-to-have', () => {
@@ -35,14 +35,76 @@ describe('matchJob', () => {
     expect(matchJob({ ...job, level: 'junior' as const, title: 'Tech Leadership Program' }, ['Networking', 'TCP/IP', 'Cisco'], at(0)).seniority).toBeNull()
   })
 
-  it('halves the score of a role outside the person\'s areas and says so, counting close areas as a fit', () => {
+  it('lowers the score of a role away from the person\'s by up to 40%, less for a near area or a title they had, and says so', () => {
     const job = { must_have: ['SQL', 'Jira', 'Figma'], nice_to_have: [], areas: ['Product'], level: '' as const, years_required: null }
     const devops = { years: 4, areas: ['DevOps', 'Backend'] }
-    expect(matchJob(job, ['SQL', 'Jira', 'Figma'], devops)).toMatchObject({ skills: 77, score: 39, role: { job: ['Product'], person: ['DevOps', 'Backend'] } })
-    expect(matchJob({ ...job, areas: ['Sysadmin'] }, ['SQL', 'Jira', 'Figma'], devops).role).toBeNull()
-    expect(matchJob({ ...job, areas: ['Full stack'] }, ['SQL', 'Jira', 'Figma'], devops).role).toBeNull()
-    expect(matchJob(job, ['SQL', 'Jira', 'Figma'], { years: 4, areas: [] }).role).toBeNull()
+    expect(matchJob(job, ['SQL', 'Jira', 'Figma'], devops)).toMatchObject({ skills: 77, score: 46, near: null, role: { job: ['Product'], person: ['DevOps', 'Backend'] } })
     expect(matchNotes(matchJob(job, ['SQL', 'Jira', 'Figma'], devops))).toEqual(['Product role: your experience and target roles are in DevOps, Backend.'])
+    const sysadmin = matchJob({ ...job, areas: ['Sysadmin'] }, ['SQL', 'Jira', 'Figma'], devops)
+    expect([sysadmin.score, sysadmin.role, sysadmin.near]).toEqual([62, null, { job: ['Sysadmin'], person: ['DevOps', 'Backend'] }])
+    expect(matchNotes(sysadmin)).toEqual(['Sysadmin role, close to your DevOps, Backend experience.'])
+    expect(matchJob({ ...job, areas: ['DevOps'] }, ['SQL', 'Jira', 'Figma'], devops)).toMatchObject({ score: 77, role: null, near: null })
+    expect(matchJob(job, ['SQL', 'Jira', 'Figma'], { years: 4, areas: [] })).toMatchObject({ score: 77, role: null, near: null })
+    const owner = { years: 6, areas: ['DevOps', 'Backend'], titles: ['Product Owner'] }
+    expect(matchJob({ ...job, title: 'Senior Product Owner' }, ['SQL', 'Jira', 'Figma'], owner)).toMatchObject({ score: 77, role: null, near: null })
+  })
+
+  it('reads title fit from areas, then from the words a job title shares with the person\'s titles', () => {
+    const person = { areas: ['DevOps'], titles: ['Platform Engineer', 'DevOps Engineer'] }
+    expect(titleFit({ areas: ['DevOps'], title: 'SRE' }, person)).toBe(1)
+    expect(titleFit({ areas: ['Sysadmin'], title: 'Network Engineering Operations Engineer' }, person)).toBe(0.5)
+    expect(titleFit({ areas: ['Backend'], title: 'Platform Engineer III (Go)' }, person)).toBe(0.5)
+    expect(titleFit({ areas: ['Backend'], title: 'Senior Platform Engineer' }, person)).toBe(1)
+    expect(titleFit({ areas: ['Frontend'], title: 'Engineer' }, person)).toBe(0)
+    expect(titleFit({ areas: [], title: 'Platform Engineer' }, person)).toBeNull()
+    expect(titleFit({ areas: ['Backend'] }, { areas: ['DevOps'] })).toBe(0)
+  })
+
+  it('counts a matched skill fully only when a recent role shows it, directly or through a tool that proves it', () => {
+    const job = { must_have: ['Kubernetes', 'CI/CD', 'Ansible'], nice_to_have: [] }
+    const skills = ['Kubernetes', 'GitHub Actions', 'Ansible']
+    expect(matchJob(job, skills, { years: 4, areas: [] }).score).toBe(77)
+    expect(matchJob(job, skills, { years: 4, areas: [], recent: ['kubernetes', 'githubactions', 'ansible'] }).score).toBe(77)
+    // Ansible only listed: (4 + 4 + 2.8 + 5) / (12 + 10)
+    expect(matchJob(job, skills, { years: 4, areas: [], recent: ['kubernetes', 'githubactions'] }).score).toBe(72)
+  })
+
+  it('costs a tenth when the person has outgrown the job by two levels or more, and says so', () => {
+    expect([overLevel({ level: 'junior' }, 6), overLevel({ level: 'junior' }, 3), overLevel({ level: 'mid' }, 8)]).toEqual(['junior', '', 'mid'])
+    expect([overLevel({ years_required: 1 }, 5), overLevel({ title: 'Junior DevOps' }, 5), overLevel({}, 9)]).toEqual(['junior', '', ''])
+    const job = { must_have: ['Linux', 'Bash', 'Git'], nice_to_have: [], level: 'junior' as const }
+    const match = matchJob(job, ['Linux', 'Bash', 'Git'], { years: 6, areas: [] })
+    expect([match.score, match.over]).toEqual([69, 'junior'])
+    expect(matchNotes(match)).toEqual(['Junior role: you have more experience than it usually asks.'])
+  })
+
+  it('caps the score at 40% for a language, a certification or a place the profile rules out', () => {
+    const job = {
+      must_have: ['Linux', 'Docker', 'English', 'Terraform'], nice_to_have: [], city: 'Cluj-Napoca', work_mode: 'remote' as const,
+      qualifications: ['Fluent English; German is a plus', 'CCNP certification required', 'CISSP or equivalent'],
+    }
+    const skills = ['Linux', 'Docker', 'Terraform']
+    expect(hardMissing(job, { languages: [] })).toEqual([])
+    expect(hardMissing(job, { languages: ['Engleză'], certifications: [] })).toEqual(['CCNP'])
+    expect(hardMissing(job, { certifications: ['Cisco CCNP Enterprise'] })).toEqual([])
+    expect(hardMissing({ must_have: ['German'], nice_to_have: [], qualifications: ['Fluent in English and French (B2)'] }, { languages: ['English'] })).toEqual(['French'])
+    expect(hardMissing({ must_have: ['German'], nice_to_have: [] }, { languages: ['English'] })).toEqual(['German'])
+    const soft = [
+      'Fluent in English, ideally basic German', 'A strong eye for UI quality and polish.', 'French',
+      'Relevant professional certifications such as CISM, CISSP, GCIH or equivalent.', 'Deep knowledge of ITIL processes',
+      'Certified Credit Professional, Certified Information Privacy Professional, CISSP',
+    ]
+    expect(hardMissing({ must_have: [], nice_to_have: [], qualifications: soft }, { certifications: [] })).toEqual([])
+    expect(hardMissing({ must_have: [], nice_to_have: [], qualifications: ['German (Required)', 'ITIL Foundation certification.'] }, { certifications: [] })).toEqual(['German', 'ITIL'])
+    const free = matchJob(job, skills, { years: 4, areas: [], languages: [] })
+    expect([free.score, free.hard]).toEqual([75, []])
+    const capped = matchJob(job, skills, { years: 4, areas: [], certifications: [] })
+    expect([capped.score, capped.hard]).toEqual([40, ['CCNP']])
+    expect(matchNotes(capped)).toEqual(['Asks for CCNP, which your profile does not list, so the match stays at 40% or less.'])
+    const place = { city: 'Iași', work_modes: ['hybrid' as const], open_to_relocation: false }
+    const far = matchJob({ ...job, work_mode: 'hybrid' as const }, skills, { years: 4, areas: [], place })
+    expect([far.score, far.place]).toEqual([40, 'Based in Cluj-Napoca, hybrid. You live in Iași and are not open to relocation.'])
+    expect(matchNotes(far)).toEqual([far.place])
   })
 
   it('draws every score toward 50% for a person, so a few requirements met never make a full match', () => {
@@ -51,7 +113,7 @@ describe('matchJob', () => {
     const thin = matchJob(job, ['SQL'], { years: 2, areas: ['Product'] })
     expect([thin.skills, thin.score, thin.read, thin.unread, thin.rough]).toEqual([64, 64, 1, 0, true])
     expect(matchNotes(thin)).toEqual(['Only 1 requirement read from this ad, so this is a rough guess.'])
-    expect(matchJob(job, ['SQL'], { years: 2, areas: ['DevOps', 'Backend'] }).score).toBe(32)
+    expect(matchJob(job, ['SQL'], { years: 2, areas: ['DevOps', 'Backend'] }).score).toBe(38)
     expect(matchJob({ ...job, must_have: [] }, [], { years: 2, areas: [] })).toMatchObject({ score: 0, rough: false })
     const musts = ['Linux', 'Docker', 'Terraform', 'AWS', 'Python']
     for (let n = 1; n <= musts.length; n++) {
@@ -78,8 +140,12 @@ describe('matchJob', () => {
   })
 
   it('reads the person\'s areas from their target roles, past roles and headline', () => {
-    const person = personOf({ target_roles: ['Site Reliability Engineer'], headline: 'DevOps Engineer | Software Engineer', experience: [{ role: 'Analist de date', start: '2022-01' }] } as never, new Date('2026-11-29'))
-    expect(person).toEqual({ years: 4, areas: ['DevOps', 'Data', 'Backend'] })
+    const role = (name: string, start: string, end: string, tools: string[]) => ({ role: name, start, end, tools, bullets: [{ text: '', result: '', skills: ['SQL'] }], notes: [] })
+    const experience = [role('Analist de date', '2022-01', '2022-12', ['Excel']), role('SRE', '2024-01', '', ['k8s'])]
+    const person = personOf({ target_roles: ['Site Reliability Engineer'], headline: 'DevOps Engineer | Software Engineer', experience } as never, new Date('2026-11-29'))
+    expect(person).toEqual({ years: 4, areas: ['DevOps', 'Data', 'Backend'], recent: ['kubernetes', 'sql'], titles: ['Site Reliability Engineer', 'Analist de date', 'SRE', 'DevOps Engineer', 'Software Engineer'] })
+    const full = personOf({ ...sampleProfile({ languages: [{ name: 'English', level: 'C1' }], certifications: [] }) }, new Date('2026-11-29'))
+    expect([full.languages, full.certifications, full.place?.city]).toEqual([['English'], [], 'Iași'])
     expect(areasOf('Product Owner')).toEqual(['Product'])
   })
 
@@ -182,6 +248,10 @@ describe('in Romanian', () => {
       .toEqual(['Am putut verifica doar 2 din 23 de cerințe ale anunțului, deci e o estimare aproximativă.'])
     expect(matchNotes({ seniority: null, role: null, read: 1, unread: 0, rough: true })).toEqual(['Am citit doar 1 cerință din anunț, deci e o estimare aproximativă.'])
     expect(matchBasis({ read: 4, unread: 5 })).toBe('Calculat pe 4 din 9 cerințe ale anunțului.')
+    expect(matchNotes({ seniority: null, over: 'junior', role: null, near: { job: ['Sysadmin'], person: ['DevOps'] }, hard: ['German'], place: '', read: 9, unread: 0, rough: false })).toEqual([
+      'Rol junior: ai mai multă experiență decât cere de obicei.', 'Rol de Administrare sisteme, apropiat de experiența ta în DevOps.',
+      'Cere German, care lipsește din profilul tău, deci potrivirea rămâne la cel mult 40%.',
+    ])
     expect(placeOf(catalogJob(0))).toBe('Iași, la birou')
     expect(placeOf({ city: '', work_mode: '' })).toBe('Locație nespecificată')
     expect(tagline(catalogJob(0))).toBe('DevOps, Date · Senior')

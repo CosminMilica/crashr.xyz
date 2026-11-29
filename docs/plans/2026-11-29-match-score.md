@@ -1,6 +1,6 @@
 # Plan: an honest match score
 
-Status: phase 0 merged (#35), ratings still to do; phase 1 built on feat/match-honest, 2026-11-29.
+Status: phases 0 and 1 merged (#35, #37), ratings still to do; phase 2 built on feat/match-fit, 2026-11-29.
 
 The match percentage on a job card says how many of the skills we *recognized* in the ad the person has, not how
 well they fit the job. "Network Engineering Operations Engineer" shows 100% because the extractor found three
@@ -89,13 +89,34 @@ strong.
 
 | Signal | Rule | Data |
 | --- | --- | --- |
-| Depth | a matched skill counts fully when it appears in a role of the last 3 years, 0.7 when only in the skills list or older roles | `experience[].tools`, `experience[].bullets[].skills`, `experience[].start/end` |
-| Title fit | token overlap between the job title and target roles / past titles, after folding and dropping level words; factor 0.6–1.0, replacing the yes/no `roleGap` | `target_roles`, `experience[].role` |
-| Seniority | the current gap rule, plus level inferred from `years_required` or the title when the ad gives none; two or more levels above the ad costs 10% | `levelOf`, `years_required` |
-| Hard requirements | a required language the profile lacks, a named certification (CCNA, ACCA, CFA) the profile lacks, or an on-site job in another city without relocation caps the score at 40% | `languages`, `certifications`, `knockoutFor` |
+| Depth | a matched skill counts fully when a role of the last 3 years shows it (directly or through a tool that proves it), 0.7 when only in the skills list, projects or older roles | `experience[].tools`, `experience[].bullets[].skills`, `experience[].notes[].skills`, `experience[].end` |
+| Title fit | 1 for a job in one of the person's areas, 0.5 in a near one, raised by the share of the job title's words one of their titles has (level and generic words dropped); factor 0.6 + 0.4 × fit, replacing the ×0.5 of `roleGap`; no factor when the job or the person names no area | `target_roles`, `experience[].role`, `headline` |
+| Seniority | the gap rule as before; the job's level from the ad, its title, or `years_required`; two or more levels above it costs 10% | `levelOf`, `years_required` |
+| Hard requirements | cap at 40% (`HARD_CAP`) | `languages`, `certifications`, `knockoutFor` |
 
-Languages and certifications need extraction: a small list of language names and certification names in
-`skills.json` (labelled entries), read from the requirement lines.
+As built:
+
+- **Languages** count as requirements the person meets when the profile lists them; a profile that lists none is
+  taken to speak English and Romanian. Before this, English was a missing skill in all 51 ads that ask for it.
+- **Hard requirements** are read in the frontend from the ad's requirement sentences, not added to `skills.json`,
+  so they work on the jobs already imported: a language in a sentence about language skills ("Fluent in German",
+  "German (Required)"), or a certification in a sentence that asks for one ("ITIL Foundation certification"). A
+  sentence that says plus, ideally, optional, preferred, such as, or equivalent, or lists several certifications to
+  pick from, is not a requirement. A must-have language counts only when the ad has no requirement lines.
+- **Place** reuses `knockoutFor`, so a hybrid job in another city also caps when the person is not open to
+  relocation; Add a job shows that warning once.
+- Each rule has a note in English and Romanian: near role, outgrown level, "Asks for German, which your profile
+  does not list, so the match stays at 40% or less."
+
+Measured on the 761 open IT jobs of 2026-11-29, for the owner:
+
+| | Phase 1 | Phase 2 |
+| --- | --- | --- |
+| 80%+ / 60–79% / 40–59% / under 40% | 0 / 24 / 150 / 587 | 0 / 15 / 138 / 608 |
+| Capped by a hard requirement | | 16: 15 for a language (German 9), 1 for an ITIL certification |
+| Near role / role elsewhere | | 57 / 369 |
+| Ads asking for English, average score | 28 | 31 |
+| Network Engineering Operations Engineer | 74% | 51% (near role, skills not in a recent role) |
 
 ### Phase 3: one formula
 

@@ -65,6 +65,9 @@ export const en = {
     years: (asked: number, have: number) => `Asks for ${asked}+ years of experience. You have about ${have}.`,
     levelYears: (level: string, asked: number, have: number) => `${level} role: usually ${asked}+ years of experience. You have about ${have}.`,
     roleElsewhere: (job: string, person: string) => `${job} role: your experience and target roles are in ${person}.`,
+    roleNear: (job: string, person: string) => `${job} role, close to your ${person} experience.`,
+    overLevel: (level: string) => `${level} role: you have more experience than it usually asks.`,
+    notListed: (name: string, cap: number) => `Asks for ${name}, which your profile does not list, so the match stays at ${cap}% or less.`,
     rough: (read: number, asked: number) => (read < asked
       ? `Only ${read} of ${countEn(asked, 'requirement', 'requirements')} in this ad could be checked, so this is a rough guess.`
       : `Only ${countEn(read, 'requirement', 'requirements')} read from this ad, so this is a rough guess.`),
@@ -278,6 +281,9 @@ export const ro: typeof en = {
     years: (asked: number, have: number) => `Cere cel puțin ${countRo(asked, 'an', 'ani')} de experiență. Tu ai cam ${countRo(have, 'an', 'ani')}.`,
     levelYears: (level: string, asked: number, have: number) => `Rol ${level.toLowerCase()}: de obicei cel puțin ${countRo(asked, 'an', 'ani')} de experiență. Tu ai cam ${countRo(have, 'an', 'ani')}.`,
     roleElsewhere: (job: string, person: string) => `Rol de ${job}: experiența și rolurile tale țintă sunt în ${person}.`,
+    roleNear: (job: string, person: string) => `Rol de ${job}, apropiat de experiența ta în ${person}.`,
+    overLevel: (level: string) => `Rol ${level.toLowerCase()}: ai mai multă experiență decât cere de obicei.`,
+    notListed: (name: string, cap: number) => `Cere ${name}, care lipsește din profilul tău, deci potrivirea rămâne la cel mult ${cap}%.`,
     rough: (read: number, asked: number) => (read < asked
       ? `Am putut verifica doar ${read} din ${countRo(asked, 'cerință', 'cerințe')} ale anunțului, deci e o estimare aproximativă.`
       : `Am citit doar ${countRo(read, 'cerință', 'cerințe')} din anunț, deci e o estimare aproximativă.`),
