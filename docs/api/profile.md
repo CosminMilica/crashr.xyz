@@ -102,7 +102,7 @@ Strings are never null: an unset string is `""`, an unset array is `[]`. `notice
 | `level` (education) | one of `high_school`, `associate`, `bachelor`, `master`, `doctorate`, `other` |
 | `tools`, `Bullet.skills` | same cleaning as `skills`; `tools` at most 30, `Bullet.skills` at most 10 |
 | `bullets` | at most 10; entries with an empty `text` dropped; `text` at most 300, `result` at most 200 characters |
-| `notes` | at most 30; entries with an empty `text` dropped; `text` at most 1000 characters; `Note.skills` cleaned as `skills`, at most 10 |
+| `notes` | at most 100; entries with an empty `text` dropped; `text` at most 1000 characters; `Note.skills` cleaned as `skills`, at most 10 |
 | `level` (language) | one of `A1`, `A2`, `B1`, `B2`, `C1`, `C2`, `Native` |
 
 `Bullet.result` is the measurable outcome ("cut release time from 2 hours to 15 minutes"); `Bullet.skills` tags the

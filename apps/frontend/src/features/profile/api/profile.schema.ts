@@ -144,7 +144,7 @@ export const profilePatchSchema = z.object({
   salary_currency: z.string().trim().regex(/^([A-Za-z]{3})?$/, say(() => t.value.profile.validation.currency)).transform(value => value.toUpperCase()),
   salary_period: z.union([z.literal(''), z.enum(SALARY_PERIODS)]),
   additional_info: z.array(short(300)).max(10, say(() => t.value.profile.validation.lines(10))),
-  notes: z.array(z.object({ text: z.string().trim().max(1000, at(1000)), skills: z.array(z.string()) })).max(30, say(() => t.value.profile.validation.notes(30))),
+  notes: z.array(z.object({ text: z.string().trim().max(1000, at(1000)), skills: z.array(z.string()) })).max(100, say(() => t.value.profile.validation.notes(100))),
   app_language: z.union([z.literal(''), z.enum(['en', 'ro'])]),
   domains: z.array(z.enum(DOMAIN_KEYS)),
   ask_profile_questions: z.boolean(),
