@@ -19,6 +19,8 @@ type Insights struct {
 	WorkModes []TitleCount `json:"work_modes"`
 	Cities    []TitleCount `json:"cities"`
 	Trend     []TrendPoint `json:"trend"`
+	// Postings are the jobs posted each day of the trend window, open or closed, zero days included.
+	Postings []PostingPoint `json:"postings"`
 }
 
 // TitleCount is a name (a job title without its seniority and team suffixes, a role family, a level, a work mode or
@@ -44,6 +46,12 @@ type SkillCount struct {
 	New7d     int     `json:"new_7d"`
 	Change7d  *int    `json:"change_7d"`
 	Change30d *int    `json:"change_30d"`
+}
+
+// PostingPoint is how many catalog jobs were posted on Day (YYYY-MM-DD).
+type PostingPoint struct {
+	Day string `json:"day"`
+	New int    `json:"new"`
 }
 
 // TrendPoint is one day's snapshot; Day is YYYY-MM-DD.
@@ -79,4 +87,6 @@ type InsightCounts struct {
 	Past, Past7                       map[string]int
 	Titles, Cities, Levels, WorkModes []string
 	Trend                             []TrendPoint
+	// Postings maps a day (YYYY-MM-DD) from the query's From on to the jobs posted that day.
+	Postings map[string]int
 }

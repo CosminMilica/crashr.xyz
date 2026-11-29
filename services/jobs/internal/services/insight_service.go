@@ -75,6 +75,7 @@ func (s *InsightService) Insights(ctx context.Context, ident identity.IdentityCo
 		return nil, err
 	}
 	insights := Summarize(now, counts)
+	insights.Postings = DailyPostings(q.From, today, counts.Postings)
 	if len(areas) == 1 {
 		insights.Roles, insights.RolesOther = RoleCounts(areas[0], counts.Titles)
 	}
@@ -146,8 +147,18 @@ func Summarize(now time.Time, c *models.InsightCounts) *models.Insights {
 		AsOf: now, Open: c.Open, New7d: c.New, Closed7d: c.Closed,
 		Areas: nonNilList(c.Areas), Skills: skills, Titles: CommonTitles(c.Titles, TopTitles), Roles: []models.TitleCount{},
 		Levels: LevelCounts(c.Levels), WorkModes: WorkModeCounts(c.WorkModes), Cities: CityCounts(c.Cities, TopCities),
-		Trend: nonNilList(c.Trend),
+		Trend: nonNilList(c.Trend), Postings: []models.PostingPoint{},
 	}
+}
+
+// DailyPostings is one point per day from from to to, oldest first, with the jobs posted that day (0 when none).
+func DailyPostings(from, to time.Time, posted map[string]int) []models.PostingPoint {
+	points := []models.PostingPoint{}
+	for day := from; !day.After(to); day = day.AddDate(0, 0, 1) {
+		key := day.Format(time.DateOnly)
+		points = append(points, models.PostingPoint{Day: key, New: posted[key]})
+	}
+	return points
 }
 
 func change(skill models.SkillCount, past map[string]int) *int {

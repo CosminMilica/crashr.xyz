@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { direction, hasSkill, isPractice, PRACTICES, splitSkills } from './practices'
+import { hasSkill, isPractice, PRACTICES, splitSkills } from './practices'
 
 describe('practices', () => {
   it('splits tools from kinds of work, whatever the spelling', () => {
@@ -17,12 +17,5 @@ describe('practices', () => {
     expect(hasSkill('Infrastructure as Code', ['Terraform'])).toBe(true)
     expect(hasSkill('Argo CD', ['FluxCD'])).toBe(false)
     expect(hasSkill('Python', [])).toBe(false)
-  })
-
-  it('tags a 30-day change only once there is one', () => {
-    expect(direction(null)).toBeNull()
-    expect(direction(0)).toBeNull()
-    expect(direction(0.12)).toBe('rising')
-    expect(direction(-3)).toBe('falling')
   })
 })

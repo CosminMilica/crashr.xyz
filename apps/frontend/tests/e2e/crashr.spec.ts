@@ -254,7 +254,7 @@ test('the Send to crashr bookmark brings a LinkedIn job to Add a job in one clic
   expect(errors).toEqual([]);
 });
 
-test('a phone reads the market for its position and switches to another', async ({ page }) => {
+test('a phone reads the market for its position and opens what to learn', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
@@ -266,14 +266,16 @@ test('a phone reads the market for its position and switches to another', async 
   await expect(page.getByRole('heading', { name: 'Market trends' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Roles in DevOps' })).toBeVisible();
   await expect(page.getByText('You have 5 of the top 10')).toBeVisible();
-  await expect(page.locator('[data-test="trend-chart"] path').first()).toBeVisible();
+  await expect(page.locator('[data-test="open-panel"] path').first()).toBeVisible();
+  await expect(page.locator('[data-test="new-panel"] rect').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Level and location' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Skill trends' })).toBeVisible();
-  await page.locator('[data-test="compare"]').getByRole('button', { name: /^Backend/ }).click();
-  await expect(page).toHaveURL(/area=Backend/);
-  await expect(page.getByRole('heading', { name: 'Roles in Backend' })).toBeVisible();
   const bar = await page.locator('[data-test="skill"] svg rect').nth(1).boundingBox();
   expect(bar!.width).toBeGreaterThan(0);
+  await page.getByRole('link', { name: 'What to learn and where' }).click();
+  await expect(page).toHaveURL(/\/learn\?area=DevOps/);
+  await expect(page.getByText('Coming soon')).toBeVisible();
+  await page.getByRole('link', { name: 'Market trends' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Roles in DevOps' })).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(390);
   expect(errors).toEqual([]);

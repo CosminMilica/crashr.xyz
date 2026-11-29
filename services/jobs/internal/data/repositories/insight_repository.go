@@ -68,7 +68,9 @@ const (
 		" AND closed_at IS NULL"
 	pastDayQuery    = "SELECT max(day) FROM job_snapshots WHERE kind = 'all' AND day <= $1::date"
 	pastSkillsQuery = "SELECT lower(name), open FROM job_snapshots WHERE kind = 'skill' AND lower(area) = $2 AND day = $1::date"
-	trendQuery      = "SELECT day, sum(open), sum(new), sum(closed) FROM job_snapshots WHERE day >= $2::date AND " +
+	postingsQuery   = "SELECT to_char((" + posted + " AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD'), count(*) FROM jobs WHERE " + inAreas +
+		" AND " + posted + " >= $2 GROUP BY 1"
+	trendQuery = "SELECT day, sum(open), sum(new), sum(closed) FROM job_snapshots WHERE day >= $2::date AND " +
 		"CASE WHEN cardinality($1::text[]) = 0 THEN kind = 'all' ELSE kind = 'area' AND lower(name) = ANY($1::text[]) END " +
 		"GROUP BY day ORDER BY day"
 )
@@ -113,6 +115,18 @@ func (r *PgInsightRepository) Insights(ctx context.Context, ident identity.Ident
 		if _, err = pgx.ForEachRow(rows, []any{&title, &city, &level, &mode}, func() error {
 			counts.Titles, counts.Cities = append(counts.Titles, title), append(counts.Cities, city)
 			counts.Levels, counts.WorkModes = append(counts.Levels, level), append(counts.WorkModes, mode)
+			return nil
+		}); err != nil {
+			return err
+		}
+		if rows, err = db.Query(ctx, postingsQuery, areas, q.From); err != nil {
+			return err
+		}
+		counts.Postings = map[string]int{}
+		var postedOn string
+		var posted int
+		if _, err = pgx.ForEachRow(rows, []any{&postedOn, &posted}, func() error {
+			counts.Postings[postedOn] = posted
 			return nil
 		}); err != nil {
 			return err

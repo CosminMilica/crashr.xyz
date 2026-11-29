@@ -431,3 +431,34 @@ func TestSnapshotsCountSkillsPerArea(t *testing.T) {
 		t.Fatalf("skill rows over every job and per area with at least 3 open jobs: %v", counts)
 	}
 }
+
+func TestInsightsCountPostingsPerDay(t *testing.T) {
+	handler, pool := application(t, isolatedSchema(t))
+	year, month, date := time.Now().UTC().Date()
+	today := time.Date(year, month, date, 12, 0, 0, 0, time.UTC)
+	on := func(n int) *time.Time { at := today.AddDate(0, 0, -n); return &at }
+	me := uuid.MustParse(identity.DevSubject)
+	seedJobs(t, pool,
+		seededJob{areas: []string{"DevOps"}, created: today, posted: on(0)},
+		seededJob{areas: []string{"DevOps"}, created: today, posted: on(2)},
+		seededJob{areas: []string{"DevOps"}, created: today, posted: on(2), closed: on(1)},
+		seededJob{areas: []string{"DevOps"}, created: *on(1)},
+		seededJob{areas: []string{"DevOps"}, created: today, posted: on(20)},
+		seededJob{areas: []string{"Backend"}, created: today, posted: on(2)},
+		seededJob{areas: []string{"DevOps"}, created: today, posted: on(2), owner: &me},
+	)
+	got := getInsights(t, handler, "?area=devops&days=3")
+	day := func(n int) string { return on(n).Format(time.DateOnly) }
+	want := []models.PostingPoint{{Day: day(2), New: 2}, {Day: day(1), New: 1}, {Day: day(0), New: 1}}
+	if len(got.Postings) != len(want) {
+		t.Fatalf("one point per day of the window: %+v", got.Postings)
+	}
+	for i := range want {
+		if got.Postings[i] != want[i] {
+			t.Fatalf("day %d: got %+v, want %+v (closed jobs count, other areas and people's jobs do not)", i, got.Postings[i], want[i])
+		}
+	}
+	if all := getInsights(t, handler, ""); len(all.Postings) != 90 || all.Postings[87].New != 3 {
+		t.Fatalf("90 days by default, every area: %d points, %+v", len(all.Postings), all.Postings[87])
+	}
+}

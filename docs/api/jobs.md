@@ -70,7 +70,9 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
   first family whose pattern matches the title, most open first, and `roles_other` the jobs in none; otherwise `[]`
   and 0. `levels` counts the scope's open jobs by level (junior, mid, senior, lead, then `""` for
   the ones that do not say; only the levels present), `work_modes` by work mode (`""` the same) and `cities` by city,
-  the 8 with most open jobs (the canonical name, jobs without a city left out); both most open first.
+  the 8 with most open jobs (the canonical name, jobs without a city left out); both most open first. `postings` is one point per
+  day of the `days` window, oldest first, zero days included: the scope's catalog jobs posted that day (`posted_at`,
+  else `created_at`, in UTC), open or closed.
 
 ## Shapes
 
@@ -92,6 +94,7 @@ Insights  { as_of, open, new_7d, closed_7d,
             titles: [{ name, open }],
             roles: [{ name, open }], roles_other,
             levels: [{ name, open }], work_modes: [{ name, open }], cities: [{ name, open }],
+            postings: [{ day, new }],
             trend: [{ day, open, new, closed }] }
 ```
 
