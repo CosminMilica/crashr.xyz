@@ -3,6 +3,7 @@
 package models
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -151,6 +152,8 @@ type Authorship struct {
 	Refused     int        `json:"refused"`
 	RulesReason string     `json:"rules_reason"`
 	LimitUntil  *time.Time `json:"limit_until"`
+	// Trace is every step of a CV the v2 pipeline wrote (internal/pipeline), kept for debugging; never in the API.
+	Trace json.RawMessage `json:"trace,omitempty"`
 }
 
 // Cv is a CV as the API returns it. The written parts are nil until the CV is

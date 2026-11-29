@@ -335,3 +335,13 @@ func TestAnalysisRequirementsReplaceTheRules(t *testing.T) {
 	var none *grounding.Analysis
 	equal(t, none.Apply(models.Job{MustHave: []string{"Go"}}).MustHave, []string{"Go"})
 }
+
+func TestCheckNamesAMissingRequirementOnlyWhenACitedFactNamesIt(t *testing.T) {
+	c := grounding.Catalogue{Missing: []string{"Cybersecurity"}, Language: "en", Facts: map[string]grounding.Fact{
+		"D1": {ID: "D1", Text: "Master's degree in Cybersecurity, Faculty of Automation"},
+		"E1": {ID: "E1", Text: "DevOps Engineer at Verde Cloud"},
+	}}
+	equal(t, c.Check(grounding.Sentence{Text: "DevOps engineer with a Master's in Cybersecurity.", Facts: []string{"E1", "D1"}}, ""), "")
+	equal(t, c.Check(grounding.Sentence{Text: "DevOps engineer who leads Cybersecurity.", Facts: []string{"E1"}}, ""),
+		"claims Cybersecurity, which the profile does not show")
+}

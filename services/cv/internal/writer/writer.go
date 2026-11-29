@@ -19,6 +19,7 @@ import (
 	"cv/internal/data/repositories"
 	"cv/internal/grounding"
 	"cv/internal/models"
+	"cv/internal/pipeline"
 	"cv/internal/style"
 )
 
@@ -46,6 +47,8 @@ type Writer struct {
 
 	analyses repositories.Analyses
 	jobs     JobRequirements
+	// pipeline is "v2" to write with internal/pipeline; anything else writes with the one-call writer.
+	pipeline string
 
 	flying  sync.Mutex
 	flights map[uuid.UUID]*flight
@@ -76,6 +79,12 @@ func (w *Writer) KeepAnalyses(store repositories.Analyses) *Writer {
 	return w
 }
 
+// UsePipeline writes with internal/pipeline when name is pipeline.Name.
+func (w *Writer) UsePipeline(name string) *Writer {
+	w.pipeline = strings.TrimSpace(name)
+	return w
+}
+
 // New writes with claude, or only with the rules when claude is nil.
 func New(claude Claude) *Writer {
 	return &Writer{claude: claude, now: time.Now}
@@ -85,7 +94,7 @@ func New(claude Claude) *Writer {
 // claude.ConfigFromEnv), else with the rules.
 func FromEnv() *Writer {
 	if strings.TrimSpace(os.Getenv("CV_WRITER")) == "claude-cli" {
-		return New(claude.New(claude.ConfigFromEnv()))
+		return New(claude.New(claude.ConfigFromEnv())).UsePipeline(os.Getenv("CV_PIPELINE"))
 	}
 	return New(nil)
 }
@@ -115,6 +124,9 @@ func (w *Writer) Write(ctx context.Context, task *repositories.Task) (models.Wri
 	job = cvdoc.ReadJob(analysis.Apply(task.Job))
 	rules = cvdoc.Write(task.Profile, job, task.Request, task.CreatedAt)
 	catalogue := grounding.Build(task.Profile, job, task.Request, task.CreatedAt)
+	if w.pipeline == pipeline.Name {
+		return w.writeV2(ctx, logID, task, job, rules, catalogue, analysis)
+	}
 	draft, ok, stop := ask(ctx, w, logID, "write", claude.Request{
 		System: grounding.System, Schema: grounding.Schema(), Prompt: catalogue.Prompt(job, task.Request, catalogue.Known, analysis),
 	}, grounding.ParseAnswer)
@@ -131,24 +143,64 @@ func (w *Writer) Write(ctx context.Context, task *repositories.Task) (models.Wri
 		final = *reviewed
 	}
 
+	written, refused := finish(logID, task, job, rules, catalogue, analysis, final, nil)
+	return written, models.Authorship{WrittenBy: models.WrittenByClaude, Model: w.claude.Model(), Refused: refused}, nil
+}
+
+// finish assembles the answer into the CV, with its ATS score; skills, when set, replace the assembled list.
+func finish(logID string, task *repositories.Task, job cvdoc.Job, rules models.Written, catalogue grounding.Catalogue,
+	analysis *grounding.Analysis, final grounding.Answer, skills []string) (models.Written, int) {
 	catalogue = catalogue.WithEquivalents(final.Plan.Equivalents)
 	tailored, refusals := catalogue.Assemble(final, job, rules.Tailored)
 	for _, reason := range refusals {
 		slog.Info("claude sentence refused", "for", logID, "reason", reason)
+	}
+	if len(skills) > 0 {
+		tailored.Skills = skills
 	}
 	atsJob, atsRequest := job, task.Request
 	if analysis != nil && len(analysis.Responsibilities) > 0 {
 		atsJob.KeyResponsibilities = analysis.Indexes()
 		atsRequest.Confirmed = append(append([]int{}, task.Request.Confirmed...), catalogue.Mirrored(final, atsJob.KeyResponsibilities)...)
 	}
-	written := models.Written{
+	return models.Written{
 		Highlights: rules.Highlights,
 		Profile:    rules.Profile,
 		Tailored:   tailored,
 		Ats:        cvdoc.Score(cvdoc.AtsChecks(tailored, atsJob, task.Profile, atsRequest, task.CreatedAt)),
 		Tailoring:  tailoring(final, catalogue.Related),
+	}, len(refusals)
+}
+
+// stopped is a stop carried through the pipeline as an error.
+type stopped struct{ stop }
+
+func (s stopped) Error() string { return "claude cannot write now: " + s.reason }
+
+// writeV2 writes the CV with internal/pipeline; the rules write it when the plan cannot be made.
+func (w *Writer) writeV2(ctx context.Context, logID string, task *repositories.Task, job cvdoc.Job, rules models.Written,
+	catalogue grounding.Catalogue, analysis *grounding.Analysis) (models.Written, models.Authorship, error) {
+	askStep := func(ctx context.Context, step string, request claude.Request, read func(json.RawMessage) error) error {
+		_, ok, halt := ask(ctx, w, logID, step, request, func(raw json.RawMessage) (struct{}, error) { return struct{}{}, read(raw) })
+		if halt != nil {
+			return stopped{*halt}
+		}
+		if !ok {
+			return pipeline.ErrNoAnswer
+		}
+		return nil
 	}
-	return written, models.Authorship{WrittenBy: models.WrittenByClaude, Model: w.claude.Model(), Refused: len(refusals)}, nil
+	answer, trace, err := pipeline.Write(ctx, askStep, pipeline.Input{Catalogue: catalogue, Job: job, Request: task.Request,
+		Analysis: analysis, Skills: task.Profile.Skills})
+	var halt stopped
+	switch {
+	case errors.As(err, &halt):
+		return rules, models.Authorship{WrittenBy: models.WrittenByRules, RulesReason: halt.reason, LimitUntil: halt.until, Trace: trace.JSON()}, ctx.Err()
+	case err != nil:
+		return rules, models.Authorship{WrittenBy: models.WrittenByRules, RulesReason: models.ClaudeFailed, Trace: trace.JSON()}, ctx.Err()
+	}
+	written, refused := finish(logID, task, job, rules, catalogue, analysis, answer, answer.Skills)
+	return written, models.Authorship{WrittenBy: models.WrittenByClaude, Model: w.claude.Model(), Refused: refused, Trace: trace.JSON()}, nil
 }
 
 // stop is why Claude cannot write now: the rules write the CV, for reason.

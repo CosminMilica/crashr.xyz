@@ -1,6 +1,6 @@
 # Plan: a CV writer built from small steps
 
-Status: phase 0 done (baseline below), 2026-11-29. Phase 1 next.
+Status: phase 0 merged (#64); phase 1 built on feat/cv-pipeline-v2-phase1 (results below), 2026-11-29. Phase 2 next.
 
 The CV writer fails in ways a prompt rule cannot fix: "SQL Server" without the Amazon RDS it ran on, a summary of
 verb-first fragments, an AI cost governance job answered with "finds where the money goes" and a dollar figure. Each
@@ -47,11 +47,10 @@ The steps and their outputs are kept as the CV's trace, so a bad CV shows which 
 ```text
 services/cv/internal/
   pipeline/            new
-    pipeline.go        the steps, their order, concurrency, the trace
-    plan.go  summary.go  entries.go  skills.go  repair.go  review.go
+    pipeline.go        the steps, their order, concurrency, the trace, skills by code
+    prompts/           plan.md  summary.md  entry.md  shared.md (repair.md, review.md in phase 2), and their schemas
   grounding/
-    prompts/v2/        plan.md  summary.md  entry.md  repair.md  review.md  shared.md
-    catalogue.go  check.go  numbers.go      unchanged: the facts and the checks
+    catalogue.go  check.go  numbers.go      unchanged: the facts and the checks; Plan gains angle and projects
   writer/writer.go     CV_PIPELINE=v1|v2 picks the path; the rules still write without Claude
 services/cv/migrations/00107_cv_trace.sql   cvs.trace jsonb
 services/cv/eval/      new measures and the owner's cases (below)
@@ -96,6 +95,26 @@ What the audit and the judge found, case by case:
 
 The judge moved by 0.07 between two passes over the same CVs, so a difference under 0.15 is noise; the blind compare
 decides.
+
+## Phase 1 (v2 without repair or review, 2026-11-29)
+
+| Measure | v1 | v2 |
+| --- | --- | --- |
+| Audit `honest` / `angle` | 4.13 / 4.13 | 4.38 / 4.50 |
+| Summary figures | 0 | 0 |
+| Judge mean | 4.00 | 3.90 |
+| Style findings per sentence | 0.14 | 0.36 (`tools`, `ing-tail`: v1's review fixes them, v2 has none yet) |
+| Seconds per CV | 126 | 56 |
+| Blind compare | | v1 4, v2 1, tie 3 (v1 ahead on human and readable) |
+
+The plan step makes the CV more honest; the review it does not have yet is what v1 is ahead on. Two fixes came out of
+the run, with eMAG's cases re-run after them (honest / angle 3 / 2 → 5 / 4 and 4 / 4 with a whole summary):
+
+- With no `direct` evidence among the first priorities, the plan's angle said the job's work as the person's ("cuts
+  cloud cost by finding what drives the bill"). The angle now leads with the person's core work and names the work
+  next to the job's with the verb the facts use.
+- `Check` refused "Master's in Cybersecurity" because Cybersecurity is a requirement the person does not list. A
+  missing requirement is now allowed when a cited fact names it, as an unknown tool already was (v1 too).
 
 ## Targets for v2 against v1
 

@@ -51,6 +51,7 @@ API key (`docs/plans/2026-11-25-cv-service.md`, §1 and §5.4).
 | `CLAUDE_TOKEN_FILE` | | the token file inside the container |
 | `CV_MODEL` | `claude-sonnet-5-5` | the model |
 | `CV_EFFORT` | `high` | the CLI's `--effort` |
+| `CV_PIPELINE` | `v1` | `v2` writes in small steps (`services/cv/internal/pipeline`, docs/plans/2026-11-29-cv-pipeline-v2.md) and keeps each CV's trace in `cvs.trace` |
 | `CLAUDE_DEADLINE` | `180s` | the longest one run may take |
 | `CLAUDE_BIN` | `claude` | the CLI binary |
 

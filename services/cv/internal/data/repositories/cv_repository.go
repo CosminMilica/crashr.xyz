@@ -299,7 +299,15 @@ func (r *PgCvRepository) Checking(ctx context.Context, id uuid.UUID, preview *mo
 
 func (r *PgCvRepository) Complete(ctx context.Context, id uuid.UUID, written models.Written, by models.Authorship) error {
 	return r.update(ctx, id, `UPDATE cvs SET status = 'ready', written = $2, written_by = $3, model = $4, refused = $5, rules_reason = $6,
-limit_until = $7, updated_at = NOW() WHERE id = $1`, id, written, by.WrittenBy, by.Model, by.Refused, by.RulesReason, by.LimitUntil)
+limit_until = $7, trace = $8, updated_at = NOW() WHERE id = $1`, id, written, by.WrittenBy, by.Model, by.Refused, by.RulesReason, by.LimitUntil, trace(by.Trace))
+}
+
+// trace is a CV's trace as the column takes it: NULL when there is none.
+func trace(raw json.RawMessage) any {
+	if len(raw) == 0 {
+		return nil
+	}
+	return raw
 }
 
 func (r *PgCvRepository) Fail(ctx context.Context, id uuid.UUID) error {
