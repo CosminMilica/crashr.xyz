@@ -1,0 +1,32 @@
+{
+  "source": "workday",
+  "language": "en",
+  "url": "https://ing.wd3.myworkdayjobs.com/ICSGBLCOR/job/Bucharest---Dacia-One/Java-Engineer---Business-Banking-Lending--ING-Hubs-Romania_REQ-10124151",
+  "built_from": "database",
+  "title": "Java Engineer | Business Banking Lending @ING Hubs Romania",
+  "company": "ING",
+  "text": "ING Hubs Romania offers 130 services in software development, data management, non-financial risk & compliance, audit, and retail operations to 24 ING units worldwide, with the help of over 2000 high-performing engineers, risk, and operations professionals. We started out in 2015 as ING's software development hub, then steadily expanded our range to include more services and competencies. Now we provide borderless services with bank-wide capabilities and operate from Bucharest. Our tech capabilities remain the core of our business , with more than 1800 colleagues active in Data and Analytics Tech, Tech Foundation and Channels, Retail Core Banking and Architecture, and Global Products and Technology Services. We enjoy a flexible way of working and a highly collaborative environment, where fair and constructive feedback is encouraged. For us, impact isn't a perk. It's the driver of our work. We are guided and rewarded by a shared desire to make the world a better place, one innovative solution at a time. Our colleagues make it their job to do impactful things and they love doing it in good company. Do you? Here's a sneak peak of what our colleagues say about working within ING Hubs Romania: At ING, we're building the solutions of tomorrow, today | 80% of our colleagues in Romania agree We offer our customers an online application process for a business loan. Depending on the customer's profile and need, it is directed to the right delivery model. At this moment we currently have two models in scope: Instant lending (end-to-end online loan) or Fast Track lending (Online application, but offline assessment for a loan). Design and develop high-volume, low-latency applications for mission-critical systems, delivering high-availability and performance Investigate and give resolutions for defects (in test, acceptance or production environments); Prepare and participate in releases of software components using the automated CI/CD pipelines;\nRequirements\n- You hold a University/Master degree in Information Technology\n- Over 5 years experience in domain;\n- Relevant experience designing Java based backend applications using following technologies, tooling, frameworks: Java EE, Spring, SpringBoot, Cassandra, Oracle or other DB technologies;\n- Experience with Kotlin and/or other JVM languages is considered a plus;\n- Experience with Kafka, Tomcat is considered a plus;\n- Familiar with CI & CD, code quality (Azure DevOps, Gitlab, Jenkins, Artifactory, Ansible);\n- Experience in working using the Agile methodology;\n- Excellent written and spoken knowledge of English.\nNice to have\n- Experience in application and system security;\n- Experience in network components and infrastructure;\n- Having experience in financial application development.\n- To deep dive into your rights related to the processing of personal data conducted by ING Hubs Romania during recruitment, read the privacy notices on our website (scroll down to the Data Protection section).",
+  "must": [
+    "Java",
+    "Java EE",
+    "Spring Framework",
+    "Spring Boot",
+    "Cassandra",
+    "Oracle Database",
+    "CI/CD",
+    "Azure DevOps",
+    "GitLab CI",
+    "Jenkins",
+    "Artifactory",
+    "Ansible",
+    "Agile",
+    "English"
+  ],
+  "nice": [
+    "Kotlin",
+    "Kafka",
+    "Tomcat",
+    "Security",
+    "Networking"
+  ]
+}

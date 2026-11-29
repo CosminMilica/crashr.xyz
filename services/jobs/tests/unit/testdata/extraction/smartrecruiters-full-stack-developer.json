@@ -1,0 +1,24 @@
+{
+  "source": "smartrecruiters",
+  "language": "ro",
+  "url": "https://jobs.smartrecruiters.com/SoftexCompany/743999732958371",
+  "built_from": "database",
+  "title": "Full Stack Developer",
+  "company": "Softex",
+  "text": "Proiectarea și dezvoltarea aplicațiilor, testarea și întreținerea acestora; Dezvoltarea de aplicații web cross-browser; Definirea arhitecturii web pentru aplicațiile destinate clienților companiei; Comunicarea eficientă cu managerul de proiect, leaderul tehnic și alți membri ai echipei interne; Îmbunătățirea continuă a codului și oferirea de soluții care să îmbunătățească funcționarea aplicațiilor; Disponibilitate de a asimila noi tehnologii și proceduri de lucru.\nCerințe\n- Cunoștințe, experiență necesară\n- Minim 3 ani experiență în dezvoltarea de aplicații web;\n- Cunoștințe solide de programare utilizând PHP (Laravel, CakePHP), JavaScript, Ajax, CSS, HTML, API;\n- Experiență dovedită în programarea OOP;\n- Cunoștințe avansate de baze de date utilizând MySQL;\n- Experiență utilizare GIT;\n- Experiență și dorință de a proiecta aplicații, teste automate și documentație de calitate.\n- Abilități\n- Spirit de echipă, disponibilitate de a împărtăși cunoștințe și idei noi cu colegii;\n- Gândire orientată spre soluții – anticipezi riscurile și cauți modalități de a le rezolva;\n- Orientare spre detalii;\n- Capacitatede a analiza o cerinţă business, scopul unui proiect şi a le transpune în cod;\n- Abilitate de gestionare a timpului propriu şi oferirea unor termene realiste pentru finalizarea unui task/proiect.\nBeneficii\n- Un mediu de lucru plăcut şi comunicare deschisă;\n- Pachet salarial competitiv;\n- Un loc într-o companie non-corporate şi deschisă la noi idei;\n- Şansa de a lucra cu clienţi importanţi și în domenii de activitate de top;\n- Program de muncă flexibil;\n- Locație:\n- Cluj-Napoca/Remote\nDespre noi\nSoftex Company este o companie de dezvoltare software și furnizare de servicii IT pentru companii de asigurare, bănci și alte instituții financiare. Gestionăm întregul proces, de la concepție și arhitectură la consultanță și suport pentru produsele realizate. https://www.softexco.ro/",
+  "must": [
+    "PHP",
+    "Laravel",
+    "CakePHP",
+    "JavaScript",
+    "AJAX",
+    "CSS",
+    "HTML",
+    "OOP",
+    "Databases",
+    "MySQL",
+    "Git",
+    "Testing"
+  ],
+  "nice": []
+}

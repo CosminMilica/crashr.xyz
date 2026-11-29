@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -73,16 +74,43 @@ var headings = []struct {
 		"what we're looking for", "what you bring", "what you'll bring", "what you'll need", "what you need", "what we require",
 		"what makes you a great fit", "who you are",
 		"about you", "you have", "skills and experience", "must have", "must-have", "cerinte", "ce cautam",
-		"profilul candidatului", "ce aduci"}},
-	{niceToHave, []string{"nice to have", "nice-to-have", "bonus", "preferred", "it's a plus", "extra points",
-		"constituie un avantaj", "ar fi un plus", "reprezinta un avantaj"}},
+		"profilul candidatului", "ce aduci", "ce ai nevoie", "competente necesare"}},
+	{niceToHave, []string{"nice to have", "nice-to-have", "bonus", "preferred", "it's a plus", "extra points", "ar fi un plus"}},
 	{responsibilities, []string{"responsibilities", "key responsibilities", "what you will do", "what you'll do",
 		"what you'll be doing", "what you will be doing", "your role", "your responsibilities", "in this role", "the role",
-		"responsabilit", "ce vei face", "atributii"}},
+		"responsabilit", "ce vei face", "sarcini"}},
 	{aboutCompany, []string{"about us", "about the company", "company description", "who we are", "despre noi", "despre companie"}},
-	{perks, []string{"benefits", "what we offer", "perks", "why you'll", "why join", "ce oferim", "beneficii"}},
+	{perks, []string{"benefits", "what we offer", "perks", "why you'll", "why join", "ce oferim", "ceea ce oferim", "ce iti oferim", "beneficii"}},
 	{ignored, []string{"our culture", "equal opportunity", "apply for this job", "how to apply"}},
 }
+
+// strongHeadings are folded headings of Romanian ads, the public sector's among them, that are never an ordinary
+// sentence's start: they open a section even as a list item, up to twice the usual heading length, and also where,
+// capitalised, they start a clause inside a long line.
+var strongHeadings = []struct {
+	section section
+	phrases []string
+}{
+	{requirements, []string{"conditii generale", "conditiile generale", "conditii specifice", "conditiile specifice",
+		"conditii de participare", "conditiile de participare", "conditii de studii", "alte cerinte"}},
+	{niceToHave, []string{"constituie avantaj", "constituie un avantaj", "constituie avantaje", "reprezinta avantaj",
+		"reprezinta un avantaj"}},
+	{responsibilities, []string{"atributii", "atributiile", "sarcini de serviciu", "sarcinile postului"}},
+	{ignored, []string{"calendarul", "bibliografie", "bibliografia", "tematica", "dosarul de concurs", "dosarul de inscriere",
+		"dosarul candidatului", "acte necesare", "actele necesare", "documente necesare", "documentele necesare",
+		"date de contact", "probele de concurs", "probele concursului"}},
+}
+
+var strongPattern = func() *regexp.Regexp {
+	var quoted []string
+	for _, h := range strongHeadings {
+		for _, phrase := range h.phrases {
+			quoted = append(quoted, regexp.QuoteMeta(phrase))
+		}
+	}
+	slices.SortFunc(quoted, func(a, b string) int { return len(b) - len(a) })
+	return regexp.MustCompile(`(?:^|[^\p{L}])(` + strings.Join(quoted, "|") + `)(?:$|[^\p{L}])`)
+}()
 
 // normalised turns curly quotes and apostrophes into straight ones and
 // non-breaking spaces into spaces.
@@ -104,41 +132,14 @@ var (
 
 // Read applies the rules to text.
 func Read(text string, hints Hints) Result {
-	lines := splitLines(normalised.Replace(text))
+	lines := adLines(text)
 	companyText := ""
 	if m := companyLine.FindStringSubmatch(strings.Join(lines, "\n")); m != nil {
 		companyText = strings.TrimSpace(m[1])
 	}
 	company := FirstOf(strings.TrimSpace(hints.Company), companyText)
-
-	parts := map[section][]string{}
-	var mustLines, kept []string
-	sectioned := false
-	current := body
-	for _, line := range lines {
-		if s, ok := heading(line, company); ok {
-			current, sectioned = s, true
-			if s < aboutCompany {
-				kept = append(kept, line)
-			}
-			continue
-		}
-		if current == ignored {
-			continue
-		}
-		// What the ad says about the company and its perks feeds no other field: a city or a skill named there is
-		// not the job's.
-		if current == aboutCompany || current == perks {
-			parts[current] = append(parts[current], listMarker.ReplaceAllString(line, ""))
-			continue
-		}
-		kept = append(kept, line)
-		line = listMarker.ReplaceAllString(line, "")
-		parts[current] = append(parts[current], line)
-		if current == requirements || current == responsibilities {
-			mustLines = append(mustLines, line)
-		}
-	}
+	ad := sectionsOf(lines, company)
+	parts, mustLines, kept, sectioned := ad.parts, ad.mustLines, ad.kept, ad.sectioned
 
 	all := strings.Join(kept, "\n")
 	result := Result{WorkMode: WorkMode(all)}
@@ -160,12 +161,25 @@ func Read(text string, hints Hints) Result {
 	}
 	result.Level = level(result.Title, result.YearsRequired)
 
+	var about []string
+	for i, line := range parts[body] {
+		isTitle := i == 0 && len(lines) > 0 && line == lines[0] && (titleFromText || Fold(line) == Fold(result.Title))
+		isCompany := companyText != "" && companyLine.MatchString(line)
+		if !isTitle && !isCompany && utf8.RuneCountInString(line) > minAboutLine {
+			about = append(about, line)
+		}
+	}
+
 	dictionary := Skills()
 	nice := dictionary.Find(strings.Join(parts[niceToHave], "\n"))
 	var must []string
-	if sectioned {
+	switch {
+	case sectioned && len(mustLines) > 0:
 		must = dictionary.Find(strings.Join(mustLines, "\n"))
-	} else {
+	case sectioned:
+		// An ad whose headings open no requirements or responsibilities asks for its skills in its prose.
+		must = dictionary.Find(strings.Join(about, "\n"))
+	default:
 		must = dictionary.Find(all)
 	}
 	must = slices.DeleteFunc(must, func(name string) bool { return slices.Contains(nice, name) })
@@ -178,16 +192,55 @@ func Read(text string, hints Hints) Result {
 	result.Perks = listOf(parts[perks])
 	result.AboutCompany = Clip(strings.Join(listOf(parts[aboutCompany]), " "), MaxAbout)
 
-	var about []string
-	for i, line := range parts[body] {
-		isTitle := i == 0 && len(lines) > 0 && line == lines[0] && (titleFromText || Fold(line) == Fold(result.Title))
-		isCompany := companyText != "" && companyLine.MatchString(line)
-		if !isTitle && !isCompany && utf8.RuneCountInString(line) > minAboutLine {
-			about = append(about, line)
-		}
-	}
 	result.About = Clip(strings.Join(about, " "), MaxAbout)
 	return result
+}
+
+// adLines are an ad's lines, split before the headings inside them.
+func adLines(text string) []string {
+	var lines []string
+	for _, line := range splitLines(normalised.Replace(text)) {
+		lines = append(lines, clauses(line)...)
+	}
+	return lines
+}
+
+// sections are an ad's lines by the section their heading opens. mustLines are the requirements' and
+// responsibilities' lines, and kept the lines that may name the job's city, work mode and years.
+type sections struct {
+	parts           map[section][]string
+	mustLines, kept []string
+	sectioned       bool
+}
+
+func sectionsOf(lines []string, company string) sections {
+	ad := sections{parts: map[section][]string{}}
+	current := body
+	for _, line := range lines {
+		if s, ok := heading(line, company); ok {
+			current, ad.sectioned = s, true
+			if s < aboutCompany {
+				ad.kept = append(ad.kept, line)
+			}
+			continue
+		}
+		if current == ignored {
+			continue
+		}
+		// What the ad says about the company and its perks feeds no other field: a city or a skill named there is
+		// not the job's.
+		if current == aboutCompany || current == perks {
+			ad.parts[current] = append(ad.parts[current], listMarker.ReplaceAllString(line, ""))
+			continue
+		}
+		ad.kept = append(ad.kept, line)
+		line = listMarker.ReplaceAllString(line, "")
+		ad.parts[current] = append(ad.parts[current], line)
+		if current == requirements || current == responsibilities {
+			ad.mustLines = append(ad.mustLines, line)
+		}
+	}
+	return ad
 }
 
 func splitLines(text string) []string {
@@ -214,19 +267,30 @@ func listOf(lines []string) []string {
 // heading reports the section a heading line opens. A heading is shorter than
 // 60 characters, may start with "#" or "*" and end with ":", and starts with a
 // known heading (so "Cerințele postului" opens the requirements), or with
-// "About {company}"; list items are never headings.
+// "About {company}"; list items are never headings. A strong heading may be
+// twice as long.
 func heading(line, company string) (section, bool) {
 	if bulletLine.MatchString(line) {
 		return body, false
 	}
 	bare := strings.TrimRight(strings.TrimLeft(line, "#* \t"), ":* \t")
-	if utf8.RuneCountInString(bare) >= maxHeading {
+	length := utf8.RuneCountInString(bare)
+	folded := Fold(bare)
+	if length < 2*maxHeading {
+		if s, ok := strongHeading(folded); ok {
+			return s, true
+		}
+	}
+	if length >= maxHeading {
 		return body, false
 	}
-	folded := Fold(bare)
 	if company != "" && strings.HasPrefix(folded, "about "+Fold(company)) {
 		return aboutCompany, true
 	}
+	return knownHeading(folded)
+}
+
+func knownHeading(folded string) (section, bool) {
 	for _, h := range headings {
 		for _, prefix := range h.prefixes {
 			if strings.HasPrefix(folded, prefix) {
@@ -235,6 +299,98 @@ func heading(line, company string) (section, bool) {
 		}
 	}
 	return body, false
+}
+
+func strongHeading(folded string) (section, bool) {
+	for _, h := range strongHeadings {
+		for _, phrase := range h.phrases {
+			if strings.HasPrefix(folded, phrase) {
+				return h.section, true
+			}
+		}
+	}
+	return body, false
+}
+
+// clauses splits a line before each strong heading that starts it or, capitalised, starts a clause inside it, and
+// splits a heading from the text after its colon, so "… post unic)Condiții specifice: studii superioare" reads as a
+// heading and the first requirement. A strong heading without a colon keeps up to four more words, except a
+// nice-to-have one, whose words after it are the nice-to-have.
+func clauses(line string) []string {
+	runes := []rune(line)
+	folded := foldRunes(runes)
+	type cut struct{ at, end int }
+	var cuts []cut
+	for _, m := range strongPattern.FindAllStringSubmatchIndex(folded, -1) {
+		at := utf8.RuneCountInString(folded[:m[2]])
+		if at == 0 || unicode.IsUpper(runes[at]) {
+			cuts = append(cuts, cut{at, at + utf8.RuneCountInString(folded[m[2]:m[3]])})
+		}
+	}
+	if len(cuts) == 0 {
+		return colonSplit(line)
+	}
+	out := colonSplit(string(runes[:cuts[0].at]))
+	add := func(parts ...[]rune) {
+		for _, part := range parts {
+			if text := strings.TrimSpace(string(part)); text != "" {
+				out = append(out, text)
+			}
+		}
+	}
+	for i, c := range cuts {
+		end := len(runes)
+		if i+1 < len(cuts) {
+			end = cuts[i+1].at
+		}
+		phrase, rest := runes[c.at:c.end], runes[c.end:end]
+		s, _ := strongHeading(Fold(string(phrase)))
+		switch colon := slices.Index(rest, ':'); {
+		case colon >= 0 && len(phrase)+colon < 2*maxHeading:
+			add(runes[c.at:c.end+colon+1], rest[colon+1:])
+		case s != niceToHave && len(strings.Fields(string(rest))) <= 4 && end-c.at < 2*maxHeading:
+			add(runes[c.at:end])
+		default:
+			add(phrase, rest)
+		}
+	}
+	return out
+}
+
+// colonSplit splits a line that starts with a known heading from the text after its colon.
+func colonSplit(line string) []string {
+	line = strings.TrimSpace(line)
+	if line == "" || listMarker.ReplaceAllString(line, "") == "" {
+		return nil
+	}
+	colon := strings.Index(line, ":")
+	if colon < 0 || bulletLine.MatchString(line) || utf8.RuneCountInString(line[:colon]) >= maxHeading {
+		return []string{line}
+	}
+	rest := strings.TrimSpace(line[colon+1:])
+	if _, ok := knownHeading(Fold(strings.TrimLeft(line[:colon], "#* \t"))); !ok || rest == "" {
+		return []string{line}
+	}
+	return []string{line[:colon+1], rest}
+}
+
+// foldRunes folds runes one to one, as Fold does, so a rune index in the folded text is one in the line.
+func foldRunes(runes []rune) string {
+	folded := make([]rune, len(runes))
+	for i, r := range runes {
+		folded[i] = unicode.ToLower(r)
+		switch folded[i] {
+		case 'ă', 'â':
+			folded[i] = 'a'
+		case 'î':
+			folded[i] = 'i'
+		case 'ș', 'ş':
+			folded[i] = 's'
+		case 'ț', 'ţ':
+			folded[i] = 't'
+		}
+	}
+	return string(folded)
 }
 
 // cities lists Romanian cities with the spellings that name them, folded.

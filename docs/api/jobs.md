@@ -176,22 +176,45 @@ Failures are 422 with `code: PAGE_UNREADABLE` and `context.reason`:
   of the line, case-insensitive:
   - requirements: `Requirements`, `Minimum qualifications`, `Qualifications`, `What we look for`, `What we're looking
     for`, `What you bring`, `What you'll bring`, `What you'll need`, `What you need`, `What we require`, `What makes you a great fit`, `Who you are`, `About you`, `You have`,
-    `Skills and experience`, `Must have`, `Cerințe`, `Ce căutăm`, `Profilul candidatului`, `Ce aduci`
+    `Skills and experience`, `Must have`, `Cerințe`, `Ce căutăm`, `Profilul candidatului`, `Ce aduci`, `Ce ai nevoie`,
+    `Competențe necesare`
   - nice to have: `Nice to have`, `Bonus`, `Preferred`, `Preferred qualifications`, `It's a plus`, `Extra points`,
-    `Constituie un avantaj`, `Ar fi un plus`, `Reprezintă un avantaj`
+    `Ar fi un plus`
   - responsibilities: `Responsibilities`, `Key responsibilities`, `What you will do`, `What you'll do`, `What you'll be
     doing`, `What you will be doing`, `Your role`, `Your responsibilities`, `In this role`, `The role`,
-    `Responsabilități`, `Ce vei face`, `Atribuții`
+    `Responsabilități`, `Ce vei face`, `Sarcini`
   - about the company (`about_company`): `About us`, `About the company`, `About {company}`, `Company description`,
     `Who we are`, `Despre noi`, `Despre companie`
-  - perks (`perks`): `Benefits`, `What we offer`, `Perks`, `Why you'll`, `Why join`, `Ce oferim`, `Beneficii`
+  - perks (`perks`): `Benefits`, `What we offer`, `Perks`, `Why you'll`, `Why join`, `Ce oferim`, `Ceea ce oferim`,
+    `Ce îți oferim`, `Beneficii`
   - ignored: `Our culture`, `Equal opportunity`, `Apply for this job`, `How to apply`
+
+  - strong headings of Romanian and public-sector ads (posturi.gov.ro), which open a section even as a list item, up to
+    120 characters long, and also where, capitalised, they start a clause inside a long line (`… post unic)Condiții
+    specifice: …`): requirements `Condiții generale`, `Condiții specifice`, `Condiții de participare`, `Condiții de
+    studii`, `Alte cerințe`; nice to have `Constituie (un) avantaj`, `Reprezintă (un) avantaj`; responsibilities
+    `Atribuții`, `Sarcini de serviciu`, `Sarcinile postului`; ignored `Calendarul …`, `Bibliografie`, `Tematică`,
+    `Dosarul de concurs`, `Dosarul de înscriere`, `Acte necesare`, `Documentele necesare`, `Date de contact`, `Probele
+    de concurs`
+  - a heading followed by a colon and text on the same line (`Cerințe: studii superioare, Excel`) is split into the
+    heading and its first line
 
   Lines about the company and its perks feed no other field: a city or a skill named there is not the job's.
 - Skills come from a dictionary with aliases (`K8s` → `Kubernetes`, `IaC` → `Infrastructure as Code`, `Postgres` →
   `PostgreSQL`, `golang` → `Go` and a case-sensitive `Go`, Romanian terms such as `rețele` → `Networking`). Skills found
   in the nice-to-have section are `nice_to_have`; skills found in the requirements and responsibilities sections are
-  `must_have`; with no sections at all, every skill in the text is `must_have`.
+  `must_have`; with no sections at all, every skill in the text is `must_have`; when the headings open no requirements
+  or responsibilities section, the skills of the ad's prose (its `about` lines) are `must_have`. The dictionary also
+  covers accounting, finance, banking and HR (`contabilitate de gestiune` → `Cost accounting`, `Revisal`, `legislația
+  muncii` → `Labour law`, `achiziții publice` → `Public procurement`) and languages and office skills (`limba engleză`
+  → `English`, `Microsoft Office` → `MS Office`, `permis de conducere categoria B` → `Driving licence B`). An entry
+  marked `label` matches only its aliases, for a name that is also a common word (`Sales`, `Compliance`).
+- The rules are measured on about 40 real ads in `services/jobs/tests/unit/testdata/extraction/`, each labelled with the
+  requirements a person read in it; `TestExtractionQuality` logs precision and recall overall, per source and per
+  language, fails below `testdata/extraction_baseline.json`, and logs the most missed skills and the unknown
+  candidates `extract.Candidates` finds (phrases after `experiență în`, `cunoștințe de`, `knowledge of`,
+  `experience with`, and tokens spelled like a product) so the dictionary grows from real ads. Raise the baseline when a
+  change reads better.
 - `responsibilities`, `qualifications`, `bonuses`, `perks`: the lines of the responsibilities, requirements,
   nice-to-have and perks sections, list markers removed, at most 30 each, each at most 400 characters. The job page
   shows `qualifications` as "What we look for" when an ad has them, else a line per skill.

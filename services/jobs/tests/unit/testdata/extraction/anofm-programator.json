@@ -1,0 +1,21 @@
+{
+  "source": "anofm",
+  "language": "ro",
+  "url": "https://mediere.anofm.ro/app/module/mediere/job/3456876",
+  "built_from": "database",
+  "title": "Programator",
+  "company": "AllCloud Romania SRL",
+  "text": "Responsabilități\n- Asigurarea serviciilor remote: gestionarea incidentelor, SOC, suport AWS, configurare, mentenanță și disaster recovery.\n- Monitorizarea continuă a mediilor AWS (CloudWatch, Datadog, Opsgenie) și implementarea soluțiilor de observabilitate.\n- Gestionarea completă a tichetelor de suport AWS, remedierea problemelor cunoscute și investigarea alertelor de securitate (SOC).\n- Suport pentru configurări, integrări și colaborare cu echipa DevOps, menținând o comunicare clară cu clienții.\nCondiții de muncă: Muncă de birou\nNivel de educație: Universitar - ÎNVĂȚĂMÂNT SUPERIOR\nExperiență profesională: Experiență medie - între 3 și 5 ani\nTip contract: Cu durată nedeterminată\nTip normă: Cu normă întreagă\nRegim de muncă: Hibrid - telemuncă + la domiciliu",
+  "must": [
+    "AWS",
+    "Incident management",
+    "SOC",
+    "Disaster recovery",
+    "Monitoring",
+    "CloudWatch",
+    "Datadog",
+    "Opsgenie",
+    "Security"
+  ],
+  "nice": []
+}

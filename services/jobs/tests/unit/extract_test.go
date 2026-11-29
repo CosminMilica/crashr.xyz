@@ -358,3 +358,107 @@ func TestTheWebAppHoldsTheAreaPatterns(t *testing.T) {
 		t.Fatal("apps/frontend/src/features/jobs/areas.json must hold extract.AreaPatterns(); regenerate it from the Go patterns")
 	}
 }
+
+func TestReadRomanianPublicSectorAds(t *testing.T) {
+	for _, heading := range []string{"Condiții generale de participare", "CONDIŢIILE SPECIFICE NECESARE PENTRU OCUPAREA POSTULUI:",
+		"Conditii specifice:", "- Condiții specifice de participare", "Alte cerințe"} {
+		got := extract.Read("Economist\n"+heading+"\n- Cunoștințe de contabilitate și Excel\nCalendarul concursului\n- Proba scrisă: Python",
+			extract.Hints{})
+		if !slices.Equal(got.MustHave, []string{"Accounting", "Excel"}) {
+			t.Errorf("%q opens the requirements and the calendar is ignored: %+v", heading, got.MustHave)
+		}
+	}
+	for _, heading := range []string{"Atribuții", "ATRIBUTIILE POSTULUI:", "Sarcini de serviciu", "Sarcini"} {
+		if got := extract.Read("T\n"+heading+"\n- Întocmește statele de salarii", extract.Hints{}); !slices.Equal(got.Responsibilities,
+			[]string{"Întocmește statele de salarii"}) {
+			t.Errorf("%q opens the responsibilities: %+v", heading, got)
+		}
+	}
+	for _, heading := range []string{"Constituie avantaj", "- Reprezintă avantaj:", "REPREZINTA UN AVANTAJ"} {
+		if got := extract.Read("T\nCerințe\n- Excel\n"+heading+"\n- SAP", extract.Hints{}); !slices.Equal(got.NiceToHave, []string{"SAP"}) {
+			t.Errorf("%q opens the nice to have: %+v", heading, got)
+		}
+	}
+	for _, heading := range []string{"Bibliografie", "Bibliografia și tematica:", "Tematică", "Dosarul de concurs", "Acte necesare",
+		"Documentele necesare înscrierii", "Date de contact", "- Calendarul de desfășurare a concursului:"} {
+		if got := extract.Read("T\nCondiții specifice\n- Excel\n"+heading+"\n- Legea contabilității, Codul fiscal", extract.Hints{}); !slices.Equal(got.MustHave, []string{"Excel"}) {
+			t.Errorf("%q is ignored: %+v", heading, got.MustHave)
+		}
+	}
+
+	paragraph := "Primăria organizează concurs, conform HG nr. 1336/2022. Numărul de posturi: 1 Condiții specifice de participare la " +
+		"concurs: Studii superioare economice, cunoștințe de contabilitate și operare Excel, permis de conducere categoria B. " +
+		"Calendarul concursului: proba scrisă pe 12.12.2026, bibliografia include Legea achizițiilor publice și Codul fiscal."
+	got := extract.Read(paragraph, extract.Hints{Title: "Economist"})
+	if !slices.Equal(got.MustHave, []string{"Accounting", "Excel", "Driving licence B"}) ||
+		!slices.Equal(got.Qualifications, []string{"Studii superioare economice, cunoștințe de contabilitate și operare Excel, permis de conducere categoria B."}) {
+		t.Errorf("an inline heading in one long paragraph: %+v", got)
+	}
+	inline := extract.Read("T\nConcurs pentru ocuparea a șapte posturi vacante (post unic)Condiții specifice (conform fișelor de post atașate anunțului)\n- Excel", extract.Hints{})
+	if !slices.Equal(inline.MustHave, []string{"Excel"}) || inline.About != "Concurs pentru ocuparea a șapte posturi vacante (post unic)" {
+		t.Errorf("a heading glued to the text before it: %+v", inline)
+	}
+	advantage := extract.Read("T\nCerințe\n- Excel\nConstituie avantaj experiența în SAP", extract.Hints{})
+	if !slices.Equal(advantage.MustHave, []string{"Excel"}) || !slices.Equal(advantage.NiceToHave, []string{"SAP"}) {
+		t.Errorf("the words after a nice-to-have heading are the nice to have: %+v", advantage)
+	}
+	lowercase := extract.Read("T\nCerințe\n- îndeplinește condițiile specifice postului, Excel", extract.Hints{})
+	if !slices.Equal(lowercase.MustHave, []string{"Excel"}) || len(lowercase.Qualifications) != 1 {
+		t.Errorf("a lower-case phrase inside a sentence is no heading: %+v", lowercase)
+	}
+}
+
+func TestReadSplitsAHeadingFromItsText(t *testing.T) {
+	got := extract.Read("T\nCerințe: studii superioare, Excel\nBeneficii: tichete de masă, Python", extract.Hints{})
+	if !slices.Equal(got.MustHave, []string{"Excel"}) || !slices.Equal(got.Qualifications, []string{"studii superioare, Excel"}) ||
+		!slices.Equal(got.Perks, []string{"tichete de masă, Python"}) {
+		t.Errorf("a heading and its text on one line: %+v", got)
+	}
+	for _, line := range []string{"Company: Acme", "- Requirements: Kafka", "Requirements:", "Requirements for this role are listed below in detail, please: Kafka"} {
+		if got := extract.Read("T\n"+line, extract.Hints{}); len(got.Qualifications) != 0 {
+			t.Errorf("%q is not split: %+v", line, got)
+		}
+	}
+	prose := extract.Read("T\nWe need 1-3 years of experience in General Ledger, Record to Report or Collections, and SQL.\nNice to have\n- Kafka\nBenefits\n- Python lunches",
+		extract.Hints{})
+	if !slices.Equal(prose.MustHave, []string{"General ledger", "Record to report", "Collections", "SQL"}) || !slices.Equal(prose.NiceToHave, []string{"Kafka"}) {
+		t.Errorf("an ad without requirements or responsibilities headings asks in its prose: %+v", prose)
+	}
+}
+
+func TestDictionaryBeyondIT(t *testing.T) {
+	dictionary := extract.Skills()
+	for _, tc := range []struct {
+		text string
+		want []string
+	}{
+		{"Limba engleză nivel B2, cunoașterea limbii germane", []string{"English", "German"}},
+		{"Permis de conducere categoria B, pachetul Microsoft Office (Word, Excel)", []string{"Driving licence B", "MS Office", "Word", "Excel"}},
+		{"contabilitate de gestiune, SAP FI/CO, Saga, salarizare, Revisal, legislația muncii", []string{"Accounting", "Cost accounting", "SAP", "SAP FI/CO", "SAGA", "Payroll", "Revisal", "Labour law"}},
+		{"achiziții publice, audit public intern, managementul riscurilor, KYC/AML", []string{"Public procurement", "Internal audit", "Risk management", "KYC", "AML"}},
+		{"experiență în vânzări, rețelistică, administrare rețele, baze de date", []string{"Sales", "Networking", "Databases"}},
+		{"Sales team, sales targets, windows of time, in conformitate cu legea, certificat de securitate", []string{}},
+		{"Fluent English and Romanian, Windows 10, controlling area, regulatory compliance", []string{"English", "Romanian", "Windows", "Controlling", "Compliance"}},
+		{"Spring MVC and SpringBoot, local GAAP", []string{"Spring Framework", "Spring Boot", "Local GAAP"}},
+	} {
+		got := dictionary.Find(tc.text)
+		if !slices.Equal(got, tc.want) && !(len(got) == 0 && len(tc.want) == 0) {
+			t.Errorf("Find(%q) = %q, want %q", tc.text, got, tc.want)
+		}
+	}
+}
+
+func TestCandidates(t *testing.T) {
+	ad := "Analist\nDespre noi\n- Folosim ClickHouse\nCerințe\n- Experiență în Anaplan și OneStream\n- Cunoștințe solide de PowerDesigner, SQL\n" +
+		"- Knowledge of Dun & Bradstreet; experience with Python\n- Lucru cu SNMP, QoS și Excel\nBeneficii\n- Abonament MedLife"
+	if got := extract.Candidates(ad); !slices.Equal(got, []string{"Anaplan", "OneStream", "PowerDesigner", "Dun & Bradstreet", "SNMP", "QoS"}) {
+		t.Errorf("Candidates = %q", got)
+	}
+	unsectioned := "Data Analyst\nYou bring hands-on experience with Metabase dashboards and a strong understanding of the medallion architecture."
+	if got := extract.Candidates(unsectioned); !slices.Equal(got, []string{"Metabase dashboards"}) {
+		t.Errorf("Candidates without sections = %q", got)
+	}
+	if got := extract.Candidates("T\nCerințe\n- CONDIȚII GENERALE ALE POSTULUI ANAF\n- Experiență în SQL"); len(got) != 0 {
+		t.Errorf("a line in capitals and a known skill are no candidates: %q", got)
+	}
+}

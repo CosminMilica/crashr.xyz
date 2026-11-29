@@ -1,0 +1,16 @@
+{
+  "source": "anofm",
+  "language": "ro",
+  "url": "https://mediere.anofm.ro/app/module/mediere/job/3452828",
+  "built_from": "database",
+  "title": "Director resurse umane",
+  "company": "UNIVERSITATEA POLITEHNICA TIMISOARA",
+  "text": "Responsabilități\n- Conduce și coordonează Direcția Resurse Umane: strategia și planificarea personalului, organigrama, statele de funcții, concursurile, contractele și evidența salariaților, salarizarea și bugetul, personalul din proiecte, evaluarea și formarea, regulamentele și procedurile, SSM/SU, dosarele și raportările, relația cu autoritățile și sindicatele, respectarea legislației, protecția datelor, digitaliz\nNivel de educație: Universitar - ÎNVĂȚĂMÂNT SUPERIOR\nExperiență profesională: Experimentat - mai mult de 7 ani\nTip contract: Cu durată nedeterminată\nTip normă: Cu normă întreagă\nRegim de muncă: Sediu",
+  "must": [
+    "Payroll",
+    "Budgeting",
+    "Occupational health and safety",
+    "GDPR"
+  ],
+  "nice": []
+}
