@@ -199,7 +199,8 @@ func errorField(body map[string]any) any {
 func TestQuestionsThroughRoutes(t *testing.T) {
 	_, handler := newCvHarness(t)
 	status, body := testutil.Do(t, handler, http.MethodGet, "/api/v1/jobs/"+jobID+"/questions", nil)
-	if status != http.StatusOK || body["job_id"] != jobID || body["base_score"] != float64(56) {
+	score := cvdoc.Questions(cvdoc.ReadJob(catalogJob(t, 0)), sampleProfile(t), time.Now()).BaseScore
+	if status != http.StatusOK || body["job_id"] != jobID || body["base_score"] != float64(score) {
 		t.Fatalf("questions: %d %v", status, body)
 	}
 	if gaps := body["gaps"].([]any); len(gaps) != 4 || gaps[0].(map[string]any)["skill"] != "Snowflake" {

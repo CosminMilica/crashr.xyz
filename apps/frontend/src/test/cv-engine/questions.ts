@@ -1,5 +1,5 @@
 import type { EngineJob as Job } from './job'
-import { matchJob } from '@/features/jobs/match'
+import { matchJob, personOf } from '@/features/jobs/match'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import { knownSkills } from '@/features/profile/skills'
 import type { PrepQuestions } from '@/features/cv/api/cv.schema'
@@ -29,11 +29,11 @@ export const exampleFor = (skill: string) => EXAMPLES[skill.toLowerCase()] ?? `U
  * What Prepare your CV asks: the job's keywords the profile does not show yet (in its skills, its
  * tools or a highlight that proves one), and the job's key responsibilities.
  */
-export function prepQuestions(job: Job, profile: Pick<Profile, 'skills' | 'experience' | 'projects'>): PrepQuestions {
-  const { matched, related, missing, score } = matchJob(job, knownSkills(profile))
+export function prepQuestions(job: Job, profile: Profile, now = new Date()): PrepQuestions {
+  const { matched, related, missing } = matchJob(job, knownSkills(profile))
   return {
     job_id: job.id,
-    base_score: score,
+    base_score: matchJob(job, knownSkills(profile), personOf(profile, now)).score,
     covered: matched,
     related: related.map(({ skill, via, category }) => ({
       skill,

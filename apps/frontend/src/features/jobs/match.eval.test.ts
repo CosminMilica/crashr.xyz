@@ -3,6 +3,7 @@ import { knownSkills } from '@/features/profile/skills'
 import jobs from '@/test/match-eval/jobs.json' with { type: 'json' }
 import profile from '@/test/match-eval/profile.json' with { type: 'json' }
 import ratings from '@/test/match-eval/ratings.json' with { type: 'json' }
+import cases from '@/test/match-eval/match-cases.json' with { type: 'json' }
 import { ranks, report, spearman, type Rated } from '@/test/match-eval/metrics'
 import { matchJob, personOf, requirementsOf } from './match'
 
@@ -63,6 +64,19 @@ describe('match eval metrics', () => {
       { id: 'd', score: 88, requirements: 2, rating: null },
     ]
     expect(report(jobs)).toEqual({ rated: 3, spearman: 1, topTen: 2, thinHigh: 2, meanByRating: [null, 50, null, 70, 90] })
+  })
+})
+
+describe('match cases shared with the cv service', () => {
+  // services/cv/tests/unit/score_test.go reads the same file: both formulas must give these scores.
+  it('scores every frozen and rule-made job for each profile as the cases say', () => {
+    const all = [...jobs, ...cases.jobs] as unknown as EvalJob[]
+    const scores = cases.scores as Record<string, Record<string, number>>
+    for (const { name, patch } of cases.profiles) {
+      const person = { ...profile, ...patch } as unknown as EvalProfile
+      const got = Object.fromEntries(all.map(job => [job.id, matchJob(job, knownSkills(person), personOf(person, new Date(cases.now))).score]))
+      expect([name, got]).toEqual([name, scores[name]])
+    }
   })
 })
 

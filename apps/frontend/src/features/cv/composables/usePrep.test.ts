@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@/features/common/i18n'
 import type { Job } from '@/features/jobs/api/jobs.schema'
 import { defineComponent, h } from 'vue'
@@ -34,12 +34,22 @@ async function setup(person: Profile = sampleProfile(), ad: Job = job) {
   return { prep, profile: services.profile }
 }
 
+// The match reads the person's years and recent roles from today's date: a fixed one keeps the scores put.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-29T12:00:00Z'))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe('usePrep', () => {
   it('remembers a gap fact under the chosen role and takes exactly it back', async () => {
     const person = sampleProfile()
     person.experience[1]!.bullets.push({ text: 'Wrote modules for 3 environments', result: '', skills: [] })
     const { prep, profile } = await setup(person)
-    expect(prep.matchLabel.value).toBe('56%')
+    expect(prep.matchLabel.value).toBe('54%')
     prep.answers.setDraft('g:Terraform', 'too short')
     await prep.addGap('Terraform')
     expect(prep.answers.answer('g:Terraform')).toBeUndefined()
@@ -51,14 +61,14 @@ describe('usePrep', () => {
     expect(profile.experience[1]!.notes).toEqual([{ text: 'Wrote modules for 3 environments', skills: ['Terraform'] }])
     expect(profile.experience[1]!.bullets).toHaveLength(4)
     expect(prep.whereLabel('experience:r2')).toBe('Junior system administrator at Bonbon Labs')
-    expect(prep.matchLabel.value).toBe('56% → 78%')
+    expect(prep.matchLabel.value).toBe('54% → 67%')
 
     await prep.answers.undo('g:Terraform')
     await settle()
     expect(prep.answers.answer('g:Terraform')).toBeUndefined()
     expect(profile.experience[1]!.notes).toEqual([])
     expect(profile.experience[1]!.bullets.at(-1)).toEqual({ text: 'Wrote modules for 3 environments', result: '', skills: [] })
-    expect(prep.matchLabel.value).toBe('56%')
+    expect(prep.matchLabel.value).toBe('54%')
     prep.answers.skip('g:RBAC')
     await prep.answers.undo('g:RBAC')
     expect(prep.answers.answer('g:RBAC')).toBeUndefined()

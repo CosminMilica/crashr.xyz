@@ -135,8 +135,9 @@ func TestQuestionsAskAboutMissingKeywordsAndKeyResponsibilities(t *testing.T) {
 	profile := sampleProfile(t)
 	profile.Skills = []string{"Python", "SQL", "Git", "CI/CD", "Monitoring"}
 	profile.Experience = nil
-	questions := cvdoc.Questions(engineJob(t, 0), profile)
-	equal(t, questions.BaseScore, 56)
+	questions := cvdoc.Questions(engineJob(t, 0), profile, now)
+	// The score Find jobs shows for this job and profile (cvdoc.ScoreJob).
+	equal(t, questions.BaseScore, 21)
 	equal(t, questions.Covered, []string{"SQL", "Git", "CI/CD", "Monitoring", "Python"})
 	skills := []string{}
 	for _, gap := range questions.Gaps {
@@ -157,21 +158,21 @@ func TestQuestionsDoNotAskAboutSkillsInToolsOrHighlights(t *testing.T) {
 	profile := sampleProfile(t)
 	profile.Experience[0].Bullets = append(profile.Experience[0].Bullets, models.Bullet{Text: "Managed warehouses", Skills: []string{"Snowflake"}})
 	profile.Projects = []models.Project{{ID: "p", Name: "Lab", Tools: []string{"Terraform"}}}
-	questions := cvdoc.Questions(engineJob(t, 0), profile)
+	questions := cvdoc.Questions(engineJob(t, 0), profile, now)
 	skills := []string{}
 	for _, gap := range questions.Gaps {
 		skills = append(skills, gap.Skill)
 	}
 	equal(t, skills, []string{"RBAC"})
 	equal(t, strings.Contains(strings.Join(questions.Covered, ","), "Snowflake"), true)
-	equal(t, questions.BaseScore, 89)
+	equal(t, questions.BaseScore, 75)
 }
 
 func TestQuestionsSkipEmptyResponsibilitiesAndUseAGenericExample(t *testing.T) {
 	job := catalogJob(t, 0)
 	job.Responsibilities = []string{"", "Build things."}
 	job.MustHave = []string{"Rust"}
-	questions := cvdoc.Questions(cvdoc.ReadJob(job), sampleProfile(t))
+	questions := cvdoc.Questions(cvdoc.ReadJob(job), sampleProfile(t), now)
 	equal(t, len(questions.Responsibilities), 1)
 	equal(t, questions.Gaps[0].Example, "e.g. Used Rust to ..., which improved ... by ...")
 	equal(t, cvdoc.ExampleFor("Rust"), "Used Rust to ..., which improved ... by ...")

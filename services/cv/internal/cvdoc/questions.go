@@ -1,6 +1,10 @@
 package cvdoc
 
-import "cv/internal/models"
+import (
+	"time"
+
+	"cv/internal/models"
+)
 
 var examples = map[string]string{
 	"terraform":              "Wrote Terraform modules for our staging environments, cutting setup from 2 days to 30 minutes",
@@ -31,8 +35,10 @@ func ExampleFor(skill string) string {
 // Questions is what Prepare your CV asks: the job's keywords the profile does
 // not show yet (in its skills, its tools, a highlight or a note that proves one),
 // the ones it shows only a close equivalent of, and the job's key responsibilities.
-func Questions(job Job, profile models.Profile) models.PrepQuestions {
-	match := MatchJob(job, KnownSkills(profile))
+// Its base score is the one Find jobs shows for the job (ScoreJob).
+func Questions(job Job, profile models.Profile, now time.Time) models.PrepQuestions {
+	known := KnownSkills(profile)
+	match := MatchJob(job, known)
 	gaps := make([]models.Gap, 0, len(match.Missing))
 	for _, skill := range match.Missing {
 		gaps = append(gaps, models.Gap{
@@ -64,7 +70,7 @@ func Questions(job Job, profile models.Profile) models.PrepQuestions {
 	}
 	return models.PrepQuestions{
 		JobID:            job.ID,
-		BaseScore:        match.Score,
+		BaseScore:        ScoreJob(job, known, PersonOf(profile, now)),
 		Covered:          match.Matched,
 		Gaps:             gaps,
 		Related:          related,

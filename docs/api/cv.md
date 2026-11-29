@@ -103,7 +103,14 @@ app holds an identical copy, checked by a test):
   asked as gaps, and the CV never names them: it shows their kind ("GitOps delivery with FluxCD");
 - missing otherwise.
 
-The score weighs a must-have twice a nice-to-have, and a related requirement half.
+`base_score` is the match Find jobs shows for the job (`cvdoc.ScoreJob`, a port of the web app's `matchJob` with a
+person): a must-have weighs twice a nice-to-have and a related requirement half; a skill no role of the last 3 years
+shows counts 0.7; each requirement line the skills dictionary did not read counts as met by half; every score starts
+from an even 50% worth 10 weight units; it is then lowered for missing years, an outgrown level and a role away
+from the person's, and capped at 40% for a required language or certification the profile lacks, or a place its
+preferences rule out. Both sides read the same cases (`apps/frontend/src/test/match-eval/match-cases.json`), and
+`services/cv/internal/cvdoc/areas.json` is a copy of the web app's, checked by a test. Covered, gaps and related
+stay the skills alone, so a language the profile does not list is never claimed in the CV.
 
 ## Writing
 
