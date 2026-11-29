@@ -267,6 +267,8 @@ test('a phone reads the market for its position and switches to another', async 
   await expect(page.getByRole('heading', { name: 'Roles in DevOps' })).toBeVisible();
   await expect(page.getByText('You have 5 of the top 10')).toBeVisible();
   await expect(page.locator('[data-test="trend-chart"] path').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Level and location' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Skill trends' })).toBeVisible();
   await page.locator('[data-test="compare"]').getByRole('button', { name: /^Backend/ }).click();
   await expect(page).toHaveURL(/area=Backend/);
   await expect(page.getByRole('heading', { name: 'Roles in Backend' })).toBeVisible();

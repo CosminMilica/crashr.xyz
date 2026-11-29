@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"jobs/internal/data/repositories"
@@ -21,6 +22,7 @@ const insightsPath = "/api/v1/insights"
 
 type seededJob struct {
 	areas, must, nice []string
+	city, level, mode string
 	created           time.Time
 	posted, closed    *time.Time
 	owner             *uuid.UUID
@@ -35,8 +37,9 @@ func seedJobs(t *testing.T, pool *pgxpool.Pool, jobs ...seededJob) {
 			*subject = j.owner.String()
 		}
 		if _, err := pool.Exec(context.Background(), "INSERT INTO jobs (customer_id, subject, title, source, areas, must_have, "+
-			"nice_to_have, created_at, posted_at, closed_at) VALUES ($1, $2, 'Engineer', $3, $4, $5, $6, $7, $8, $9)",
-			j.owner, subject, source, j.areas, nonNil(j.must), nonNil(j.nice), j.created, j.posted, j.closed); err != nil {
+			"nice_to_have, created_at, posted_at, closed_at, city, level, work_mode) "+
+			"VALUES ($1, $2, 'Engineer', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+			j.owner, subject, source, j.areas, nonNil(j.must), nonNil(j.nice), j.created, j.posted, j.closed, j.city, j.level, j.mode); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -270,6 +273,65 @@ func snapshotRows(t *testing.T, pool *pgxpool.Pool, day time.Time) map[string]sn
 	return found
 }
 
+func TestInsightsCountLevelsWorkModesAndCities(t *testing.T) {
+	handler, pool := application(t, isolatedSchema(t))
+	now := time.Now()
+	seedJobs(t, pool,
+		seededJob{areas: []string{"DevOps"}, level: "senior", mode: "hybrid", city: "Bucharest", created: now},
+		seededJob{areas: []string{"DevOps"}, level: "senior", mode: "remote", city: "Bucuresti", created: now},
+		seededJob{areas: []string{"DevOps"}, level: "junior", mode: "hybrid", city: "Bucharest - Iuliu Maniu Boulevard", created: now},
+		seededJob{areas: []string{"DevOps"}, mode: "hybrid", city: "Cluj-Napoca", created: now},
+		seededJob{areas: []string{"DevOps"}, created: now},
+		seededJob{areas: []string{"Backend"}, level: "lead", mode: "onsite", city: "Iasi", created: now},
+	)
+	got := getInsights(t, handler, "?area=devops")
+	wantLevels := []models.TitleCount{{Name: "junior", Open: 1}, {Name: "senior", Open: 2}, {Name: "", Open: 2}}
+	wantModes := []models.TitleCount{{Name: "hybrid", Open: 3}, {Name: "", Open: 1}, {Name: "remote", Open: 1}}
+	wantCities := []models.TitleCount{{Name: "Bucharest", Open: 3}, {Name: "Cluj-Napoca", Open: 1}}
+	for name, pair := range map[string][2][]models.TitleCount{"levels": {got.Levels, wantLevels}, "work modes": {got.WorkModes, wantModes}, "cities": {got.Cities, wantCities}} {
+		if len(pair[0]) != len(pair[1]) {
+			t.Fatalf("%s: %+v", name, pair[0])
+		}
+		for i := range pair[1] {
+			if pair[0][i] != pair[1][i] {
+				t.Fatalf("%s %d: got %+v, want %+v", name, i, pair[0][i], pair[1][i])
+			}
+		}
+	}
+}
+
+func TestInsightsSkillChangesForOneArea(t *testing.T) {
+	handler, pool := application(t, isolatedSchema(t))
+	marketFixtures(t, pool)
+	year, month, date := time.Now().UTC().Date()
+	today := time.Date(year, month, date, 0, 0, 0, 0, time.UTC)
+	ago := func(n int) time.Time { return today.AddDate(0, 0, -n) }
+	for _, r := range []struct {
+		day              time.Time
+		kind, area, name string
+		open             int
+	}{
+		{ago(31), "all", "", "", 10}, {ago(31), "skill", "Backend", "Go", 1},
+		{ago(8), "all", "", "", 12}, {ago(8), "skill", "Backend", "Go", 3}, {ago(8), "skill", "", "Go", 1},
+	} {
+		if _, err := pool.Exec(context.Background(), "INSERT INTO job_snapshots (day, kind, area, name, open, new, closed) "+
+			"VALUES ($1, $2, $3, $4, $5, 0, 0)", r.day, r.kind, r.area, r.name, r.open); err != nil {
+			t.Fatal(err)
+		}
+	}
+	backend := skillsOf(getInsights(t, handler, "?area=backend"))["Go"]
+	if backend.Change30d == nil || *backend.Change30d != 1 || backend.Change7d == nil || *backend.Change7d != -1 {
+		t.Fatalf("one area's skill changes are against its own rows: %+v", backend)
+	}
+	all := skillsOf(getInsights(t, handler, ""))["Go"]
+	if all.Change7d == nil || *all.Change7d != 2 || all.Change30d != nil {
+		t.Fatalf("without an area, against the rows of every job: %+v", all)
+	}
+	if several := skillsOf(getInsights(t, handler, "?area=backend&area=data"))["Go"]; several.Change7d != nil || several.Change30d != nil {
+		t.Fatalf("several areas have no change: %+v", several)
+	}
+}
+
 func TestSnapshotsAreIdempotent(t *testing.T) {
 	ctx := context.Background()
 	schema := migrated(t)
@@ -336,4 +398,36 @@ func sameRows(got, want map[string]snapshotRow) bool {
 		}
 	}
 	return true
+}
+
+func TestSnapshotsCountSkillsPerArea(t *testing.T) {
+	ctx := context.Background()
+	schema := migrated(t)
+	pool, err := pgxpool.New(ctx, schema.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	now := time.Now()
+	seedJobs(t, pool,
+		seededJob{areas: []string{"Backend"}, must: []string{"Go"}, created: now},
+		seededJob{areas: []string{"Backend", "Data"}, must: []string{"Go"}, created: now},
+		seededJob{areas: []string{"Backend"}, nice: []string{"go"}, created: now},
+	)
+	if err := repositories.NewPgInsightRepository(pool).Snapshot(ctx, now); err != nil {
+		t.Fatal(err)
+	}
+	counts := map[string]int{}
+	rows, err := pool.Query(ctx, "SELECT area, open FROM job_snapshots WHERE kind = 'skill' AND name = 'Go'")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var area string
+	var open int
+	if _, err := pgx.ForEachRow(rows, []any{&area, &open}, func() error { counts[area] = open; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if len(counts) != 2 || counts[""] != 3 || counts["Backend"] != 3 {
+		t.Fatalf("skill rows over every job and per area with at least 3 open jobs: %v", counts)
+	}
 }

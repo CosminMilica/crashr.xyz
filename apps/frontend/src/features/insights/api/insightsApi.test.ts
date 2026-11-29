@@ -15,7 +15,7 @@ const answer = {
 
 describe('insights', () => {
   it('reads the contract, a 30-day change not sent yet as null', () => {
-    expect(insightsSchema.parse(answer)).toEqual({ ...answer, roles: [], roles_other: 0 })
+    expect(insightsSchema.parse(answer)).toEqual({ ...answer, skills: [{ ...answer.skills[0]!, change_7d: null }], roles: [], roles_other: 0, levels: [], work_modes: [], cities: [] })
     const { change_30d: _change, ...skill } = answer.skills[0]!
     expect(insightsSchema.parse({ ...answer, skills: [skill] }).skills[0]!.change_30d).toBeNull()
     expect(insightsSchema.parse({ ...answer, skills: [{ ...skill, change_30d: -0.2 }] }).skills[0]!.change_30d).toBe(-0.2)
@@ -25,6 +25,9 @@ describe('insights', () => {
     expect(insightsSchema.parse({ ...answer, titles: undefined }).titles).toEqual([])
     expect(insightsSchema.parse({ ...answer, roles: [{ name: 'Cloud', open: 20 }], roles_other: 12 })).toMatchObject({ roles: [{ name: 'Cloud', open: 20 }], roles_other: 12 })
     expect(insightsSchema.parse(answer)).toMatchObject({ roles: [], roles_other: 0 })
+    const levels = [{ name: 'mid', open: 3 }, { name: '', open: 1 }]
+    expect(insightsSchema.parse({ ...answer, levels, work_modes: levels, cities: levels })).toMatchObject({ levels, work_modes: levels, cities: levels })
+    expect(insightsSchema.parse({ ...answer, skills: [{ ...skill, change_7d: 4 }] }).skills[0]!.change_7d).toBe(4)
   })
 
   it('asks for the areas picked over 90 days', async () => {
@@ -39,7 +42,9 @@ describe('insights', () => {
     expect(backend.open).toBe(1)
     expect(backend.areas).toEqual(all.areas)
     expect(backend.skills.map(skill => skill.name)).toContain('Java')
-    expect(backend).toMatchObject({ roles: [{ name: 'Java', open: 1 }], roles_other: 0 })
+    expect(backend).toMatchObject({ roles: [{ name: 'Java', open: 1 }], roles_other: 0, levels: [{ name: 'mid', open: 1 }], work_modes: [{ name: 'hybrid', open: 1 }], cities: [{ name: 'Bucharest', open: 1 }] })
+    expect(all.levels).toEqual([{ name: 'mid', open: 3 }, { name: 'senior', open: 1 }])
+    expect(all.work_modes).toEqual([{ name: 'hybrid', open: 2 }, { name: 'onsite', open: 2 }])
     expect(all).toMatchObject({ roles: [], roles_other: 0 })
   })
 })

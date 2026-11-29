@@ -14,10 +14,15 @@ type Insights struct {
 	// Roles are the role families of the one area asked (extract.AreaRoles); RolesOther the open jobs in none.
 	Roles      []TitleCount `json:"roles"`
 	RolesOther int          `json:"roles_other"`
-	Trend      []TrendPoint `json:"trend"`
+	// Levels, WorkModes and Cities count the scope's open jobs; "" is a job that does not say.
+	Levels    []TitleCount `json:"levels"`
+	WorkModes []TitleCount `json:"work_modes"`
+	Cities    []TitleCount `json:"cities"`
+	Trend     []TrendPoint `json:"trend"`
 }
 
-// TitleCount is a job title, its seniority and team suffixes left out, and the open jobs that carry it.
+// TitleCount is a name (a job title without its seniority and team suffixes, a role family, a level, a work mode or
+// a city) and the open jobs that carry it.
 type TitleCount struct {
 	Name string `json:"name"`
 	Open int    `json:"open"`
@@ -37,6 +42,7 @@ type SkillCount struct {
 	Nice      int     `json:"nice"`
 	Share     float64 `json:"share"`
 	New7d     int     `json:"new_7d"`
+	Change7d  *int    `json:"change_7d"`
 	Change30d *int    `json:"change_30d"`
 }
 
@@ -49,26 +55,28 @@ type TrendPoint struct {
 }
 
 // InsightQuery is what the repository counts: the catalog jobs in Areas (folded; all when empty), new and closed
-// since Since, the top Limit skills, the snapshots from day From on, and the skills' latest snapshot on or before
-// day Past (none when Past is zero).
+// since Since, the top Limit skills, the snapshots from day From on, and the skills' open jobs in PastArea (folded,
+// ” for all) in the latest snapshot on or before day Past and day Past7 (none when zero).
 type InsightQuery struct {
-	Areas []string
-	Since time.Time
-	Limit int
-	From  time.Time
-	Past  time.Time
+	Areas    []string
+	Since    time.Time
+	Limit    int
+	From     time.Time
+	Past     time.Time
+	Past7    time.Time
+	PastArea string
 }
 
-// InsightCounts is what the repository counted for an InsightQuery; Skills hold Must, Nice and New7d, Titles the
-// titles of the open jobs. Past maps a
-// lower-cased skill to its open jobs in the query's Past snapshot; it is nil when there is no snapshot that old.
+// InsightCounts is what the repository counted for an InsightQuery; Skills hold Must, Nice and New7d. Titles,
+// Cities, Levels and WorkModes hold one value per open job, in the same order. Past and Past7 map a lower-cased skill
+// to its open jobs in the query's Past and Past7 snapshots; nil when there is no snapshot that old.
 type InsightCounts struct {
-	Open   int
-	New    int
-	Closed int
-	Areas  []AreaCount
-	Skills []SkillCount
-	Past   map[string]int
-	Titles []string
-	Trend  []TrendPoint
+	Open                              int
+	New                               int
+	Closed                            int
+	Areas                             []AreaCount
+	Skills                            []SkillCount
+	Past, Past7                       map[string]int
+	Titles, Cities, Levels, WorkModes []string
+	Trend                             []TrendPoint
 }

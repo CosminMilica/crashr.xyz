@@ -41,6 +41,10 @@ const ROLE_FAMILIES: Record<string, [string, RegExp][]> = {
   Backend: [['Java', /\bjava\b/i], ['.NET', /\.net|c#/i], ['Node.js', /node/i], ['Python', /python/i], ['Go', /\bgo\b|golang/i]],
 }
 
+/** How many of the values are each name, in the names' order, the names none of them is left out. */
+const counted = (names: string[], values: string[]) =>
+  names.map(name => ({ name, open: values.filter(value => (value ?? '') === name).length })).filter(item => item.open > 0)
+
 /** When the fake service sums up the catalog. */
 export const INSIGHTS_AS_OF = '2026-11-28T17:00:00Z'
 
@@ -59,11 +63,14 @@ export function createJobsBackend() {
   const boards: { platform: string, board: string, company: string, followed_at: string }[] = []
   /** The daily snapshots the insights' trend reads; none until a test adds them. */
   const trend: { day: string, open: number, new: number, closed: number }[] = []
+  /** Each skill's change against older snapshots, by name; none until a test sets one. */
+  const skillChanges: Record<string, { change_7d?: number | null, change_30d?: number | null }> = {}
 
   return {
     jobs,
     boards,
     trend,
+    skillChanges,
     /** The catalog summed up by docs/api/jobs.md: the areas ignore the area filter, the skills are the top 40 in it. */
     insights(params: URLSearchParams): Answer {
       const week = Date.parse(INSIGHTS_AS_OF) - 7 * 86_400_000
@@ -75,11 +82,11 @@ export function createJobsBackend() {
         const inArea = catalog.filter(job => job.areas.includes(name))
         return { name, open: inArea.length, new_7d: inArea.filter(fresh).length }
       })
-      const skills = new Map<string, { name: string, open: number, must: number, nice: number, share: number, new_7d: number, change_30d: null }>()
+      const skills = new Map<string, { name: string, open: number, must: number, nice: number, share: number, new_7d: number, change_7d: number | null, change_30d: number | null }>()
       for (const job of scope) {
         for (const [names, must] of [[job.must_have, true], [job.nice_to_have, false]] as const) {
           for (const name of names) {
-            const skill = skills.get(name) ?? { name, open: 0, must: 0, nice: 0, share: 0, new_7d: 0, change_30d: null }
+            const skill = skills.get(name) ?? { name, open: 0, must: 0, nice: 0, share: 0, new_7d: 0, change_7d: null, change_30d: null, ...skillChanges[name] }
             skills.set(name, skill)
             skill.open++
             if (must) skill.must++
@@ -108,6 +115,9 @@ export function createJobsBackend() {
         status: 200,
         body: {
           as_of: INSIGHTS_AS_OF, open: scope.length, new_7d: scope.filter(fresh).length, closed_7d: 0, areas, skills: top, titles: common, trend,
+          levels: counted(['junior', 'mid', 'senior', 'lead', ''], scope.map(job => job.level)),
+          work_modes: counted(['remote', 'hybrid', 'onsite', ''], scope.map(job => job.work_mode)).sort((a, b) => b.open - a.open),
+          cities: counted([...new Set(scope.map(job => job.city).filter(Boolean))], scope.map(job => job.city)).sort((a, b) => b.open - a.open || a.name.localeCompare(b.name)).slice(0, 8),
           roles: [...roles].map(([name, open]) => ({ name, open })).sort((a, b) => b.open - a.open || a.name.localeCompare(b.name)), roles_other: other,
         },
       }

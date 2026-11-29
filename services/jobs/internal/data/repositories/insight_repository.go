@@ -64,9 +64,10 @@ const (
 		"SELECT n.name, count(*) FILTER (WHERE p.open AND p.must), count(*) FILTER (WHERE p.open AND NOT p.must), " +
 		"count(*) FILTER (WHERE p.fresh) FROM per_job p JOIN names n USING (key) GROUP BY n.name " +
 		"HAVING count(*) FILTER (WHERE p.open) > 0 ORDER BY count(*) FILTER (WHERE p.open) DESC, n.name LIMIT $3"
-	titlesQuery     = "SELECT title FROM jobs WHERE " + inAreas + " AND closed_at IS NULL"
+	openJobsQuery = "SELECT title, COALESCE(city, ''), COALESCE(level, ''), COALESCE(work_mode, '') FROM jobs WHERE " + inAreas +
+		" AND closed_at IS NULL"
 	pastDayQuery    = "SELECT max(day) FROM job_snapshots WHERE kind = 'all' AND day <= $1::date"
-	pastSkillsQuery = "SELECT lower(name), open FROM job_snapshots WHERE kind = 'skill' AND day = $1::date"
+	pastSkillsQuery = "SELECT lower(name), open FROM job_snapshots WHERE kind = 'skill' AND lower(area) = $2 AND day = $1::date"
 	trendQuery      = "SELECT day, sum(open), sum(new), sum(closed) FROM job_snapshots WHERE day >= $2::date AND " +
 		"CASE WHEN cardinality($1::text[]) = 0 THEN kind = 'all' ELSE kind = 'area' AND lower(name) = ANY($1::text[]) END " +
 		"GROUP BY day ORDER BY day"
@@ -99,13 +100,21 @@ func (r *PgInsightRepository) Insights(ctx context.Context, ident identity.Ident
 		}); err != nil {
 			return err
 		}
-		if counts.Past, err = pastSkills(ctx, db, q.Past); err != nil {
+		if counts.Past, err = pastSkills(ctx, db, q.Past, q.PastArea); err != nil {
 			return err
 		}
-		if rows, err = db.Query(ctx, titlesQuery, areas); err != nil {
+		if counts.Past7, err = pastSkills(ctx, db, q.Past7, q.PastArea); err != nil {
 			return err
 		}
-		if counts.Titles, err = pgx.CollectRows(rows, pgx.RowTo[string]); err != nil {
+		if rows, err = db.Query(ctx, openJobsQuery, areas); err != nil {
+			return err
+		}
+		var title, city, level, mode string
+		if _, err = pgx.ForEachRow(rows, []any{&title, &city, &level, &mode}, func() error {
+			counts.Titles, counts.Cities = append(counts.Titles, title), append(counts.Cities, city)
+			counts.Levels, counts.WorkModes = append(counts.Levels, level), append(counts.WorkModes, mode)
+			return nil
+		}); err != nil {
 			return err
 		}
 		if rows, err = db.Query(ctx, trendQuery, areas, q.From); err != nil {
@@ -127,8 +136,9 @@ func (r *PgInsightRepository) Insights(ctx context.Context, ident identity.Ident
 	return counts, nil
 }
 
-// pastSkills is the skills' open jobs in the latest snapshot on or before day, or nil without one.
-func pastSkills(ctx context.Context, db DBTX, day time.Time) (map[string]int, error) {
+// pastSkills is the skills' open jobs in the area (” for all) in the latest snapshot on or before day, or nil
+// without one.
+func pastSkills(ctx context.Context, db DBTX, day time.Time, area string) (map[string]int, error) {
 	if day.IsZero() {
 		return nil, nil
 	}
@@ -136,7 +146,7 @@ func pastSkills(ctx context.Context, db DBTX, day time.Time) (map[string]int, er
 	if err := db.QueryRow(ctx, pastDayQuery, day).Scan(&found); err != nil || found == nil {
 		return nil, err
 	}
-	rows, err := db.Query(ctx, pastSkillsQuery, *found)
+	rows, err := db.Query(ctx, pastSkillsQuery, *found, area)
 	if err != nil {
 		return nil, err
 	}
@@ -150,8 +160,8 @@ func pastSkills(ctx context.Context, db DBTX, day time.Time) (map[string]int, er
 	return past, err
 }
 
-// snapshotQuery writes the $1 day's rows from the catalog jobs open now, first seen ($2 to $3) or closed that day,
-// and removes the day's rows it no longer counts.
+// snapshotQuery writes the $1 day's rows from the catalog jobs open now, posted ($2 to $3) or closed that day, with
+// the skills counted over every job (area ”) and per area, and removes the day's rows it no longer counts.
 const snapshotQuery = "WITH scoped AS (SELECT id, areas, must_have, nice_to_have, closed_at IS NULL AS open, " +
 	"closed_at IS NULL AND " + posted + " >= $2 AND " + posted + " < $3 AS new, " +
 	"COALESCE(closed_at >= $2 AND closed_at < $3, false) AS closed " +
@@ -159,15 +169,20 @@ const snapshotQuery = "WITH scoped AS (SELECT id, areas, must_have, nice_to_have
 	"skills AS (SELECT lower(skill) AS key, id, bool_and(open) AS open, bool_and(new) AS new, bool_and(closed) AS closed " +
 	"FROM (SELECT id, open, new, closed, unnest(must_have || nice_to_have) AS skill FROM scoped) AS s GROUP BY 1, 2), " +
 	skillNames + ", " +
-	"counted AS (SELECT 'all' AS kind, '' AS name, count(*) FILTER (WHERE open) AS open, count(*) FILTER (WHERE new) AS new, " +
-	"count(*) FILTER (WHERE closed) AS closed FROM scoped " +
-	"UNION ALL SELECT 'area', area, count(*) FILTER (WHERE open), count(*) FILTER (WHERE new), count(*) FILTER (WHERE closed) " +
+	"counted AS (SELECT 'all' AS kind, '' AS area, '' AS name, count(*) FILTER (WHERE open) AS open, " +
+	"count(*) FILTER (WHERE new) AS new, count(*) FILTER (WHERE closed) AS closed FROM scoped " +
+	"UNION ALL SELECT 'area', '', area, count(*) FILTER (WHERE open), count(*) FILTER (WHERE new), count(*) FILTER (WHERE closed) " +
 	"FROM scoped, unnest(areas) AS area GROUP BY area " +
-	"UNION ALL SELECT 'skill', n.name, count(*) FILTER (WHERE s.open), count(*) FILTER (WHERE s.new), count(*) FILTER (WHERE s.closed) " +
-	"FROM skills s JOIN names n USING (key) GROUP BY n.name HAVING count(*) FILTER (WHERE s.open) >= $4), " +
-	"written AS (INSERT INTO job_snapshots (day, kind, name, open, new, closed) SELECT $1::date, kind, name, open, new, closed FROM counted " +
-	"ON CONFLICT (day, kind, name) DO UPDATE SET open = EXCLUDED.open, new = EXCLUDED.new, closed = EXCLUDED.closed RETURNING kind, name) " +
-	"DELETE FROM job_snapshots s WHERE s.day = $1::date AND NOT EXISTS (SELECT 1 FROM written w WHERE w.kind = s.kind AND w.name = s.name)"
+	"UNION ALL SELECT 'skill', '', n.name, count(*) FILTER (WHERE s.open), count(*) FILTER (WHERE s.new), " +
+	"count(*) FILTER (WHERE s.closed) FROM skills s JOIN names n USING (key) GROUP BY n.name HAVING count(*) FILTER (WHERE s.open) >= $4 " +
+	"UNION ALL SELECT 'skill', a.area, n.name, count(*) FILTER (WHERE s.open), count(*) FILTER (WHERE s.new), " +
+	"count(*) FILTER (WHERE s.closed) FROM skills s JOIN names n USING (key) JOIN scoped j ON j.id = s.id " +
+	"CROSS JOIN LATERAL unnest(j.areas) AS a(area) GROUP BY a.area, n.name HAVING count(*) FILTER (WHERE s.open) >= $4), " +
+	"written AS (INSERT INTO job_snapshots (day, kind, area, name, open, new, closed) " +
+	"SELECT $1::date, kind, area, name, open, new, closed FROM counted ON CONFLICT (day, kind, area, name) " +
+	"DO UPDATE SET open = EXCLUDED.open, new = EXCLUDED.new, closed = EXCLUDED.closed RETURNING kind, area, name) " +
+	"DELETE FROM job_snapshots s WHERE s.day = $1::date AND NOT EXISTS " +
+	"(SELECT 1 FROM written w WHERE w.kind = s.kind AND w.area = s.area AND w.name = s.name)"
 
 // Snapshot writes the job_snapshots rows of now's UTC day; writing them again the same day replaces them.
 func (r *PgInsightRepository) Snapshot(ctx context.Context, now time.Time) error {

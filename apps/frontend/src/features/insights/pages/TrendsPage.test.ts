@@ -50,8 +50,8 @@ describe('TrendsPage', () => {
     expect(part('kpi-share')).toBe('Of all open jobs50%2 of 4 open jobs')
     expect(part('have-of')).toBe('You have 5 of the top 10')
     expect(rows('skills-tools', '[data-test="skill"]')).toEqual([
-      'Python100%You have it', 'Terraform100%Missing', 'AWS50%Missing', 'Docker50%You have it', 'Git50%You have it',
-      'Kubernetes50%Missing', 'Linux50%You have it', 'RBAC50%Missing', 'Snowflake50%Missing', 'SQL50%You have it',
+      'Python100%+1 this weekYou have it', 'Terraform100%+1 this weekMissing', 'AWS50%+1 this weekMissing', 'Docker50%+1 this weekYou have it',
+      'Git50%You have it', 'Kubernetes50%+1 this weekMissing', 'Linux50%+1 this weekYou have it', 'RBAC50%Missing', 'Snowflake50%Missing', 'SQL50%You have it',
     ])
     expect(rows('learn-next', 'ol li')).toEqual(['TerraformAsked in 2 of 2 jobs', 'AWSAsked in 1 of 2 jobs', 'KubernetesAsked in 1 of 2 jobs'])
     expect(rows('kinds-of-work')).toEqual(['CI/CD 100%', 'Monitoring 100%', 'Infrastructure as Code 50%'])
@@ -71,6 +71,44 @@ describe('TrendsPage', () => {
     expect(document.querySelectorAll('[data-test="families"] svg')).toHaveLength(5)
     expect(rows('titles')).toHaveLength(5)
     expect(document.querySelector('[data-test="roles"] [style]')).toBeNull()
+  })
+
+  it('shows the position’s level, work mode and top cities', async () => {
+    const { jobs } = useServices()
+    jobs.jobs[0]!.level = ''
+    await mountPage(TrendsPage, { at: '/trends' })
+    expect(rows('levels')).toEqual(['Mid150%', 'Not stated150%'])
+    expect(rows('work-modes')).toEqual(['Hybrid150%', 'On-site150%'])
+    expect(rows('cities')).toEqual(['Bucharest1', 'Iași1'])
+    const parts = [...document.querySelectorAll('[data-test="levels"] rect')]
+    expect(parts.map(part => [part.getAttribute('class'), Number(part.getAttribute('width')).toFixed(1)])).toEqual([['fill-crashr-400', '49.6'], ['fill-ink-600', '49.6']])
+    expect(document.querySelector('[data-test="level-location"] [style]')).toBeNull()
+  })
+
+  it('names the tools the week’s new jobs ask for most, until snapshots show what rises and falls', async () => {
+    const { jobs } = useServices()
+    await mountPage(TrendsPage, { at: '/trends' })
+    expect(rows('newest')).toEqual(['Python+1 new job', 'Terraform+1 new job', 'AWS+1 new job', 'Docker+1 new job', 'Kubernetes+1 new job'])
+    expect(part('changes-soon')).toBe('Rising and falling skills appear after a week of daily snapshots.')
+    document.body.innerHTML = ''
+
+    jobs.trend.push({ day: '2026-11-28', open: 4, new: 1, closed: 0 })
+    await mountPage(TrendsPage, { at: '/trends' })
+    expect(part('changes-soon')).toContain('the first was taken on 28 November 2026')
+    document.body.innerHTML = ''
+
+    Object.assign(jobs.skillChanges, { 'Python': { change_7d: 3 }, 'Terraform': { change_7d: -2 }, 'CI/CD': { change_7d: 5 } })
+    await mountPage(TrendsPage, { at: '/trends' })
+    expect(part('skill-trends')).toContain('over 7 days')
+    expect(rows('rising')).toEqual(['Python+3'])
+    expect(rows('falling')).toEqual(['Terraform-2'])
+    document.body.innerHTML = ''
+
+    jobs.skillChanges.Docker = { change_30d: 4 }
+    await mountPage(TrendsPage, { at: '/trends' })
+    expect(part('skill-trends')).toContain('over 30 days')
+    expect(rows('rising')).toEqual(['Docker+4'])
+    expect(part('falling')).toContain('None yet')
   })
 
   it('opens on the position in the address, else on Find jobs’ one area', async () => {
@@ -203,5 +241,8 @@ describe('TrendsPage', () => {
     expect(part('learn-next')).toContain('Cerută în 2 din 2 joburi')
     expect(part('roles')).toMatch(/^Roluri în DevOps/)
     expect(part('trend-soon')).toContain('28 noiembrie 2026')
+    expect(part('level-location')).toMatch(/^Nivel și locație/)
+    expect(rows('work-modes')).toEqual(['Hibrid150%', 'La birou150%'])
+    expect(rows('newest')[0]).toBe('Python+1 job nou')
   })
 })
