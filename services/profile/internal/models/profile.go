@@ -34,7 +34,11 @@ type Profile struct {
 	// AppLanguage is the language the person uses the app in, "en" or "ro"; empty until they pick one.
 	AppLanguage string `json:"app_language"`
 	// Domains are the fields of work whose jobs Find jobs shows; none until the person is through onboarding.
-	Domains        []string        `json:"domains"`
+	Domains []string `json:"domains"`
+
+	// AskProfileQuestions is whether the profile page asks Claude for questions that make every CV stronger.
+	AskProfileQuestions bool `json:"ask_profile_questions"`
+
 	AdditionalInfo []string        `json:"additional_info"`
 	Notes          []Note          `json:"notes"`
 	Skills         []string        `json:"skills"`
@@ -73,6 +77,7 @@ type ProfilePatch struct {
 	SalaryPeriod            *string  `json:"salary_period"`
 	AppLanguage             *string  `json:"app_language"`
 	Domains                 []string `json:"domains"`
+	AskProfileQuestions     *bool    `json:"ask_profile_questions"`
 	AdditionalInfo          []string `json:"additional_info"`
 	Notes                   []Note   `json:"notes"`
 }
@@ -90,7 +95,7 @@ func (p ProfilePatch) Empty() bool {
 			return false
 		}
 	}
-	return p.Notes == nil && p.OpenToRelocation == nil && !p.NoticePeriodWeeks.Set && !p.SalaryMin.Set
+	return p.Notes == nil && p.OpenToRelocation == nil && p.AskProfileQuestions == nil && !p.NoticePeriodWeeks.Set && !p.SalaryMin.Set
 }
 
 // Nullable is a patch field where an absent key, null and a value differ.

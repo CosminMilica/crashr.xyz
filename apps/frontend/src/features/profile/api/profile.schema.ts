@@ -87,6 +87,7 @@ export const profileSchema = z.object({
   notes: many(noteSchema),
   app_language: text,
   domains: list,
+  ask_profile_questions: z.boolean().nullish().transform(value => value ?? true),
   skills: list,
   experience: many(experienceSchema),
   projects: many(projectSchema),
@@ -146,6 +147,7 @@ export const profilePatchSchema = z.object({
   notes: z.array(z.object({ text: z.string().trim().max(1000, at(1000)), skills: z.array(z.string()) })).max(30, say(() => t.value.profile.validation.notes(30))),
   app_language: z.union([z.literal(''), z.enum(['en', 'ro'])]),
   domains: z.array(z.enum(DOMAIN_KEYS)),
+  ask_profile_questions: z.boolean(),
 }).partial()
 
 export type ProfilePatch = z.infer<typeof profilePatchSchema>
