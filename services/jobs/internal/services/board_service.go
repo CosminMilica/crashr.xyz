@@ -78,7 +78,7 @@ func (s *BoardService) Follow(ctx context.Context, ident identity.IdentityContex
 	}
 	platform, board, ok := fetch.BoardOf(in.URL)
 	if !ok {
-		return nil, invalid("url", "'url' must be a job link on a board crashr reads: Greenhouse, Lever, Ashby, SmartRecruiters, Workday, BambooHR, Recruitee or Workable")
+		return nil, invalid("url", "'url' must be a job link on a board crashr reads: Greenhouse, Lever, Ashby, SmartRecruiters, Workday, BambooHR, Recruitee, Workable or Mingle")
 	}
 	if s.importer != nil {
 		for _, listed := range s.importer.Listed() {

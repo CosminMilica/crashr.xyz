@@ -1,0 +1,66 @@
+{
+ "jobOpenings": [
+  {
+   "postSlug": "analist-business-coordonare-operatiuni-2",
+   "title": "Analist business coordonare operatiuni",
+   "description": "<p>Datele spun o poveste. Cautam un coleg care stie sa o descopere, sa o explice si sa transforme informatia in concluzii relevante pentru decizii.</p><p>Pentru echipa noastra cautam un Analist de business - Coordonare Operatiuni, cu experienta in analiza datelor si intelegerea proceselor operationale complexe.</p><p>Rolul inseamna mai mult decat raportare: vei corela volume, capacitate, performanta si calitate, vei transforma informatii din surse diferite in concluzii relevante pentru management.</p><p>Vei lucra transversal, alaturi de echipele operationale, Retea, liniile de business si functiile suport, contribuind la prioritizarea initiativelor si la o functionare coerenta a proceselor.</p><p>Daca iti place sa pui intrebarile potrivite, sa cauti cauza din spatele unui indicator si sa transformi analiza in actiune, s-ar putea sa fie rolul potrivit pentru tine.</p><p>Ce vei face</p><p>•\tVei analiza volumele, capacitatea, performanța și calitatea, identificând dezechilibre, blocaje și cauzele acestora.</p><p>•\tVei transforma date din surse diferite în analize și concluzii relevante pentru deciziile managementului.</p><p>•\tVei lucra transversal cu echipele operaționale, Rețeaua, liniile de business și funcțiile suport pentru a corela procese, dependențe și inițiative.</p><p>•\tVei identifica bune practici și vei urmări impactul inițiativelor în activitatea operațională.</p><p></p>",
+   "locations": [
+    {
+     "name": "BUCURESTI"
+    }
+   ],
+   "domain": {
+    "name": "Back office",
+    "color": "#6699FF",
+    "videoURL": "",
+    "thumbnailURL": "assets/images/banner2-domain.png"
+   },
+   "seniorityLevels": [
+    "Hidden"
+   ],
+   "isPromoted": false
+  },
+  {
+   "postSlug": "ofiter-bancar-raportari-3",
+   "title": "OFITER BANCAR RAPORTARI",
+   "description": "<p>Când alegi mai mult decât banking, primești mai mult decât un job!</p><p>Cum îți sună? Pentru noi, <strong>#peopleofBT</strong>, nu este doar un motto, ci o realitate de care ne bucurăm zi de zi.</p><p>Dacă vrei să te alături comunității noastre, avem un rol de Ofițer Bancar Raportări, în cadrul Direcției Monitorizare Executare Silită și Valorificare Active, Serviciul Raportări.</p><h3><strong>Ce vei face în acest rol?</strong></h3><ul><li><p> Vei utiliza SQL pentru interogarea și prelucrarea datelor;</p></li><li><p> Vei folosi Power BI pentru a crea rapoarte și analize;</p></li><li><p>Vei analiza și corela date provenite din multiple surse;</p></li><li><p>Vei lucra cu baze de date și vei gestiona informații complexe;</p></li><li><p>Vei înțelege și opera în cadrul fluxurilor interne și al sistemelor bancare;</p></li><li><p>Vei asigura acuratețea și rigurozitatea datelor procesate;<br></p></li></ul>",
+   "locations": [
+    {
+     "name": "BUCURESTI"
+    }
+   ],
+   "domain": {
+    "name": "Financiar/raportări",
+    "color": "#FFD966",
+    "videoURL": "",
+    "thumbnailURL": "assets/images/banner2-domain.png"
+   },
+   "seniorityLevels": [
+    "Standard"
+   ],
+   "isPromoted": false
+  },
+  {
+   "postSlug": "ofiter-bancar-call-center-telesales-retail-4",
+   "title": "OFITER BANCAR CALL-CENTER TELESALES RETAIL",
+   "description": "<p>Când alegi mai mult decât banking, primești mai mult decât un job!</p><p>#PeopleofBT înseamnă obiective comune, spirit de echipă și ajutor reciproc prin care construim împreună un viitor sigur.</p><p>Am pornit la drum cu ambiții mari, iar departamentul nostru de vânzări prin telefon este în cautarea unui nou membru pentru echipă.</p><p>În rolul de Ofițer Bancar Call Center – Telesales Retail, vei avea un rol activ în relația cu clienții, contribuind direct la identificarea nevoilor acestora și la promovarea soluțiilor potrivite.</p><p>Ce responsabilități vei avea:</p><p>• Contactarea clienților pentru a identifica nevoile financiare și a propune soluții adecvate;</p><p>• Promovarea produselor și serviciilor din portofoliu, cu accent pe avantajele și beneficiile acestora;</p><p>• Informarea clienților cu privire la noile funcționalități și beneficii ale produselor deja deținute;</p><p>• Colectarea feedback-ului clienților pentru îmbunătățirea continuă a calității serviciilor oferite.</p>",
+   "locations": [
+    {
+     "name": "BUCURESTI"
+    }
+   ],
+   "domain": {
+    "name": "Contact center",
+    "color": "#FF9966",
+    "videoURL": "",
+    "thumbnailURL": "assets/images/banner3-domain.png"
+   },
+   "seniorityLevels": [
+    "Hidden"
+   ],
+   "isPromoted": false
+  }
+ ],
+ "totalPages": 1,
+ "totalItems": 3
+}

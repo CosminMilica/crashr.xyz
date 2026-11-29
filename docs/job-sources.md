@@ -116,11 +116,18 @@ imported, tbi bank through Recruitee; Citi and Trade Republic have boards with n
 | ING Bank, ING Hubs | `workday`, `ing.wd3.myworkdayjobs.com/ICSGBLCOR` | 69 in Romania, 45 in the domains |
 | Citi | `workday`, `citi.wd5.myworkdayjobs.com/2` | none in Romania |
 | Trade Republic | `greenhouse`, `traderepublicbank` | none in Romania |
+| UniCredit Bank | `avature`, `careers.unicredit.eu/en_GB/jobsuche`: the search for "Romania", 15 a page, each kept job's page read | 82 to 97 in Romania (the search moved between runs), 75 in the domains |
+| CEC Bank | `mingle`, `cec`: one API call, every ad included | 27, 12 in the domains |
+| Banca Transilvania | `banca-transilvania`: one API call, every ad included | 25, 12 in the domains |
+| BNP Paribas | `sitemap`, `www.romania.bnpparibas.com/en/jobs/`: its pages have no JobPosting, the place is a short line near the top | 27, 16 in the domains |
+| Libra Internet Bank | `libra`: one HTML page of cards, each kept job's page read | 38, 24 in the domains |
 
 A sitemap board reads every job's page once while it is listed, since the sitemap names no place: Société Générale's
-first list after a start takes about 3 minutes, later ones only the new pages. Next: UniCredit (Avature), CEC (Mingle),
-Banca Transilvania, BNP Paribas and Libra. Raiffeisen's careers site disallows every path in robots.txt, so it is
-left out.
+first list after a start takes about 3 minutes, later ones only the new pages. BNP Paribas's WordPress API lists only
+with a query string, which its robots.txt disallows, so its sitemap is read instead. Raiffeisen's careers site
+disallows every path in robots.txt, so it is left out. Not read: Exim, Garanti BBVA, Salt, Vista, BRCI, Credex, Revolut
+(403), Banorient and Bank of China have no readable list; Intesa Sanpaolo (PDFs), Patria, Techventures and ProCredit
+post about 11 jobs between them.
 
 ## 5. Not now
 

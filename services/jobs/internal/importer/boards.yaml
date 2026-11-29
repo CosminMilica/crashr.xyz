@@ -14,6 +14,10 @@
 #   bnr               Banca Națională a României's vacancies (bnr.ro/3025-posturi-vacante), one board: bnr
 #   sitemap           a career site whose /sitemap.xml lists its job pages, each a schema.org JobPosting: the site's host
 #                     and the path its job pages start with (erstegroup-careers.com/bcr/job/)
+#   avature           an Avature career site, the host and the path before /SearchJobs (careers.unicredit.eu/en_GB/jobsuche)
+#   mingle            <board>.mingle.ro
+#   banca-transilvania  Banca Transilvania's careers site (cariere.bancatransilvania.ro), one board: banca-transilvania
+#   libra             Libra Internet Bank's careers page (www.librabank.ro/Cariere), one board: libra
 boards:
   - {company: Bitdefender, platform: greenhouse, board: scbitdefendersrl}
   - {company: IONOS, platform: greenhouse, board: ionos2}
@@ -180,3 +184,8 @@ boards:
   - {company: Trade Republic, platform: greenhouse, board: traderepublicbank}
   - {company: Société Générale, platform: sitemap, board: careers.societegenerale.com/en/job-offers/}
   - {company: BCR, platform: sitemap, board: erstegroup-careers.com/bcr/job/}
+  - {company: UniCredit Bank, platform: avature, board: careers.unicredit.eu/en_GB/jobsuche}
+  - {company: CEC Bank, platform: mingle, board: cec}
+  - {company: Banca Transilvania, platform: banca-transilvania, board: banca-transilvania}
+  - {company: BNP Paribas, platform: sitemap, board: www.romania.bnpparibas.com/en/jobs/}
+  - {company: Libra Internet Bank, platform: libra, board: libra}
