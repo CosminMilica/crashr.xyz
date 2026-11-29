@@ -61,14 +61,14 @@ func main() {
 		}
 	case "write":
 		cases := loadCases(*casesDirs, *only)
-		w := writer.New(claude.New(claude.ConfigFromEnv())).KeepAnalyses(eval.NewAnalyses())
+		w := writer.New(claude.New(claude.ConfigFromEnv())).KeepAnalyses(eval.NewAnalyses()).UsePipeline(os.Getenv("CV_PIPELINE"))
 		results := eval.Write(ctx, w, cases, time.Now())
 		check(eval.SaveRun(*out, results))
 		fmt.Print(eval.Table(results))
 	case "letters":
 		results, err := eval.LoadRun(*run)
 		check(err)
-		w := writer.New(claude.New(claude.ConfigFromEnv())).KeepAnalyses(eval.NewAnalyses())
+		w := writer.New(claude.New(claude.ConfigFromEnv())).KeepAnalyses(eval.NewAnalyses()).UsePipeline(os.Getenv("CV_PIPELINE"))
 		results = eval.Letters(ctx, w, loadCases(*casesDirs, ""), results, time.Now())
 		check(eval.SaveRun(*run, results))
 		fmt.Print(eval.LetterTable(results))

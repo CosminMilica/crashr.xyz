@@ -49,12 +49,21 @@ type Equivalent struct {
 	Why      string   `json:"why"`
 }
 
-// Plan is how Claude means to tailor the CV.
+// Angle is what the summary leads with and what the CV must not claim (the v2 plan step, internal/pipeline).
+type Angle struct {
+	Lead  string   `json:"lead"`
+	Say   string   `json:"say"`
+	Avoid []string `json:"avoid"`
+}
+
+// Plan is how Claude means to tailor the CV. Angle and Projects come from the v2 plan step only.
 type Plan struct {
 	Positioning      string       `json:"positioning"`
 	Evidence         []Evidence   `json:"evidence"`
 	Responsibilities []Done       `json:"responsibilities"`
 	Equivalents      []Equivalent `json:"equivalents"`
+	Angle            *Angle       `json:"angle,omitempty"`
+	Projects         []string     `json:"projects,omitempty"`
 }
 
 // Answer is Claude's answer, as prompts/cv-output.schema.json describes it;
@@ -112,8 +121,10 @@ func (c Catalogue) Check(sentence Sentence, owner string) string {
 	if value := unheld(text, c.Language, heldNumbers(cited)); value != "" {
 		return "names " + value + ", which no cited fact holds"
 	}
+	// A requirement the person does not show is named only when a cited fact names it ("Master's in Cybersecurity").
+	held := strings.Join(cited, " ")
 	for _, skill := range c.Missing {
-		if cvdoc.NamesSkill(text, skill) {
+		if cvdoc.NamesSkill(text, skill) && !cvdoc.NamesSkill(held, skill) {
 			return "claims " + skill + ", which the profile does not show"
 		}
 	}

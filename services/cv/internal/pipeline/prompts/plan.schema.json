@@ -1,0 +1,143 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "plan"
+  ],
+  "properties": {
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "positioning",
+        "evidence",
+        "responsibilities",
+        "equivalents",
+        "angle",
+        "projects"
+      ],
+      "properties": {
+        "positioning": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "theme",
+              "facts",
+              "strength"
+            ],
+            "properties": {
+              "theme": {
+                "type": "string"
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "strength": {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "partial",
+                  "transferable",
+                  "none"
+                ]
+              }
+            }
+          }
+        },
+        "responsibilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "facts"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer"
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "equivalents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "skill",
+              "via",
+              "category",
+              "why"
+            ],
+            "properties": {
+              "skill": {
+                "type": "string"
+              },
+              "via": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "category": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "angle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lead",
+            "say",
+            "avoid"
+          ],
+          "properties": {
+            "lead": {
+              "type": "string"
+            },
+            "say": {
+              "type": "string"
+            },
+            "avoid": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "projects": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

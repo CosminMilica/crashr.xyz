@@ -428,6 +428,8 @@ services:
       CLAUDE_TOKEN_FILE: "/run/secrets/hoply/claude_oauth_token"
       CV_MODEL: "claude-sonnet-5-5"
       CV_EFFORT: "high"
+      # v2 writes in small steps (services/cv/internal/pipeline); v1 is the one-call writer.
+      CV_PIPELINE: "${CV_PIPELINE:-v1}"
       GOTENBERG_URL: "http://gotenberg:3000"
     volumes:
       - ./deploy/compose/secrets:/run/secrets/hoply:ro
