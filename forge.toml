@@ -491,7 +491,7 @@ sha256 = "77ac9733140f48bb3b1cea9b62c475dd63f8c3deb29d0da0112c40bad7ce030e"
 emitted_at = "2026-11-27T20:15:27Z"
 origin = "base-template"
 ownership = "scaffold"
-sha256 = "e71b653136dc898e85292de555ab10a58c1e56c1a48bc4b6631f423d8a3a7ee9"
+sha256 = "67bec991d89e0e4837268f5aab397ee9878a3ff4d0bde3490684a2f01f516d9e"
 
 [forge.provenance."apps/frontend/.dockerignore"]
 emitted_at = "2026-11-27T20:15:27Z"
@@ -742,7 +742,7 @@ sha256 = "2c2974eedd71057993725cdb69819912309377083a317d9922b2df41d43dfd3b"
 emitted_at = "2026-11-27T20:15:27Z"
 origin = "base-template"
 ownership = "generated"
-sha256 = "5a61a9eec559dc5f983a90a6cb702194dd4c95f0eca127aa4121a29a58035055"
+sha256 = "9712980fa3e8b6da3eb3d675441207b8962ab9615ecb3d0c8ebbdef9c6e18394"
 
 [forge.provenance."apps/frontend/src/shared/application/context.test.ts"]
 emitted_at = "2026-11-27T20:15:27Z"

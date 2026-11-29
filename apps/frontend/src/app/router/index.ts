@@ -32,7 +32,7 @@ export const crashrRoutes: RouteRecordRaw[] = [
   { path: 'applications', name: 'crashr-applications', component: () => import('@/features/applications/pages/ApplicationsPage.vue'), meta: titled('applications', { menu: 'applications' }) },
   { path: 'skills', name: 'crashr-skills', component: () => import('@/features/applications/pages/SkillGapsPage.vue'), meta: titled('skills', { menu: 'skills' }) },
   { path: 'trends', name: 'crashr-trends', component: () => import('@/features/insights/pages/TrendsPage.vue'), meta: titled('trends', { menu: 'trends' }) },
-  { path: 'learn', name: 'crashr-learn', component: () => import('@/features/insights/pages/LearnPage.vue'), meta: titled('learn', { menu: 'trends' }) },
+  { path: 'learn', name: 'crashr-learn', component: () => import('@/features/insights/pages/LearnPage.vue'), meta: titled('learn', { menu: 'learn' }) },
   { path: 'preferences', name: 'crashr-preferences', component: () => import('@/features/onboarding/pages/PreferencesPage.vue'), meta: titled('preferences') },
 ]
 

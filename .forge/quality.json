@@ -161,6 +161,12 @@
                     "id": "trends",
                     "label": "Market trends",
                     "to": "crashr-trends"
+                  },
+                  {
+                    "icon": "i-lucide-graduation-cap",
+                    "id": "learn",
+                    "label": "Roadmaps",
+                    "to": "crashr-learn"
                   }
                 ]
               }
@@ -272,6 +278,12 @@
                       "id": "trends",
                       "label": "Market trends",
                       "to": "crashr-trends"
+                    },
+                    {
+                      "icon": "i-lucide-graduation-cap",
+                      "id": "learn",
+                      "label": "Roadmaps",
+                      "to": "crashr-learn"
                     }
                   ]
                 }

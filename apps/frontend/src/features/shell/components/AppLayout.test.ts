@@ -29,6 +29,7 @@ async function render(at: string, session = testAuth()) {
         { path: 'saved', name: 'crashr-saved', component: Page, meta: { menu: 'saved' } },
         { path: 'applications', name: 'crashr-applications', component: Page, meta: { menu: 'applications' } },
         { path: 'trends', name: 'crashr-trends', component: Page, meta: { menu: 'trends' } },
+        { path: 'learn', name: 'crashr-learn', component: Page, meta: { menu: 'learn' } },
         { path: 'skills', name: 'crashr-skills', component: Page, meta: { menu: 'skills' } },
         { path: 'preferences', name: 'crashr-preferences', component: Page },
       ],
@@ -65,7 +66,7 @@ describe('AppLayout', () => {
     useServices()
     await render('/profile')
     expect(document.querySelector('[data-test="page"]')).toBeTruthy()
-    expect(tabs().map(tab => tab.textContent?.trim())).toEqual(['Find jobs', 'Saved', 'Applications', 'Market trends'])
+    expect(tabs().map(tab => tab.textContent?.trim())).toEqual(['Find jobs', 'Saved', 'Applications', 'Market trends', 'Roadmaps'])
     expect(tabs().some(tab => tab.getAttribute('aria-current'))).toBe(false)
     expect(tabs()[0]!.getAttribute('href')).toBe('/jobs')
     expect(document.querySelector('[data-shell="top-nav"]')).toBeNull()
@@ -89,7 +90,7 @@ describe('AppLayout', () => {
   it('shows no count while nothing is tracked, and adds a job to Saved from Saved', async () => {
     useServices()
     await render('/saved')
-    expect(tabs().map(tab => tab.textContent?.trim())).toEqual(['Find jobs', 'Saved', 'Applications', 'Market trends'])
+    expect(tabs().map(tab => tab.textContent?.trim())).toEqual(['Find jobs', 'Saved', 'Applications', 'Market trends', 'Roadmaps'])
     expect(button('Add a job').getAttribute('href')).toBe('/jobs/add?from=saved')
   })
 
@@ -99,7 +100,7 @@ describe('AppLayout', () => {
     applications.track(seedId(1), 'saved')
     await render('/saved')
     const top = links('top-nav')
-    expect(top.map(tab => tab.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Find jobs', 'Saved 1 saved', 'Applications', 'Market trends'])
+    expect(top.map(tab => tab.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Find jobs', 'Saved 1 saved', 'Applications', 'Market trends', 'Roadmaps'])
     expect(top[1]!.getAttribute('aria-current')).toBe('page')
     expect(button('Add a job').textContent?.trim()).toBe('Add a job')
   })

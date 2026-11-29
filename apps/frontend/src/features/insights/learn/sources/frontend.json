@@ -3,784 +3,984 @@
     {
       "label": "MDN: An overview of HTTP",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "High Performance Browser Networking: HTTP/1.x",
+      "url": "https://hpbn.co/http1x/",
+      "kind": "book"
     }
   ],
   "How browsers render pages": [
     {
       "label": "MDN: How browsers work",
       "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "Inside look at modern web browser",
       "url": "https://developer.chrome.com/blog/inside-browser-part1",
-      "kind": "official"
+      "kind": "article"
     }
   ],
   "Git": [
     {
-      "label": "Pro Git book",
+      "label": "Pro Git",
       "url": "https://git-scm.com/book/en/v2",
-      "kind": "official"
+      "kind": "book"
+    },
+    {
+      "label": "Learn Git Branching",
+      "url": "https://learngitbranching.js.org/",
+      "kind": "tutorial"
     }
   ],
   "HTML": [
     {
-      "label": "web.dev: Learn HTML",
-      "url": "https://web.dev/learn/html",
-      "kind": "free"
-    },
-    {
       "label": "MDN: Structuring content with HTML",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "web.dev: Learn HTML",
+      "url": "https://web.dev/learn/html",
+      "kind": "course"
     }
   ],
   "Semantic HTML": [
     {
       "label": "web.dev: Semantic HTML",
       "url": "https://web.dev/learn/html/semantic-html",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "MDN: HTML, a good basis for accessibility",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML",
+      "kind": "docs"
     }
   ],
   "Forms and validation": [
     {
-      "label": "web.dev: Learn Forms",
-      "url": "https://web.dev/learn/forms",
-      "kind": "free"
-    },
-    {
       "label": "MDN: Client-side form validation",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "web.dev: Learn Forms",
+      "url": "https://web.dev/learn/forms",
+      "kind": "course"
     }
   ],
   "CSS": [
     {
-      "label": "web.dev: Learn CSS",
-      "url": "https://web.dev/learn/css",
-      "kind": "free"
-    },
-    {
       "label": "MDN: CSS styling basics",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "web.dev: Learn CSS",
+      "url": "https://web.dev/learn/css",
+      "kind": "course"
     }
   ],
   "Cascade and specificity": [
     {
+      "label": "MDN: Handling conflicts",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts",
+      "kind": "docs"
+    },
+    {
       "label": "web.dev: The cascade",
       "url": "https://web.dev/learn/css/the-cascade",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
       "label": "web.dev: Specificity",
       "url": "https://web.dev/learn/css/specificity",
-      "kind": "free"
+      "kind": "tutorial"
     }
   ],
   "Box model": [
     {
+      "label": "MDN: The box model",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model",
+      "kind": "docs"
+    },
+    {
       "label": "web.dev: Box model",
       "url": "https://web.dev/learn/css/box-model",
-      "kind": "free"
+      "kind": "tutorial"
     }
   ],
   "Flexbox": [
     {
-      "label": "web.dev: Flexbox",
-      "url": "https://web.dev/learn/css/flexbox",
-      "kind": "free"
+      "label": "Josh Comeau: An interactive guide to Flexbox",
+      "url": "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/",
+      "kind": "article"
     },
     {
       "label": "MDN: Flexbox",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "CSS-Tricks: A complete guide to Flexbox",
+      "url": "https://css-tricks.com/snippets/css/a-guide-to-flexbox/",
+      "kind": "article"
     }
   ],
   "CSS Grid": [
     {
-      "label": "web.dev: Grid",
-      "url": "https://web.dev/learn/css/grid",
-      "kind": "free"
+      "label": "Josh Comeau: An interactive guide to CSS Grid",
+      "url": "https://www.joshwcomeau.com/css/interactive-guide-to-grid/",
+      "kind": "article"
     },
     {
       "label": "MDN: CSS grid layout",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "CSS-Tricks: A complete guide to CSS Grid",
+      "url": "https://css-tricks.com/complete-guide-css-grid-layout/",
+      "kind": "article"
     }
   ],
   "Custom properties": [
     {
       "label": "MDN: Using CSS custom properties",
       "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "CSS-Tricks: A complete guide to custom properties",
+      "url": "https://css-tricks.com/a-complete-guide-to-custom-properties/",
+      "kind": "article"
     }
   ],
   "Transitions and animations": [
     {
+      "label": "Josh Comeau: An interactive guide to CSS transitions",
+      "url": "https://www.joshwcomeau.com/animation/css-transitions/",
+      "kind": "article"
+    },
+    {
       "label": "web.dev: Transitions",
       "url": "https://web.dev/learn/css/transitions",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
       "label": "web.dev: Animations",
       "url": "https://web.dev/learn/css/animations",
-      "kind": "free"
+      "kind": "tutorial"
     }
   ],
   "Responsive design": [
     {
       "label": "web.dev: Learn Responsive Design",
       "url": "https://web.dev/learn/design",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "MDN: Responsive design",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Media queries": [
     {
-      "label": "web.dev: Media queries",
-      "url": "https://web.dev/learn/design/media-queries",
-      "kind": "free"
-    },
-    {
       "label": "MDN: Using media queries",
       "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "web.dev: Media queries",
+      "url": "https://web.dev/learn/design/media-queries",
+      "kind": "tutorial"
     }
   ],
   "Container queries": [
     {
       "label": "MDN: Container queries",
       "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "Josh Comeau: A friendly introduction to container queries",
+      "url": "https://www.joshwcomeau.com/css/container-queries-introduction/",
+      "kind": "article"
     }
   ],
   "Sass": [
     {
-      "label": "Sass Basics",
+      "label": "Sass basics",
       "url": "https://sass-lang.com/guide/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Tailwind CSS": [
     {
-      "label": "Tailwind CSS: Installation",
+      "label": "Tailwind CSS: Styling with utility classes",
+      "url": "https://tailwindcss.com/docs/styling-with-utility-classes",
+      "kind": "docs"
+    },
+    {
+      "label": "Tailwind CSS: Installation with Vite",
       "url": "https://tailwindcss.com/docs/installation/using-vite",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "JavaScript": [
     {
-      "label": "MDN: JavaScript Guide",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
-      "kind": "free"
-    },
-    {
       "label": "The Modern JavaScript Tutorial",
       "url": "https://javascript.info/",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
       "label": "Eloquent JavaScript",
       "url": "https://eloquentjavascript.net/",
-      "kind": "free"
+      "kind": "book"
+    },
+    {
+      "label": "MDN: JavaScript Guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+      "kind": "docs"
     }
   ],
   "DOM": [
     {
-      "label": "MDN: Document Object Model",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model",
-      "kind": "free"
+      "label": "MDN: DOM scripting introduction",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/DOM_scripting",
+      "kind": "docs"
     },
     {
       "label": "javascript.info: Document",
       "url": "https://javascript.info/document",
-      "kind": "free"
+      "kind": "tutorial"
     }
   ],
   "Events": [
     {
       "label": "MDN: Introduction to events",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "javascript.info: Introduction to events",
       "url": "https://javascript.info/events",
-      "kind": "free"
+      "kind": "tutorial"
     }
   ],
   "Closures and scope": [
     {
-      "label": "MDN: Closures",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
-      "kind": "free"
-    },
-    {
       "label": "javascript.info: Variable scope, closure",
       "url": "https://javascript.info/closure",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "MDN: Closures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
+      "kind": "docs"
+    },
+    {
+      "label": "You Don't Know JS Yet: Scope & Closures",
+      "url": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/scope-closures/toc.md",
+      "kind": "book"
     }
   ],
   "Promises and async/await": [
     {
-      "label": "MDN: Asynchronous JavaScript",
-      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS",
-      "kind": "free"
-    },
-    {
       "label": "javascript.info: Promises, async/await",
       "url": "https://javascript.info/async",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "MDN: Asynchronous JavaScript",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS",
+      "kind": "docs"
     }
   ],
   "Event loop": [
     {
+      "label": "Jake Archibald: Tasks, microtasks, queues and schedules",
+      "url": "https://jakearchibald.com/2015/tasks-microtasks-queues-and-schedules/",
+      "kind": "article"
+    },
+    {
       "label": "javascript.info: Event loop",
       "url": "https://javascript.info/event-loop",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
       "label": "MDN: JavaScript execution model",
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "ES modules": [
     {
       "label": "MDN: JavaScript modules",
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "javascript.info: Modules",
       "url": "https://javascript.info/modules-intro",
-      "kind": "free"
+      "kind": "tutorial"
     }
   ],
   "jQuery": [
     {
       "label": "jQuery Learning Center",
       "url": "https://learn.jquery.com/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "TypeScript": [
     {
       "label": "The TypeScript Handbook",
       "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "TypeScript Deep Dive",
+      "url": "https://basarat.gitbook.io/typescript",
+      "kind": "book"
     }
   ],
   "Type narrowing": [
     {
       "label": "TypeScript: Narrowing",
       "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Generics": [
     {
       "label": "TypeScript: Generics",
       "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "tsconfig": [
     {
       "label": "TypeScript: What is a tsconfig.json",
       "url": "https://www.typescriptlang.org/docs/handbook/tsconfig-json.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "TSConfig reference",
       "url": "https://www.typescriptlang.org/tsconfig/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Type declaration files": [
     {
       "label": "TypeScript: Declaration files",
       "url": "https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Fetch API": [
     {
       "label": "MDN: Using the Fetch API",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "javascript.info: Fetch",
+      "url": "https://javascript.info/fetch",
+      "kind": "tutorial"
     }
   ],
   "Web Storage": [
     {
       "label": "MDN: Using the Web Storage API",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "javascript.info: localStorage, sessionStorage",
+      "url": "https://javascript.info/localstorage",
+      "kind": "tutorial"
     }
   ],
   "IndexedDB": [
     {
       "label": "MDN: Using IndexedDB",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "javascript.info: IndexedDB",
+      "url": "https://javascript.info/indexeddb",
+      "kind": "tutorial"
     }
   ],
   "Service Workers": [
     {
       "label": "MDN: Using Service Workers",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "web.dev: Service workers",
       "url": "https://web.dev/learn/pwa/service-workers",
-      "kind": "free"
+      "kind": "tutorial"
     }
   ],
   "Web Workers": [
     {
       "label": "MDN: Using Web Workers",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "WebSockets": [
     {
       "label": "MDN: Writing WebSocket client applications",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_client_applications",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "javascript.info: WebSocket",
+      "url": "https://javascript.info/websocket",
+      "kind": "tutorial"
     }
   ],
   "React": [
     {
       "label": "Learn React",
       "url": "https://react.dev/learn",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "React: Built-in Hooks",
-      "url": "https://react.dev/reference/react/hooks",
-      "kind": "official"
+      "label": "Full Stack Open",
+      "url": "https://fullstackopen.com/en/",
+      "kind": "course"
     }
   ],
   "Next.js": [
     {
       "label": "Next.js Learn course",
       "url": "https://nextjs.org/learn",
-      "kind": "official"
+      "kind": "course"
+    },
+    {
+      "label": "Next.js: Getting started",
+      "url": "https://nextjs.org/docs/app/getting-started",
+      "kind": "docs"
     }
   ],
   "Vue.js": [
     {
       "label": "Vue.js tutorial",
       "url": "https://vuejs.org/tutorial/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Vue.js guide",
       "url": "https://vuejs.org/guide/introduction.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Angular": [
     {
       "label": "Angular tutorials",
       "url": "https://angular.dev/tutorials",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Angular essentials",
+      "url": "https://angular.dev/essentials",
+      "kind": "docs"
     }
   ],
   "RxJS": [
     {
       "label": "RxJS overview",
       "url": "https://rxjs.dev/guide/overview",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Learn RxJS",
+      "url": "https://www.learnrxjs.io/",
+      "kind": "tutorial"
     }
   ],
   "Svelte": [
     {
       "label": "Svelte tutorial",
       "url": "https://svelte.dev/tutorial/svelte/welcome-to-svelte",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Redux": [
     {
       "label": "Redux Essentials tutorial",
       "url": "https://redux.js.org/tutorials/essentials/part-1-overview-concepts",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Pinia": [
     {
       "label": "Pinia: Introduction",
       "url": "https://pinia.vuejs.org/introduction.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Pinia: Getting started",
+      "url": "https://pinia.vuejs.org/getting-started.html",
+      "kind": "docs"
     }
   ],
   "TanStack Query": [
     {
       "label": "TanStack Query overview",
       "url": "https://tanstack.com/query/latest/docs/framework/react/overview",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "TkDodo: Practical React Query",
+      "url": "https://tkdodo.eu/blog/practical-react-query",
+      "kind": "article"
     }
   ],
   "React Router": [
     {
+      "label": "React Router: Address book tutorial",
+      "url": "https://reactrouter.com/tutorials/address-book",
+      "kind": "docs"
+    },
+    {
       "label": "React Router docs",
       "url": "https://reactrouter.com/home",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "REST APIs": [
     {
-      "label": "MDN: HTTP request methods",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
-      "kind": "free"
-    },
-    {
       "label": "Microsoft: Web API design best practices",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+      "kind": "docs"
     }
   ],
   "GraphQL": [
     {
       "label": "Learn GraphQL",
       "url": "https://graphql.org/learn/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Full Stack Open: GraphQL",
+      "url": "https://fullstackopen.com/en/part8/",
+      "kind": "course"
     }
   ],
   "Node.js": [
     {
       "label": "Introduction to Node.js",
       "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Full Stack Open: Node.js and Express",
+      "url": "https://fullstackopen.com/en/part3/",
+      "kind": "course"
     }
   ],
   "npm": [
     {
       "label": "About npm",
       "url": "https://docs.npmjs.com/about-npm/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Vite": [
     {
       "label": "Vite: Getting started",
       "url": "https://vite.dev/guide/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Webpack": [
     {
       "label": "webpack: Getting started",
       "url": "https://webpack.js.org/guides/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "webpack: Concepts",
       "url": "https://webpack.js.org/concepts/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "ESLint": [
     {
       "label": "ESLint: Getting started",
       "url": "https://eslint.org/docs/latest/use/getting-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "CI/CD": [
     {
-      "label": "Understanding GitHub Actions",
-      "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
-      "kind": "official"
-    },
-    {
       "label": "Martin Fowler: Continuous Integration",
       "url": "https://martinfowler.com/articles/continuousIntegration.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Understanding GitHub Actions",
+      "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "kind": "docs"
     }
   ],
   "Testing": [
     {
       "label": "web.dev: Learn Testing",
       "url": "https://web.dev/learn/testing",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "Martin Fowler: The Practical Test Pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "kind": "article"
     }
   ],
   "Unit testing": [
     {
       "label": "Martin Fowler: Unit test",
       "url": "https://martinfowler.com/bliki/UnitTest.html",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Full Stack Open: Testing React apps",
+      "url": "https://fullstackopen.com/en/part5/testing_react_apps/",
+      "kind": "course"
     }
   ],
   "Jest": [
     {
       "label": "Jest: Getting started",
       "url": "https://jestjs.io/docs/getting-started",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Vitest": [
     {
       "label": "Vitest: Getting started",
       "url": "https://vitest.dev/guide/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Testing Library": [
     {
-      "label": "Testing Library docs",
-      "url": "https://testing-library.com/docs/",
-      "kind": "official"
+      "label": "React Testing Library: Introduction",
+      "url": "https://testing-library.com/docs/react-testing-library/intro/",
+      "kind": "docs"
+    },
+    {
+      "label": "Kent C. Dodds: Common mistakes with React Testing Library",
+      "url": "https://kentcdodds.com/blog/common-mistakes-with-react-testing-library",
+      "kind": "article"
     }
   ],
   "Cypress": [
     {
+      "label": "Cypress: Writing your first end-to-end test",
+      "url": "https://docs.cypress.io/app/end-to-end-testing/writing-your-first-end-to-end-test",
+      "kind": "docs"
+    },
+    {
       "label": "Cypress: Why Cypress",
       "url": "https://docs.cypress.io/app/get-started/why-cypress",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Playwright": [
     {
       "label": "Playwright: Getting started",
       "url": "https://playwright.dev/docs/intro",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Playwright: Writing tests",
+      "url": "https://playwright.dev/docs/writing-tests",
+      "kind": "docs"
     }
   ],
   "TDD": [
     {
       "label": "Martin Fowler: Test Driven Development",
       "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "WCAG": [
     {
       "label": "W3C WAI: WCAG overview",
       "url": "https://www.w3.org/WAI/standards-guidelines/wcag/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "How to Meet WCAG (Quick Reference)",
       "url": "https://www.w3.org/WAI/WCAG22/quickref/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "ARIA": [
     {
       "label": "ARIA Authoring Practices Guide",
       "url": "https://www.w3.org/WAI/ARIA/apg/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "MDN: ARIA",
       "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "web.dev: Learn Accessibility",
+      "url": "https://web.dev/learn/accessibility",
+      "kind": "course"
     }
   ],
   "Keyboard navigation": [
     {
-      "label": "web.dev: Focus",
-      "url": "https://web.dev/learn/accessibility/focus",
-      "kind": "free"
-    },
-    {
       "label": "WebAIM: Keyboard accessibility",
       "url": "https://webaim.org/techniques/keyboard/",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "web.dev: Focus",
+      "url": "https://web.dev/learn/accessibility/focus",
+      "kind": "tutorial"
     }
   ],
   "Screen readers": [
     {
       "label": "WebAIM: Designing for screen reader compatibility",
       "url": "https://webaim.org/techniques/screenreader/",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "WebAIM: Using NVDA to evaluate web accessibility",
+      "url": "https://webaim.org/articles/nvda/",
+      "kind": "tutorial"
     }
   ],
   "Color contrast": [
     {
       "label": "WebAIM: Contrast and color accessibility",
       "url": "https://webaim.org/articles/contrast/",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "web.dev: Color and contrast",
+      "url": "https://web.dev/learn/accessibility/color-contrast",
+      "kind": "tutorial"
     }
   ],
   "axe": [
     {
       "label": "axe-core",
       "url": "https://github.com/dequelabs/axe-core",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Playwright: Accessibility testing",
+      "url": "https://playwright.dev/docs/accessibility-testing",
+      "kind": "docs"
     }
   ],
   "Core Web Vitals": [
     {
       "label": "web.dev: Web Vitals",
       "url": "https://web.dev/articles/vitals",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Lighthouse": [
     {
       "label": "Lighthouse overview",
       "url": "https://developer.chrome.com/docs/lighthouse/overview",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Code splitting": [
     {
       "label": "web.dev: Reduce JavaScript payloads with code splitting",
       "url": "https://web.dev/articles/reduce-javascript-payloads-with-code-splitting",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "React: lazy",
       "url": "https://react.dev/reference/react/lazy",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Lazy loading": [
     {
       "label": "MDN: Lazy loading",
       "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "web.dev: Browser-level image lazy loading",
       "url": "https://web.dev/articles/browser-level-image-lazy-loading",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "HTTP caching": [
     {
       "label": "MDN: HTTP caching",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "web.dev: Prevent unnecessary network requests with the HTTP Cache",
       "url": "https://web.dev/articles/http-cache",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Server-side rendering": [
     {
       "label": "web.dev: Rendering on the Web",
       "url": "https://web.dev/articles/rendering-on-the-web",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Vue.js: Server-side rendering guide",
+      "url": "https://vuejs.org/guide/scaling-up/ssr.html",
+      "kind": "docs"
     }
   ],
   "Same-origin policy": [
     {
       "label": "MDN: Same-origin policy",
       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "CORS": [
     {
       "label": "MDN: Cross-Origin Resource Sharing",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
-      "kind": "free"
+      "kind": "docs"
+    },
+    {
+      "label": "web.dev: Cross-Origin Resource Sharing",
+      "url": "https://web.dev/articles/cross-origin-resource-sharing",
+      "kind": "article"
     }
   ],
   "Cross-site scripting": [
     {
-      "label": "OWASP: XSS Prevention Cheat Sheet",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
-      "kind": "free"
-    },
-    {
       "label": "PortSwigger: Cross-site scripting",
       "url": "https://portswigger.net/web-security/cross-site-scripting",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "OWASP: XSS Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "kind": "docs"
     }
   ],
   "CSRF": [
     {
+      "label": "PortSwigger: Cross-site request forgery",
+      "url": "https://portswigger.net/web-security/csrf",
+      "kind": "tutorial"
+    },
+    {
       "label": "OWASP: CSRF Prevention Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Content Security Policy": [
     {
       "label": "MDN: Content Security Policy",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "web.dev: Mitigate XSS with a strict CSP",
       "url": "https://web.dev/articles/strict-csp",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "OAuth": [
     {
       "label": "OAuth 2.0",
       "url": "https://oauth.net/2/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "OAuth 2.0 for Browser-Based Apps",
       "url": "https://oauth.net/2/browser-based-apps/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Cookie security": [
     {
       "label": "MDN: Using HTTP cookies",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies",
-      "kind": "free"
+      "kind": "docs"
     },
     {
       "label": "web.dev: SameSite cookies explained",
       "url": "https://web.dev/articles/samesite-cookies-explained",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Figma": [
     {
       "label": "Figma Learn",
       "url": "https://help.figma.com/hc/en-us",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Design tokens": [
     {
       "label": "Design Tokens Community Group",
       "url": "https://www.designtokens.org/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Storybook": [
     {
+      "label": "Intro to Storybook tutorial",
+      "url": "https://storybook.js.org/tutorials/intro-to-storybook/",
+      "kind": "docs"
+    },
+    {
       "label": "Storybook: Get started",
       "url": "https://storybook.js.org/docs",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Code review": [
     {
       "label": "Google Engineering Practices: Code review",
       "url": "https://google.github.io/eng-practices/review/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Agile": [
     {
       "label": "Manifesto for Agile Software Development",
       "url": "https://agilemanifesto.org/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Martin Fowler: The New Methodology",
+      "url": "https://martinfowler.com/articles/newMethodology.html",
+      "kind": "article"
     }
   ]
 }

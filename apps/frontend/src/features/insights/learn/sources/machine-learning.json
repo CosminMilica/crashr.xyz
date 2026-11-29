@@ -1,14 +1,19 @@
 {
   "Linear algebra": [
     {
+      "label": "3Blue1Brown: Essence of linear algebra",
+      "url": "https://www.3blue1brown.com/lessons/vectors/",
+      "kind": "course"
+    },
+    {
       "label": "MIT 18.06 Linear Algebra",
       "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
       "kind": "lectures"
     },
     {
-      "label": "Mathematics for Machine Learning (free book)",
-      "url": "https://mml-book.github.io/",
-      "kind": "free"
+      "label": "Mathematics for Machine Learning",
+      "url": "https://mml-book.github.io/book/mml-book.pdf",
+      "kind": "book"
     }
   ],
   "Matrix decompositions": [
@@ -18,9 +23,9 @@
       "kind": "lectures"
     },
     {
-      "label": "Mathematics for Machine Learning (free book)",
-      "url": "https://mml-book.github.io/",
-      "kind": "free"
+      "label": "Mathematics for Machine Learning",
+      "url": "https://mml-book.github.io/book/mml-book.pdf",
+      "kind": "book"
     }
   ],
   "Multivariable calculus": [
@@ -30,62 +35,72 @@
       "kind": "lectures"
     },
     {
-      "label": "Mathematics for Machine Learning (free book)",
-      "url": "https://mml-book.github.io/",
-      "kind": "free"
+      "label": "Khan Academy: Multivariable calculus",
+      "url": "https://www.khanacademy.org/math/multivariable-calculus",
+      "kind": "course"
+    },
+    {
+      "label": "Mathematics for Machine Learning",
+      "url": "https://mml-book.github.io/book/mml-book.pdf",
+      "kind": "book"
     }
   ],
   "Gradient descent": [
     {
       "label": "Google ML Crash Course: Gradient descent",
       "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "Sebastian Ruder: An overview of gradient descent optimization algorithms",
+      "url": "https://www.ruder.io/optimizing-gradient-descent/",
+      "kind": "article"
     },
     {
       "label": "Dive into Deep Learning: Optimization algorithms",
       "url": "https://d2l.ai/chapter_optimization/index.html",
-      "kind": "free"
-    },
-    {
-      "label": "Boyd & Vandenberghe: Convex Optimization",
-      "url": "https://web.stanford.edu/~boyd/cvxbook/",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Probability": [
     {
+      "label": "Seeing Theory",
+      "url": "https://seeing-theory.brown.edu/",
+      "kind": "tutorial"
+    },
+    {
       "label": "MIT 18.05 Introduction to Probability and Statistics",
       "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
       "kind": "lectures"
-    },
-    {
-      "label": "Seeing Theory",
-      "url": "https://seeing-theory.brown.edu/",
-      "kind": "free"
     }
   ],
   "Probability distributions": [
     {
       "label": "Seeing Theory: Probability distributions",
       "url": "https://seeing-theory.brown.edu/probability-distributions/index.html",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
-      "label": "OpenIntro Statistics (free book)",
-      "url": "https://www.openintro.org/book/os/",
-      "kind": "free"
+      "label": "Think Stats: Distributions",
+      "url": "https://allendowney.github.io/ThinkStats/chap02.html",
+      "kind": "book"
     }
   ],
   "Bayes' theorem": [
     {
-      "label": "Seeing Theory: Bayesian inference",
-      "url": "https://seeing-theory.brown.edu/bayesian-inference/index.html",
-      "kind": "free"
+      "label": "3Blue1Brown: Bayes' theorem",
+      "url": "https://www.3blue1brown.com/lessons/bayes-theorem/",
+      "kind": "article"
     },
     {
-      "label": "Think Bayes",
-      "url": "https://allendowney.github.io/ThinkBayes2/",
-      "kind": "free"
+      "label": "Seeing Theory: Bayesian inference",
+      "url": "https://seeing-theory.brown.edu/bayesian-inference/index.html",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Think Bayes: Bayes's theorem",
+      "url": "https://allendowney.github.io/ThinkBayes2/chap02.html",
+      "kind": "book"
     }
   ],
   "Maximum likelihood estimation": [
@@ -97,97 +112,117 @@
     {
       "label": "Dive into Deep Learning: Maximum likelihood",
       "url": "https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Hypothesis testing": [
     {
-      "label": "OpenIntro Statistics (free book)",
-      "url": "https://www.openintro.org/book/os/",
-      "kind": "free"
+      "label": "Introduction to Modern Statistics: Hypothesis testing",
+      "url": "https://openintro-ims.netlify.app/foundations-randomization",
+      "kind": "book"
     },
     {
-      "label": "Think Stats",
-      "url": "https://allendowney.github.io/ThinkStats/",
-      "kind": "free"
+      "label": "Think Stats: Hypothesis testing",
+      "url": "https://allendowney.github.io/ThinkStats/chap09.html",
+      "kind": "book"
     }
   ],
   "Bayesian inference": [
     {
       "label": "Think Bayes",
-      "url": "https://allendowney.github.io/ThinkBayes2/",
-      "kind": "free"
+      "url": "https://allendowney.github.io/ThinkBayes2/chap01.html",
+      "kind": "book"
     },
     {
       "label": "Bayesian Methods for Hackers",
       "url": "https://github.com/CamDavidsonPilon/Probabilistic-Programming-and-Bayesian-Methods-for-Hackers",
-      "kind": "free"
+      "kind": "book"
     },
     {
       "label": "PyMC: Learn",
       "url": "https://www.pymc.io/projects/docs/en/stable/learn.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Python": [
     {
-      "label": "Python tutorial",
+      "label": "The Python tutorial",
       "url": "https://docs.python.org/3/tutorial/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Python for Everybody",
+      "url": "https://www.py4e.com/lessons",
+      "kind": "course"
     }
   ],
   "NumPy": [
     {
-      "label": "NumPy: the absolute basics for beginners",
+      "label": "NumPy: The absolute basics for beginners",
       "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Python Data Science Handbook: NumPy",
+      "url": "https://jakevdp.github.io/PythonDataScienceHandbook/02.00-introduction-to-numpy.html",
+      "kind": "book"
     }
   ],
   "Pandas": [
     {
       "label": "pandas getting-started tutorials",
       "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Python Data Science Handbook: Pandas",
+      "url": "https://jakevdp.github.io/PythonDataScienceHandbook/03.00-introduction-to-pandas.html",
+      "kind": "book"
     }
   ],
   "Matplotlib": [
     {
       "label": "Matplotlib quick start guide",
       "url": "https://matplotlib.org/stable/users/explain/quick_start.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Python Data Science Handbook: Matplotlib",
+      "url": "https://jakevdp.github.io/PythonDataScienceHandbook/04.00-introduction-to-matplotlib.html",
+      "kind": "book"
     }
   ],
   "Jupyter": [
     {
       "label": "Jupyter: Get started",
       "url": "https://docs.jupyter.org/en/latest/start/index.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "SQL": [
     {
       "label": "SQLBolt interactive lessons",
       "url": "https://sqlbolt.com/",
-      "kind": "free"
+      "kind": "tutorial"
     },
     {
       "label": "PostgreSQL tutorial",
       "url": "https://www.postgresql.org/docs/current/tutorial.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Git": [
     {
       "label": "Pro Git book",
       "url": "https://git-scm.com/book/en/v2",
-      "kind": "official"
+      "kind": "book"
     }
   ],
   "Machine learning": [
     {
       "label": "Google Machine Learning Crash Course",
       "url": "https://developers.google.com/machine-learning/crash-course/",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "Stanford CS229: Machine Learning",
@@ -195,153 +230,158 @@
       "kind": "lectures"
     },
     {
-      "label": "Google Cloud Professional Machine Learning Engineer",
-      "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
-      "kind": "certification"
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "Supervised learning": [
     {
       "label": "scikit-learn: Supervised learning",
       "url": "https://scikit-learn.org/stable/supervised_learning.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "An Introduction to Statistical Learning (free book)",
-      "url": "https://www.statlearning.com/",
-      "kind": "free"
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "Unsupervised learning": [
     {
       "label": "scikit-learn: Unsupervised learning",
       "url": "https://scikit-learn.org/stable/unsupervised_learning.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "An Introduction to Statistical Learning (free book)",
-      "url": "https://www.statlearning.com/",
-      "kind": "free"
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "Bias-variance trade-off": [
     {
       "label": "MLU-Explain: Bias-variance tradeoff",
       "url": "https://mlu-explain.github.io/bias-variance/",
-      "kind": "free"
+      "kind": "article"
     },
     {
-      "label": "The Elements of Statistical Learning (free book)",
-      "url": "https://hastie.su.domains/ElemStatLearn/",
-      "kind": "free"
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "Regularization": [
     {
       "label": "Google ML Crash Course: Regularization",
       "url": "https://developers.google.com/machine-learning/crash-course/overfitting/regularization",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "scikit-learn: Linear models",
       "url": "https://scikit-learn.org/stable/modules/linear_model.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Cross-validation": [
     {
       "label": "scikit-learn: Cross-validation",
       "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "MLU-Explain: Cross-validation",
       "url": "https://mlu-explain.github.io/cross-validation/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Linear regression": [
     {
       "label": "Google ML Crash Course: Linear regression",
       "url": "https://developers.google.com/machine-learning/crash-course/linear-regression",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "MLU-Explain: Linear regression",
       "url": "https://mlu-explain.github.io/linear-regression/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Logistic regression": [
     {
       "label": "Google ML Crash Course: Logistic regression",
       "url": "https://developers.google.com/machine-learning/crash-course/logistic-regression",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "MLU-Explain: Logistic regression",
       "url": "https://mlu-explain.github.io/logistic-regression/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Decision trees": [
     {
       "label": "scikit-learn: Decision trees",
       "url": "https://scikit-learn.org/stable/modules/tree.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Google: Decision forests course",
       "url": "https://developers.google.com/machine-learning/decision-forests",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "MLU-Explain: Decision trees",
       "url": "https://mlu-explain.github.io/decision-tree/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Random forests": [
     {
       "label": "scikit-learn: Ensembles",
       "url": "https://scikit-learn.org/stable/modules/ensemble.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "MLU-Explain: Random forest",
       "url": "https://mlu-explain.github.io/random-forest/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Gradient boosting": [
     {
       "label": "Google decision forests: Gradient boosted trees",
       "url": "https://developers.google.com/machine-learning/decision-forests/intro-to-gbdt",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "explained.ai: How to explain gradient boosting",
+      "url": "https://explained.ai/gradient-boosting/",
+      "kind": "article"
     },
     {
       "label": "scikit-learn: Ensembles",
       "url": "https://scikit-learn.org/stable/modules/ensemble.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "XGBoost": [
     {
       "label": "XGBoost: Get started",
       "url": "https://xgboost.readthedocs.io/en/stable/get_started.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "XGBoost: Introduction to boosted trees",
       "url": "https://xgboost.readthedocs.io/en/stable/tutorials/model.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Support vector machines": [
     {
       "label": "scikit-learn: Support vector machines",
       "url": "https://scikit-learn.org/stable/modules/svm.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Stanford CS229: Machine Learning",
@@ -353,245 +393,280 @@
     {
       "label": "scikit-learn: Nearest neighbors",
       "url": "https://scikit-learn.org/stable/modules/neighbors.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "k-means clustering": [
     {
       "label": "scikit-learn: Clustering",
       "url": "https://scikit-learn.org/stable/modules/clustering.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Google: Clustering course",
       "url": "https://developers.google.com/machine-learning/clustering",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "DBSCAN": [
     {
       "label": "scikit-learn: Clustering",
       "url": "https://scikit-learn.org/stable/modules/clustering.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Naftali Harris: Visualizing DBSCAN clustering",
+      "url": "https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/",
+      "kind": "article"
     }
   ],
   "Principal component analysis": [
     {
-      "label": "scikit-learn: Decomposing signals in components",
-      "url": "https://scikit-learn.org/stable/modules/decomposition.html",
-      "kind": "official"
+      "label": "Setosa: PCA explained visually",
+      "url": "https://setosa.io/ev/principal-component-analysis/",
+      "kind": "article"
     },
     {
-      "label": "An Introduction to Statistical Learning (free book)",
-      "url": "https://www.statlearning.com/",
-      "kind": "free"
+      "label": "scikit-learn: Decomposing signals in components",
+      "url": "https://scikit-learn.org/stable/modules/decomposition.html",
+      "kind": "docs"
+    },
+    {
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "t-SNE and UMAP": [
     {
-      "label": "scikit-learn: Manifold learning",
-      "url": "https://scikit-learn.org/stable/modules/manifold.html",
-      "kind": "official"
+      "label": "Distill: How to use t-SNE effectively",
+      "url": "https://distill.pub/2016/misread-tsne/",
+      "kind": "article"
     },
     {
       "label": "UMAP documentation",
       "url": "https://umap-learn.readthedocs.io/en/latest/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "Distill: How to use t-SNE effectively",
-      "url": "https://distill.pub/2016/misread-tsne/",
-      "kind": "free"
+      "label": "scikit-learn: Manifold learning",
+      "url": "https://scikit-learn.org/stable/modules/manifold.html",
+      "kind": "docs"
     }
   ],
   "Anomaly detection": [
     {
       "label": "scikit-learn: Novelty and outlier detection",
       "url": "https://scikit-learn.org/stable/modules/outlier_detection.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "PyOD documentation",
       "url": "https://pyod.readthedocs.io/en/latest/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Feature engineering": [
     {
       "label": "Kaggle Learn: Feature engineering",
       "url": "https://www.kaggle.com/learn/feature-engineering",
-      "kind": "free"
+      "kind": "course"
     },
     {
-      "label": "Feature Engineering and Selection (free book)",
+      "label": "Feature Engineering and Selection",
       "url": "https://feat.engineering/",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Missing-value imputation": [
     {
       "label": "scikit-learn: Imputation of missing values",
       "url": "https://scikit-learn.org/stable/modules/impute.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Kaggle Learn: Intermediate machine learning",
       "url": "https://www.kaggle.com/learn/intermediate-machine-learning",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "Categorical encoding": [
     {
-      "label": "scikit-learn: Preprocessing data",
-      "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
-      "kind": "official"
-    },
-    {
       "label": "Google ML Crash Course: Categorical data",
       "url": "https://developers.google.com/machine-learning/crash-course/categorical-data",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "scikit-learn: Preprocessing data",
+      "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
+      "kind": "docs"
     }
   ],
   "Feature scaling": [
     {
       "label": "Google ML Crash Course: Normalization",
       "url": "https://developers.google.com/machine-learning/crash-course/numerical-data/normalization",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "scikit-learn: Preprocessing data",
       "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Feature selection": [
     {
       "label": "scikit-learn: Feature selection",
       "url": "https://scikit-learn.org/stable/modules/feature_selection.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "Feature Engineering and Selection (free book)",
+      "label": "Feature Engineering and Selection",
       "url": "https://feat.engineering/",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Data leakage": [
     {
       "label": "scikit-learn: Common pitfalls",
       "url": "https://scikit-learn.org/stable/common_pitfalls.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Kaggle Learn: Intermediate machine learning",
       "url": "https://www.kaggle.com/learn/intermediate-machine-learning",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "Imbalanced data": [
     {
-      "label": "imbalanced-learn user guide",
-      "url": "https://imbalanced-learn.org/stable/user_guide.html",
-      "kind": "official"
-    },
-    {
       "label": "Google ML Crash Course: Imbalanced datasets",
       "url": "https://developers.google.com/machine-learning/crash-course/overfitting/imbalanced-datasets",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "imbalanced-learn user guide",
+      "url": "https://imbalanced-learn.org/stable/user_guide.html",
+      "kind": "docs"
     }
   ],
   "Classification metrics": [
     {
       "label": "Google ML Crash Course: Accuracy, precision, recall",
       "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "scikit-learn: Model evaluation",
       "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "ROC and AUC": [
     {
       "label": "Google ML Crash Course: ROC and AUC",
       "url": "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "MLU-Explain: ROC and AUC",
       "url": "https://mlu-explain.github.io/roc-auc/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Regression metrics": [
     {
-      "label": "scikit-learn: Model evaluation",
-      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
-      "kind": "official"
+      "label": "scikit-learn: Regression metrics",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics",
+      "kind": "docs"
+    },
+    {
+      "label": "Google ML Crash Course: Loss",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/loss",
+      "kind": "course"
     }
   ],
   "Hyperparameter tuning": [
     {
       "label": "scikit-learn: Tuning hyper-parameters",
       "url": "https://scikit-learn.org/stable/modules/grid_search.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Optuna tutorial",
       "url": "https://optuna.readthedocs.io/en/stable/tutorial/index.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Google: Deep learning tuning playbook",
+      "url": "https://github.com/google-research/tuning_playbook",
+      "kind": "article"
     }
   ],
   "Probability calibration": [
     {
       "label": "scikit-learn: Probability calibration",
       "url": "https://scikit-learn.org/stable/modules/calibration.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Model interpretability": [
     {
-      "label": "Interpretable Machine Learning (free book)",
+      "label": "Interpretable Machine Learning",
       "url": "https://christophm.github.io/interpretable-ml-book/",
-      "kind": "free"
+      "kind": "book"
     },
     {
       "label": "SHAP documentation",
       "url": "https://shap.readthedocs.io/en/latest/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Deep learning": [
     {
       "label": "Dive into Deep Learning",
       "url": "https://d2l.ai/",
-      "kind": "free"
-    },
-    {
-      "label": "Deep Learning (Goodfellow et al.)",
-      "url": "https://www.deeplearningbook.org/",
-      "kind": "free"
+      "kind": "book"
     },
     {
       "label": "fast.ai: Practical Deep Learning",
       "url": "https://course.fast.ai/",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "Deep Learning (Goodfellow et al.)",
+      "url": "https://www.deeplearningbook.org/",
+      "kind": "book"
     }
   ],
   "Neural networks": [
     {
+      "label": "3Blue1Brown: Neural networks",
+      "url": "https://www.3blue1brown.com/lessons/neural-networks/",
+      "kind": "course"
+    },
+    {
       "label": "Neural Networks and Deep Learning (Nielsen)",
       "url": "https://neuralnetworksanddeeplearning.com/",
-      "kind": "free"
+      "kind": "book"
     },
     {
       "label": "Google ML Crash Course: Neural networks",
       "url": "https://developers.google.com/machine-learning/crash-course/neural-networks",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "Backpropagation": [
+    {
+      "label": "Andrej Karpathy: Neural Networks: Zero to Hero",
+      "url": "https://karpathy.ai/zero-to-hero.html",
+      "kind": "course"
+    },
     {
       "label": "Stanford CS231n notes: Backpropagation",
       "url": "https://cs231n.github.io/optimization-2/",
@@ -600,31 +675,36 @@
     {
       "label": "Dive into Deep Learning: Backpropagation",
       "url": "https://d2l.ai/chapter_multilayer-perceptrons/backprop.html",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Optimizers": [
     {
       "label": "Dive into Deep Learning: Optimization algorithms",
       "url": "https://d2l.ai/chapter_optimization/index.html",
-      "kind": "free"
+      "kind": "book"
+    },
+    {
+      "label": "Sebastian Ruder: An overview of gradient descent optimization algorithms",
+      "url": "https://www.ruder.io/optimizing-gradient-descent/",
+      "kind": "article"
     },
     {
       "label": "PyTorch: torch.optim",
       "url": "https://docs.pytorch.org/docs/stable/optim.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Dropout and batch normalization": [
     {
       "label": "Dive into Deep Learning: Dropout",
       "url": "https://d2l.ai/chapter_multilayer-perceptrons/dropout.html",
-      "kind": "free"
+      "kind": "book"
     },
     {
       "label": "Dive into Deep Learning: Batch normalization",
       "url": "https://d2l.ai/chapter_convolutional-modern/batch-norm.html",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Convolutional neural networks": [
@@ -636,167 +716,182 @@
     {
       "label": "Dive into Deep Learning: CNNs",
       "url": "https://d2l.ai/chapter_convolutional-neural-networks/index.html",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "Recurrent neural networks": [
     {
-      "label": "Dive into Deep Learning: RNNs",
-      "url": "https://d2l.ai/chapter_recurrent-neural-networks/index.html",
-      "kind": "free"
-    },
-    {
       "label": "Understanding LSTM networks",
       "url": "https://colah.github.io/posts/2015-08-Understanding-LSTMs/",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Dive into Deep Learning: RNNs",
+      "url": "https://d2l.ai/chapter_recurrent-neural-networks/index.html",
+      "kind": "book"
     }
   ],
   "Transformer architecture": [
     {
-      "label": "Dive into Deep Learning: Attention and transformers",
-      "url": "https://d2l.ai/chapter_attention/index.html",
-      "kind": "free"
-    },
-    {
       "label": "The Illustrated Transformer",
       "url": "https://jalammar.github.io/illustrated-transformer/",
-      "kind": "free"
+      "kind": "article"
     },
     {
-      "label": "Attention Is All You Need (paper)",
-      "url": "https://arxiv.org/abs/1706.03762",
-      "kind": "free"
+      "label": "Dive into Deep Learning: Attention and transformers",
+      "url": "https://d2l.ai/chapter_attention/index.html",
+      "kind": "book"
+    },
+    {
+      "label": "The Annotated Transformer",
+      "url": "https://nlp.seas.harvard.edu/annotated-transformer/",
+      "kind": "tutorial"
     }
   ],
   "scikit-learn": [
     {
       "label": "scikit-learn: Getting started",
       "url": "https://scikit-learn.org/stable/getting_started.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "scikit-learn MOOC (Inria)",
       "url": "https://inria.github.io/scikit-learn-mooc/",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "PyTorch": [
     {
       "label": "PyTorch: Learn the basics",
       "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "TensorFlow": [
     {
       "label": "TensorFlow tutorials",
       "url": "https://www.tensorflow.org/tutorials",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Keras": [
     {
       "label": "Keras: Getting started",
       "url": "https://keras.io/getting_started/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Keras developer guides",
+      "url": "https://keras.io/guides/",
+      "kind": "docs"
     }
   ],
   "JAX": [
     {
       "label": "JAX: Thinking in JAX",
       "url": "https://docs.jax.dev/en/latest/notebooks/thinking_in_jax.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Hugging Face Transformers": [
     {
       "label": "Transformers quick tour",
       "url": "https://huggingface.co/docs/transformers/quicktour",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Hugging Face LLM course",
       "url": "https://huggingface.co/learn/llm-course/chapter1/1",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "OpenCV": [
     {
       "label": "OpenCV-Python tutorials",
       "url": "https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "OpenCV-Python tutorial sources",
+      "url": "https://github.com/opencv/opencv/tree/4.x/doc/py_tutorials",
+      "kind": "docs"
     }
   ],
   "Image classification": [
     {
-      "label": "TensorFlow: Image classification",
-      "url": "https://www.tensorflow.org/tutorials/images/classification",
-      "kind": "official"
-    },
-    {
       "label": "Stanford CS231n",
       "url": "https://cs231n.stanford.edu/",
       "kind": "lectures"
+    },
+    {
+      "label": "PyTorch: Training a classifier",
+      "url": "https://docs.pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html",
+      "kind": "docs"
+    },
+    {
+      "label": "TensorFlow: Image classification",
+      "url": "https://www.tensorflow.org/tutorials/images/classification",
+      "kind": "docs"
     }
   ],
   "Object detection": [
     {
       "label": "torchvision object detection tutorial",
       "url": "https://docs.pytorch.org/tutorials/intermediate/torchvision_tutorial.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Ultralytics YOLO documentation",
       "url": "https://docs.ultralytics.com/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Image segmentation": [
     {
       "label": "TensorFlow: Image segmentation",
       "url": "https://www.tensorflow.org/tutorials/images/segmentation",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Segment Anything",
       "url": "https://github.com/facebookresearch/segment-anything",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Data augmentation": [
     {
       "label": "torchvision: Transforming images",
       "url": "https://docs.pytorch.org/vision/stable/transforms.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "TensorFlow: Data augmentation",
       "url": "https://www.tensorflow.org/tutorials/images/data_augmentation",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Transfer learning": [
     {
       "label": "PyTorch: Transfer learning for computer vision",
       "url": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "TensorFlow: Transfer learning and fine-tuning",
       "url": "https://www.tensorflow.org/tutorials/images/transfer_learning",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Vision transformers": [
     {
-      "label": "An Image is Worth 16x16 Words (ViT paper)",
-      "url": "https://arxiv.org/abs/2010.11929",
-      "kind": "free"
-    },
-    {
       "label": "Transformers: Vision Transformer (ViT)",
       "url": "https://huggingface.co/docs/transformers/model_doc/vit",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "An Image is Worth 16x16 Words (ViT paper)",
+      "url": "https://arxiv.org/abs/2010.11929",
+      "kind": "article"
     }
   ],
   "NLP": [
@@ -808,84 +903,89 @@
     {
       "label": "Speech and Language Processing (Jurafsky & Martin)",
       "url": "https://web.stanford.edu/~jurafsky/slp3/",
-      "kind": "free"
+      "kind": "book"
     },
     {
       "label": "Hugging Face LLM course",
       "url": "https://huggingface.co/learn/llm-course/chapter1/1",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "Text preprocessing": [
     {
-      "label": "NLTK book",
-      "url": "https://www.nltk.org/book/",
-      "kind": "free"
-    },
-    {
       "label": "spaCy 101",
       "url": "https://spacy.io/usage/spacy-101",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "NLTK book",
+      "url": "https://www.nltk.org/book/",
+      "kind": "book"
     }
   ],
   "Word embeddings": [
     {
+      "label": "The Illustrated Word2vec",
+      "url": "https://jalammar.github.io/illustrated-word2vec/",
+      "kind": "article"
+    },
+    {
       "label": "TensorFlow: word2vec",
       "url": "https://www.tensorflow.org/text/tutorials/word2vec",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Speech and Language Processing (Jurafsky & Martin)",
       "url": "https://web.stanford.edu/~jurafsky/slp3/",
-      "kind": "free"
+      "kind": "book"
     }
   ],
   "BERT": [
     {
-      "label": "BERT (paper)",
-      "url": "https://arxiv.org/abs/1810.04805",
-      "kind": "free"
+      "label": "The Illustrated BERT",
+      "url": "https://jalammar.github.io/illustrated-bert/",
+      "kind": "article"
     },
     {
       "label": "Transformers: BERT",
       "url": "https://huggingface.co/docs/transformers/model_doc/bert",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "The Illustrated BERT",
-      "url": "https://jalammar.github.io/illustrated-bert/",
-      "kind": "free"
+      "label": "BERT (paper)",
+      "url": "https://arxiv.org/abs/1810.04805",
+      "kind": "article"
     }
   ],
   "Named entity recognition": [
     {
       "label": "spaCy: Linguistic features",
       "url": "https://spacy.io/usage/linguistic-features",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Transformers: Token classification",
       "url": "https://huggingface.co/docs/transformers/tasks/token_classification",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "spaCy": [
     {
       "label": "spaCy 101",
       "url": "https://spacy.io/usage/spacy-101",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "Advanced NLP with spaCy (free course)",
+      "label": "Advanced NLP with spaCy",
       "url": "https://course.spacy.io/en/",
-      "kind": "official"
+      "kind": "course"
     }
   ],
   "LLMs": [
     {
       "label": "Hugging Face LLM course",
       "url": "https://huggingface.co/learn/llm-course/chapter1/1",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "Stanford CS336: Language Modeling from Scratch",
@@ -896,37 +996,37 @@
   "Forecasting": [
     {
       "label": "Forecasting: Principles and Practice",
-      "url": "https://otexts.com/fpp3/",
-      "kind": "free"
+      "url": "https://otexts.com/fpp3/intro.html",
+      "kind": "book"
     },
     {
       "label": "TensorFlow: Time series forecasting",
       "url": "https://www.tensorflow.org/tutorials/structured_data/time_series",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Recommender systems": [
     {
       "label": "Google: Recommendation systems course",
       "url": "https://developers.google.com/machine-learning/recommendation",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "Recommenders (Linux Foundation)",
       "url": "https://github.com/recommenders-team/recommenders",
-      "kind": "free"
+      "kind": "docs"
     }
   ],
   "Reinforcement learning": [
     {
       "label": "Hugging Face Deep RL course",
       "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "OpenAI Spinning Up",
       "url": "https://spinningup.openai.com/en/latest/",
-      "kind": "free"
+      "kind": "course"
     }
   ],
   "Generative models": [
@@ -938,14 +1038,19 @@
     {
       "label": "Hugging Face Diffusion course",
       "url": "https://huggingface.co/learn/diffusion-course/unit0/1",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "Lilian Weng: What are diffusion models?",
+      "url": "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
+      "kind": "article"
     }
   ],
   "A/B testing": [
     {
       "label": "Evan Miller: How not to run an A/B test",
       "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "MIT 18.05 Introduction to Probability and Statistics",
@@ -955,81 +1060,76 @@
   ],
   "MLflow": [
     {
-      "label": "MLflow documentation",
-      "url": "https://mlflow.org/docs/latest/",
-      "kind": "official"
+      "label": "MLflow: Getting started",
+      "url": "https://mlflow.org/docs/latest/ml/getting-started/",
+      "kind": "docs"
     },
     {
-      "label": "Microsoft Certified: Azure Data Scientist Associate",
-      "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-scientist/",
-      "kind": "certification"
+      "label": "MLflow documentation",
+      "url": "https://mlflow.org/docs/latest/",
+      "kind": "docs"
     }
   ],
   "Weights & Biases": [
     {
       "label": "W&B quickstart",
       "url": "https://docs.coreweave.com/products/wandb/quickstart",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "DVC": [
     {
       "label": "DVC: Get started",
       "url": "https://doc.dvc.org/start",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Model serving": [
     {
       "label": "BentoML",
       "url": "https://github.com/bentoml/BentoML",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "KServe documentation",
       "url": "https://kserve.github.io/website/",
-      "kind": "official"
-    },
-    {
-      "label": "AWS Certified Machine Learning Engineer – Associate",
-      "url": "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "Docker": [
     {
-      "label": "Docker getting started",
+      "label": "Docker: Get started",
       "url": "https://docs.docker.com/learn/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Model monitoring": [
     {
+      "label": "Chip Huyen: Data distribution shifts and monitoring",
+      "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
+      "kind": "article"
+    },
+    {
       "label": "Evidently documentation",
       "url": "https://docs.evidentlyai.com/introduction",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Google: Rules of machine learning",
       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Reading research papers": [
     {
       "label": "S. Keshav: How to read a paper",
       "url": "https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Hugging Face daily papers",
       "url": "https://huggingface.co/papers/trending",
-      "kind": "free"
-    },
-    {
-      "label": "arXiv",
-      "url": "https://arxiv.org/",
-      "kind": "free"
+      "kind": "docs"
     }
   ]
 }

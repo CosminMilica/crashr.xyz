@@ -40,7 +40,7 @@ describe('the application router', () => {
     expect(trends.matched.at(-1)!.meta).toMatchObject({ menu: 'trends', title: 'Market trends' })
     const learn = router.resolve({ name: 'crashr-learn' })
     expect(learn.path).toBe('/learn')
-    expect(learn.matched.at(-1)!.meta).toMatchObject({ menu: 'trends', title: 'What to learn' })
+    expect(learn.matched.at(-1)!.meta).toMatchObject({ menu: 'learn', title: 'Roadmaps' })
     for (const route of [...crashrRoutes, onboardingRoute]) {
       const component = (route as { component: () => Promise<unknown> }).component
       expect(await component()).toBeTruthy()

@@ -19,7 +19,8 @@ export interface Track {
   topics: { title: Localized, items: TrackItem[] }[]
 }
 
-export type SourceKind = 'official' | 'free' | 'lectures' | 'certification'
+/** What a source is; every one is free to read or follow in full. */
+export type SourceKind = 'docs' | 'tutorial' | 'course' | 'book' | 'lectures' | 'article'
 
 export interface Source {
   label: string

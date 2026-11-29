@@ -21,7 +21,8 @@ describe('the roadmap tracks', () => {
       expect([item.name, sources.length > 0]).toEqual([item.name, true])
       for (const source of sources) {
         expect(source.url).toMatch(/^https:\/\//)
-        expect(['official', 'free', 'lectures', 'certification']).toContain(source.kind)
+        expect(['docs', 'tutorial', 'course', 'book', 'lectures', 'article']).toContain(source.kind)
+        expect(source.label).not.toMatch(/\(free(?! account\))/i)
         expect(source.url).not.toMatch(/roadmap\.sh/)
       }
     }

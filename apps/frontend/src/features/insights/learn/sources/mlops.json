@@ -3,26 +3,31 @@
     {
       "label": "The Python Tutorial",
       "url": "https://docs.python.org/3/tutorial/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "SQL": [
     {
-      "label": "PostgreSQL tutorial: the SQL language",
-      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
-      "kind": "official"
-    },
-    {
       "label": "SQLBolt interactive lessons",
       "url": "https://sqlbolt.com/",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "PostgreSQL tutorial: the SQL language",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Select Star SQL",
+      "url": "https://selectstarsql.com/",
+      "kind": "book"
     }
   ],
   "Linux": [
     {
-      "label": "The Linux Command Line (free book)",
-      "url": "https://linuxcommand.org/tlcl.php",
-      "kind": "free"
+      "label": "Learning the Shell (from The Linux Command Line)",
+      "url": "https://linuxcommand.org/lc3_learning_the_shell.php",
+      "kind": "tutorial"
     },
     {
       "label": "MIT: The Missing Semester of Your CS Education",
@@ -30,30 +35,45 @@
       "kind": "lectures"
     },
     {
-      "label": "Linux Foundation Certified System Administrator (LFCS)",
-      "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
-      "kind": "certification"
+      "label": "Linux Upskill Challenge",
+      "url": "https://linuxupskillchallenge.org/",
+      "kind": "course"
     }
   ],
   "Docker": [
     {
       "label": "Docker: Get started",
       "url": "https://docs.docker.com/learn/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Docker Curriculum",
+      "url": "https://docker-curriculum.com/",
+      "kind": "tutorial"
     }
   ],
   "Git": [
     {
-      "label": "Pro Git (free book)",
+      "label": "Pro Git",
       "url": "https://git-scm.com/book/en/v2",
-      "kind": "official"
+      "kind": "book"
+    },
+    {
+      "label": "Learn Git Branching (interactive)",
+      "url": "https://learngitbranching.js.org/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "MIT Missing Semester: Version control (Git)",
+      "url": "https://missing.csail.mit.edu/2020/version-control/",
+      "kind": "lectures"
     }
   ],
   "Machine learning": [
     {
       "label": "Google Machine Learning Crash Course",
       "url": "https://developers.google.com/machine-learning/crash-course",
-      "kind": "free"
+      "kind": "course"
     },
     {
       "label": "Stanford CS229: Machine Learning",
@@ -63,9 +83,14 @@
   ],
   "Deep learning": [
     {
-      "label": "Dive into Deep Learning (free book)",
+      "label": "Dive into Deep Learning",
       "url": "https://d2l.ai/",
-      "kind": "free"
+      "kind": "book"
+    },
+    {
+      "label": "fast.ai: Practical Deep Learning for Coders",
+      "url": "https://course.fast.ai/",
+      "kind": "course"
     },
     {
       "label": "MIT 6.S191: Introduction to Deep Learning",
@@ -77,637 +102,792 @@
     {
       "label": "NumPy: the absolute basics for beginners",
       "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "NumPy quickstart",
+      "url": "https://numpy.org/doc/stable/user/quickstart.html",
+      "kind": "docs"
     }
   ],
   "Pandas": [
     {
+      "label": "10 minutes to pandas",
+      "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Python for Data Analysis, 3rd edition (Wes McKinney)",
+      "url": "https://wesmckinney.com/book/",
+      "kind": "book"
+    },
+    {
       "label": "pandas: Getting started",
       "url": "https://pandas.pydata.org/docs/getting_started/index.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "scikit-learn": [
     {
       "label": "scikit-learn: Getting started",
       "url": "https://scikit-learn.org/stable/getting_started.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "scikit-learn user guide",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "kind": "docs"
     }
   ],
   "PyTorch": [
     {
       "label": "PyTorch: Learn the basics",
       "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Deep Learning with PyTorch: a 60 minute blitz",
+      "url": "https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html",
+      "kind": "docs"
     }
   ],
   "TensorFlow": [
     {
+      "label": "TensorFlow 2 quickstart for beginners",
+      "url": "https://www.tensorflow.org/tutorials/quickstart/beginner",
+      "kind": "docs"
+    },
+    {
       "label": "TensorFlow tutorials",
       "url": "https://www.tensorflow.org/tutorials",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "DVC": [
     {
       "label": "DVC: Get started",
       "url": "https://doc.dvc.org/start",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "DVC: Data pipelines",
+      "url": "https://doc.dvc.org/start/data-pipelines/data-pipelines",
+      "kind": "docs"
     }
   ],
   "lakeFS": [
     {
       "label": "lakeFS quickstart",
       "url": "https://docs.lakefs.io/quickstart/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Apache Parquet": [
     {
-      "label": "Apache Parquet documentation",
-      "url": "https://parquet.apache.org/docs/",
-      "kind": "official"
+      "label": "Apache Parquet overview",
+      "url": "https://parquet.apache.org/docs/overview/",
+      "kind": "docs"
+    },
+    {
+      "label": "Apache Parquet file format",
+      "url": "https://parquet.apache.org/docs/file-format/",
+      "kind": "docs"
     }
   ],
   "Delta Lake": [
     {
       "label": "Delta Lake quickstart",
       "url": "https://docs.delta.io/quick-start/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Spark": [
     {
       "label": "Apache Spark quick start",
       "url": "https://spark.apache.org/docs/latest/quick-start.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Spark SQL getting started",
+      "url": "https://spark.apache.org/docs/latest/sql-getting-started.html",
+      "kind": "docs"
     }
   ],
   "Great Expectations": [
     {
-      "label": "Great Expectations documentation",
-      "url": "https://docs.greatexpectations.io/docs/home/",
-      "kind": "official"
+      "label": "GX Core introduction",
+      "url": "https://docs.greatexpectations.io/docs/core/introduction/",
+      "kind": "docs"
     }
   ],
   "Jupyter": [
     {
+      "label": "JupyterLab: Get started",
+      "url": "https://jupyterlab.readthedocs.io/en/stable/getting_started/overview.html",
+      "kind": "docs"
+    },
+    {
       "label": "Project Jupyter documentation",
       "url": "https://docs.jupyter.org/en/latest/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "MLflow": [
     {
-      "label": "MLflow documentation",
-      "url": "https://mlflow.org/docs/latest/",
-      "kind": "official"
+      "label": "MLflow: Getting started",
+      "url": "https://mlflow.org/docs/latest/ml/getting-started/",
+      "kind": "docs"
+    },
+    {
+      "label": "MLflow tracking",
+      "url": "https://mlflow.org/docs/latest/ml/tracking/",
+      "kind": "docs"
     }
   ],
   "Weights & Biases": [
     {
       "label": "W&B quickstart",
       "url": "https://docs.coreweave.com/products/wandb/quickstart",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Optuna": [
     {
       "label": "Optuna tutorial",
       "url": "https://optuna.readthedocs.io/en/stable/tutorial/index.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Model registry": [
     {
       "label": "MLflow Model Registry",
-      "url": "https://mlflow.org/docs/latest/model-registry/",
-      "kind": "official"
+      "url": "https://mlflow.org/docs/latest/ml/model-registry/",
+      "kind": "docs"
     }
   ],
   "Experiment reproducibility": [
     {
-      "label": "PyTorch notes: Reproducibility",
-      "url": "https://docs.pytorch.org/docs/stable/notes/randomness.html",
-      "kind": "official"
+      "label": "The Turing Way: Guide for reproducible research",
+      "url": "https://book.the-turing-way.org/reproducible-research/reproducible-research",
+      "kind": "book"
     },
     {
-      "label": "Google: Rules of Machine Learning",
-      "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
-      "kind": "free"
+      "label": "PyTorch notes: Reproducibility",
+      "url": "https://docs.pytorch.org/docs/stable/notes/randomness.html",
+      "kind": "docs"
     }
   ],
   "Feast": [
     {
       "label": "Feast quickstart",
       "url": "https://docs.feast.dev/getting-started/quickstart",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Feast: Introduction",
+      "url": "https://docs.feast.dev/",
+      "kind": "docs"
     }
   ],
   "Point-in-time joins": [
     {
       "label": "Feast: Point-in-time joins",
       "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Training-serving skew": [
     {
       "label": "Google: Rules of Machine Learning (training-serving skew)",
       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "TensorFlow Data Validation guide",
       "url": "https://www.tensorflow.org/tfx/guide/tfdv",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Redis": [
     {
-      "label": "Redis: Get started",
-      "url": "https://redis.io/docs/latest/get-started/",
-      "kind": "official"
+      "label": "Redis quick start: in-memory data structure store",
+      "url": "https://redis.io/docs/latest/develop/get-started/data-store/",
+      "kind": "docs"
+    },
+    {
+      "label": "Redis data types",
+      "url": "https://redis.io/docs/latest/develop/data-types/",
+      "kind": "docs"
     }
   ],
   "Kafka": [
     {
       "label": "Apache Kafka: Introduction",
       "url": "https://kafka.apache.org/intro/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Apache Kafka quickstart",
       "url": "https://kafka.apache.org/quickstart/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Confluent: Apache Kafka 101",
+      "url": "https://developer.confluent.io/courses/apache-kafka/events/",
+      "kind": "course"
     }
   ],
   "Airflow": [
     {
       "label": "Airflow tutorial: Fundamental concepts",
       "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Airflow: Core concepts",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/index.html",
+      "kind": "docs"
     }
   ],
   "Kubeflow Pipelines": [
     {
       "label": "Kubeflow Pipelines: Getting started",
       "url": "https://www.kubeflow.org/docs/components/pipelines/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Argo Workflows": [
     {
       "label": "Argo Workflows quick start",
       "url": "https://argo-workflows.readthedocs.io/en/latest/quick-start/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Argo Workflows: Core concepts",
+      "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-concepts/",
+      "kind": "docs"
     }
   ],
   "Dagster": [
     {
-      "label": "Dagster documentation",
-      "url": "https://dagster.io/docs",
-      "kind": "official"
+      "label": "Dagster quickstart",
+      "url": "https://dagster.io/docs/getting-started/quickstart",
+      "kind": "docs"
     }
   ],
   "Prefect": [
     {
       "label": "Prefect quickstart",
       "url": "https://www.prefect.io/docs/v3/get-started/quickstart",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Metaflow": [
     {
-      "label": "Metaflow documentation",
-      "url": "https://docs.metaflow.org/",
-      "kind": "official"
+      "label": "What is Metaflow?",
+      "url": "https://docs.metaflow.org/introduction/what-is-metaflow",
+      "kind": "docs"
     }
   ],
   "CI/CD": [
     {
-      "label": "Martin Fowler: Continuous Integration",
-      "url": "https://martinfowler.com/articles/continuousIntegration.html",
-      "kind": "free"
+      "label": "Made With ML: CI/CD for machine learning",
+      "url": "https://madewithml.com/courses/mlops/cicd/",
+      "kind": "course"
     },
     {
-      "label": "Continuous Delivery (Jez Humble)",
-      "url": "https://continuousdelivery.com/",
-      "kind": "free"
+      "label": "Martin Fowler: Continuous Integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "kind": "article"
+    },
+    {
+      "label": "DORA: Continuous delivery",
+      "url": "https://dora.dev/capabilities/continuous-delivery/",
+      "kind": "article"
     }
   ],
   "GitHub Actions": [
     {
       "label": "GitHub Actions quickstart",
       "url": "https://docs.github.com/en/actions/get-started/quickstart",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Understanding GitHub Actions",
+      "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "kind": "docs"
     }
   ],
   "pytest": [
     {
       "label": "pytest: Get started",
       "url": "https://docs.pytest.org/en/stable/getting-started.html",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "pytest: How to use fixtures",
+      "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+      "kind": "docs"
     }
   ],
   "CML": [
     {
       "label": "CML: Get started",
       "url": "https://cml.dev/doc/start",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Continuous training": [
     {
-      "label": "Google Cloud: MLOps continuous delivery and automation pipelines in ML",
+      "label": "Google Cloud: MLOps continuous delivery and automation pipelines",
       "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Martin Fowler: Continuous Delivery for Machine Learning",
       "url": "https://martinfowler.com/articles/cd4ml.html",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "ONNX": [
     {
+      "label": "PyTorch: Export a model to ONNX",
+      "url": "https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html",
+      "kind": "docs"
+    },
+    {
       "label": "ONNX: Get started",
       "url": "https://onnx.ai/get-started.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "ONNX Runtime documentation",
       "url": "https://onnxruntime.ai/docs/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "FastAPI": [
     {
       "label": "FastAPI tutorial",
       "url": "https://fastapi.tiangolo.com/tutorial/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "gRPC": [
     {
       "label": "Introduction to gRPC",
       "url": "https://grpc.io/docs/what-is-grpc/introduction/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "gRPC Python quick start",
+      "url": "https://grpc.io/docs/languages/python/quickstart/",
+      "kind": "docs"
     }
   ],
   "BentoML": [
     {
       "label": "BentoML on GitHub (README and examples)",
       "url": "https://github.com/bentoml/BentoML",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "KServe": [
     {
       "label": "KServe: Getting started",
-      "url": "https://kserve.github.io/website/latest/get_started/",
-      "kind": "official"
+      "url": "https://kserve.github.io/website/docs/getting-started/quickstart-guide",
+      "kind": "docs"
     }
   ],
   "NVIDIA Triton Inference Server": [
     {
       "label": "Triton Inference Server quickstart",
       "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/getting_started/quickstart.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Ray Serve": [
     {
       "label": "Ray Serve: Getting started",
       "url": "https://docs.ray.io/en/latest/serve/getting_started.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Batch inference": [
     {
+      "label": "Google MLCC: Static vs dynamic inference",
+      "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/static-vs-dynamic-inference",
+      "kind": "course"
+    },
+    {
       "label": "Ray Data: End-to-end offline batch inference",
       "url": "https://docs.ray.io/en/latest/data/batch-inference.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Kubernetes": [
     {
       "label": "Kubernetes basics tutorial",
       "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "Certified Kubernetes Administrator (CKA)",
-      "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
-      "kind": "certification"
+      "label": "Kubernetes overview",
+      "url": "https://kubernetes.io/docs/concepts/overview/",
+      "kind": "docs"
     }
   ],
   "Helm": [
     {
       "label": "Helm quickstart guide",
       "url": "https://helm.sh/docs/intro/quickstart/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Kubeflow": [
     {
       "label": "Introduction to Kubeflow",
       "url": "https://www.kubeflow.org/docs/started/introduction/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Ray": [
     {
       "label": "Ray: Getting started",
       "url": "https://docs.ray.io/en/latest/ray-overview/getting-started.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "Ray on Kubernetes (KubeRay)",
       "url": "https://docs.ray.io/en/latest/cluster/kubernetes/index.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Kueue": [
     {
       "label": "Kueue overview",
       "url": "https://kueue.sigs.k8s.io/docs/overview/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Kueue: Run a Kubernetes Job",
+      "url": "https://kueue.sigs.k8s.io/docs/tasks/run/jobs/",
+      "kind": "docs"
     }
   ],
   "KEDA": [
     {
       "label": "KEDA concepts",
       "url": "https://keda.sh/docs/latest/concepts/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "CUDA": [
     {
+      "label": "NVIDIA: An even easier introduction to CUDA",
+      "url": "https://developer.nvidia.com/blog/even-easier-introduction-cuda/",
+      "kind": "article"
+    },
+    {
       "label": "CUDA Programming Guide",
       "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "NVIDIA GPU Operator": [
     {
       "label": "NVIDIA GPU Operator: Getting started",
       "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Multi-Instance GPU": [
     {
       "label": "NVIDIA Multi-Instance GPU user guide",
       "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "PyTorch Distributed": [
     {
       "label": "PyTorch Distributed overview",
       "url": "https://docs.pytorch.org/tutorials/beginner/dist_overview.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "PyTorch: Distributed Data Parallel series",
       "url": "https://docs.pytorch.org/tutorials/beginner/ddp_series_intro.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Mixed-precision training": [
     {
-      "label": "PyTorch: Automatic mixed precision",
+      "label": "PyTorch recipe: Automatic mixed precision",
+      "url": "https://docs.pytorch.org/tutorials/recipes/recipes/amp_recipe.html",
+      "kind": "docs"
+    },
+    {
+      "label": "PyTorch: Automatic mixed precision package",
       "url": "https://docs.pytorch.org/docs/stable/amp.html",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "NVIDIA: Train with mixed precision",
       "url": "https://docs.nvidia.com/deeplearning/performance/mixed-precision-training/index.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Quantization": [
     {
       "label": "Hugging Face Transformers: Quantization overview",
       "url": "https://huggingface.co/docs/transformers/main/en/quantization/overview",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "ONNX Runtime: Quantize ONNX models",
       "url": "https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "LLMs": [
     {
       "label": "Hugging Face LLM course",
       "url": "https://huggingface.co/learn/llm-course/chapter1/1",
-      "kind": "free"
+      "kind": "course"
+    },
+    {
+      "label": "Andrej Karpathy: Neural Networks: Zero to Hero",
+      "url": "https://karpathy.ai/zero-to-hero.html",
+      "kind": "lectures"
     }
   ],
   "Hugging Face Hub": [
     {
       "label": "Hugging Face Hub documentation",
       "url": "https://huggingface.co/docs/hub/index",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Hugging Face Hub: Getting started with repositories",
+      "url": "https://huggingface.co/docs/hub/repositories-getting-started",
+      "kind": "docs"
     }
   ],
   "vLLM": [
     {
       "label": "vLLM quickstart",
       "url": "https://docs.vllm.ai/en/latest/getting_started/quickstart/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "RAG": [
     {
+      "label": "Hugging Face cookbook: Advanced RAG",
+      "url": "https://huggingface.co/learn/cookbook/advanced_rag",
+      "kind": "tutorial"
+    },
+    {
       "label": "Lewis et al.: Retrieval-Augmented Generation (paper)",
       "url": "https://arxiv.org/abs/2005.11401",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "LLM evaluation": [
     {
       "label": "Hugging Face: LLM evaluation guidebook",
       "url": "https://github.com/huggingface/evaluation-guidebook",
-      "kind": "free"
+      "kind": "tutorial"
+    },
+    {
+      "label": "Eugene Yan: Task-specific LLM evals that do and don't work",
+      "url": "https://eugeneyan.com/writing/evals/",
+      "kind": "article"
     },
     {
       "label": "EleutherAI lm-evaluation-harness",
       "url": "https://github.com/EleutherAI/lm-evaluation-harness",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Langfuse": [
     {
       "label": "Langfuse documentation",
       "url": "https://langfuse.com/docs",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Data drift": [
     {
+      "label": "Chip Huyen: Data distribution shifts and monitoring",
+      "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
+      "kind": "article"
+    },
+    {
       "label": "Evidently: What is data drift in ML?",
       "url": "https://www.evidentlyai.com/ml-in-production/data-drift",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Concept drift": [
     {
       "label": "Evidently: What is concept drift in ML?",
       "url": "https://www.evidentlyai.com/ml-in-production/concept-drift",
-      "kind": "free"
+      "kind": "article"
+    },
+    {
+      "label": "Chip Huyen: Data distribution shifts and monitoring",
+      "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
+      "kind": "article"
     }
   ],
   "Evidently": [
     {
       "label": "Evidently documentation",
       "url": "https://docs.evidentlyai.com/introduction",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Prometheus": [
     {
       "label": "Prometheus: Getting started",
       "url": "https://prometheus.io/docs/prometheus/latest/getting_started/",
-      "kind": "official"
+      "kind": "docs"
     },
     {
-      "label": "Prometheus Certified Associate (PCA)",
-      "url": "https://training.linuxfoundation.org/certification/prometheus-certified-associate/",
-      "kind": "certification"
+      "label": "Prometheus overview",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "kind": "docs"
     }
   ],
   "Grafana": [
     {
       "label": "Grafana: Get started",
       "url": "https://grafana.com/docs/grafana/latest/fundamentals/getting-started/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Grafana fundamentals tutorial",
+      "url": "https://grafana.com/tutorials/grafana-fundamentals/",
+      "kind": "docs"
     }
   ],
   "Shadow deployment": [
     {
       "label": "Martin Fowler: DarkLaunching",
       "url": "https://martinfowler.com/bliki/DarkLaunching.html",
-      "kind": "free"
+      "kind": "article"
     },
     {
       "label": "Istio: Traffic mirroring",
       "url": "https://istio.io/latest/docs/tasks/traffic-management/mirroring/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "A/B testing": [
     {
       "label": "Evan Miller: How Not To Run an A/B Test",
       "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "Amazon SageMaker": [
     {
       "label": "What is Amazon SageMaker AI?",
       "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
-      "kind": "official"
-    },
-    {
-      "label": "AWS Certified Machine Learning Engineer - Associate",
-      "url": "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "Azure Machine Learning": [
     {
       "label": "What is Azure Machine Learning?",
       "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning",
-      "kind": "official"
-    },
-    {
-      "label": "Microsoft Certified: Azure Data Scientist Associate",
-      "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-scientist/",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "Vertex AI": [
     {
-      "label": "Google Cloud: Vertex AI machine learning docs",
+      "label": "Google Cloud: Introduction to machine learning on Vertex AI",
       "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning",
-      "kind": "official"
-    },
-    {
-      "label": "Google Cloud Professional Machine Learning Engineer",
-      "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
-      "kind": "certification"
+      "kind": "docs"
     }
   ],
   "Databricks": [
     {
       "label": "Databricks: Get started",
       "url": "https://docs.databricks.com/aws/en/getting-started/",
-      "kind": "official"
+      "kind": "docs"
     }
   ],
   "Terraform": [
     {
-      "label": "Terraform tutorials",
-      "url": "https://developer.hashicorp.com/terraform/tutorials",
-      "kind": "official"
+      "label": "Terraform: Get started on AWS",
+      "url": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started",
+      "kind": "docs"
     },
     {
-      "label": "HashiCorp Certified: Terraform Associate (exam prep)",
-      "url": "https://developer.hashicorp.com/terraform/tutorials/certification-004",
-      "kind": "certification"
+      "label": "Terraform language documentation",
+      "url": "https://developer.hashicorp.com/terraform/language",
+      "kind": "docs"
     }
   ],
   "Model cards": [
     {
-      "label": "Mitchell et al.: Model Cards for Model Reporting (paper)",
-      "url": "https://arxiv.org/abs/1810.03993",
-      "kind": "free"
-    },
-    {
       "label": "Hugging Face: Model cards",
       "url": "https://huggingface.co/docs/hub/model-cards",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Mitchell et al.: Model Cards for Model Reporting (paper)",
+      "url": "https://arxiv.org/abs/1810.03993",
+      "kind": "article"
     }
   ],
   "SHAP": [
     {
       "label": "SHAP documentation",
       "url": "https://shap.readthedocs.io/en/latest/",
-      "kind": "official"
+      "kind": "docs"
+    },
+    {
+      "label": "Interpretable Machine Learning: SHAP chapter",
+      "url": "https://christophm.github.io/interpretable-ml-book/shap.html",
+      "kind": "book"
     }
   ],
   "Fairlearn": [
     {
-      "label": "Fairlearn",
-      "url": "https://fairlearn.org/",
-      "kind": "official"
+      "label": "Fairlearn user guide",
+      "url": "https://fairlearn.org/main/user_guide/index.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Google MLCC: Fairness",
+      "url": "https://developers.google.com/machine-learning/crash-course/fairness",
+      "kind": "course"
     }
   ],
   "EU AI Act": [
     {
       "label": "European Commission: AI Act regulatory framework",
       "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "EU Artificial Intelligence Act explorer",
       "url": "https://artificialintelligenceact.eu/",
-      "kind": "free"
+      "kind": "article"
     }
   ],
   "GDPR": [
     {
       "label": "European Commission: Data protection",
       "url": "https://commission.europa.eu/law/law-topic/data-protection_en",
-      "kind": "official"
+      "kind": "docs"
     },
     {
       "label": "GDPR text with recitals",
       "url": "https://gdpr-info.eu/",
-      "kind": "free"
+      "kind": "article"
     }
   ]
 }

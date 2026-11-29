@@ -273,7 +273,7 @@ test('a phone reads the market for its position and opens what to learn', async 
   await expect(page.getByRole('heading', { name: 'Level and location' })).toBeVisible();
   const bar = await page.locator('[data-test="skill"] svg rect').nth(1).boundingBox();
   expect(bar!.width).toBeGreaterThan(0);
-  await page.getByRole('link', { name: 'What to learn and where' }).click();
+  await page.getByRole('link', { name: 'See the roadmap' }).click();
   await expect(page).toHaveURL(/\/learn\?area=DevOps/);
   await expect(page.locator('[data-test="roadmap"]')).toBeVisible();
   await page.locator('[data-test="roadmap-node"]').first().click();
