@@ -101,7 +101,7 @@ function onUp() {
 
         <div class="flex items-center justify-between gap-3">
           <span class="text-[13px] font-bold">{{ sourceLine(current) }}</span>
-          <ScoreTile :score="current.score" size="lg" label />
+          <ScoreTile :score="current.score" :rough="current.rough" size="lg" label />
         </div>
         <div class="flex flex-col gap-1">
           <h2 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ current.title }}</h2>

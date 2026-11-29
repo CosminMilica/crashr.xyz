@@ -62,7 +62,7 @@ function keywordLine(entry: { missing: string[], related: { skill: string }[] })
             <span class="text-sm font-medium text-muted">{{ [entry.job.company, placeOf(entry.job)].filter(Boolean).join(' · ') }}</span>
             <span v-if="entry.since" class="text-xs font-medium text-dimmed" data-test="since">{{ entry.since }}</span>
           </span>
-          <ScoreTile :score="entry.score" size="sm" />
+          <ScoreTile :score="entry.score" :rough="entry.rough" size="sm" />
         </div>
         <p class="m-0 text-[13px] font-medium text-muted">{{ keywordLine(entry) }}</p>
         <div class="mt-auto flex items-center gap-2">

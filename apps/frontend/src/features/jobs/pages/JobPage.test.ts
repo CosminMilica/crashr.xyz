@@ -19,6 +19,7 @@ describe('JobPage', () => {
     expect(text()).toContain('Bitdefender · Bucharest, hybrid')
     expect(text()).toContain('Sample listing, not a real posting · DevOps · Mid')
     expect(text()).toContain('Good match, with a couple of things to pick up.')
+    expect(document.querySelector('[data-test="match-basis"]')!.textContent).toMatch(/^Based on \d+ of \d+ requirements in the ad\.$/)
     expect(text()).toContain('Why people like it here')
     expect(text()).toContain('About Bitdefender')
     expect(text()).toContain('What we look for·Experience with Kubernetes.')

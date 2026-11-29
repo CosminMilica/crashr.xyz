@@ -10,7 +10,7 @@ import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { knownSkills } from '@/features/profile/skills'
 import FollowCompanyCard from '../components/FollowCompanyCard.vue'
 import { analyzeImported, useJobQuery } from '../composables/useJobs'
-import { lookFor, matchJob, matchNotes, personOf, placeOf, sourceLine, tagline } from '../match'
+import { lookFor, matchBasis, matchJob, matchNotes, personOf, placeOf, sourceLine, tagline } from '../match'
 
 const props = defineProps<{ id: string }>()
 const { data: job, isPending, isError } = useJobQuery(() => props.id)
@@ -59,11 +59,12 @@ function toggleSave() {
       <aside class="contents min-[900px]:sticky min-[900px]:top-0 min-[900px]:col-start-2 min-[900px]:row-span-2 min-[900px]:row-start-2 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-4" :aria-label="t.jobs.jobPage.yourMatch">
         <div v-if="match" class="flex flex-col gap-3 rounded-[14px] bg-accented p-4">
           <div class="flex items-center gap-3.5">
-            <ScoreTile :score="match.score" />
+            <ScoreTile :score="match.score" :rough="match.rough" />
             <span class="text-[15px] leading-snug font-bold">{{ match.verdict }}</span>
           </div>
           <p v-for="note in matchNotes(match)" :key="note" class="m-0 text-sm font-semibold text-warning" data-test="match-note">{{ note }}</p>
           <KeywordChips :matched="match.matched" :related="match.related" :missing="match.missing" size="md" />
+          <p v-if="matchBasis(match)" data-test="match-basis" class="m-0 text-xs text-muted">{{ matchBasis(match) }}</p>
           <p v-if="job.requirements_from === 'analysis'" data-test="requirements-from" class="m-0 text-xs text-muted">{{ t.jobs.jobPage.fromClaude }}</p>
         </div>
         <div class="order-last flex flex-col gap-2.5 min-[900px]:order-none">

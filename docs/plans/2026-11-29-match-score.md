@@ -1,6 +1,6 @@
 # Plan: an honest match score
 
-Status: phase 0 built on feat/match-baseline, 2026-11-29; waiting for the ratings.
+Status: phase 0 merged (#35), ratings still to do; phase 1 built on feat/match-honest, 2026-11-29.
 
 The match percentage on a job card says how many of the skills we *recognized* in the ad the person has, not how
 well they fit the job. "Network Engineering Operations Engineer" shows 100% because the extractor found three
@@ -57,13 +57,33 @@ Unrated, it prints `{"rated":0,"spearman":0,"topTen":0,"thinHigh":3,...}`.
 
 ### Phase 1: honest score
 
-- **Coverage.** Every requirement line of the ad (`qualifications`) that names no dictionary skill is an unknown
-  requirement: weight 3, scored at 50%. Lines that are only boilerplate (team player, communication) are skipped by a
-  short stop list.
-- **Prior.** The skill score is `(got + k × 0.5) / (total + k)` for every ad, with `k` equal to 8 weight units,
-  replacing the `FEW_REQUIREMENTS` rule. Three must-haves out of three gives about 70%.
-- **Confidence on the card.** The tile shows the band (Strong, Good, Partial, Light) and the number; the details show
-  "based on N of M requirements". Low coverage (under half the lines read) shows "Low confidence".
+Only for a person (Find jobs, the job page, Saved). Without one, `matchJob` stays the skills alone, as Prepare your
+CV and the cv service count them, until phase 3.
+
+- **Coverage.** `unreadLines`: every requirement line of the ad (`qualifications`) that names none of the
+  requirements read from it, under any of their names (`skillmap.json` `same`), is an unread requirement, weight 3,
+  met by half. Left out: lines under three words, headings ending in a colon, traits (communication, team player,
+  fast-paced), English, and years of experience, which `seniorityGap` reads.
+- **Prior.** The skill score is `(got + unread × 1.5 + 5) / (total + unread × 3 + 10)`: `k` is 10 weight units, not
+  8, because with 8 an ad of five must-haves, all met, scores 86% and breaks the "under 85%" target. Three of three
+  must-haves gives 77%. It replaces the `FEW_REQUIREMENTS` pull toward 50%.
+- **Confidence.** A score is rough when fewer than 3 requirements were read or more lines were left unread than
+  read: the tile shows `~64%` ("about 64% match" to screen readers), and the note says "Only 2 of 3 requirements in
+  this ad could be checked, so this is a rough guess." The job page adds "Based on N of M requirements in the ad."
+  The band colour on the tile is not done; it waits for a design pass.
+
+Measured on the 761 open IT jobs of 2026-11-29, for the owner:
+
+| | Before | After |
+| --- | --- | --- |
+| 100% / 80–99% / 60–79% / 40–59% / under 40% | 2 / 5 / 41 / 140 / 573 | 0 / 0 / 24 / 150 / 587 |
+| Ads with fewer than 6 requirements at 85% or more | 3 | 0 |
+| Highest score | 100 | 75 |
+| Rough scores | | 162 |
+| Network Engineering Operations Engineer | 100% | 74% (one unread line: Wireshark) |
+
+No job reaches Strong (80%) for this profile now; the ratings will tell whether that is right or the prior is too
+strong.
 
 ### Phase 2: fit signals
 

@@ -65,7 +65,10 @@ export const en = {
     years: (asked: number, have: number) => `Asks for ${asked}+ years of experience. You have about ${have}.`,
     levelYears: (level: string, asked: number, have: number) => `${level} role: usually ${asked}+ years of experience. You have about ${have}.`,
     roleElsewhere: (job: string, person: string) => `${job} role: your experience and target roles are in ${person}.`,
-    thin: (n: number) => `Only ${countEn(n, 'requirement', 'requirements')} read from this ad, so this is a rough guess.`,
+    rough: (read: number, asked: number) => (read < asked
+      ? `Only ${read} of ${countEn(asked, 'requirement', 'requirements')} in this ad could be checked, so this is a rough guess.`
+      : `Only ${countEn(read, 'requirement', 'requirements')} read from this ad, so this is a rough guess.`),
+    basedOn: (read: number, asked: number) => `Based on ${read} of ${countEn(asked, 'requirement', 'requirements')} in the ad.`,
     today: 'today',
     yesterday: 'yesterday',
     daysAgo: (days: number) => `${days} days ago`,
@@ -275,7 +278,10 @@ export const ro: typeof en = {
     years: (asked: number, have: number) => `Cere cel puțin ${countRo(asked, 'an', 'ani')} de experiență. Tu ai cam ${countRo(have, 'an', 'ani')}.`,
     levelYears: (level: string, asked: number, have: number) => `Rol ${level.toLowerCase()}: de obicei cel puțin ${countRo(asked, 'an', 'ani')} de experiență. Tu ai cam ${countRo(have, 'an', 'ani')}.`,
     roleElsewhere: (job: string, person: string) => `Rol de ${job}: experiența și rolurile tale țintă sunt în ${person}.`,
-    thin: (n: number) => `Am citit doar ${countRo(n, 'cerință', 'cerințe')} din anunț, deci e o estimare aproximativă.`,
+    rough: (read: number, asked: number) => (read < asked
+      ? `Am putut verifica doar ${read} din ${countRo(asked, 'cerință', 'cerințe')} ale anunțului, deci e o estimare aproximativă.`
+      : `Am citit doar ${countRo(read, 'cerință', 'cerințe')} din anunț, deci e o estimare aproximativă.`),
+    basedOn: (read: number, asked: number) => `Calculat pe ${read} din ${countRo(asked, 'cerință', 'cerințe')} ale anunțului.`,
     today: 'azi',
     yesterday: 'ieri',
     daysAgo: (days: number) => `acum ${countRo(days, 'zi', 'zile')}`,
