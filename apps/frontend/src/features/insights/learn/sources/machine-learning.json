@@ -6,9 +6,19 @@
       "kind": "course"
     },
     {
+      "label": "3Blue1Brown: Essence of linear algebra (videos)",
+      "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "kind": "video"
+    },
+    {
       "label": "MIT 18.06 Linear Algebra",
       "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
       "kind": "lectures"
+    },
+    {
+      "label": "Immersive Math: Immersive linear algebra",
+      "url": "https://immersivemath.com/ila/index.html",
+      "kind": "book"
     },
     {
       "label": "Mathematics for Machine Learning",
@@ -23,9 +33,24 @@
       "kind": "lectures"
     },
     {
+      "label": "3Blue1Brown: Eigenvectors and eigenvalues",
+      "url": "https://www.youtube.com/watch?v=PFDu9oVAE-g",
+      "kind": "video"
+    },
+    {
       "label": "Mathematics for Machine Learning",
       "url": "https://mml-book.github.io/book/mml-book.pdf",
       "kind": "book"
+    },
+    {
+      "label": "fast.ai: Computational linear algebra",
+      "url": "https://github.com/fastai/numerical-linear-algebra",
+      "kind": "course"
+    },
+    {
+      "label": "Steve Brunton: Singular value decomposition",
+      "url": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNSVjnsviglFoY2nXildDCcv",
+      "kind": "video"
     }
   ],
   "Multivariable calculus": [
@@ -35,9 +60,19 @@
       "kind": "lectures"
     },
     {
+      "label": "3Blue1Brown: Essence of calculus",
+      "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
+      "kind": "video"
+    },
+    {
       "label": "Khan Academy: Multivariable calculus",
       "url": "https://www.khanacademy.org/math/multivariable-calculus",
       "kind": "course"
+    },
+    {
+      "label": "explained.ai: The matrix calculus you need for deep learning",
+      "url": "https://explained.ai/matrix-calculus/",
+      "kind": "article"
     },
     {
       "label": "Mathematics for Machine Learning",
@@ -52,8 +87,18 @@
       "kind": "course"
     },
     {
+      "label": "StatQuest: Gradient descent, step by step",
+      "url": "https://www.youtube.com/watch?v=sDv4f4s2SB8",
+      "kind": "video"
+    },
+    {
       "label": "Sebastian Ruder: An overview of gradient descent optimization algorithms",
       "url": "https://www.ruder.io/optimizing-gradient-descent/",
+      "kind": "article"
+    },
+    {
+      "label": "Distill: Why momentum really works",
+      "url": "https://distill.pub/2017/momentum/",
       "kind": "article"
     },
     {
@@ -69,9 +114,24 @@
       "kind": "tutorial"
     },
     {
+      "label": "Harvard Stat 110: Probability (lectures)",
+      "url": "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo",
+      "kind": "video"
+    },
+    {
       "label": "MIT 18.05 Introduction to Probability and Statistics",
       "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
       "kind": "lectures"
+    },
+    {
+      "label": "Khan Academy: Statistics and probability",
+      "url": "https://www.khanacademy.org/math/statistics-probability",
+      "kind": "course"
+    },
+    {
+      "label": "Blitzstein and Hwang: Introduction to Probability (PDF)",
+      "url": "https://drive.google.com/file/d/1VmkAAGOYCTORq1wxSQqy255qLJjTNvBI/edit",
+      "kind": "book"
     }
   ],
   "Probability distributions": [
@@ -79,6 +139,11 @@
       "label": "Seeing Theory: Probability distributions",
       "url": "https://seeing-theory.brown.edu/probability-distributions/index.html",
       "kind": "tutorial"
+    },
+    {
+      "label": "StatQuest: The normal distribution",
+      "url": "https://www.youtube.com/watch?v=rzFX5NWojp0",
+      "kind": "video"
     },
     {
       "label": "Think Stats: Distributions",
@@ -93,9 +158,19 @@
       "kind": "article"
     },
     {
+      "label": "3Blue1Brown: Bayes' theorem, the geometry of changing beliefs",
+      "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+      "kind": "video"
+    },
+    {
       "label": "Seeing Theory: Bayesian inference",
       "url": "https://seeing-theory.brown.edu/bayesian-inference/index.html",
       "kind": "tutorial"
+    },
+    {
+      "label": "StatQuest: Bayes' theorem",
+      "url": "https://www.youtube.com/watch?v=9wCnvr7Xw4E",
+      "kind": "video"
     },
     {
       "label": "Think Bayes: Bayes's theorem",
@@ -110,9 +185,19 @@
       "kind": "lectures"
     },
     {
+      "label": "StatQuest: Maximum likelihood",
+      "url": "https://www.youtube.com/watch?v=XepXtl9YKwc",
+      "kind": "video"
+    },
+    {
       "label": "Dive into Deep Learning: Maximum likelihood",
       "url": "https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html",
       "kind": "book"
+    },
+    {
+      "label": "StatQuest: Probability is not likelihood",
+      "url": "https://www.youtube.com/watch?v=pYxNSUDSFH4",
+      "kind": "video"
     }
   ],
   "Hypothesis testing": [
@@ -122,9 +207,24 @@
       "kind": "book"
     },
     {
+      "label": "StatQuest: p-values, what they are and how to interpret them",
+      "url": "https://www.youtube.com/watch?v=vemZtEM63GY",
+      "kind": "video"
+    },
+    {
       "label": "Think Stats: Hypothesis testing",
       "url": "https://allendowney.github.io/ThinkStats/chap09.html",
       "kind": "book"
+    },
+    {
+      "label": "Seeing Theory: Frequentist inference",
+      "url": "https://seeing-theory.brown.edu/frequentist-inference/index.html",
+      "kind": "tutorial"
+    },
+    {
+      "label": "StatQuest: Hypothesis testing and the null hypothesis",
+      "url": "https://www.youtube.com/watch?v=0oc49DyA3hU",
+      "kind": "video"
     }
   ],
   "Bayesian inference": [
@@ -134,8 +234,18 @@
       "kind": "book"
     },
     {
+      "label": "Richard McElreath: Statistical Rethinking 2023",
+      "url": "https://www.youtube.com/playlist?list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus",
+      "kind": "video"
+    },
+    {
       "label": "Bayesian Methods for Hackers",
       "url": "https://github.com/CamDavidsonPilon/Probabilistic-Programming-and-Bayesian-Methods-for-Hackers",
+      "kind": "book"
+    },
+    {
+      "label": "Gelman et al.: Bayesian Data Analysis",
+      "url": "https://sites.stat.columbia.edu/gelman/book/BDA3.pdf",
       "kind": "book"
     },
     {
@@ -151,9 +261,24 @@
       "kind": "docs"
     },
     {
+      "label": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "tutorial"
+    },
+    {
       "label": "Python for Everybody",
       "url": "https://www.py4e.com/lessons",
       "kind": "course"
+    },
+    {
+      "label": "Kaggle Learn: Python",
+      "url": "https://www.kaggle.com/learn/python",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Learn Python, full course for beginners",
+      "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "kind": "video"
     }
   ],
   "NumPy": [
@@ -163,8 +288,18 @@
       "kind": "docs"
     },
     {
+      "label": "100 NumPy exercises",
+      "url": "https://github.com/rougier/numpy-100",
+      "kind": "practice"
+    },
+    {
       "label": "Python Data Science Handbook: NumPy",
       "url": "https://jakevdp.github.io/PythonDataScienceHandbook/02.00-introduction-to-numpy.html",
+      "kind": "book"
+    },
+    {
+      "label": "From Python to NumPy",
+      "url": "https://www.labri.fr/perso/nrougier/from-python-to-numpy/",
       "kind": "book"
     }
   ],
@@ -175,9 +310,24 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle Learn: Pandas",
+      "url": "https://www.kaggle.com/learn/pandas",
+      "kind": "practice"
+    },
+    {
       "label": "Python Data Science Handbook: Pandas",
       "url": "https://jakevdp.github.io/PythonDataScienceHandbook/03.00-introduction-to-pandas.html",
       "kind": "book"
+    },
+    {
+      "label": "Python for Data Analysis",
+      "url": "https://wesmckinney.com/book/",
+      "kind": "book"
+    },
+    {
+      "label": "Tom Augspurger: Modern pandas",
+      "url": "https://tomaugspurger.net/posts/modern-1-intro/",
+      "kind": "article"
     }
   ],
   "Matplotlib": [
@@ -187,15 +337,40 @@
       "kind": "docs"
     },
     {
+      "label": "Scientific Visualization: Python and Matplotlib",
+      "url": "https://github.com/rougier/scientific-visualization-book",
+      "kind": "book"
+    },
+    {
       "label": "Python Data Science Handbook: Matplotlib",
       "url": "https://jakevdp.github.io/PythonDataScienceHandbook/04.00-introduction-to-matplotlib.html",
       "kind": "book"
+    },
+    {
+      "label": "Kaggle Learn: Data visualization",
+      "url": "https://www.kaggle.com/learn/data-visualization",
+      "kind": "practice"
     }
   ],
   "Jupyter": [
     {
       "label": "Jupyter: Get started",
       "url": "https://docs.jupyter.org/en/latest/start/index.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Google Colab: Welcome notebook",
+      "url": "https://colab.research.google.com/notebooks/intro.ipynb",
+      "kind": "practice"
+    },
+    {
+      "label": "Try Jupyter in the browser",
+      "url": "https://jupyter.org/try",
+      "kind": "practice"
+    },
+    {
+      "label": "JupyterLab user guide",
+      "url": "https://jupyterlab.readthedocs.io/en/latest/user/interface.html",
       "kind": "docs"
     }
   ],
@@ -206,9 +381,24 @@
       "kind": "tutorial"
     },
     {
+      "label": "Kaggle Learn: Intro to SQL",
+      "url": "https://www.kaggle.com/learn/intro-to-sql",
+      "kind": "practice"
+    },
+    {
       "label": "PostgreSQL tutorial",
       "url": "https://www.postgresql.org/docs/current/tutorial.html",
       "kind": "docs"
+    },
+    {
+      "label": "SQLZoo",
+      "url": "https://sqlzoo.net/wiki/SQL_Tutorial",
+      "kind": "practice"
+    },
+    {
+      "label": "Select Star SQL",
+      "url": "https://selectstarsql.com/",
+      "kind": "book"
     }
   ],
   "Git": [
@@ -216,6 +406,21 @@
       "label": "Pro Git book",
       "url": "https://git-scm.com/book/en/v2",
       "kind": "book"
+    },
+    {
+      "label": "Learn Git Branching",
+      "url": "https://learngitbranching.js.org/",
+      "kind": "practice"
+    },
+    {
+      "label": "Atlassian Git tutorials",
+      "url": "https://www.atlassian.com/git/tutorials",
+      "kind": "tutorial"
+    },
+    {
+      "label": "freeCodeCamp: Git and GitHub for beginners",
+      "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+      "kind": "video"
     }
   ],
   "Machine learning": [
@@ -225,9 +430,19 @@
       "kind": "course"
     },
     {
+      "label": "Stanford CS229 lecture videos (Andrew Ng, 2018)",
+      "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU",
+      "kind": "video"
+    },
+    {
       "label": "Stanford CS229: Machine Learning",
       "url": "https://cs229.stanford.edu/",
       "kind": "lectures"
+    },
+    {
+      "label": "Kaggle Learn: Intro to machine learning",
+      "url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+      "kind": "practice"
     },
     {
       "label": "An Introduction to Statistical Learning",
@@ -242,8 +457,23 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: Machine learning playlist",
+      "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF",
+      "kind": "video"
+    },
+    {
       "label": "An Introduction to Statistical Learning",
       "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
+    },
+    {
+      "label": "Kaggle: Titanic competition",
+      "url": "https://www.kaggle.com/competitions/titanic",
+      "kind": "practice"
+    },
+    {
+      "label": "Python Data Science Handbook: What is machine learning",
+      "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.01-what-is-machine-learning.html",
       "kind": "book"
     }
   ],
@@ -254,8 +484,23 @@
       "kind": "docs"
     },
     {
+      "label": "Google: Clustering course",
+      "url": "https://developers.google.com/machine-learning/clustering",
+      "kind": "course"
+    },
+    {
       "label": "An Introduction to Statistical Learning",
       "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
+    },
+    {
+      "label": "StatQuest: Hierarchical clustering",
+      "url": "https://www.youtube.com/watch?v=7xHsRkOdVwo",
+      "kind": "video"
+    },
+    {
+      "label": "Python Data Science Handbook: k-means",
+      "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.11-k-means.html",
       "kind": "book"
     }
   ],
@@ -264,6 +509,11 @@
       "label": "MLU-Explain: Bias-variance tradeoff",
       "url": "https://mlu-explain.github.io/bias-variance/",
       "kind": "article"
+    },
+    {
+      "label": "StatQuest: Bias and variance",
+      "url": "https://www.youtube.com/watch?v=EuBBz3bI-aA",
+      "kind": "video"
     },
     {
       "label": "An Introduction to Statistical Learning",
@@ -278,9 +528,24 @@
       "kind": "course"
     },
     {
+      "label": "StatQuest: Ridge (L2) regression",
+      "url": "https://www.youtube.com/watch?v=Q81RR3yKn30",
+      "kind": "video"
+    },
+    {
       "label": "scikit-learn: Linear models",
       "url": "https://scikit-learn.org/stable/modules/linear_model.html",
       "kind": "docs"
+    },
+    {
+      "label": "Dive into Deep Learning: Weight decay",
+      "url": "https://d2l.ai/chapter_linear-regression/weight-decay.html",
+      "kind": "book"
+    },
+    {
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "Cross-validation": [
@@ -290,9 +555,19 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: Cross validation",
+      "url": "https://www.youtube.com/watch?v=fSytzGwwBVw",
+      "kind": "video"
+    },
+    {
       "label": "MLU-Explain: Cross-validation",
       "url": "https://mlu-explain.github.io/cross-validation/",
       "kind": "article"
+    },
+    {
+      "label": "Kaggle Learn: Cross-validation",
+      "url": "https://www.kaggle.com/code/alexisbcook/cross-validation",
+      "kind": "practice"
     }
   ],
   "Linear regression": [
@@ -302,9 +577,19 @@
       "kind": "course"
     },
     {
+      "label": "StatQuest: Linear regression",
+      "url": "https://www.youtube.com/watch?v=nk2CQITm_eo",
+      "kind": "video"
+    },
+    {
       "label": "MLU-Explain: Linear regression",
       "url": "https://mlu-explain.github.io/linear-regression/",
       "kind": "article"
+    },
+    {
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "Logistic regression": [
@@ -314,9 +599,19 @@
       "kind": "course"
     },
     {
+      "label": "StatQuest: Logistic regression",
+      "url": "https://www.youtube.com/watch?v=yIYKR4sgzI8",
+      "kind": "video"
+    },
+    {
       "label": "MLU-Explain: Logistic regression",
       "url": "https://mlu-explain.github.io/logistic-regression/",
       "kind": "article"
+    },
+    {
+      "label": "Speech and Language Processing: Logistic regression",
+      "url": "https://web.stanford.edu/~jurafsky/slp3/4.pdf",
+      "kind": "book"
     }
   ],
   "Decision trees": [
@@ -326,9 +621,19 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: Decision and classification trees",
+      "url": "https://www.youtube.com/watch?v=_L39rN6gz7Y",
+      "kind": "video"
+    },
+    {
       "label": "Google: Decision forests course",
       "url": "https://developers.google.com/machine-learning/decision-forests",
       "kind": "course"
+    },
+    {
+      "label": "R2D3: A visual introduction to machine learning",
+      "url": "https://r2d3.us/visual-intro-to-machine-learning-part-1/",
+      "kind": "article"
     },
     {
       "label": "MLU-Explain: Decision trees",
@@ -343,9 +648,19 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: Random forests",
+      "url": "https://www.youtube.com/watch?v=J4Wdy0Wc_xQ",
+      "kind": "video"
+    },
+    {
       "label": "MLU-Explain: Random forest",
       "url": "https://mlu-explain.github.io/random-forest/",
       "kind": "article"
+    },
+    {
+      "label": "Kaggle Learn: Random forests",
+      "url": "https://www.kaggle.com/code/dansbecker/random-forests",
+      "kind": "practice"
     }
   ],
   "Gradient boosting": [
@@ -355,9 +670,19 @@
       "kind": "course"
     },
     {
+      "label": "StatQuest: Gradient boost, regression main ideas",
+      "url": "https://www.youtube.com/watch?v=3CC4N4z3GJc",
+      "kind": "video"
+    },
+    {
       "label": "explained.ai: How to explain gradient boosting",
       "url": "https://explained.ai/gradient-boosting/",
       "kind": "article"
+    },
+    {
+      "label": "Kaggle Learn: XGBoost",
+      "url": "https://www.kaggle.com/code/alexisbcook/xgboost",
+      "kind": "practice"
     },
     {
       "label": "scikit-learn: Ensembles",
@@ -372,9 +697,24 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: XGBoost, regression",
+      "url": "https://www.youtube.com/watch?v=OtD8wVaFm6E",
+      "kind": "video"
+    },
+    {
       "label": "XGBoost: Introduction to boosted trees",
       "url": "https://xgboost.readthedocs.io/en/stable/tutorials/model.html",
       "kind": "docs"
+    },
+    {
+      "label": "Kaggle Learn: XGBoost",
+      "url": "https://www.kaggle.com/code/alexisbcook/xgboost",
+      "kind": "practice"
+    },
+    {
+      "label": "XGBoost (paper)",
+      "url": "https://arxiv.org/abs/1603.02754",
+      "kind": "article"
     }
   ],
   "Support vector machines": [
@@ -384,9 +724,24 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: Support vector machines, main ideas",
+      "url": "https://www.youtube.com/watch?v=efR1C6CvhmE",
+      "kind": "video"
+    },
+    {
       "label": "Stanford CS229: Machine Learning",
       "url": "https://cs229.stanford.edu/",
       "kind": "lectures"
+    },
+    {
+      "label": "MIT 6.034: Support vector machines (Patrick Winston)",
+      "url": "https://www.youtube.com/watch?v=_PwhiWxHK8o",
+      "kind": "video"
+    },
+    {
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "k-nearest neighbours": [
@@ -396,9 +751,19 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: K-nearest neighbors",
+      "url": "https://www.youtube.com/watch?v=HVXime0nQeI",
+      "kind": "video"
+    },
+    {
       "label": "An Introduction to Statistical Learning",
       "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
       "kind": "book"
+    },
+    {
+      "label": "Stanford CS231n notes: Nearest neighbor classifier",
+      "url": "https://cs231n.github.io/classification/",
+      "kind": "lectures"
     }
   ],
   "k-means clustering": [
@@ -408,9 +773,19 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: K-means clustering",
+      "url": "https://www.youtube.com/watch?v=4b5d3muPQmA",
+      "kind": "video"
+    },
+    {
       "label": "Google: Clustering course",
       "url": "https://developers.google.com/machine-learning/clustering",
       "kind": "course"
+    },
+    {
+      "label": "Naftali Harris: Visualizing k-means clustering",
+      "url": "https://www.naftaliharris.com/blog/visualizing-k-means-clustering/",
+      "kind": "article"
     }
   ],
   "DBSCAN": [
@@ -420,9 +795,19 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: Clustering with DBSCAN",
+      "url": "https://www.youtube.com/watch?v=RDZUdRSDOok",
+      "kind": "video"
+    },
+    {
       "label": "Naftali Harris: Visualizing DBSCAN clustering",
       "url": "https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/",
       "kind": "article"
+    },
+    {
+      "label": "HDBSCAN: How HDBSCAN works",
+      "url": "https://hdbscan.readthedocs.io/en/latest/how_hdbscan_works.html",
+      "kind": "docs"
     }
   ],
   "Principal component analysis": [
@@ -430,6 +815,11 @@
       "label": "Setosa: PCA explained visually",
       "url": "https://setosa.io/ev/principal-component-analysis/",
       "kind": "article"
+    },
+    {
+      "label": "StatQuest: PCA, step by step",
+      "url": "https://www.youtube.com/watch?v=FgakZw6K1QQ",
+      "kind": "video"
     },
     {
       "label": "scikit-learn: Decomposing signals in components",
@@ -449,9 +839,19 @@
       "kind": "article"
     },
     {
+      "label": "Understanding UMAP",
+      "url": "https://pair-code.github.io/understanding-umap/",
+      "kind": "article"
+    },
+    {
       "label": "UMAP documentation",
       "url": "https://umap-learn.readthedocs.io/en/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "StatQuest: t-SNE",
+      "url": "https://www.youtube.com/watch?v=NEaUSP4YerM",
+      "kind": "video"
     },
     {
       "label": "scikit-learn: Manifold learning",
@@ -466,9 +866,19 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle: Credit card fraud detection dataset",
+      "url": "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud",
+      "kind": "practice"
+    },
+    {
       "label": "PyOD documentation",
       "url": "https://pyod.readthedocs.io/en/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "ADBench: Anomaly detection benchmark (paper)",
+      "url": "https://arxiv.org/abs/2206.09426",
+      "kind": "article"
     }
   ],
   "Feature engineering": [
@@ -478,9 +888,19 @@
       "kind": "course"
     },
     {
+      "label": "Google ML Crash Course: Numerical data",
+      "url": "https://developers.google.com/machine-learning/crash-course/numerical-data",
+      "kind": "course"
+    },
+    {
       "label": "Feature Engineering and Selection",
       "url": "https://feat.engineering/",
       "kind": "book"
+    },
+    {
+      "label": "Feature-engine documentation",
+      "url": "https://feature-engine.trainindata.com/en/latest/",
+      "kind": "docs"
     }
   ],
   "Missing-value imputation": [
@@ -490,9 +910,19 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle Learn: Missing values",
+      "url": "https://www.kaggle.com/code/alexisbcook/missing-values",
+      "kind": "practice"
+    },
+    {
       "label": "Kaggle Learn: Intermediate machine learning",
       "url": "https://www.kaggle.com/learn/intermediate-machine-learning",
       "kind": "course"
+    },
+    {
+      "label": "Flexible Imputation of Missing Data",
+      "url": "https://stefvanbuuren.name/fimd/",
+      "kind": "book"
     }
   ],
   "Categorical encoding": [
@@ -502,8 +932,18 @@
       "kind": "course"
     },
     {
+      "label": "Kaggle Learn: Categorical variables",
+      "url": "https://www.kaggle.com/code/alexisbcook/categorical-variables",
+      "kind": "practice"
+    },
+    {
       "label": "scikit-learn: Preprocessing data",
       "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Category Encoders",
+      "url": "https://contrib.scikit-learn.org/category_encoders/",
       "kind": "docs"
     }
   ],
@@ -514,9 +954,19 @@
       "kind": "course"
     },
     {
+      "label": "Kaggle Learn: Scaling and normalization",
+      "url": "https://www.kaggle.com/code/alexisbcook/scaling-and-normalization",
+      "kind": "practice"
+    },
+    {
       "label": "scikit-learn: Preprocessing data",
       "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
       "kind": "docs"
+    },
+    {
+      "label": "Sebastian Raschka: About feature scaling and normalization",
+      "url": "https://sebastianraschka.com/Articles/2014_about_feature_scaling.html",
+      "kind": "article"
     }
   ],
   "Feature selection": [
@@ -526,9 +976,19 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle Learn: Mutual information",
+      "url": "https://www.kaggle.com/code/ryanholbrook/mutual-information",
+      "kind": "practice"
+    },
+    {
       "label": "Feature Engineering and Selection",
       "url": "https://feat.engineering/",
       "kind": "book"
+    },
+    {
+      "label": "An Introduction to Variable and Feature Selection (paper)",
+      "url": "https://www.jmlr.org/papers/volume3/guyon03a/guyon03a.pdf",
+      "kind": "article"
     }
   ],
   "Data leakage": [
@@ -538,9 +998,19 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle Learn: Data leakage",
+      "url": "https://www.kaggle.com/code/alexisbcook/data-leakage",
+      "kind": "practice"
+    },
+    {
       "label": "Kaggle Learn: Intermediate machine learning",
       "url": "https://www.kaggle.com/learn/intermediate-machine-learning",
       "kind": "course"
+    },
+    {
+      "label": "Kapoor and Narayanan: Leakage and the reproducibility crisis",
+      "url": "https://reproducible.cs.princeton.edu/",
+      "kind": "article"
     }
   ],
   "Imbalanced data": [
@@ -550,9 +1020,19 @@
       "kind": "course"
     },
     {
+      "label": "Kaggle: Credit card fraud detection dataset",
+      "url": "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud",
+      "kind": "practice"
+    },
+    {
       "label": "imbalanced-learn user guide",
       "url": "https://imbalanced-learn.org/stable/user_guide.html",
       "kind": "docs"
+    },
+    {
+      "label": "SMOTE (paper)",
+      "url": "https://arxiv.org/abs/1106.1813",
+      "kind": "article"
     }
   ],
   "Classification metrics": [
@@ -562,9 +1042,19 @@
       "kind": "course"
     },
     {
+      "label": "StatQuest: The confusion matrix",
+      "url": "https://www.youtube.com/watch?v=Kdsp6soqA7o",
+      "kind": "video"
+    },
+    {
       "label": "scikit-learn: Model evaluation",
       "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
       "kind": "docs"
+    },
+    {
+      "label": "MLU-Explain: Precision and recall",
+      "url": "https://mlu-explain.github.io/precision-recall/",
+      "kind": "article"
     }
   ],
   "ROC and AUC": [
@@ -574,9 +1064,19 @@
       "kind": "course"
     },
     {
+      "label": "StatQuest: ROC and AUC",
+      "url": "https://www.youtube.com/watch?v=4jRBRDbJemM",
+      "kind": "video"
+    },
+    {
       "label": "MLU-Explain: ROC and AUC",
       "url": "https://mlu-explain.github.io/roc-auc/",
       "kind": "article"
+    },
+    {
+      "label": "scikit-learn: ROC curves",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#roc-metrics",
+      "kind": "docs"
     }
   ],
   "Regression metrics": [
@@ -586,9 +1086,19 @@
       "kind": "docs"
     },
     {
+      "label": "StatQuest: R-squared",
+      "url": "https://www.youtube.com/watch?v=2AQKmw14mHM",
+      "kind": "video"
+    },
+    {
       "label": "Google ML Crash Course: Loss",
       "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/loss",
       "kind": "course"
+    },
+    {
+      "label": "An Introduction to Statistical Learning",
+      "url": "https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "kind": "book"
     }
   ],
   "Hyperparameter tuning": [
@@ -606,6 +1116,11 @@
       "label": "Google: Deep learning tuning playbook",
       "url": "https://github.com/google-research/tuning_playbook",
       "kind": "article"
+    },
+    {
+      "label": "Random Search for Hyper-Parameter Optimization (paper)",
+      "url": "https://www.jmlr.org/papers/volume13/bergstra12a/bergstra12a.pdf",
+      "kind": "article"
     }
   ],
   "Probability calibration": [
@@ -613,6 +1128,16 @@
       "label": "scikit-learn: Probability calibration",
       "url": "https://scikit-learn.org/stable/modules/calibration.html",
       "kind": "docs"
+    },
+    {
+      "label": "On Calibration of Modern Neural Networks (paper)",
+      "url": "https://arxiv.org/abs/1706.04599",
+      "kind": "article"
+    },
+    {
+      "label": "Predicting Good Probabilities With Supervised Learning (paper)",
+      "url": "https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf",
+      "kind": "article"
     }
   ],
   "Model interpretability": [
@@ -622,9 +1147,19 @@
       "kind": "book"
     },
     {
+      "label": "Kaggle Learn: Machine learning explainability",
+      "url": "https://www.kaggle.com/learn/machine-learning-explainability",
+      "kind": "practice"
+    },
+    {
       "label": "SHAP documentation",
       "url": "https://shap.readthedocs.io/en/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "SHAP (paper)",
+      "url": "https://arxiv.org/abs/1705.07874",
+      "kind": "article"
     }
   ],
   "Deep learning": [
@@ -634,9 +1169,19 @@
       "kind": "book"
     },
     {
+      "label": "MIT 6.S191: Introduction to Deep Learning",
+      "url": "https://www.youtube.com/playlist?list=PLtBw6njQRU-rwp5__7C0oIVt26ZgjG9NI",
+      "kind": "video"
+    },
+    {
       "label": "fast.ai: Practical Deep Learning",
       "url": "https://course.fast.ai/",
       "kind": "course"
+    },
+    {
+      "label": "Understanding Deep Learning",
+      "url": "https://udlbook.github.io/udlbook/",
+      "kind": "book"
     },
     {
       "label": "Deep Learning (Goodfellow et al.)",
@@ -651,9 +1196,19 @@
       "kind": "course"
     },
     {
+      "label": "3Blue1Brown: Neural networks (videos)",
+      "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi",
+      "kind": "video"
+    },
+    {
       "label": "Neural Networks and Deep Learning (Nielsen)",
       "url": "https://neuralnetworksanddeeplearning.com/",
       "kind": "book"
+    },
+    {
+      "label": "TensorFlow Playground",
+      "url": "https://playground.tensorflow.org/",
+      "kind": "practice"
     },
     {
       "label": "Google ML Crash Course: Neural networks",
@@ -668,9 +1223,19 @@
       "kind": "course"
     },
     {
+      "label": "Andrej Karpathy: Building micrograd (backpropagation)",
+      "url": "https://www.youtube.com/watch?v=VMj-3S1tku0",
+      "kind": "video"
+    },
+    {
       "label": "Stanford CS231n notes: Backpropagation",
       "url": "https://cs231n.github.io/optimization-2/",
       "kind": "lectures"
+    },
+    {
+      "label": "Colah: Calculus on computational graphs",
+      "url": "https://colah.github.io/posts/2015-08-Backprop/",
+      "kind": "article"
     },
     {
       "label": "Dive into Deep Learning: Backpropagation",
@@ -685,6 +1250,11 @@
       "kind": "book"
     },
     {
+      "label": "Distill: Why momentum really works",
+      "url": "https://distill.pub/2017/momentum/",
+      "kind": "article"
+    },
+    {
       "label": "Sebastian Ruder: An overview of gradient descent optimization algorithms",
       "url": "https://www.ruder.io/optimizing-gradient-descent/",
       "kind": "article"
@@ -693,6 +1263,11 @@
       "label": "PyTorch: torch.optim",
       "url": "https://docs.pytorch.org/docs/stable/optim.html",
       "kind": "docs"
+    },
+    {
+      "label": "Adam (paper)",
+      "url": "https://arxiv.org/abs/1412.6980",
+      "kind": "article"
     }
   ],
   "Dropout and batch normalization": [
@@ -702,9 +1277,24 @@
       "kind": "book"
     },
     {
+      "label": "Andrew Ng: Why does batch norm work?",
+      "url": "https://www.youtube.com/watch?v=nUUqwaxLnWs",
+      "kind": "video"
+    },
+    {
       "label": "Dive into Deep Learning: Batch normalization",
       "url": "https://d2l.ai/chapter_convolutional-modern/batch-norm.html",
       "kind": "book"
+    },
+    {
+      "label": "Dropout (paper)",
+      "url": "https://jmlr.org/papers/v15/srivastava14a.html",
+      "kind": "article"
+    },
+    {
+      "label": "Batch Normalization (paper)",
+      "url": "https://arxiv.org/abs/1502.03167",
+      "kind": "article"
     }
   ],
   "Convolutional neural networks": [
@@ -714,9 +1304,24 @@
       "kind": "lectures"
     },
     {
+      "label": "CNN Explainer",
+      "url": "https://poloclub.github.io/cnn-explainer/",
+      "kind": "practice"
+    },
+    {
       "label": "Dive into Deep Learning: CNNs",
       "url": "https://d2l.ai/chapter_convolutional-neural-networks/index.html",
       "kind": "book"
+    },
+    {
+      "label": "StatQuest: Convolutional neural networks",
+      "url": "https://www.youtube.com/watch?v=HGwBXDKFk9I",
+      "kind": "video"
+    },
+    {
+      "label": "Stanford CS231n lecture videos (2017)",
+      "url": "https://www.youtube.com/playlist?list=PL3FW7Lu3i5JvHM8ljYj-zLfQRF3EO8sYv",
+      "kind": "video"
     }
   ],
   "Recurrent neural networks": [
@@ -726,9 +1331,24 @@
       "kind": "article"
     },
     {
+      "label": "Andrej Karpathy: The unreasonable effectiveness of RNNs",
+      "url": "https://karpathy.github.io/2015/05/21/rnn-effectiveness/",
+      "kind": "article"
+    },
+    {
       "label": "Dive into Deep Learning: RNNs",
       "url": "https://d2l.ai/chapter_recurrent-neural-networks/index.html",
       "kind": "book"
+    },
+    {
+      "label": "StatQuest: Recurrent neural networks",
+      "url": "https://www.youtube.com/watch?v=AsNTP8Kwu80",
+      "kind": "video"
+    },
+    {
+      "label": "StatQuest: Long short-term memory (LSTM)",
+      "url": "https://www.youtube.com/watch?v=YCzL96nL7j0",
+      "kind": "video"
     }
   ],
   "Transformer architecture": [
@@ -738,9 +1358,19 @@
       "kind": "article"
     },
     {
+      "label": "3Blue1Brown: Attention in transformers, step by step",
+      "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+      "kind": "video"
+    },
+    {
       "label": "Dive into Deep Learning: Attention and transformers",
       "url": "https://d2l.ai/chapter_attention/index.html",
       "kind": "book"
+    },
+    {
+      "label": "Transformer Explainer",
+      "url": "https://poloclub.github.io/transformer-explainer/",
+      "kind": "practice"
     },
     {
       "label": "The Annotated Transformer",
@@ -755,9 +1385,19 @@
       "kind": "docs"
     },
     {
+      "label": "Hands-On Machine Learning notebooks",
+      "url": "https://github.com/ageron/handson-ml3",
+      "kind": "practice"
+    },
+    {
       "label": "scikit-learn MOOC (Inria)",
       "url": "https://inria.github.io/scikit-learn-mooc/",
       "kind": "course"
+    },
+    {
+      "label": "freeCodeCamp: Scikit-learn crash course",
+      "url": "https://www.youtube.com/watch?v=0B5eIE_1vpU",
+      "kind": "video"
     }
   ],
   "PyTorch": [
@@ -765,6 +1405,21 @@
       "label": "PyTorch: Learn the basics",
       "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
       "kind": "docs"
+    },
+    {
+      "label": "Learn PyTorch for deep learning",
+      "url": "https://www.learnpytorch.io/",
+      "kind": "book"
+    },
+    {
+      "label": "Daniel Bourke: Learn PyTorch for deep learning in a day",
+      "url": "https://www.youtube.com/watch?v=Z_ikDlimN6A",
+      "kind": "video"
+    },
+    {
+      "label": "UvA deep learning tutorials",
+      "url": "https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial2/Introduction_to_PyTorch.html",
+      "kind": "tutorial"
     }
   ],
   "TensorFlow": [
@@ -772,6 +1427,21 @@
       "label": "TensorFlow tutorials",
       "url": "https://www.tensorflow.org/tutorials",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: TensorFlow 2.0 complete course",
+      "url": "https://www.youtube.com/watch?v=tPYj3fFJGjk",
+      "kind": "video"
+    },
+    {
+      "label": "Kaggle Learn: Intro to deep learning",
+      "url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+      "kind": "practice"
+    },
+    {
+      "label": "Dive into Deep Learning (TensorFlow edition)",
+      "url": "https://d2l.ai/",
+      "kind": "book"
     }
   ],
   "Keras": [
@@ -781,9 +1451,19 @@
       "kind": "docs"
     },
     {
+      "label": "Deep Learning with Python",
+      "url": "https://deeplearningwithpython.io/",
+      "kind": "book"
+    },
+    {
       "label": "Keras developer guides",
       "url": "https://keras.io/guides/",
       "kind": "docs"
+    },
+    {
+      "label": "Kaggle Learn: Intro to deep learning",
+      "url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+      "kind": "practice"
     }
   ],
   "JAX": [
@@ -791,6 +1471,21 @@
       "label": "JAX: Thinking in JAX",
       "url": "https://docs.jax.dev/en/latest/notebooks/thinking_in_jax.html",
       "kind": "docs"
+    },
+    {
+      "label": "UvA deep learning tutorials: Introduction to JAX",
+      "url": "https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/JAX/tutorial2/Introduction_to_JAX.html",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Flax documentation",
+      "url": "https://flax.readthedocs.io/en/latest/",
+      "kind": "docs"
+    },
+    {
+      "label": "Aleksa Gordić: Machine learning with JAX, from zero to hero",
+      "url": "https://www.youtube.com/watch?v=SstuvS-tVc0",
+      "kind": "video"
     }
   ],
   "Hugging Face Transformers": [
@@ -800,9 +1495,19 @@
       "kind": "docs"
     },
     {
+      "label": "Hugging Face notebooks",
+      "url": "https://github.com/huggingface/notebooks",
+      "kind": "practice"
+    },
+    {
       "label": "Hugging Face LLM course",
       "url": "https://huggingface.co/learn/llm-course/chapter1/1",
       "kind": "course"
+    },
+    {
+      "label": "Hugging Face course videos",
+      "url": "https://www.youtube.com/playlist?list=PLo2EIpI_JMQvWfQndUesu0nPBAtZ9gP1o",
+      "kind": "video"
     }
   ],
   "OpenCV": [
@@ -812,9 +1517,19 @@
       "kind": "docs"
     },
     {
+      "label": "LearnOpenCV: Getting started with OpenCV",
+      "url": "https://learnopencv.com/getting-started-with-opencv/",
+      "kind": "tutorial"
+    },
+    {
       "label": "OpenCV-Python tutorial sources",
       "url": "https://github.com/opencv/opencv/tree/4.x/doc/py_tutorials",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: OpenCV course with Python",
+      "url": "https://www.youtube.com/watch?v=oXlwWbU8l2o",
+      "kind": "video"
     }
   ],
   "Image classification": [
@@ -824,9 +1539,19 @@
       "kind": "lectures"
     },
     {
+      "label": "Kaggle: Digit recognizer competition",
+      "url": "https://www.kaggle.com/competitions/digit-recognizer",
+      "kind": "practice"
+    },
+    {
       "label": "PyTorch: Training a classifier",
       "url": "https://docs.pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html",
       "kind": "docs"
+    },
+    {
+      "label": "fast.ai: Practical Deep Learning, lesson 1",
+      "url": "https://course.fast.ai/Lessons/lesson1.html",
+      "kind": "course"
     },
     {
       "label": "TensorFlow: Image classification",
@@ -841,9 +1566,24 @@
       "kind": "docs"
     },
     {
+      "label": "Lilian Weng: Object detection part 3",
+      "url": "https://lilianweng.github.io/posts/2017-12-31-object-recognition-part-3/",
+      "kind": "article"
+    },
+    {
       "label": "Ultralytics YOLO documentation",
       "url": "https://docs.ultralytics.com/",
       "kind": "docs"
+    },
+    {
+      "label": "Roboflow notebooks",
+      "url": "https://github.com/roboflow/notebooks",
+      "kind": "practice"
+    },
+    {
+      "label": "YOLO (paper)",
+      "url": "https://arxiv.org/abs/1506.02640",
+      "kind": "article"
     }
   ],
   "Image segmentation": [
@@ -853,9 +1593,19 @@
       "kind": "docs"
     },
     {
+      "label": "Transformers: Image segmentation",
+      "url": "https://huggingface.co/docs/transformers/tasks/semantic_segmentation",
+      "kind": "docs"
+    },
+    {
       "label": "Segment Anything",
       "url": "https://github.com/facebookresearch/segment-anything",
       "kind": "docs"
+    },
+    {
+      "label": "U-Net (paper)",
+      "url": "https://arxiv.org/abs/1505.04597",
+      "kind": "article"
     }
   ],
   "Data augmentation": [
@@ -865,9 +1615,19 @@
       "kind": "docs"
     },
     {
+      "label": "Albumentations documentation",
+      "url": "https://albumentations.ai/docs/",
+      "kind": "docs"
+    },
+    {
       "label": "TensorFlow: Data augmentation",
       "url": "https://www.tensorflow.org/tutorials/images/data_augmentation",
       "kind": "docs"
+    },
+    {
+      "label": "Kaggle Learn: Data augmentation",
+      "url": "https://www.kaggle.com/code/ryanholbrook/data-augmentation",
+      "kind": "practice"
     }
   ],
   "Transfer learning": [
@@ -877,9 +1637,24 @@
       "kind": "docs"
     },
     {
+      "label": "Stanford CS231n notes: Transfer learning",
+      "url": "https://cs231n.github.io/transfer-learning/",
+      "kind": "lectures"
+    },
+    {
       "label": "TensorFlow: Transfer learning and fine-tuning",
       "url": "https://www.tensorflow.org/tutorials/images/transfer_learning",
       "kind": "docs"
+    },
+    {
+      "label": "Keras: Transfer learning and fine-tuning",
+      "url": "https://keras.io/guides/transfer_learning/",
+      "kind": "docs"
+    },
+    {
+      "label": "Kaggle Learn: Computer vision",
+      "url": "https://www.kaggle.com/learn/computer-vision",
+      "kind": "practice"
     }
   ],
   "Vision transformers": [
@@ -887,6 +1662,16 @@
       "label": "Transformers: Vision Transformer (ViT)",
       "url": "https://huggingface.co/docs/transformers/model_doc/vit",
       "kind": "docs"
+    },
+    {
+      "label": "Dive into Deep Learning: Vision transformers",
+      "url": "https://d2l.ai/chapter_transformers/vision-transformer.html",
+      "kind": "book"
+    },
+    {
+      "label": "Yannic Kilcher: An image is worth 16x16 words, explained",
+      "url": "https://www.youtube.com/watch?v=TrdevFK_am4",
+      "kind": "video"
     },
     {
       "label": "An Image is Worth 16x16 Words (ViT paper)",
@@ -899,6 +1684,11 @@
       "label": "Stanford CS224N: NLP with Deep Learning",
       "url": "https://web.stanford.edu/class/cs224n/",
       "kind": "lectures"
+    },
+    {
+      "label": "Stanford CS224N lecture videos (2023)",
+      "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rMFqRtEuo6SGjY4XbRIVRd4",
+      "kind": "video"
     },
     {
       "label": "Speech and Language Processing (Jurafsky & Martin)",
@@ -918,9 +1708,19 @@
       "kind": "docs"
     },
     {
+      "label": "Speech and Language Processing: Words and tokens",
+      "url": "https://web.stanford.edu/~jurafsky/slp3/2.pdf",
+      "kind": "book"
+    },
+    {
       "label": "NLTK book",
       "url": "https://www.nltk.org/book/",
       "kind": "book"
+    },
+    {
+      "label": "Hugging Face LLM course: Normalization and pre-tokenization",
+      "url": "https://huggingface.co/learn/llm-course/chapter6/4",
+      "kind": "course"
     }
   ],
   "Word embeddings": [
@@ -928,6 +1728,11 @@
       "label": "The Illustrated Word2vec",
       "url": "https://jalammar.github.io/illustrated-word2vec/",
       "kind": "article"
+    },
+    {
+      "label": "StatQuest: Word embedding and word2vec",
+      "url": "https://www.youtube.com/watch?v=viZrOnJclY0",
+      "kind": "video"
     },
     {
       "label": "TensorFlow: word2vec",
@@ -938,6 +1743,11 @@
       "label": "Speech and Language Processing (Jurafsky & Martin)",
       "url": "https://web.stanford.edu/~jurafsky/slp3/",
       "kind": "book"
+    },
+    {
+      "label": "word2vec (paper)",
+      "url": "https://arxiv.org/abs/1301.3781",
+      "kind": "article"
     }
   ],
   "BERT": [
@@ -947,9 +1757,19 @@
       "kind": "article"
     },
     {
+      "label": "StatQuest: Encoder-only transformers (like BERT)",
+      "url": "https://www.youtube.com/watch?v=GDN649X_acE",
+      "kind": "video"
+    },
+    {
       "label": "Transformers: BERT",
       "url": "https://huggingface.co/docs/transformers/model_doc/bert",
       "kind": "docs"
+    },
+    {
+      "label": "Hugging Face: BERT 101",
+      "url": "https://huggingface.co/blog/bert-101",
+      "kind": "article"
     },
     {
       "label": "BERT (paper)",
@@ -964,9 +1784,19 @@
       "kind": "docs"
     },
     {
+      "label": "Hugging Face LLM course: Token classification",
+      "url": "https://huggingface.co/learn/llm-course/chapter7/2",
+      "kind": "course"
+    },
+    {
       "label": "Transformers: Token classification",
       "url": "https://huggingface.co/docs/transformers/tasks/token_classification",
       "kind": "docs"
+    },
+    {
+      "label": "Advanced NLP with spaCy",
+      "url": "https://course.spacy.io/en/",
+      "kind": "course"
     }
   ],
   "spaCy": [
@@ -976,9 +1806,19 @@
       "kind": "docs"
     },
     {
+      "label": "Real Python: Natural language processing with spaCy",
+      "url": "https://www.youtube.com/watch?v=dIUTsFT2MeQ",
+      "kind": "video"
+    },
+    {
       "label": "Advanced NLP with spaCy",
       "url": "https://course.spacy.io/en/",
       "kind": "course"
+    },
+    {
+      "label": "spaCy projects",
+      "url": "https://github.com/explosion/projects",
+      "kind": "practice"
     }
   ],
   "LLMs": [
@@ -988,9 +1828,24 @@
       "kind": "course"
     },
     {
+      "label": "Andrej Karpathy: Intro to large language models",
+      "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+      "kind": "video"
+    },
+    {
       "label": "Stanford CS336: Language Modeling from Scratch",
       "url": "https://cs336.stanford.edu/",
       "kind": "lectures"
+    },
+    {
+      "label": "Build a Large Language Model (From Scratch): code",
+      "url": "https://github.com/rasbt/LLMs-from-scratch",
+      "kind": "book"
+    },
+    {
+      "label": "Andrej Karpathy: Let's build GPT from scratch",
+      "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+      "kind": "video"
     }
   ],
   "Forecasting": [
@@ -1000,9 +1855,24 @@
       "kind": "book"
     },
     {
+      "label": "Kaggle Learn: Time series",
+      "url": "https://www.kaggle.com/learn/time-series",
+      "kind": "practice"
+    },
+    {
       "label": "TensorFlow: Time series forecasting",
       "url": "https://www.tensorflow.org/tutorials/structured_data/time_series",
       "kind": "docs"
+    },
+    {
+      "label": "Prophet quick start",
+      "url": "https://meta.github.io/prophet/docs/quick_start.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Kaggle: Store sales forecasting competition",
+      "url": "https://www.kaggle.com/competitions/store-sales-time-series-forecasting",
+      "kind": "practice"
     }
   ],
   "Recommender systems": [
@@ -1012,9 +1882,19 @@
       "kind": "course"
     },
     {
+      "label": "Eugene Yan: System design for recommendations and search",
+      "url": "https://eugeneyan.com/writing/system-design-for-discovery/",
+      "kind": "article"
+    },
+    {
       "label": "Recommenders (Linux Foundation)",
       "url": "https://github.com/recommenders-team/recommenders",
       "kind": "docs"
+    },
+    {
+      "label": "Kaggle: H&M personalized recommendations",
+      "url": "https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations",
+      "kind": "practice"
     }
   ],
   "Reinforcement learning": [
@@ -1024,9 +1904,24 @@
       "kind": "course"
     },
     {
+      "label": "DeepMind x UCL: Introduction to reinforcement learning",
+      "url": "https://www.youtube.com/playlist?list=PLqYmG7hTraZDM-OYHWgPebj2MfCFzFObQ",
+      "kind": "video"
+    },
+    {
       "label": "OpenAI Spinning Up",
       "url": "https://spinningup.openai.com/en/latest/",
       "kind": "course"
+    },
+    {
+      "label": "Gymnasium documentation",
+      "url": "https://gymnasium.farama.org/",
+      "kind": "docs"
+    },
+    {
+      "label": "Lilian Weng: A (long) peek into reinforcement learning",
+      "url": "https://lilianweng.github.io/posts/2018-02-19-rl-overview/",
+      "kind": "article"
     }
   ],
   "Generative models": [
@@ -1034,6 +1929,11 @@
       "label": "Stanford CS236: Deep Generative Models",
       "url": "https://deepgenerativemodels.github.io/",
       "kind": "lectures"
+    },
+    {
+      "label": "Understanding Deep Learning",
+      "url": "https://udlbook.github.io/udlbook/",
+      "kind": "book"
     },
     {
       "label": "Hugging Face Diffusion course",
@@ -1053,9 +1953,19 @@
       "kind": "article"
     },
     {
+      "label": "GrowthBook: Experimentation fundamentals",
+      "url": "https://docs.growthbook.io/using/fundamentals",
+      "kind": "docs"
+    },
+    {
       "label": "MIT 18.05 Introduction to Probability and Statistics",
       "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
       "kind": "lectures"
+    },
+    {
+      "label": "Evan Miller: Sample size calculator",
+      "url": "https://www.evanmiller.org/ab-testing/sample-size.html",
+      "kind": "article"
     }
   ],
   "MLflow": [
@@ -1065,9 +1975,19 @@
       "kind": "docs"
     },
     {
+      "label": "DataTalksClub MLOps Zoomcamp",
+      "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+      "kind": "course"
+    },
+    {
       "label": "MLflow documentation",
       "url": "https://mlflow.org/docs/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "MLflow examples",
+      "url": "https://github.com/mlflow/mlflow/tree/master/examples",
+      "kind": "practice"
     }
   ],
   "Weights & Biases": [
@@ -1075,6 +1995,16 @@
       "label": "W&B quickstart",
       "url": "https://docs.coreweave.com/products/wandb/quickstart",
       "kind": "docs"
+    },
+    {
+      "label": "W&B examples",
+      "url": "https://github.com/wandb/examples",
+      "kind": "practice"
+    },
+    {
+      "label": "DataTalksClub MLOps Zoomcamp",
+      "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+      "kind": "course"
     }
   ],
   "DVC": [
@@ -1082,6 +2012,16 @@
       "label": "DVC: Get started",
       "url": "https://doc.dvc.org/start",
       "kind": "docs"
+    },
+    {
+      "label": "DVC example project",
+      "url": "https://github.com/treeverse/example-get-started",
+      "kind": "practice"
+    },
+    {
+      "label": "Made With ML: Versioning code, data and models",
+      "url": "https://madewithml.com/courses/mlops/versioning/",
+      "kind": "tutorial"
     }
   ],
   "Model serving": [
@@ -1091,9 +2031,24 @@
       "kind": "docs"
     },
     {
+      "label": "Made With ML: Serving",
+      "url": "https://madewithml.com/courses/mlops/serving/",
+      "kind": "tutorial"
+    },
+    {
       "label": "KServe documentation",
       "url": "https://kserve.github.io/website/",
       "kind": "docs"
+    },
+    {
+      "label": "FastAPI tutorial",
+      "url": "https://fastapi.tiangolo.com/tutorial/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "DataTalksClub MLOps Zoomcamp",
+      "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+      "kind": "course"
     }
   ],
   "Docker": [
@@ -1101,6 +2056,21 @@
       "label": "Docker: Get started",
       "url": "https://docs.docker.com/learn/",
       "kind": "docs"
+    },
+    {
+      "label": "Docker curriculum",
+      "url": "https://docker-curriculum.com/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "freeCodeCamp: Docker tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=fqMOX6JJhGo",
+      "kind": "video"
+    },
+    {
+      "label": "Play with Docker classroom",
+      "url": "https://training.play-with-docker.com/",
+      "kind": "practice"
     }
   ],
   "Model monitoring": [
@@ -1108,6 +2078,11 @@
       "label": "Chip Huyen: Data distribution shifts and monitoring",
       "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
       "kind": "article"
+    },
+    {
+      "label": "Made With ML: Monitoring",
+      "url": "https://madewithml.com/courses/mlops/monitoring/",
+      "kind": "tutorial"
     },
     {
       "label": "Evidently documentation",
@@ -1127,9 +2102,19 @@
       "kind": "article"
     },
     {
+      "label": "Andrew Ng: Reading research papers (CS230)",
+      "url": "https://www.youtube.com/watch?v=733m6qBH-jI",
+      "kind": "video"
+    },
+    {
       "label": "Hugging Face daily papers",
       "url": "https://huggingface.co/papers/trending",
       "kind": "docs"
+    },
+    {
+      "label": "Distill: Research debt",
+      "url": "https://distill.pub/2017/research-debt/",
+      "kind": "article"
     }
   ]
 }

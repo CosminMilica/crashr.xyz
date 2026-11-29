@@ -18,10 +18,11 @@ describe('the roadmap tracks', () => {
     expect(new Set(items.map(item => item.name)).size).toBe(items.length)
     for (const item of items) {
       const sources = sourcesOf(id, item.name)
-      expect([item.name, sources.length > 0]).toEqual([item.name, true])
+      expect([item.name, sources.length > 0 && sources.length <= 5]).toEqual([item.name, true])
+      expect([item.name, new Set(sources.map(source => source.url)).size]).toEqual([item.name, sources.length])
       for (const source of sources) {
         expect(source.url).toMatch(/^https:\/\//)
-        expect(['docs', 'tutorial', 'course', 'book', 'lectures', 'article']).toContain(source.kind)
+        expect(['docs', 'tutorial', 'course', 'book', 'lectures', 'article', 'video', 'practice']).toContain(source.kind)
         expect(source.label).not.toMatch(/\(free(?! account\))/i)
         expect(source.url).not.toMatch(/roadmap\.sh/)
       }

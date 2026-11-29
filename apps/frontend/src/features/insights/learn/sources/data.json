@@ -6,9 +6,19 @@
       "kind": "tutorial"
     },
     {
+      "label": "SQLZoo",
+      "url": "https://sqlzoo.net/wiki/SQL_Tutorial",
+      "kind": "practice"
+    },
+    {
       "label": "Select Star SQL",
       "url": "https://selectstarsql.com/",
       "kind": "book"
+    },
+    {
+      "label": "freeCodeCamp: SQL tutorial, full database course",
+      "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+      "kind": "video"
     },
     {
       "label": "PostgreSQL tutorial",
@@ -23,9 +33,24 @@
       "kind": "docs"
     },
     {
+      "label": "SQLZoo: The JOIN operation",
+      "url": "https://sqlzoo.net/wiki/The_JOIN_operation",
+      "kind": "practice"
+    },
+    {
       "label": "SQLBolt: Multi-table queries with joins",
       "url": "https://sqlbolt.com/lesson/select_queries_with_joins",
       "kind": "tutorial"
+    },
+    {
+      "label": "PostgreSQL Exercises: Joins",
+      "url": "https://pgexercises.com/questions/joins/",
+      "kind": "practice"
+    },
+    {
+      "label": "Jeff Atwood: A visual explanation of SQL joins",
+      "url": "https://blog.codinghorror.com/a-visual-explanation-of-sql-joins/",
+      "kind": "article"
     }
   ],
   "Window functions": [
@@ -35,9 +60,24 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle Learn: Analytic functions",
+      "url": "https://www.kaggle.com/code/alexisbcook/analytic-functions",
+      "kind": "practice"
+    },
+    {
       "label": "SQLite: Window functions",
       "url": "https://www.sqlite.org/windowfunctions.html",
       "kind": "docs"
+    },
+    {
+      "label": "SQLZoo: Window functions",
+      "url": "https://sqlzoo.net/wiki/Window_functions",
+      "kind": "practice"
+    },
+    {
+      "label": "DataLemur: SQL window functions",
+      "url": "https://datalemur.com/sql-tutorial/sql-aggregate-window-functions",
+      "kind": "tutorial"
     }
   ],
   "Common table expressions": [
@@ -47,9 +87,24 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle Learn: As and With",
+      "url": "https://www.kaggle.com/code/dansbecker/as-with",
+      "kind": "practice"
+    },
+    {
       "label": "SQLite: The WITH clause",
       "url": "https://www.sqlite.org/lang_with.html",
       "kind": "docs"
+    },
+    {
+      "label": "PostgreSQL Exercises: Recursive queries",
+      "url": "https://pgexercises.com/questions/recursive/",
+      "kind": "practice"
+    },
+    {
+      "label": "Modern SQL: WITH",
+      "url": "https://modern-sql.com/feature/with",
+      "kind": "article"
     }
   ],
   "Query optimization": [
@@ -59,9 +114,24 @@
       "kind": "book"
     },
     {
+      "label": "Kaggle Learn: Writing efficient queries",
+      "url": "https://www.kaggle.com/code/alexisbcook/writing-efficient-queries",
+      "kind": "practice"
+    },
+    {
       "label": "PostgreSQL: Using EXPLAIN",
       "url": "https://www.postgresql.org/docs/current/using-explain.html",
       "kind": "docs"
+    },
+    {
+      "label": "explain.depesz.com",
+      "url": "https://explain.depesz.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "CMU 15-445 lecture videos (Fall 2024)",
+      "url": "https://www.youtube.com/playlist?list=PLSE8ODhjZXjYDBpQnSymaectKjxCy6BYq",
+      "kind": "video"
     }
   ],
   "PostgreSQL": [
@@ -69,6 +139,21 @@
       "label": "PostgreSQL tutorial",
       "url": "https://www.postgresql.org/docs/current/tutorial.html",
       "kind": "docs"
+    },
+    {
+      "label": "PostgreSQL Exercises",
+      "url": "https://pgexercises.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Neon: PostgreSQL tutorial",
+      "url": "https://neon.com/postgresql/tutorial",
+      "kind": "tutorial"
+    },
+    {
+      "label": "freeCodeCamp: Learn PostgreSQL, full course",
+      "url": "https://www.youtube.com/watch?v=qw--VYLpxG4",
+      "kind": "video"
     }
   ],
   "SQL Server": [
@@ -76,6 +161,21 @@
       "label": "Microsoft: Write Transact-SQL statements",
       "url": "https://learn.microsoft.com/en-us/sql/t-sql/tutorial-writing-transact-sql-statements?view=sql-server-ver17",
       "kind": "docs"
+    },
+    {
+      "label": "Microsoft Learn: Get started querying with Transact-SQL",
+      "url": "https://learn.microsoft.com/en-us/training/paths/get-started-querying-with-transact-sql/",
+      "kind": "course"
+    },
+    {
+      "label": "SQL Server tutorial",
+      "url": "https://www.sqlservertutorial.net/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "SQLServerCentral: Stairways",
+      "url": "https://www.sqlservercentral.com/stairways",
+      "kind": "article"
     }
   ],
   "Python": [
@@ -85,9 +185,24 @@
       "kind": "docs"
     },
     {
+      "label": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "tutorial"
+    },
+    {
       "label": "Python for Everybody",
       "url": "https://www.py4e.com/lessons",
       "kind": "course"
+    },
+    {
+      "label": "Kaggle Learn: Python",
+      "url": "https://www.kaggle.com/learn/python",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Learn Python, full course for beginners",
+      "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "kind": "video"
     }
   ],
   "Pandas": [
@@ -97,9 +212,24 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle Learn: Pandas",
+      "url": "https://www.kaggle.com/learn/pandas",
+      "kind": "practice"
+    },
+    {
       "label": "Python Data Science Handbook: Pandas",
       "url": "https://jakevdp.github.io/PythonDataScienceHandbook/03.00-introduction-to-pandas.html",
       "kind": "book"
+    },
+    {
+      "label": "Python for Data Analysis",
+      "url": "https://wesmckinney.com/book/",
+      "kind": "book"
+    },
+    {
+      "label": "Tom Augspurger: Modern pandas",
+      "url": "https://tomaugspurger.net/posts/modern-1-intro/",
+      "kind": "article"
     }
   ],
   "Polars": [
@@ -107,6 +237,16 @@
       "label": "Polars user guide: Getting started",
       "url": "https://docs.pola.rs/user-guide/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Modern Polars",
+      "url": "https://kevinheavey.github.io/modern-polars/",
+      "kind": "book"
+    },
+    {
+      "label": "Polars examples",
+      "url": "https://github.com/pola-rs/polars/tree/main/examples",
+      "kind": "practice"
     }
   ],
   "Scala": [
@@ -116,9 +256,24 @@
       "kind": "docs"
     },
     {
+      "label": "Creative Scala",
+      "url": "https://www.creativescala.org/",
+      "kind": "book"
+    },
+    {
       "label": "Scala 3 book",
       "url": "https://docs.scala-lang.org/scala3/book/introduction.html",
       "kind": "docs"
+    },
+    {
+      "label": "Exercism: Scala track (free account)",
+      "url": "https://exercism.org/tracks/scala",
+      "kind": "practice"
+    },
+    {
+      "label": "Scala School",
+      "url": "https://twitter.github.io/scala_school/",
+      "kind": "tutorial"
     }
   ],
   "Excel": [
@@ -126,6 +281,21 @@
       "label": "Microsoft Excel help and learning",
       "url": "https://support.microsoft.com/en-us/excel/",
       "kind": "docs"
+    },
+    {
+      "label": "GCFLearnFree: Excel foundations",
+      "url": "https://www.learnfree.org/series/excel-foundations",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Exceljet: Excel functions",
+      "url": "https://exceljet.net/functions",
+      "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Microsoft Excel tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=Vl0H-qTclOg",
+      "kind": "video"
     }
   ],
   "Git": [
@@ -133,6 +303,21 @@
       "label": "Pro Git book",
       "url": "https://git-scm.com/book/en/v2",
       "kind": "book"
+    },
+    {
+      "label": "Learn Git Branching",
+      "url": "https://learngitbranching.js.org/",
+      "kind": "practice"
+    },
+    {
+      "label": "Atlassian Git tutorials",
+      "url": "https://www.atlassian.com/git/tutorials",
+      "kind": "tutorial"
+    },
+    {
+      "label": "freeCodeCamp: Git and GitHub for beginners",
+      "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+      "kind": "video"
     }
   ],
   "Data modeling": [
@@ -142,8 +327,18 @@
       "kind": "article"
     },
     {
+      "label": "The Analytics Setup Guidebook",
+      "url": "https://www.holistics.io/books/setup-analytics/",
+      "kind": "book"
+    },
+    {
       "label": "Power BI: Understand star schema",
       "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+      "kind": "docs"
+    },
+    {
+      "label": "dbt: How we structure our dbt projects",
+      "url": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
       "kind": "docs"
     }
   ],
@@ -154,9 +349,19 @@
       "kind": "article"
     },
     {
+      "label": "William Kent: A simple guide to five normal forms",
+      "url": "https://www.bkent.net/Doc/simple5.htm",
+      "kind": "article"
+    },
+    {
       "label": "CMU 15-445 Database Systems",
       "url": "https://15445.courses.cs.cmu.edu/",
       "kind": "lectures"
+    },
+    {
+      "label": "Decomplexify: Learn database normalization",
+      "url": "https://www.youtube.com/watch?v=GFQaEYEc8_8",
+      "kind": "video"
     }
   ],
   "Dimensional modeling": [
@@ -166,9 +371,19 @@
       "kind": "article"
     },
     {
+      "label": "The Analytics Setup Guidebook: Kimball's dimensional data modeling",
+      "url": "https://www.holistics.io/books/setup-analytics/kimball-s-dimensional-data-modeling/",
+      "kind": "book"
+    },
+    {
       "label": "dbt: Building a Kimball dimensional model",
       "url": "https://docs.getdbt.com/blog/kimball-dimensional-model",
       "kind": "tutorial"
+    },
+    {
+      "label": "DataTalksClub DE Zoomcamp: Analytics engineering",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp/tree/main/04-analytics-engineering",
+      "kind": "course"
     }
   ],
   "Star schema": [
@@ -178,9 +393,19 @@
       "kind": "docs"
     },
     {
+      "label": "SQLBI: The importance of star schemas in Power BI",
+      "url": "https://www.sqlbi.com/articles/the-importance-of-star-schemas-in-power-bi/",
+      "kind": "article"
+    },
+    {
       "label": "Kimball Group: Star schemas and OLAP cubes",
       "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/star-schema-olap-cube/",
       "kind": "article"
+    },
+    {
+      "label": "The Analytics Setup Guidebook: Kimball's dimensional data modeling",
+      "url": "https://www.holistics.io/books/setup-analytics/kimball-s-dimensional-data-modeling/",
+      "kind": "book"
     }
   ],
   "Slowly changing dimensions": [
@@ -190,9 +415,24 @@
       "kind": "article"
     },
     {
+      "label": "Delta Lake: Merge (SCD type 2 example)",
+      "url": "https://docs.delta.io/delta-update/",
+      "kind": "docs"
+    },
+    {
       "label": "dbt: Snapshots",
       "url": "https://docs.getdbt.com/docs/build/snapshots",
       "kind": "docs"
+    },
+    {
+      "label": "Start Data Engineering: Joining a fact and an SCD2 table",
+      "url": "https://www.startdataengineering.com/post/how-to-join-fact-scd2-tables/",
+      "kind": "article"
+    },
+    {
+      "label": "Wikipedia: Slowly changing dimension",
+      "url": "https://en.wikipedia.org/wiki/Slowly_changing_dimension",
+      "kind": "article"
     }
   ],
   "Data Vault": [
@@ -202,9 +442,19 @@
       "kind": "article"
     },
     {
+      "label": "datavault4dbt",
+      "url": "https://github.com/ScalefreeCOM/datavault4dbt",
+      "kind": "practice"
+    },
+    {
       "label": "AutomateDV documentation",
       "url": "https://automate-dv.readthedocs.io/en/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "Wikipedia: Data vault modeling",
+      "url": "https://en.wikipedia.org/wiki/Data_vault_modeling",
+      "kind": "article"
     }
   ],
   "Databases": [
@@ -212,6 +462,16 @@
       "label": "CMU 15-445 Database Systems",
       "url": "https://15445.courses.cs.cmu.edu/",
       "kind": "lectures"
+    },
+    {
+      "label": "Let's build a simple database",
+      "url": "https://cstack.github.io/db_tutorial/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "CMU 15-445 lecture videos (Fall 2024)",
+      "url": "https://www.youtube.com/playlist?list=PLSE8ODhjZXjYDBpQnSymaectKjxCy6BYq",
+      "kind": "video"
     },
     {
       "label": "Architecture of a Database System (paper)",
@@ -226,9 +486,19 @@
       "kind": "article"
     },
     {
+      "label": "DataTalksClub DE Zoomcamp: Data warehouse",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp/tree/main/03-data-warehouse",
+      "kind": "course"
+    },
+    {
       "label": "Kimball Group: DW/BI lifecycle",
       "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dw-bi-lifecycle-method/",
       "kind": "article"
+    },
+    {
+      "label": "The Analytics Setup Guidebook",
+      "url": "https://www.holistics.io/books/setup-analytics/",
+      "kind": "book"
     }
   ],
   "Data lake": [
@@ -238,8 +508,18 @@
       "kind": "article"
     },
     {
+      "label": "Martin Fowler: Data lake",
+      "url": "https://martinfowler.com/bliki/DataLake.html",
+      "kind": "article"
+    },
+    {
       "label": "Azure Data Lake Storage introduction",
       "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction",
+      "kind": "docs"
+    },
+    {
+      "label": "Apache Iceberg: Introduction",
+      "url": "https://iceberg.apache.org/docs/latest/",
       "kind": "docs"
     }
   ],
@@ -250,8 +530,18 @@
       "kind": "docs"
     },
     {
+      "label": "AWS: What is a data lakehouse",
+      "url": "https://aws.amazon.com/what-is/data-lakehouse/",
+      "kind": "article"
+    },
+    {
       "label": "Lakehouse (CIDR 2021 paper)",
       "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf",
+      "kind": "article"
+    },
+    {
+      "label": "Delta Lake (VLDB paper)",
+      "url": "https://www.vldb.org/pvldb/vol13/p3411-armbrust.pdf",
       "kind": "article"
     }
   ],
@@ -260,12 +550,37 @@
       "label": "Apache Parquet overview",
       "url": "https://parquet.apache.org/docs/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "DuckDB: Parquet files",
+      "url": "https://duckdb.org/docs/stable/data/parquet/overview",
+      "kind": "docs"
+    },
+    {
+      "label": "Parquet format specification",
+      "url": "https://github.com/apache/parquet-format",
+      "kind": "docs"
     }
   ],
   "Apache Iceberg": [
     {
       "label": "Apache Iceberg Spark quickstart",
       "url": "https://iceberg.apache.org/spark-quickstart/",
+      "kind": "docs"
+    },
+    {
+      "label": "AWS: What is Apache Iceberg",
+      "url": "https://aws.amazon.com/what-is/apache-iceberg/",
+      "kind": "article"
+    },
+    {
+      "label": "Spark and Iceberg Docker quickstart",
+      "url": "https://github.com/databricks/docker-spark-iceberg",
+      "kind": "practice"
+    },
+    {
+      "label": "PyIceberg",
+      "url": "https://py.iceberg.apache.org/",
       "kind": "docs"
     }
   ],
@@ -274,6 +589,21 @@
       "label": "Delta Lake quickstart",
       "url": "https://docs.delta.io/quick-start/",
       "kind": "docs"
+    },
+    {
+      "label": "Delta Lake examples",
+      "url": "https://github.com/delta-io/delta/tree/master/examples",
+      "kind": "practice"
+    },
+    {
+      "label": "delta-rs Python",
+      "url": "https://delta-io.github.io/delta-rs/",
+      "kind": "docs"
+    },
+    {
+      "label": "Delta Lake (VLDB paper)",
+      "url": "https://www.vldb.org/pvldb/vol13/p3411-armbrust.pdf",
+      "kind": "article"
     }
   ],
   "Snowflake": [
@@ -281,6 +611,16 @@
       "label": "Snowflake in 20 minutes",
       "url": "https://docs.snowflake.com/en/user-guide/tutorials/snowflake-in-20minutes",
       "kind": "docs"
+    },
+    {
+      "label": "Snowflake: Key concepts and architecture",
+      "url": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+      "kind": "docs"
+    },
+    {
+      "label": "Snowflake quickstarts",
+      "url": "https://github.com/Snowflake-Labs/sfquickstarts",
+      "kind": "tutorial"
     }
   ],
   "BigQuery": [
@@ -290,9 +630,24 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle Learn: Intro to SQL (BigQuery)",
+      "url": "https://www.kaggle.com/learn/intro-to-sql",
+      "kind": "practice"
+    },
+    {
       "label": "BigQuery overview",
       "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
       "kind": "docs"
+    },
+    {
+      "label": "Kaggle Learn: Advanced SQL",
+      "url": "https://www.kaggle.com/learn/advanced-sql",
+      "kind": "practice"
+    },
+    {
+      "label": "Dremel (paper)",
+      "url": "https://research.google/pubs/dremel-interactive-analysis-of-web-scale-datasets-2/",
+      "kind": "article"
     }
   ],
   "Redshift": [
@@ -300,6 +655,16 @@
       "label": "Amazon Redshift Serverless getting started",
       "url": "https://docs.aws.amazon.com/redshift/latest/gsg/new-user-serverless.html",
       "kind": "docs"
+    },
+    {
+      "label": "Amazon Redshift utils",
+      "url": "https://github.com/awslabs/amazon-redshift-utils",
+      "kind": "practice"
+    },
+    {
+      "label": "Amazon Redshift re-invented (paper)",
+      "url": "https://www.amazon.science/publications/amazon-redshift-re-invented",
+      "kind": "article"
     }
   ],
   "Databricks": [
@@ -307,6 +672,16 @@
       "label": "Databricks: Get started",
       "url": "https://docs.databricks.com/aws/en/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Databricks Free Edition",
+      "url": "https://docs.databricks.com/aws/en/getting-started/free-edition",
+      "kind": "docs"
+    },
+    {
+      "label": "Databricks notebook gallery",
+      "url": "https://github.com/databricks/notebook-best-practices",
+      "kind": "practice"
     }
   ],
   "ClickHouse": [
@@ -314,6 +689,21 @@
       "label": "ClickHouse quick start",
       "url": "https://clickhouse.com/docs/get-started/setup/install",
       "kind": "docs"
+    },
+    {
+      "label": "ClickHouse tutorial: New York taxi data",
+      "url": "https://clickhouse.com/docs/get-started/sample-datasets/nyc-taxi",
+      "kind": "docs"
+    },
+    {
+      "label": "Altinity knowledge base",
+      "url": "https://kb.altinity.com/",
+      "kind": "docs"
+    },
+    {
+      "label": "ClickHouse: Lightning fast analytics (VLDB paper)",
+      "url": "https://www.vldb.org/pvldb/vol17/p3731-schulze.pdf",
+      "kind": "article"
     }
   ],
   "Microsoft Fabric": [
@@ -321,6 +711,16 @@
       "label": "What is Microsoft Fabric",
       "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview",
       "kind": "docs"
+    },
+    {
+      "label": "Microsoft Learn: Get started with Microsoft Fabric",
+      "url": "https://learn.microsoft.com/en-us/training/paths/get-started-fabric/",
+      "kind": "course"
+    },
+    {
+      "label": "Microsoft Fabric samples",
+      "url": "https://github.com/microsoft/fabric-samples",
+      "kind": "practice"
     }
   ],
   "ETL": [
@@ -330,9 +730,19 @@
       "kind": "course"
     },
     {
+      "label": "Start Data Engineering: Data pipeline design patterns",
+      "url": "https://www.startdataengineering.com/post/design-patterns/",
+      "kind": "article"
+    },
+    {
       "label": "AWS: What is ETL",
       "url": "https://aws.amazon.com/what-is/etl/",
       "kind": "article"
+    },
+    {
+      "label": "The Analytics Setup Guidebook",
+      "url": "https://www.holistics.io/books/setup-analytics/",
+      "kind": "book"
     }
   ],
   "ELT": [
@@ -340,6 +750,21 @@
       "label": "AWS: ETL vs ELT",
       "url": "https://aws.amazon.com/compare/the-difference-between-etl-and-elt/",
       "kind": "article"
+    },
+    {
+      "label": "dbt: What is ELT",
+      "url": "https://www.getdbt.com/blog/extract-load-transform",
+      "kind": "article"
+    },
+    {
+      "label": "DataTalksClub Data Engineering Zoomcamp",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+      "kind": "course"
+    },
+    {
+      "label": "The Analytics Setup Guidebook: ELT vs ETL",
+      "url": "https://www.holistics.io/books/setup-analytics/understanding-the-data-warehouse/",
+      "kind": "book"
     }
   ],
   "dbt": [
@@ -347,6 +772,21 @@
       "label": "dbt quickstart guides",
       "url": "https://docs.getdbt.com/guides",
       "kind": "docs"
+    },
+    {
+      "label": "dbt jaffle shop",
+      "url": "https://github.com/dbt-labs/jaffle-shop",
+      "kind": "practice"
+    },
+    {
+      "label": "dbt Learn: dbt Fundamentals (free account)",
+      "url": "https://learn.getdbt.com/courses/dbt-fundamentals",
+      "kind": "course"
+    },
+    {
+      "label": "DataTalksClub DE Zoomcamp: Analytics engineering",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp/tree/main/04-analytics-engineering",
+      "kind": "course"
     }
   ],
   "Change data capture": [
@@ -354,12 +794,42 @@
       "label": "Debezium tutorial",
       "url": "https://debezium.io/documentation/reference/stable/kc-tutorial.html",
       "kind": "docs"
+    },
+    {
+      "label": "Confluent: What is change data capture",
+      "url": "https://www.confluent.io/learn/change-data-capture/",
+      "kind": "article"
+    },
+    {
+      "label": "Debezium examples",
+      "url": "https://github.com/debezium/debezium-examples",
+      "kind": "practice"
+    },
+    {
+      "label": "Martin Kleppmann: Turning the database inside out",
+      "url": "https://martin.kleppmann.com/2015/11/05/database-inside-out-at-oredev.html",
+      "kind": "article"
     }
   ],
   "Airbyte": [
     {
       "label": "Airbyte quickstart",
       "url": "https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart",
+      "kind": "docs"
+    },
+    {
+      "label": "Airbyte tutorials",
+      "url": "https://airbyte.com/tutorials",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Airbyte on GitHub",
+      "url": "https://github.com/airbytehq/airbyte",
+      "kind": "docs"
+    },
+    {
+      "label": "PyAirbyte",
+      "url": "https://github.com/airbytehq/PyAirbyte",
       "kind": "docs"
     }
   ],
@@ -368,12 +838,32 @@
       "label": "What is AWS Glue",
       "url": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
       "kind": "docs"
+    },
+    {
+      "label": "AWS Glue samples",
+      "url": "https://github.com/aws-samples/aws-glue-samples",
+      "kind": "practice"
+    },
+    {
+      "label": "AWS Glue libraries for local development",
+      "url": "https://github.com/awslabs/aws-glue-libs",
+      "kind": "docs"
     }
   ],
   "SSIS": [
     {
       "label": "SSIS: Create a project and basic package",
       "url": "https://learn.microsoft.com/en-us/sql/integration-services/ssis-how-to-create-an-etl-package?view=sql-server-ver17",
+      "kind": "docs"
+    },
+    {
+      "label": "SQLServerCentral: Stairway to Integration Services",
+      "url": "https://www.sqlservercentral.com/stairways/stairway-to-integration-services",
+      "kind": "article"
+    },
+    {
+      "label": "SSIS: Data flow",
+      "url": "https://learn.microsoft.com/en-us/sql/integration-services/data-flow/data-flow?view=sql-server-ver17",
       "kind": "docs"
     }
   ],
@@ -384,9 +874,24 @@
       "kind": "docs"
     },
     {
+      "label": "DataTalksClub DE Zoomcamp: Batch processing",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp/tree/main/06-batch",
+      "kind": "course"
+    },
+    {
       "label": "PySpark getting started",
       "url": "https://spark.apache.org/docs/latest/api/python/getting_started/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: PySpark tutorial",
+      "url": "https://www.youtube.com/watch?v=_C8kWso4ne4",
+      "kind": "video"
+    },
+    {
+      "label": "Resilient Distributed Datasets (paper)",
+      "url": "https://www.usenix.org/system/files/conference/nsdi12/nsdi12-final138.pdf",
+      "kind": "article"
     }
   ],
   "Hadoop": [
@@ -394,6 +899,21 @@
       "label": "Hadoop: Setting up a single node cluster",
       "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-common/SingleCluster.html",
       "kind": "docs"
+    },
+    {
+      "label": "MIT 6.5840 lab: MapReduce",
+      "url": "https://pdos.csail.mit.edu/6.824/labs/lab-mr.html",
+      "kind": "practice"
+    },
+    {
+      "label": "HDFS architecture guide",
+      "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html",
+      "kind": "docs"
+    },
+    {
+      "label": "MapReduce (paper)",
+      "url": "https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/",
+      "kind": "article"
     }
   ],
   "Partitioning": [
@@ -403,8 +923,18 @@
       "kind": "docs"
     },
     {
+      "label": "PostgreSQL: Table partitioning",
+      "url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+      "kind": "docs"
+    },
+    {
       "label": "Apache Iceberg: Partitioning",
       "url": "https://iceberg.apache.org/docs/latest/partitioning/",
+      "kind": "docs"
+    },
+    {
+      "label": "DuckDB: Hive partitioning",
+      "url": "https://duckdb.org/docs/stable/data/partitioning/hive_partitioning",
       "kind": "docs"
     }
   ],
@@ -413,6 +943,21 @@
       "label": "Trino concepts",
       "url": "https://trino.io/docs/current/overview/concepts.html",
       "kind": "docs"
+    },
+    {
+      "label": "Trino getting started",
+      "url": "https://github.com/bitsondatadev/trino-getting-started",
+      "kind": "practice"
+    },
+    {
+      "label": "Trino: Tutorials",
+      "url": "https://trino.io/docs/current/",
+      "kind": "docs"
+    },
+    {
+      "label": "Presto: SQL on everything (paper)",
+      "url": "https://trino.io/Presto_SQL_on_Everything.pdf",
+      "kind": "article"
     }
   ],
   "Distributed systems": [
@@ -422,9 +967,19 @@
       "kind": "lectures"
     },
     {
+      "label": "Martin Kleppmann: Distributed systems lectures",
+      "url": "https://www.youtube.com/playlist?list=PLeKd45zvjcDFUEv_ohr_HdUFe97RItdiB",
+      "kind": "video"
+    },
+    {
       "label": "Distributed systems for fun and profit",
       "url": "https://book.mixu.net/distsys/",
       "kind": "book"
+    },
+    {
+      "label": "Fly.io: Gossip Glomers",
+      "url": "https://fly.io/dist-sys/",
+      "kind": "practice"
     }
   ],
   "Airflow": [
@@ -432,6 +987,21 @@
       "label": "Airflow tutorial: Fundamental concepts",
       "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html",
       "kind": "docs"
+    },
+    {
+      "label": "Astronomer: Airflow guides and tutorials",
+      "url": "https://www.astronomer.io/docs/airflow/overview",
+      "kind": "article"
+    },
+    {
+      "label": "Airflow example DAGs",
+      "url": "https://github.com/apache/airflow/tree/main/airflow-core/src/airflow/example_dags",
+      "kind": "practice"
+    },
+    {
+      "label": "coder2j: Airflow tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=K9AnJ9_ZAXE",
+      "kind": "video"
     }
   ],
   "Dagster": [
@@ -439,12 +1009,32 @@
       "label": "Dagster quickstart",
       "url": "https://dagster.io/docs/getting-started/quickstart",
       "kind": "docs"
+    },
+    {
+      "label": "Dagster University (free account)",
+      "url": "https://courses.dagster.io/",
+      "kind": "course"
+    },
+    {
+      "label": "Dagster examples",
+      "url": "https://github.com/dagster-io/dagster/tree/master/examples",
+      "kind": "practice"
     }
   ],
   "Prefect": [
     {
       "label": "Prefect quickstart",
       "url": "https://www.prefect.io/docs/v3/get-started/quickstart",
+      "kind": "docs"
+    },
+    {
+      "label": "Prefect examples",
+      "url": "https://github.com/PrefectHQ/examples",
+      "kind": "practice"
+    },
+    {
+      "label": "Prefect on GitHub",
+      "url": "https://github.com/PrefectHQ/prefect",
       "kind": "docs"
     }
   ],
@@ -453,6 +1043,16 @@
       "label": "Azure Data Factory quickstart",
       "url": "https://learn.microsoft.com/en-us/azure/data-factory/quickstart-get-started",
       "kind": "docs"
+    },
+    {
+      "label": "Microsoft Learn: Data integration at scale with Azure Data Factory",
+      "url": "https://learn.microsoft.com/en-us/training/paths/data-integration-scale-azure-data-factory/",
+      "kind": "course"
+    },
+    {
+      "label": "Azure Data Factory samples",
+      "url": "https://github.com/Azure/Azure-DataFactory",
+      "kind": "practice"
     }
   ],
   "Idempotent pipelines and backfills": [
@@ -462,8 +1062,23 @@
       "kind": "docs"
     },
     {
+      "label": "Start Data Engineering: Idempotent data pipelines",
+      "url": "https://www.startdataengineering.com/post/why-how-idempotent-data-pipeline/",
+      "kind": "article"
+    },
+    {
       "label": "Airflow: Catchup and backfill",
       "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Astronomer: DAG writing best practices",
+      "url": "https://www.astronomer.io/docs/airflow/dag-best-practices",
+      "kind": "article"
+    },
+    {
+      "label": "dbt: Incremental models",
+      "url": "https://docs.getdbt.com/docs/build/incremental-models",
       "kind": "docs"
     }
   ],
@@ -474,8 +1089,18 @@
       "kind": "docs"
     },
     {
+      "label": "SoftwareMill: Kafka visualization",
+      "url": "https://softwaremill.com/kafka-visualisation/",
+      "kind": "practice"
+    },
+    {
       "label": "Confluent Developer courses",
       "url": "https://developer.confluent.io/courses/",
+      "kind": "course"
+    },
+    {
+      "label": "DataTalksClub DE Zoomcamp: Streaming",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp/tree/main/07-streaming",
       "kind": "course"
     }
   ],
@@ -484,6 +1109,16 @@
       "label": "Learn Flink: Hands-on training",
       "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "Apache Flink training exercises",
+      "url": "https://github.com/apache/flink-training",
+      "kind": "practice"
+    },
+    {
+      "label": "Confluent: Apache Flink 101",
+      "url": "https://developer.confluent.io/courses/apache-flink/intro/",
+      "kind": "course"
     }
   ],
   "Spark Structured Streaming": [
@@ -491,12 +1126,32 @@
       "label": "Structured Streaming programming guide",
       "url": "https://spark.apache.org/docs/latest/streaming/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "DataTalksClub DE Zoomcamp: Streaming",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp/tree/main/07-streaming",
+      "kind": "course"
+    },
+    {
+      "label": "Structured Streaming (SIGMOD paper)",
+      "url": "https://people.eecs.berkeley.edu/~matei/papers/2018/sigmod_structured_streaming.pdf",
+      "kind": "article"
     }
   ],
   "Amazon Kinesis": [
     {
       "label": "What is Amazon Kinesis Data Streams",
       "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+      "kind": "docs"
+    },
+    {
+      "label": "LocalStack: Kinesis Data Streams",
+      "url": "https://docs.localstack.cloud/aws/services/kinesis/",
+      "kind": "practice"
+    },
+    {
+      "label": "Kinesis Data Streams tutorials",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/tutorial-stock-data.html",
       "kind": "docs"
     }
   ],
@@ -507,9 +1162,19 @@
       "kind": "docs"
     },
     {
+      "label": "Confluent: Schema Registry 101",
+      "url": "https://developer.confluent.io/courses/schema-registry/key-concepts/",
+      "kind": "course"
+    },
+    {
       "label": "Apache Avro documentation",
       "url": "https://avro.apache.org/docs/",
       "kind": "docs"
+    },
+    {
+      "label": "Martin Kleppmann: Schema evolution in Avro, Protocol Buffers and Thrift",
+      "url": "https://martin.kleppmann.com/2012/12/05/schema-evolution-in-avro-protocol-buffers-thrift.html",
+      "kind": "article"
     }
   ],
   "Event-time windowing": [
@@ -519,9 +1184,24 @@
       "kind": "article"
     },
     {
+      "label": "Streaming 102",
+      "url": "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-102/",
+      "kind": "article"
+    },
+    {
       "label": "Flink: Timely stream processing",
       "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
       "kind": "docs"
+    },
+    {
+      "label": "Apache Beam: Windowing",
+      "url": "https://beam.apache.org/documentation/programming-guide/#windowing",
+      "kind": "docs"
+    },
+    {
+      "label": "The Dataflow Model (paper)",
+      "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf",
+      "kind": "article"
     }
   ],
   "AWS": [
@@ -529,6 +1209,16 @@
       "label": "AWS analytics services overview",
       "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/analytics.html",
       "kind": "docs"
+    },
+    {
+      "label": "AWS Well-Architected: Data analytics lens",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/analytics-lens/analytics-lens.html",
+      "kind": "docs"
+    },
+    {
+      "label": "AWS samples: Data engineering",
+      "url": "https://github.com/aws-samples/data-engineering-on-aws",
+      "kind": "practice"
     }
   ],
   "Azure": [
@@ -536,6 +1226,16 @@
       "label": "Microsoft Learn: Explore core data concepts",
       "url": "https://learn.microsoft.com/en-us/training/paths/azure-data-fundamentals-explore-core-data-concepts/",
       "kind": "course"
+    },
+    {
+      "label": "Microsoft Learn: Azure data engineering",
+      "url": "https://learn.microsoft.com/en-us/training/paths/get-started-data-engineering/",
+      "kind": "course"
+    },
+    {
+      "label": "Azure Synapse samples",
+      "url": "https://github.com/Azure-Samples/Synapse",
+      "kind": "practice"
     }
   ],
   "GCP": [
@@ -545,15 +1245,35 @@
       "kind": "docs"
     },
     {
+      "label": "DataTalksClub Data Engineering Zoomcamp",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+      "kind": "course"
+    },
+    {
       "label": "BigQuery overview",
       "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
       "kind": "docs"
+    },
+    {
+      "label": "Kaggle Learn: Intro to SQL (BigQuery)",
+      "url": "https://www.kaggle.com/learn/intro-to-sql",
+      "kind": "practice"
     }
   ],
   "Amazon S3": [
     {
       "label": "Getting started with Amazon S3",
       "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/GetStartedWithS3.html",
+      "kind": "docs"
+    },
+    {
+      "label": "LocalStack: S3",
+      "url": "https://docs.localstack.cloud/aws/services/s3/",
+      "kind": "practice"
+    },
+    {
+      "label": "MinIO documentation",
+      "url": "https://docs.min.io/",
       "kind": "docs"
     }
   ],
@@ -562,6 +1282,16 @@
       "label": "What is IAM",
       "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
       "kind": "docs"
+    },
+    {
+      "label": "CloudGoat: vulnerable-by-design AWS labs",
+      "url": "https://github.com/RhinoSecurityLabs/cloudgoat",
+      "kind": "practice"
+    },
+    {
+      "label": "AWS IAM best practices",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "kind": "docs"
     }
   ],
   "Terraform": [
@@ -569,6 +1299,21 @@
       "label": "Terraform: Get started on AWS",
       "url": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started",
       "kind": "docs"
+    },
+    {
+      "label": "Terraform best practices",
+      "url": "https://www.terraform-best-practices.com/",
+      "kind": "book"
+    },
+    {
+      "label": "OpenTofu documentation",
+      "url": "https://opentofu.org/docs/intro/",
+      "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Terraform course",
+      "url": "https://www.youtube.com/watch?v=SLB_c_ayRMo",
+      "kind": "video"
     }
   ],
   "Business intelligence": [
@@ -578,9 +1323,19 @@
       "kind": "article"
     },
     {
+      "label": "The Analytics Setup Guidebook",
+      "url": "https://www.holistics.io/books/setup-analytics/",
+      "kind": "book"
+    },
+    {
       "label": "Power BI guidance",
       "url": "https://learn.microsoft.com/en-us/power-bi/guidance/",
       "kind": "docs"
+    },
+    {
+      "label": "Metabase Learn",
+      "url": "https://www.metabase.com/learn/",
+      "kind": "tutorial"
     }
   ],
   "Power BI": [
@@ -588,6 +1343,21 @@
       "label": "Power BI Desktop: Get started",
       "url": "https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "Microsoft Learn: Power BI training",
+      "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi",
+      "kind": "course"
+    },
+    {
+      "label": "SQLBI articles",
+      "url": "https://www.sqlbi.com/articles/",
+      "kind": "article"
+    },
+    {
+      "label": "Kevin Stratvert: How to use Power BI",
+      "url": "https://www.youtube.com/watch?v=TmhQCQr_DCA",
+      "kind": "video"
     }
   ],
   "DAX": [
@@ -597,9 +1367,19 @@
       "kind": "docs"
     },
     {
+      "label": "SQLBI: Introducing DAX video course (free account)",
+      "url": "https://www.sqlbi.com/p/introducing-dax-video-course/",
+      "kind": "course"
+    },
+    {
       "label": "DAX Guide",
       "url": "https://dax.guide/",
       "kind": "docs"
+    },
+    {
+      "label": "SQLBI: DAX articles",
+      "url": "https://www.sqlbi.com/topics/dax/",
+      "kind": "article"
     }
   ],
   "Tableau": [
@@ -607,6 +1387,16 @@
       "label": "Tableau Desktop: Get started tutorial",
       "url": "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Tableau crash course",
+      "url": "https://www.youtube.com/watch?v=TPMlZxRRaBQ",
+      "kind": "video"
+    },
+    {
+      "label": "Makeover Monday",
+      "url": "https://makeovermonday.co.uk/",
+      "kind": "practice"
     }
   ],
   "Looker": [
@@ -614,12 +1404,37 @@
       "label": "Looker documentation: Introduction",
       "url": "https://docs.cloud.google.com/looker/docs/intro",
       "kind": "docs"
+    },
+    {
+      "label": "Looker: LookML introduction",
+      "url": "https://docs.cloud.google.com/looker/docs/what-is-lookml",
+      "kind": "docs"
+    },
+    {
+      "label": "Look At Me Sideways: LookML style guide",
+      "url": "https://github.com/looker-open-source/look-at-me-sideways",
+      "kind": "docs"
+    },
+    {
+      "label": "Spectacles: CI for LookML",
+      "url": "https://github.com/spectacles-ci/spectacles",
+      "kind": "practice"
     }
   ],
   "Apache Superset": [
     {
       "label": "Apache Superset introduction",
       "url": "https://superset.apache.org/user-docs/intro/",
+      "kind": "docs"
+    },
+    {
+      "label": "Superset on GitHub",
+      "url": "https://github.com/apache/superset",
+      "kind": "docs"
+    },
+    {
+      "label": "Preset: Superset documentation",
+      "url": "https://docs.preset.io/",
       "kind": "docs"
     }
   ],
@@ -630,9 +1445,19 @@
       "kind": "book"
     },
     {
+      "label": "Storytelling with Data blog",
+      "url": "https://www.storytellingwithdata.com/blog",
+      "kind": "article"
+    },
+    {
       "label": "Tableau: Visual best practices",
       "url": "https://help.tableau.com/current/blueprint/en-us/bp_visual_best_practices.htm",
       "kind": "docs"
+    },
+    {
+      "label": "Financial Times: Visual vocabulary",
+      "url": "https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary",
+      "kind": "article"
     }
   ],
   "Descriptive statistics": [
@@ -642,9 +1467,24 @@
       "kind": "book"
     },
     {
+      "label": "Khan Academy: Summarizing quantitative data",
+      "url": "https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data",
+      "kind": "course"
+    },
+    {
       "label": "Think Stats: Exploratory data analysis",
       "url": "https://allendowney.github.io/ThinkStats/chap01.html",
       "kind": "book"
+    },
+    {
+      "label": "StatQuest: Mean, variance and standard deviation",
+      "url": "https://www.youtube.com/watch?v=SzZ6GpcfoQY",
+      "kind": "video"
+    },
+    {
+      "label": "freeCodeCamp: Statistics, a full university course",
+      "url": "https://www.youtube.com/watch?v=xxpc-HPKN28",
+      "kind": "video"
     }
   ],
   "A/B testing": [
@@ -654,9 +1494,19 @@
       "kind": "article"
     },
     {
+      "label": "GrowthBook: Experimentation fundamentals",
+      "url": "https://docs.growthbook.io/using/fundamentals",
+      "kind": "docs"
+    },
+    {
       "label": "Introduction to Modern Statistics: Hypothesis testing",
       "url": "https://openintro-ims.netlify.app/foundations-randomization",
       "kind": "book"
+    },
+    {
+      "label": "Evan Miller: Sample size calculator",
+      "url": "https://www.evanmiller.org/ab-testing/sample-size.html",
+      "kind": "article"
     }
   ],
   "Cohort analysis": [
@@ -664,12 +1514,32 @@
       "label": "Mixpanel: Retention reports",
       "url": "https://docs.mixpanel.com/docs/reports/retention",
       "kind": "docs"
+    },
+    {
+      "label": "PostHog: Retention",
+      "url": "https://posthog.com/docs/product-analytics/retention",
+      "kind": "docs"
+    },
+    {
+      "label": "Mode: Cohort analysis in SQL",
+      "url": "https://mode.com/blog/cohort-analysis-helps-look-ahead/",
+      "kind": "tutorial"
     }
   ],
   "Metric definitions": [
     {
       "label": "dbt: About MetricFlow",
       "url": "https://docs.getdbt.com/docs/build/about-metricflow",
+      "kind": "docs"
+    },
+    {
+      "label": "Cube: Data modeling",
+      "url": "https://docs.cube.dev/docs/data-modeling/overview",
+      "kind": "docs"
+    },
+    {
+      "label": "MetricFlow",
+      "url": "https://github.com/dbt-labs/metricflow",
       "kind": "docs"
     }
   ],
@@ -678,6 +1548,16 @@
       "label": "Forecasting: Principles and Practice",
       "url": "https://otexts.com/fpp3/intro.html",
       "kind": "book"
+    },
+    {
+      "label": "Kaggle Learn: Time series",
+      "url": "https://www.kaggle.com/learn/time-series",
+      "kind": "practice"
+    },
+    {
+      "label": "Prophet quick start",
+      "url": "https://meta.github.io/prophet/docs/quick_start.html",
+      "kind": "docs"
     }
   ],
   "Stakeholder communication": [
@@ -685,6 +1565,16 @@
       "label": "Analysis Function: Communicating quality, uncertainty and change",
       "url": "https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/",
       "kind": "article"
+    },
+    {
+      "label": "Eugene Yan: Writing docs, why and how",
+      "url": "https://eugeneyan.com/writing/writing-docs-why-what-how/",
+      "kind": "article"
+    },
+    {
+      "label": "Google technical writing courses",
+      "url": "https://developers.google.com/tech-writing",
+      "kind": "course"
     }
   ],
   "Data storytelling": [
@@ -692,6 +1582,11 @@
       "label": "Fundamentals of Data Visualization: Telling a story",
       "url": "https://clauswilke.com/dataviz/telling-a-story.html",
       "kind": "book"
+    },
+    {
+      "label": "Storytelling with Data blog",
+      "url": "https://www.storytellingwithdata.com/blog",
+      "kind": "article"
     },
     {
       "label": "Analysis Function: Data visualisation charts",
@@ -706,8 +1601,18 @@
       "kind": "article"
     },
     {
+      "label": "Atlassian: Agile coach",
+      "url": "https://www.atlassian.com/agile",
+      "kind": "tutorial"
+    },
+    {
       "label": "Manifesto for Agile Software Development",
       "url": "https://agilemanifesto.org/",
+      "kind": "article"
+    },
+    {
+      "label": "Martin Fowler: Agile software guide",
+      "url": "https://martinfowler.com/agile.html",
       "kind": "article"
     }
   ],
@@ -716,6 +1621,21 @@
       "label": "UK Government Data Quality Framework",
       "url": "https://www.gov.uk/government/publications/the-government-data-quality-framework",
       "kind": "article"
+    },
+    {
+      "label": "Soda Core",
+      "url": "https://github.com/sodadata/soda-core",
+      "kind": "docs"
+    },
+    {
+      "label": "dbt: Data tests",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "kind": "docs"
+    },
+    {
+      "label": "Data Validation for Machine Learning (paper)",
+      "url": "https://mlsys.org/Conferences/2019/doc/2019/167.pdf",
+      "kind": "article"
     }
   ],
   "Data tests": [
@@ -723,12 +1643,27 @@
       "label": "dbt: Data tests",
       "url": "https://docs.getdbt.com/docs/build/data-tests",
       "kind": "docs"
+    },
+    {
+      "label": "Pandera documentation",
+      "url": "https://pandera.readthedocs.io/en/stable/",
+      "kind": "docs"
+    },
+    {
+      "label": "dbt-expectations",
+      "url": "https://github.com/metaplane/dbt-expectations",
+      "kind": "practice"
     }
   ],
   "Great Expectations": [
     {
       "label": "Try GX Core",
       "url": "https://docs.greatexpectations.io/docs/core/introduction/try_gx/",
+      "kind": "docs"
+    },
+    {
+      "label": "Great Expectations on GitHub",
+      "url": "https://github.com/fivetran/great_expectations",
       "kind": "docs"
     },
     {
@@ -744,9 +1679,19 @@
       "kind": "docs"
     },
     {
+      "label": "Data Contract CLI",
+      "url": "https://cli.datacontract.com/",
+      "kind": "docs"
+    },
+    {
       "label": "dbt: Model contracts",
       "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts",
       "kind": "docs"
+    },
+    {
+      "label": "Chad Sanderson: The rise of data contracts",
+      "url": "https://dataproducts.substack.com/p/the-rise-of-data-contracts",
+      "kind": "article"
     }
   ],
   "Data observability": [
@@ -756,9 +1701,19 @@
       "kind": "docs"
     },
     {
+      "label": "Monte Carlo: What is data observability",
+      "url": "https://montecarlo.ai/blog-what-is-data-observability",
+      "kind": "article"
+    },
+    {
       "label": "Soda documentation",
       "url": "https://docs.soda.io/",
       "kind": "docs"
+    },
+    {
+      "label": "Elementary on GitHub",
+      "url": "https://github.com/elementary-data/elementary",
+      "kind": "practice"
     }
   ],
   "CI/CD": [
@@ -768,9 +1723,19 @@
       "kind": "docs"
     },
     {
+      "label": "Martin Fowler: Continuous integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "kind": "article"
+    },
+    {
       "label": "GitHub Actions quickstart",
       "url": "https://docs.github.com/en/actions/get-started/quickstart",
       "kind": "docs"
+    },
+    {
+      "label": "GitHub Skills: Hello GitHub Actions",
+      "url": "https://github.com/skills/hello-github-actions",
+      "kind": "practice"
     }
   ],
   "Data governance": [
@@ -780,8 +1745,18 @@
       "kind": "article"
     },
     {
+      "label": "Unity Catalog (open source)",
+      "url": "https://github.com/unitycatalog/unitycatalog",
+      "kind": "docs"
+    },
+    {
       "label": "Databricks Unity Catalog",
       "url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+      "kind": "docs"
+    },
+    {
+      "label": "OpenMetadata: Data governance",
+      "url": "https://docs.open-metadata.org/v2.1.x/how-to-guides/data-governance",
       "kind": "docs"
     }
   ],
@@ -792,8 +1767,18 @@
       "kind": "docs"
     },
     {
+      "label": "Amundsen",
+      "url": "https://github.com/amundsen-io/amundsen",
+      "kind": "docs"
+    },
+    {
       "label": "DataHub quickstart",
       "url": "https://docs.datahub.com/docs/quickstart",
+      "kind": "docs"
+    },
+    {
+      "label": "Unity Catalog (open source)",
+      "url": "https://github.com/unitycatalog/unitycatalog",
       "kind": "docs"
     }
   ],
@@ -801,6 +1786,21 @@
     {
       "label": "OpenLineage documentation",
       "url": "https://openlineage.io/docs/",
+      "kind": "docs"
+    },
+    {
+      "label": "Marquez",
+      "url": "https://marquezproject.ai/",
+      "kind": "docs"
+    },
+    {
+      "label": "OpenLineage on GitHub",
+      "url": "https://github.com/OpenLineage/OpenLineage",
+      "kind": "docs"
+    },
+    {
+      "label": "dbt: Explore lineage",
+      "url": "https://docs.getdbt.com/docs/build/documentation",
       "kind": "docs"
     }
   ],
@@ -811,9 +1811,24 @@
       "kind": "docs"
     },
     {
+      "label": "GDPR text, readable",
+      "url": "https://gdpr-info.eu/",
+      "kind": "article"
+    },
+    {
       "label": "ANSPDCP (Romanian data protection authority)",
       "url": "https://www.dataprotection.ro/",
       "kind": "docs"
+    },
+    {
+      "label": "CNIL: GDPR developer's guide",
+      "url": "https://www.cnil.fr/en/gdpr-developers-guide",
+      "kind": "tutorial"
+    },
+    {
+      "label": "European Commission: Data protection explained",
+      "url": "https://commission.europa.eu/law/law-topic/data-protection/data-protection-explained_en",
+      "kind": "article"
     }
   ],
   "RBAC": [
@@ -823,8 +1838,18 @@
       "kind": "docs"
     },
     {
+      "label": "NIST: Role-based access control",
+      "url": "https://csrc.nist.gov/projects/role-based-access-control",
+      "kind": "docs"
+    },
+    {
       "label": "Snowflake: Access control overview",
       "url": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+      "kind": "docs"
+    },
+    {
+      "label": "BigQuery: Access control with IAM",
+      "url": "https://docs.cloud.google.com/bigquery/docs/access-control",
       "kind": "docs"
     }
   ],
@@ -835,9 +1860,19 @@
       "kind": "docs"
     },
     {
+      "label": "GDPR text, readable",
+      "url": "https://gdpr-info.eu/",
+      "kind": "article"
+    },
+    {
       "label": "EDPB data protection guide for small business",
       "url": "https://www.edpb.europa.eu/sme_en",
       "kind": "docs"
+    },
+    {
+      "label": "CNIL: GDPR developer's guide",
+      "url": "https://www.cnil.fr/en/gdpr-developers-guide",
+      "kind": "tutorial"
     }
   ],
   "Documentation": [
@@ -847,9 +1882,19 @@
       "kind": "docs"
     },
     {
+      "label": "Diátaxis",
+      "url": "https://diataxis.fr/",
+      "kind": "article"
+    },
+    {
       "label": "Google technical writing courses",
       "url": "https://developers.google.com/tech-writing",
       "kind": "course"
+    },
+    {
+      "label": "Write the Docs guide",
+      "url": "https://www.writethedocs.org/guide/",
+      "kind": "article"
     }
   ]
 }

@@ -20,7 +20,7 @@ export interface Track {
 }
 
 /** What a source is; every one is free to read or follow in full. */
-export type SourceKind = 'docs' | 'tutorial' | 'course' | 'book' | 'lectures' | 'article'
+export type SourceKind = 'docs' | 'tutorial' | 'course' | 'book' | 'lectures' | 'article' | 'video' | 'practice'
 
 export interface Source {
   label: string

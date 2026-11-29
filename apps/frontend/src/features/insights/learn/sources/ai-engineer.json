@@ -6,9 +6,24 @@
       "kind": "docs"
     },
     {
+      "label": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "tutorial"
+    },
+    {
       "label": "Python for Everybody",
       "url": "https://www.py4e.com/lessons",
       "kind": "course"
+    },
+    {
+      "label": "freeCodeCamp: Learn Python, full course for beginners",
+      "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "kind": "video"
+    },
+    {
+      "label": "Exercism: Python track (free account)",
+      "url": "https://exercism.org/tracks/python",
+      "kind": "practice"
     }
   ],
   "TypeScript": [
@@ -16,6 +31,21 @@
       "label": "TypeScript handbook",
       "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
       "kind": "docs"
+    },
+    {
+      "label": "Total TypeScript: Beginner's tutorial",
+      "url": "https://www.totaltypescript.com/tutorials/beginners-typescript",
+      "kind": "tutorial"
+    },
+    {
+      "label": "TypeScript Deep Dive",
+      "url": "https://basarat.gitbook.io/typescript/",
+      "kind": "book"
+    },
+    {
+      "label": "freeCodeCamp: Learn TypeScript, full tutorial",
+      "url": "https://www.youtube.com/watch?v=30LWjhZzg50",
+      "kind": "video"
     }
   ],
   "FastAPI": [
@@ -23,6 +53,21 @@
       "label": "FastAPI tutorial",
       "url": "https://fastapi.tiangolo.com/tutorial/",
       "kind": "docs"
+    },
+    {
+      "label": "SQLModel tutorial",
+      "url": "https://sqlmodel.tiangolo.com/tutorial/",
+      "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Python API development, comprehensive course",
+      "url": "https://www.youtube.com/watch?v=0sOvCWFmrtA",
+      "kind": "video"
+    },
+    {
+      "label": "Full Stack FastAPI template",
+      "url": "https://github.com/fastapi/full-stack-fastapi-template",
+      "kind": "practice"
     }
   ],
   "REST APIs": [
@@ -32,9 +77,24 @@
       "kind": "docs"
     },
     {
+      "label": "Zalando RESTful API guidelines",
+      "url": "https://opensource.zalando.com/restful-api-guidelines/",
+      "kind": "article"
+    },
+    {
       "label": "Microsoft: Web API design best practices",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
       "kind": "article"
+    },
+    {
+      "label": "Google Cloud API design guide",
+      "url": "https://docs.cloud.google.com/apis/design",
+      "kind": "docs"
+    },
+    {
+      "label": "ByteByteGo: What is a REST API?",
+      "url": "https://www.youtube.com/watch?v=-mN3VyJuCjM",
+      "kind": "video"
     }
   ],
   "Async programming": [
@@ -44,9 +104,19 @@
       "kind": "docs"
     },
     {
+      "label": "javascript.info: Promises, async/await",
+      "url": "https://javascript.info/async",
+      "kind": "tutorial"
+    },
+    {
       "label": "Python asyncio: Coroutines and tasks",
       "url": "https://docs.python.org/3/library/asyncio-task.html",
       "kind": "docs"
+    },
+    {
+      "label": "Philip Roberts: What the heck is the event loop anyway?",
+      "url": "https://www.youtube.com/watch?v=8aGhZQkoFbQ",
+      "kind": "video"
     },
     {
       "label": "MDN: Asynchronous JavaScript",
@@ -59,6 +129,21 @@
       "label": "Docker: Get started",
       "url": "https://docs.docker.com/learn/",
       "kind": "docs"
+    },
+    {
+      "label": "Docker curriculum",
+      "url": "https://docker-curriculum.com/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "freeCodeCamp: Docker tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=fqMOX6JJhGo",
+      "kind": "video"
+    },
+    {
+      "label": "Play with Docker classroom",
+      "url": "https://training.play-with-docker.com/",
+      "kind": "practice"
     }
   ],
   "Git": [
@@ -66,6 +151,21 @@
       "label": "Pro Git book",
       "url": "https://git-scm.com/book/en/v2",
       "kind": "book"
+    },
+    {
+      "label": "Learn Git Branching",
+      "url": "https://learngitbranching.js.org/",
+      "kind": "practice"
+    },
+    {
+      "label": "Atlassian Git tutorials",
+      "url": "https://www.atlassian.com/git/tutorials",
+      "kind": "tutorial"
+    },
+    {
+      "label": "freeCodeCamp: Git and GitHub for beginners",
+      "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+      "kind": "video"
     }
   ],
   "LLMs": [
@@ -75,9 +175,19 @@
       "kind": "course"
     },
     {
+      "label": "Andrej Karpathy: Intro to large language models",
+      "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+      "kind": "video"
+    },
+    {
       "label": "Google ML Crash Course: Large language models",
       "url": "https://developers.google.com/machine-learning/crash-course/llm",
       "kind": "course"
+    },
+    {
+      "label": "Jay Alammar: The Illustrated GPT-2",
+      "url": "https://jalammar.github.io/illustrated-gpt2/",
+      "kind": "article"
     },
     {
       "label": "Stanford CS336: Language Modeling from Scratch",
@@ -92,9 +202,19 @@
       "kind": "article"
     },
     {
+      "label": "3Blue1Brown: Attention in transformers, step by step",
+      "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+      "kind": "video"
+    },
+    {
       "label": "The Annotated Transformer",
       "url": "https://nlp.seas.harvard.edu/annotated-transformer/",
       "kind": "tutorial"
+    },
+    {
+      "label": "Andrej Karpathy: Let's build GPT from scratch",
+      "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+      "kind": "video"
     },
     {
       "label": "Stanford CS224N",
@@ -109,9 +229,19 @@
       "kind": "course"
     },
     {
+      "label": "Andrej Karpathy: Let's build the GPT tokenizer",
+      "url": "https://www.youtube.com/watch?v=zduSFxRajkE",
+      "kind": "video"
+    },
+    {
       "label": "Transformers: Summary of the tokenizers",
       "url": "https://huggingface.co/docs/transformers/tokenizer_summary",
       "kind": "docs"
+    },
+    {
+      "label": "Tiktokenizer playground",
+      "url": "https://tiktokenizer.vercel.app/",
+      "kind": "practice"
     },
     {
       "label": "OpenAI cookbook: Counting tokens with tiktoken",
@@ -126,9 +256,19 @@
       "kind": "docs"
     },
     {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "kind": "article"
+    },
+    {
       "label": "Gemini API: Long context",
       "url": "https://aistudio.google.com/docs/long-context",
       "kind": "docs"
+    },
+    {
+      "label": "Chroma research: Context rot",
+      "url": "https://www.trychroma.com/research/context-rot",
+      "kind": "article"
     },
     {
       "label": "Lost in the Middle (paper)",
@@ -143,8 +283,18 @@
       "kind": "docs"
     },
     {
+      "label": "Chip Huyen: Generation configurations",
+      "url": "https://huyenchip.com/2024/01/16/sampling.html",
+      "kind": "article"
+    },
+    {
       "label": "Hugging Face: How to generate text",
       "url": "https://huggingface.co/blog/how-to-generate",
+      "kind": "article"
+    },
+    {
+      "label": "The Curious Case of Neural Text Degeneration (paper)",
+      "url": "https://arxiv.org/abs/1904.09751",
       "kind": "article"
     }
   ],
@@ -155,9 +305,19 @@
       "kind": "docs"
     },
     {
+      "label": "Sebastian Raschka: The big LLM architecture comparison",
+      "url": "https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison",
+      "kind": "article"
+    },
+    {
       "label": "Ollama model library",
       "url": "https://ollama.com/library",
       "kind": "docs"
+    },
+    {
+      "label": "Hugging Face cookbook",
+      "url": "https://huggingface.co/learn/cookbook/index",
+      "kind": "tutorial"
     }
   ],
   "OpenAI API": [
@@ -167,9 +327,19 @@
       "kind": "docs"
     },
     {
+      "label": "OpenAI cookbook examples",
+      "url": "https://github.com/openai/openai-cookbook",
+      "kind": "practice"
+    },
+    {
       "label": "OpenAI cookbook",
       "url": "https://developers.openai.com/cookbook",
       "kind": "docs"
+    },
+    {
+      "label": "Microsoft: Generative AI for beginners",
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "kind": "course"
     }
   ],
   "Claude API": [
@@ -179,8 +349,18 @@
       "kind": "docs"
     },
     {
+      "label": "Claude cookbooks",
+      "url": "https://github.com/anthropics/claude-cookbooks",
+      "kind": "practice"
+    },
+    {
       "label": "Anthropic courses",
       "url": "https://github.com/anthropics/courses",
+      "kind": "course"
+    },
+    {
+      "label": "Anthropic Academy: Building with the Claude API (free account)",
+      "url": "https://anthropic.skilljar.com/claude-with-the-anthropic-api",
       "kind": "course"
     }
   ],
@@ -191,9 +371,19 @@
       "kind": "docs"
     },
     {
+      "label": "Kaggle: 5-day Gen AI intensive",
+      "url": "https://www.kaggle.com/learn-guide/5-day-genai",
+      "kind": "course"
+    },
+    {
       "label": "Gemini API cookbook",
       "url": "https://github.com/google-gemini/cookbook",
       "kind": "docs"
+    },
+    {
+      "label": "Google Cloud generative AI samples",
+      "url": "https://github.com/GoogleCloudPlatform/generative-ai",
+      "kind": "practice"
     }
   ],
   "Streaming responses": [
@@ -203,9 +393,24 @@
       "kind": "docs"
     },
     {
+      "label": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
+      "kind": "docs"
+    },
+    {
       "label": "OpenAI: Streaming API responses",
       "url": "https://developers.openai.com/api/docs/guides/streaming-responses",
       "kind": "docs"
+    },
+    {
+      "label": "AI SDK: Streaming",
+      "url": "https://ai-sdk.dev/docs/foundations/streaming",
+      "kind": "docs"
+    },
+    {
+      "label": "Simon Willison: How streaming LLM APIs work",
+      "url": "https://til.simonwillison.net/llms/streaming-llm-apis",
+      "kind": "article"
     }
   ],
   "Structured outputs": [
@@ -215,8 +420,18 @@
       "kind": "docs"
     },
     {
+      "label": "Hugging Face cookbook: RAG with structured generation",
+      "url": "https://huggingface.co/learn/cookbook/structured_generation",
+      "kind": "tutorial"
+    },
+    {
       "label": "Claude docs: Structured outputs",
       "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "kind": "docs"
+    },
+    {
+      "label": "Instructor documentation",
+      "url": "https://python.useinstructor.com/",
       "kind": "docs"
     },
     {
@@ -232,8 +447,23 @@
       "kind": "docs"
     },
     {
+      "label": "Chip Huyen: Multimodality and large multimodal models",
+      "url": "https://huyenchip.com/2023/10/10/multimodal.html",
+      "kind": "article"
+    },
+    {
       "label": "Gemini API: Image understanding",
       "url": "https://aistudio.google.com/docs/image-understanding",
+      "kind": "docs"
+    },
+    {
+      "label": "Hugging Face: Vision language models explained",
+      "url": "https://huggingface.co/blog/vlms",
+      "kind": "article"
+    },
+    {
+      "label": "OpenAI: Images and vision",
+      "url": "https://developers.openai.com/api/docs/guides/images-vision",
       "kind": "docs"
     }
   ],
@@ -244,8 +474,18 @@
       "kind": "docs"
     },
     {
+      "label": "OpenAI cookbook: How to handle rate limits",
+      "url": "https://developers.openai.com/cookbook/examples/how_to_handle_rate_limits",
+      "kind": "tutorial"
+    },
+    {
       "label": "OpenAI: Rate limits",
       "url": "https://developers.openai.com/api/docs/guides/rate-limits",
+      "kind": "docs"
+    },
+    {
+      "label": "Tenacity documentation",
+      "url": "https://tenacity.readthedocs.io/en/latest/",
       "kind": "docs"
     },
     {
@@ -259,6 +499,11 @@
       "label": "Claude docs: Prompt engineering overview",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
       "kind": "docs"
+    },
+    {
+      "label": "Prompt Engineering Guide",
+      "url": "https://www.promptingguide.ai/introduction",
+      "kind": "tutorial"
     },
     {
       "label": "Anthropic interactive prompt engineering tutorial",
@@ -278,9 +523,19 @@
       "kind": "docs"
     },
     {
+      "label": "Learn Prompting: Role prompting",
+      "url": "https://learnprompting.org/docs/advanced/zero_shot/role_prompting",
+      "kind": "tutorial"
+    },
+    {
       "label": "OpenAI: Prompt engineering guide",
       "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
       "kind": "docs"
+    },
+    {
+      "label": "Anthropic tutorial: Assigning roles",
+      "url": "https://github.com/anthropics/prompt-eng-interactive-tutorial/blob/master/Anthropic%201P/03_Assigning_Roles_Role_Prompting.ipynb",
+      "kind": "tutorial"
     }
   ],
   "Few-shot prompting": [
@@ -290,9 +545,19 @@
       "kind": "docs"
     },
     {
+      "label": "Learn Prompting: Few-shot prompting",
+      "url": "https://learnprompting.org/docs/basics/few_shot",
+      "kind": "tutorial"
+    },
+    {
       "label": "Prompt Engineering Guide: Few-shot prompting",
       "url": "https://www.promptingguide.ai/techniques/fewshot",
       "kind": "tutorial"
+    },
+    {
+      "label": "Language Models are Few-Shot Learners (paper)",
+      "url": "https://arxiv.org/abs/2005.14165",
+      "kind": "article"
     }
   ],
   "Chain-of-thought prompting": [
@@ -300,6 +565,16 @@
       "label": "Claude prompting best practices: Thinking",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#leverage-thinking-and-interleaved-thinking-capabilities",
       "kind": "docs"
+    },
+    {
+      "label": "Prompt Engineering Guide: Chain-of-thought",
+      "url": "https://www.promptingguide.ai/techniques/cot",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Lilian Weng: Why we think",
+      "url": "https://lilianweng.github.io/posts/2025-05-01-thinking/",
+      "kind": "article"
     },
     {
       "label": "Chain-of-Thought Prompting (paper)",
@@ -314,9 +589,19 @@
       "kind": "docs"
     },
     {
+      "label": "Transformers: Chat templates",
+      "url": "https://huggingface.co/docs/transformers/chat_templating",
+      "kind": "docs"
+    },
+    {
       "label": "Langfuse: Prompt management",
       "url": "https://langfuse.com/docs/prompt-management/overview",
       "kind": "docs"
+    },
+    {
+      "label": "Anthropic tutorial: Prompt templates and variables",
+      "url": "https://github.com/anthropics/courses/blob/master/prompt_engineering_interactive_tutorial/Anthropic%201P/05_Formatting_Output_and_Speaking_for_Claude.ipynb",
+      "kind": "tutorial"
     }
   ],
   "Embeddings": [
@@ -326,9 +611,19 @@
       "kind": "course"
     },
     {
+      "label": "Simon Willison: Embeddings, what they are and why they matter",
+      "url": "https://simonwillison.net/2023/Oct/23/embeddings/",
+      "kind": "article"
+    },
+    {
       "label": "Sentence Transformers quickstart",
       "url": "https://sbert.net/docs/quickstart.html",
       "kind": "docs"
+    },
+    {
+      "label": "Vicki Boykis: What are embeddings",
+      "url": "https://vickiboykis.com/what_are_embeddings/",
+      "kind": "book"
     },
     {
       "label": "OpenAI: Vector embeddings",
@@ -343,15 +638,35 @@
       "kind": "docs"
     },
     {
+      "label": "Hugging Face: Getting started with embeddings",
+      "url": "https://huggingface.co/blog/getting-started-with-embeddings",
+      "kind": "article"
+    },
+    {
       "label": "Hugging Face LLM course: Semantic search with FAISS",
       "url": "https://huggingface.co/learn/llm-course/chapter5/6",
       "kind": "course"
+    },
+    {
+      "label": "Pinecone: Dense vectors",
+      "url": "https://www.pinecone.io/learn/series/nlp/dense-vector-embeddings-nlp/",
+      "kind": "article"
+    },
+    {
+      "label": "Hugging Face: Text embeddings and semantic search",
+      "url": "https://www.youtube.com/watch?v=OATCgQtNX2o",
+      "kind": "video"
     }
   ],
   "Vector databases": [
     {
       "label": "Pinecone: What is a vector database",
       "url": "https://www.pinecone.io/learn/vector-database/",
+      "kind": "article"
+    },
+    {
+      "label": "Qdrant: What is a vector database",
+      "url": "https://qdrant.tech/articles/what-is-a-vector-database/",
       "kind": "article"
     },
     {
@@ -365,12 +680,37 @@
       "label": "pgvector README",
       "url": "https://github.com/pgvector/pgvector",
       "kind": "docs"
+    },
+    {
+      "label": "Supabase: pgvector",
+      "url": "https://supabase.com/docs/guides/database/extensions/pgvector",
+      "kind": "docs"
+    },
+    {
+      "label": "Neon: The pgvector extension",
+      "url": "https://neon.com/docs/extensions/pgvector",
+      "kind": "docs"
+    },
+    {
+      "label": "Jonathan Katz: Scalar and binary quantization for pgvector",
+      "url": "https://jkatz05.com/post/postgres/pgvector-scalar-binary-quantization/",
+      "kind": "article"
     }
   ],
   "Qdrant": [
     {
       "label": "Qdrant quickstart",
       "url": "https://qdrant.tech/documentation/quickstart/",
+      "kind": "docs"
+    },
+    {
+      "label": "Qdrant examples",
+      "url": "https://github.com/qdrant/examples",
+      "kind": "practice"
+    },
+    {
+      "label": "LangChain: Qdrant integration",
+      "url": "https://docs.langchain.com/oss/python/integrations/vectorstores/qdrant",
       "kind": "docs"
     }
   ],
@@ -381,8 +721,18 @@
       "kind": "docs"
     },
     {
+      "label": "Erik Bernhardsson: Nearest neighbors and vector models",
+      "url": "https://erikbern.com/2015/10/01/nearest-neighbors-and-vector-models-part-2-how-to-search-in-high-dimensional-spaces.html",
+      "kind": "article"
+    },
+    {
       "label": "Pinecone: Faiss and vector search guide",
       "url": "https://www.pinecone.io/learn/series/faiss/",
+      "kind": "article"
+    },
+    {
+      "label": "ANN-Benchmarks",
+      "url": "https://ann-benchmarks.com/",
       "kind": "article"
     },
     {
@@ -398,9 +748,19 @@
       "kind": "docs"
     },
     {
+      "label": "Elasticsearch: Reciprocal rank fusion",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion",
+      "kind": "docs"
+    },
+    {
       "label": "Qdrant: Hybrid queries",
       "url": "https://qdrant.tech/documentation/search/hybrid-queries/",
       "kind": "docs"
+    },
+    {
+      "label": "Weaviate: Hybrid search explained",
+      "url": "https://weaviate.io/blog/hybrid-search-explained",
+      "kind": "article"
     }
   ],
   "Elasticsearch": [
@@ -410,9 +770,24 @@
       "kind": "docs"
     },
     {
+      "label": "Elastic Search Labs: Tutorials",
+      "url": "https://www.elastic.co/search-labs/tutorials",
+      "kind": "tutorial"
+    },
+    {
       "label": "Elasticsearch: Vector search",
       "url": "https://www.elastic.co/docs/solutions/search/vector",
       "kind": "docs"
+    },
+    {
+      "label": "OpenSearch: Getting started",
+      "url": "https://docs.opensearch.org/latest/getting-started/",
+      "kind": "docs"
+    },
+    {
+      "label": "Elastic: Beginner's crash course to Elasticsearch and Kibana",
+      "url": "https://www.youtube.com/watch?v=gS_nHTWZEJ8",
+      "kind": "video"
     }
   ],
   "RAG": [
@@ -420,6 +795,11 @@
       "label": "LlamaIndex: Introduction to RAG",
       "url": "https://developers.llamaindex.ai/python/framework/understanding/rag/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Learn RAG from scratch",
+      "url": "https://www.youtube.com/watch?v=sVcwVQRHIc8",
+      "kind": "video"
     },
     {
       "label": "Hugging Face cookbook: Advanced RAG",
@@ -430,6 +810,11 @@
       "label": "Anthropic: Contextual retrieval",
       "url": "https://www.anthropic.com/research/contextual-retrieval",
       "kind": "article"
+    },
+    {
+      "label": "Retrieval-Augmented Generation (paper)",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "kind": "article"
     }
   ],
   "Document parsing": [
@@ -439,9 +824,24 @@
       "kind": "docs"
     },
     {
+      "label": "PyMuPDF documentation",
+      "url": "https://pymupdf.readthedocs.io/en/latest/",
+      "kind": "docs"
+    },
+    {
       "label": "Unstructured open source",
       "url": "https://docs.unstructured.io/open-source/introduction/overview",
       "kind": "docs"
+    },
+    {
+      "label": "Marker",
+      "url": "https://github.com/datalab-to/marker",
+      "kind": "docs"
+    },
+    {
+      "label": "Docling technical report (paper)",
+      "url": "https://arxiv.org/abs/2408.09869",
+      "kind": "article"
     }
   ],
   "Chunking strategies": [
@@ -451,9 +851,19 @@
       "kind": "article"
     },
     {
+      "label": "Chroma research: Evaluating chunking strategies",
+      "url": "https://www.trychroma.com/research/evaluating-chunking",
+      "kind": "article"
+    },
+    {
       "label": "LangChain: Text splitters",
       "url": "https://docs.langchain.com/oss/python/integrations/splitters",
       "kind": "docs"
+    },
+    {
+      "label": "Greg Kamradt: 5 levels of text splitting",
+      "url": "https://github.com/FullStackRetrieval-com/RetrievalTutorials/blob/main/tutorials/LevelsOfTextSplitting/5_Levels_Of_Text_Splitting.ipynb",
+      "kind": "practice"
     }
   ],
   "Reranking": [
@@ -463,9 +873,19 @@
       "kind": "docs"
     },
     {
+      "label": "Pinecone: Rerankers and two-stage retrieval",
+      "url": "https://www.pinecone.io/learn/series/rag/rerankers/",
+      "kind": "article"
+    },
+    {
       "label": "Cohere: Rerank overview",
       "url": "https://docs.cohere.com/docs/rerank-overview",
       "kind": "docs"
+    },
+    {
+      "label": "ColBERT (paper)",
+      "url": "https://arxiv.org/abs/2004.12832",
+      "kind": "article"
     }
   ],
   "Query rewriting": [
@@ -475,8 +895,18 @@
       "kind": "docs"
     },
     {
+      "label": "Haystack: Advanced RAG, query expansion",
+      "url": "https://haystack.deepset.ai/blog/query-expansion",
+      "kind": "article"
+    },
+    {
       "label": "HyDE (paper)",
       "url": "https://arxiv.org/abs/2212.10496",
+      "kind": "article"
+    },
+    {
+      "label": "Query Rewriting for Retrieval-Augmented LLMs (paper)",
+      "url": "https://arxiv.org/abs/2305.14283",
       "kind": "article"
     }
   ],
@@ -487,9 +917,19 @@
       "kind": "docs"
     },
     {
+      "label": "Anthropic: Introducing citations",
+      "url": "https://claude.com/resources/articles/introducing-citations-api",
+      "kind": "article"
+    },
+    {
       "label": "Gemini API: Grounding with Google Search",
       "url": "https://aistudio.google.com/docs/google-search",
       "kind": "docs"
+    },
+    {
+      "label": "Enabling LLMs to Generate Text with Citations (paper)",
+      "url": "https://arxiv.org/abs/2305.14627",
+      "kind": "article"
     }
   ],
   "Function calling": [
@@ -499,9 +939,19 @@
       "kind": "docs"
     },
     {
+      "label": "Martin Fowler: Function calling using LLMs",
+      "url": "https://martinfowler.com/articles/function-call-LLM.html",
+      "kind": "article"
+    },
+    {
       "label": "OpenAI: Function calling",
       "url": "https://developers.openai.com/api/docs/guides/function-calling",
       "kind": "docs"
+    },
+    {
+      "label": "Hugging Face Agents course: What are tools",
+      "url": "https://huggingface.co/learn/agents-course/unit1/tools",
+      "kind": "course"
     },
     {
       "label": "Gemini API: Function calling",
@@ -516,15 +966,35 @@
       "kind": "docs"
     },
     {
+      "label": "Hugging Face MCP course",
+      "url": "https://huggingface.co/learn/mcp-course/unit0/introduction",
+      "kind": "course"
+    },
+    {
       "label": "MCP: Build a server",
       "url": "https://modelcontextprotocol.io/docs/develop/build-server",
       "kind": "docs"
+    },
+    {
+      "label": "MCP reference servers",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "kind": "practice"
+    },
+    {
+      "label": "Anthropic Academy: Introduction to MCP (free account)",
+      "url": "https://anthropic.skilljar.com/introduction-to-model-context-protocol",
+      "kind": "course"
     }
   ],
   "Agent loops": [
     {
       "label": "Anthropic: Building effective agents",
       "url": "https://www.anthropic.com/research/building-effective-agents",
+      "kind": "article"
+    },
+    {
+      "label": "Chip Huyen: Agents",
+      "url": "https://huyenchip.com/2025/01/07/agents.html",
       "kind": "article"
     },
     {
@@ -536,6 +1006,11 @@
       "label": "Lilian Weng: LLM-powered autonomous agents",
       "url": "https://lilianweng.github.io/posts/2023-06-23-agent/",
       "kind": "article"
+    },
+    {
+      "label": "ReAct (paper)",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "kind": "article"
     }
   ],
   "Agent memory": [
@@ -545,9 +1020,19 @@
       "kind": "docs"
     },
     {
+      "label": "Lilian Weng: LLM-powered autonomous agents (memory)",
+      "url": "https://lilianweng.github.io/posts/2023-06-23-agent/#component-two-memory",
+      "kind": "article"
+    },
+    {
       "label": "Claude docs: Memory tool",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
       "kind": "docs"
+    },
+    {
+      "label": "MemGPT (paper)",
+      "url": "https://arxiv.org/abs/2310.08560",
+      "kind": "article"
     }
   ],
   "Multi-agent systems": [
@@ -557,8 +1042,23 @@
       "kind": "article"
     },
     {
+      "label": "Hugging Face Agents course: Multi-agent systems",
+      "url": "https://huggingface.co/learn/agents-course/unit2/smolagents/multi_agent_systems",
+      "kind": "course"
+    },
+    {
       "label": "OpenAI Agents SDK: Agent orchestration",
       "url": "https://openai.github.io/openai-agents-python/multi_agent/",
+      "kind": "docs"
+    },
+    {
+      "label": "AutoGen documentation",
+      "url": "https://microsoft.github.io/autogen/stable/",
+      "kind": "docs"
+    },
+    {
+      "label": "LangGraph: Multi-agent",
+      "url": "https://docs.langchain.com/oss/python/langchain/multi-agent",
       "kind": "docs"
     }
   ],
@@ -569,9 +1069,19 @@
       "kind": "docs"
     },
     {
+      "label": "LangChain Academy: Introduction to LangGraph (free account)",
+      "url": "https://academy.langchain.com/courses/intro-to-langgraph",
+      "kind": "course"
+    },
+    {
       "label": "LangGraph quickstart",
       "url": "https://docs.langchain.com/oss/python/langgraph/quickstart",
       "kind": "docs"
+    },
+    {
+      "label": "Hugging Face Agents course: LangGraph",
+      "url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
+      "kind": "course"
     }
   ],
   "Human-in-the-loop approvals": [
@@ -581,9 +1091,19 @@
       "kind": "docs"
     },
     {
+      "label": "Cloudflare Agents: Human-in-the-loop patterns",
+      "url": "https://developers.cloudflare.com/agents/concepts/agentic-patterns/human-in-the-loop/",
+      "kind": "docs"
+    },
+    {
       "label": "OpenAI Agents SDK: Human in the loop",
       "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
       "kind": "docs"
+    },
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "kind": "article"
     }
   ],
   "LangChain": [
@@ -593,9 +1113,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: LangChain crash course for beginners",
+      "url": "https://www.youtube.com/watch?v=lG7Uxts9SXs",
+      "kind": "video"
+    },
+    {
       "label": "LangChain quickstart",
       "url": "https://docs.langchain.com/oss/python/langchain/quickstart",
       "kind": "docs"
+    },
+    {
+      "label": "LangChain Academy: Introduction to LangChain (free account)",
+      "url": "https://academy.langchain.com/courses/foundation-introduction-to-langchain-python",
+      "kind": "course"
     }
   ],
   "LlamaIndex": [
@@ -603,6 +1133,16 @@
       "label": "LlamaIndex starter tutorial",
       "url": "https://developers.llamaindex.ai/python/framework/getting_started/starter_example/",
       "kind": "docs"
+    },
+    {
+      "label": "LlamaIndex examples",
+      "url": "https://github.com/run-llama/llama_index/tree/main/docs/examples",
+      "kind": "practice"
+    },
+    {
+      "label": "Hugging Face Agents course: LlamaIndex",
+      "url": "https://huggingface.co/learn/agents-course/unit2/llama-index/introduction",
+      "kind": "course"
     }
   ],
   "Hugging Face Transformers": [
@@ -612,9 +1152,19 @@
       "kind": "docs"
     },
     {
+      "label": "Hugging Face notebooks",
+      "url": "https://github.com/huggingface/notebooks",
+      "kind": "practice"
+    },
+    {
       "label": "Hugging Face LLM course",
       "url": "https://huggingface.co/learn/llm-course/chapter1/1",
       "kind": "course"
+    },
+    {
+      "label": "Hugging Face course videos",
+      "url": "https://www.youtube.com/playlist?list=PLo2EIpI_JMQvWfQndUesu0nPBAtZ9gP1o",
+      "kind": "video"
     }
   ],
   "Vercel AI SDK": [
@@ -622,6 +1172,21 @@
       "label": "AI SDK introduction",
       "url": "https://ai-sdk.dev/docs/introduction",
       "kind": "docs"
+    },
+    {
+      "label": "AI SDK recipes",
+      "url": "https://ai-sdk.dev/resources/recipes",
+      "kind": "docs"
+    },
+    {
+      "label": "AI SDK examples",
+      "url": "https://github.com/vercel/ai/tree/main/examples",
+      "kind": "practice"
+    },
+    {
+      "label": "Vercel: Chatbot template",
+      "url": "https://github.com/vercel/chatbot",
+      "kind": "tutorial"
     }
   ],
   "DSPy": [
@@ -631,9 +1196,19 @@
       "kind": "docs"
     },
     {
+      "label": "Connor Shorten: DSPy explained",
+      "url": "https://www.youtube.com/watch?v=41EfOY0Ldkc",
+      "kind": "video"
+    },
+    {
       "label": "DSPy tutorials",
       "url": "https://dspy.ai/current/tutorials/",
       "kind": "docs"
+    },
+    {
+      "label": "DSPy (paper)",
+      "url": "https://arxiv.org/abs/2310.03714",
+      "kind": "article"
     }
   ],
   "LLM evaluation": [
@@ -643,8 +1218,18 @@
       "kind": "docs"
     },
     {
+      "label": "Eugene Yan: Task-specific LLM evals that do and don't work",
+      "url": "https://eugeneyan.com/writing/evals/",
+      "kind": "article"
+    },
+    {
       "label": "Hamel Husain: Your AI product needs evals",
       "url": "https://hamel.dev/blog/posts/evals/",
+      "kind": "article"
+    },
+    {
+      "label": "Hamel Husain: LLM evals FAQ",
+      "url": "https://hamel.dev/blog/posts/evals-faq/",
       "kind": "article"
     },
     {
@@ -660,9 +1245,24 @@
       "kind": "docs"
     },
     {
+      "label": "Hamel Husain: A field guide to rapidly improving AI products",
+      "url": "https://hamel.dev/blog/posts/field-guide/",
+      "kind": "article"
+    },
+    {
       "label": "Hugging Face evaluation guidebook",
       "url": "https://github.com/huggingface/evaluation-guidebook",
       "kind": "article"
+    },
+    {
+      "label": "Langfuse: Datasets",
+      "url": "https://langfuse.com/docs/evaluation/experiments/datasets",
+      "kind": "docs"
+    },
+    {
+      "label": "promptfoo: Test cases",
+      "url": "https://www.promptfoo.dev/docs/configuration/test-cases/",
+      "kind": "docs"
     }
   ],
   "LLM-as-a-judge": [
@@ -670,6 +1270,11 @@
       "label": "Hugging Face cookbook: Using LLM-as-a-judge",
       "url": "https://huggingface.co/learn/cookbook/llm_judge",
       "kind": "tutorial"
+    },
+    {
+      "label": "Hamel Husain: Creating an LLM-as-a-judge",
+      "url": "https://hamel.dev/blog/posts/llm-judge/",
+      "kind": "article"
     },
     {
       "label": "Eugene Yan: Evaluating LLM-evaluators",
@@ -689,9 +1294,19 @@
       "kind": "docs"
     },
     {
+      "label": "TruLens: The RAG triad",
+      "url": "https://www.trulens.org/getting_started/core_concepts/rag_triad/",
+      "kind": "docs"
+    },
+    {
       "label": "Hugging Face cookbook: RAG evaluation",
       "url": "https://huggingface.co/learn/cookbook/rag_evaluation",
       "kind": "tutorial"
+    },
+    {
+      "label": "RAGAS (paper)",
+      "url": "https://arxiv.org/abs/2309.15217",
+      "kind": "article"
     }
   ],
   "promptfoo": [
@@ -701,8 +1316,18 @@
       "kind": "docs"
     },
     {
+      "label": "promptfoo examples",
+      "url": "https://github.com/promptfoo/promptfoo/tree/main/examples",
+      "kind": "practice"
+    },
+    {
       "label": "promptfoo introduction",
       "url": "https://www.promptfoo.dev/docs/intro/",
+      "kind": "docs"
+    },
+    {
+      "label": "promptfoo: GitHub Actions",
+      "url": "https://www.promptfoo.dev/docs/integrations/github-action/",
       "kind": "docs"
     }
   ],
@@ -713,8 +1338,23 @@
       "kind": "article"
     },
     {
+      "label": "Hamel Husain: LLM evals FAQ",
+      "url": "https://hamel.dev/blog/posts/evals-faq/",
+      "kind": "article"
+    },
+    {
       "label": "Hamel Husain: Your AI product needs evals",
       "url": "https://hamel.dev/blog/posts/evals/",
+      "kind": "article"
+    },
+    {
+      "label": "Eugene Yan: Task-specific LLM evals",
+      "url": "https://eugeneyan.com/writing/evals/",
+      "kind": "article"
+    },
+    {
+      "label": "Who Validates the Validators (paper)",
+      "url": "https://arxiv.org/abs/2404.12272",
       "kind": "article"
     }
   ],
@@ -723,6 +1363,16 @@
       "label": "pytest: Get started",
       "url": "https://docs.pytest.org/en/stable/getting-started.html",
       "kind": "docs"
+    },
+    {
+      "label": "Obey the Testing Goat",
+      "url": "https://www.obeythetestinggoat.com/pages/book.html",
+      "kind": "book"
+    },
+    {
+      "label": "Martin Fowler: The practical test pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "kind": "article"
     }
   ],
   "Prompt injection": [
@@ -730,6 +1380,11 @@
       "label": "OWASP GenAI: LLM01 Prompt injection",
       "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
       "kind": "article"
+    },
+    {
+      "label": "PortSwigger: Web LLM attacks labs",
+      "url": "https://portswigger.net/web-security/llm-attacks",
+      "kind": "practice"
     },
     {
       "label": "Claude docs: Mitigate jailbreaks and prompt injections",
@@ -740,6 +1395,11 @@
       "label": "Simon Willison: Prompt injection series",
       "url": "https://simonwillison.net/series/prompt-injection/",
       "kind": "article"
+    },
+    {
+      "label": "Indirect prompt injection (paper)",
+      "url": "https://arxiv.org/abs/2302.12173",
+      "kind": "article"
     }
   ],
   "Guardrails": [
@@ -749,15 +1409,40 @@
       "kind": "docs"
     },
     {
+      "label": "OpenAI cookbook: How to implement LLM guardrails",
+      "url": "https://developers.openai.com/cookbook/examples/how_to_use_guardrails",
+      "kind": "tutorial"
+    },
+    {
       "label": "Guardrails AI",
       "url": "https://github.com/guardrails-ai/guardrails",
       "kind": "docs"
+    },
+    {
+      "label": "Llama Guard (paper)",
+      "url": "https://arxiv.org/abs/2312.06674",
+      "kind": "article"
     }
   ],
   "PII redaction": [
     {
       "label": "Microsoft Presidio",
       "url": "https://presidio.dataprivacystack.org/",
+      "kind": "docs"
+    },
+    {
+      "label": "OWASP GenAI: LLM02 Sensitive information disclosure",
+      "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+      "kind": "article"
+    },
+    {
+      "label": "Presidio samples",
+      "url": "https://github.com/data-privacy-stack/presidio/tree/main/docs/samples",
+      "kind": "practice"
+    },
+    {
+      "label": "spaCy: Named entities",
+      "url": "https://spacy.io/usage/linguistic-features#named-entities",
       "kind": "docs"
     }
   ],
@@ -768,8 +1453,18 @@
       "kind": "docs"
     },
     {
+      "label": "OpenAI: Why language models hallucinate",
+      "url": "https://openai.com/index/why-language-models-hallucinate/",
+      "kind": "article"
+    },
+    {
       "label": "Lilian Weng: Extrinsic hallucinations in LLMs",
       "url": "https://lilianweng.github.io/posts/2024-07-07-hallucination/",
+      "kind": "article"
+    },
+    {
+      "label": "A Survey on Hallucination in LLMs (paper)",
+      "url": "https://arxiv.org/abs/2311.05232",
       "kind": "article"
     }
   ],
@@ -777,6 +1472,11 @@
     {
       "label": "promptfoo: LLM red teaming",
       "url": "https://www.promptfoo.dev/docs/red-team/",
+      "kind": "docs"
+    },
+    {
+      "label": "OWASP GenAI red teaming guide",
+      "url": "https://genai.owasp.org/resource/genai-red-teaming-guide/",
       "kind": "docs"
     },
     {
@@ -788,12 +1488,32 @@
       "label": "garak",
       "url": "https://github.com/NVIDIA/garak",
       "kind": "docs"
+    },
+    {
+      "label": "Anthropic: Red teaming language models (paper)",
+      "url": "https://arxiv.org/abs/2209.07858",
+      "kind": "article"
     }
   ],
   "OWASP Top 10 for LLMs": [
     {
       "label": "OWASP Top 10 for LLM applications",
       "url": "https://genai.owasp.org/llm-top-10/",
+      "kind": "article"
+    },
+    {
+      "label": "MITRE ATLAS",
+      "url": "https://atlas.mitre.org/",
+      "kind": "docs"
+    },
+    {
+      "label": "PortSwigger: Web LLM attacks",
+      "url": "https://portswigger.net/web-security/llm-attacks",
+      "kind": "practice"
+    },
+    {
+      "label": "Google: Secure AI Framework",
+      "url": "https://saif.google/",
       "kind": "article"
     }
   ],
@@ -804,8 +1524,18 @@
       "kind": "article"
     },
     {
+      "label": "AI Act Service Desk",
+      "url": "https://ai-act-service-desk.ec.europa.eu/en",
+      "kind": "docs"
+    },
+    {
       "label": "EU AI Act (official text, EUR-Lex)",
       "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "kind": "docs"
+    },
+    {
+      "label": "European Commission: AI Act",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
       "kind": "docs"
     }
   ],
@@ -816,9 +1546,24 @@
       "kind": "docs"
     },
     {
+      "label": "MITRE ATLAS",
+      "url": "https://atlas.mitre.org/",
+      "kind": "docs"
+    },
+    {
       "label": "OWASP Top 10",
       "url": "https://owasp.org/projects/top-ten",
       "kind": "article"
+    },
+    {
+      "label": "OWASP Top 10 for LLM applications",
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "kind": "article"
+    },
+    {
+      "label": "PortSwigger Web Security Academy",
+      "url": "https://portswigger.net/web-security",
+      "kind": "practice"
     }
   ],
   "Fine-tuning": [
@@ -828,8 +1573,18 @@
       "kind": "course"
     },
     {
+      "label": "Phil Schmid: How to fine-tune open LLMs",
+      "url": "https://www.philschmid.de/fine-tune-llms-in-2025",
+      "kind": "article"
+    },
+    {
       "label": "TRL: SFT trainer",
       "url": "https://huggingface.co/docs/trl/sft_trainer",
+      "kind": "docs"
+    },
+    {
+      "label": "Unsloth: Fine-tuning LLMs guide",
+      "url": "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide",
       "kind": "docs"
     },
     {
@@ -843,6 +1598,16 @@
       "label": "PEFT quicktour",
       "url": "https://huggingface.co/docs/peft/quicktour",
       "kind": "docs"
+    },
+    {
+      "label": "Sebastian Raschka: Practical tips for finetuning LLMs using LoRA",
+      "url": "https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms",
+      "kind": "article"
+    },
+    {
+      "label": "Hugging Face: PEFT",
+      "url": "https://huggingface.co/blog/peft",
+      "kind": "article"
     },
     {
       "label": "LoRA (paper)",
@@ -862,6 +1627,11 @@
       "kind": "docs"
     },
     {
+      "label": "Stanford Alpaca",
+      "url": "https://crfm.stanford.edu/2023/03/13/alpaca.html",
+      "kind": "article"
+    },
+    {
       "label": "Hugging Face smol course",
       "url": "https://github.com/huggingface/smol-course",
       "kind": "course"
@@ -870,6 +1640,11 @@
       "label": "Datasets tutorials",
       "url": "https://huggingface.co/docs/datasets/tutorial",
       "kind": "docs"
+    },
+    {
+      "label": "Self-Instruct (paper)",
+      "url": "https://arxiv.org/abs/2212.10560",
+      "kind": "article"
     }
   ],
   "Preference tuning": [
@@ -877,6 +1652,11 @@
       "label": "TRL: DPO trainer",
       "url": "https://huggingface.co/docs/trl/dpo_trainer",
       "kind": "docs"
+    },
+    {
+      "label": "Nathan Lambert: RLHF book",
+      "url": "https://rlhfbook.com/",
+      "kind": "book"
     },
     {
       "label": "Hugging Face: Illustrating RLHF",
@@ -894,6 +1674,21 @@
       "label": "PyTorch: Learn the basics",
       "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
       "kind": "docs"
+    },
+    {
+      "label": "Learn PyTorch for deep learning",
+      "url": "https://www.learnpytorch.io/",
+      "kind": "book"
+    },
+    {
+      "label": "Daniel Bourke: Learn PyTorch for deep learning in a day",
+      "url": "https://www.youtube.com/watch?v=Z_ikDlimN6A",
+      "kind": "video"
+    },
+    {
+      "label": "UvA deep learning tutorials",
+      "url": "https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial2/Introduction_to_PyTorch.html",
+      "kind": "tutorial"
     }
   ],
   "Hugging Face Hub": [
@@ -903,9 +1698,19 @@
       "kind": "docs"
     },
     {
+      "label": "huggingface_hub quickstart",
+      "url": "https://huggingface.co/docs/huggingface_hub/quick-start",
+      "kind": "docs"
+    },
+    {
       "label": "Hugging Face LLM course: Sharing models",
       "url": "https://huggingface.co/learn/llm-course/chapter4/1",
       "kind": "course"
+    },
+    {
+      "label": "Kaggle Models",
+      "url": "https://www.kaggle.com/models",
+      "kind": "practice"
     }
   ],
   "vLLM": [
@@ -913,6 +1718,21 @@
       "label": "vLLM quickstart",
       "url": "https://docs.vllm.ai/en/latest/getting_started/quickstart/",
       "kind": "docs"
+    },
+    {
+      "label": "vLLM: Easy, fast and cheap LLM serving with PagedAttention",
+      "url": "https://vllm.ai/blog/2023-06-20-vllm",
+      "kind": "article"
+    },
+    {
+      "label": "Anyscale: Fast LLM serving with vLLM and PagedAttention",
+      "url": "https://www.youtube.com/watch?v=5ZlavKF_98U",
+      "kind": "video"
+    },
+    {
+      "label": "PagedAttention (paper)",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "kind": "article"
     }
   ],
   "Ollama": [
@@ -922,8 +1742,18 @@
       "kind": "docs"
     },
     {
+      "label": "Ollama on GitHub",
+      "url": "https://github.com/ollama/ollama",
+      "kind": "docs"
+    },
+    {
       "label": "Ollama documentation",
       "url": "https://docs.ollama.com/",
+      "kind": "docs"
+    },
+    {
+      "label": "Ollama Python library",
+      "url": "https://github.com/ollama/ollama-python",
       "kind": "docs"
     }
   ],
@@ -932,6 +1762,11 @@
       "label": "Transformers: Quantization overview",
       "url": "https://huggingface.co/docs/transformers/main/en/quantization/overview",
       "kind": "docs"
+    },
+    {
+      "label": "Hugging Face: LLM.int8() and bitsandbytes",
+      "url": "https://huggingface.co/blog/hf-bitsandbytes-integration",
+      "kind": "article"
     },
     {
       "label": "Maarten Grootendorst: A visual guide to quantization",
@@ -951,9 +1786,19 @@
       "kind": "docs"
     },
     {
+      "label": "vLLM: Automatic prefix caching",
+      "url": "https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/",
+      "kind": "docs"
+    },
+    {
       "label": "OpenAI: Prompt caching",
       "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
       "kind": "docs"
+    },
+    {
+      "label": "LMSYS: SGLang and RadixAttention",
+      "url": "https://www.lmsys.org/blog/2024-01-17-sglang/",
+      "kind": "article"
     }
   ],
   "Semantic caching": [
@@ -963,9 +1808,19 @@
       "kind": "docs"
     },
     {
+      "label": "LiteLLM: Caching",
+      "url": "https://docs.litellm.ai/docs/proxy/caching",
+      "kind": "docs"
+    },
+    {
       "label": "GPTCache",
       "url": "https://github.com/zilliztech/GPTCache",
       "kind": "docs"
+    },
+    {
+      "label": "GPT Semantic Cache (paper)",
+      "url": "https://arxiv.org/abs/2411.05276",
+      "kind": "article"
     }
   ],
   "Model routing": [
@@ -975,15 +1830,30 @@
       "kind": "docs"
     },
     {
+      "label": "LMSYS: RouteLLM",
+      "url": "https://www.lmsys.org/blog/2024-07-01-routellm/",
+      "kind": "article"
+    },
+    {
       "label": "RouteLLM",
       "url": "https://github.com/lm-sys/RouteLLM",
       "kind": "docs"
+    },
+    {
+      "label": "FrugalGPT (paper)",
+      "url": "https://arxiv.org/abs/2305.05176",
+      "kind": "article"
     }
   ],
   "Token cost management": [
     {
       "label": "Claude docs: Batch processing",
       "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "kind": "docs"
+    },
+    {
+      "label": "Langfuse: Token and cost tracking",
+      "url": "https://langfuse.com/docs/observability/features/token-and-cost-tracking",
       "kind": "docs"
     },
     {
@@ -995,6 +1865,11 @@
       "label": "Claude docs: Token counting",
       "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
       "kind": "docs"
+    },
+    {
+      "label": "FrugalGPT (paper)",
+      "url": "https://arxiv.org/abs/2305.05176",
+      "kind": "article"
     }
   ],
   "Kubernetes": [
@@ -1004,9 +1879,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Kubernetes tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=X48VuDVv0do",
+      "kind": "video"
+    },
+    {
       "label": "KServe documentation",
       "url": "https://kserve.github.io/website/",
       "kind": "docs"
+    },
+    {
+      "label": "Killercoda Kubernetes playgrounds",
+      "url": "https://killercoda.com/playgrounds",
+      "kind": "practice"
     }
   ],
   "LLM tracing": [
@@ -1016,9 +1901,24 @@
       "kind": "docs"
     },
     {
+      "label": "MLflow Tracing",
+      "url": "https://mlflow.org/docs/latest/genai/tracing/",
+      "kind": "docs"
+    },
+    {
       "label": "Arize Phoenix documentation",
       "url": "https://arize.com/docs/phoenix",
       "kind": "docs"
+    },
+    {
+      "label": "OpenLLMetry",
+      "url": "https://github.com/traceloop/openllmetry",
+      "kind": "docs"
+    },
+    {
+      "label": "OpenTelemetry: OpenTelemetry for generative AI",
+      "url": "https://opentelemetry.io/blog/2024/otel-generative-ai/",
+      "kind": "article"
     }
   ],
   "Monitoring": [
@@ -1028,9 +1928,19 @@
       "kind": "book"
     },
     {
+      "label": "Grafana fundamentals tutorial",
+      "url": "https://grafana.com/tutorials/grafana-fundamentals/",
+      "kind": "tutorial"
+    },
+    {
       "label": "Prometheus: Getting started",
       "url": "https://prometheus.io/docs/prometheus/latest/getting_started/",
       "kind": "docs"
+    },
+    {
+      "label": "Brendan Gregg: The USE method",
+      "url": "https://www.brendangregg.com/usemethod.html",
+      "kind": "article"
     }
   ],
   "OpenTelemetry": [
@@ -1040,8 +1950,18 @@
       "kind": "docs"
     },
     {
+      "label": "OpenTelemetry demo",
+      "url": "https://github.com/open-telemetry/opentelemetry-demo",
+      "kind": "practice"
+    },
+    {
       "label": "OpenTelemetry: Semantic conventions for generative AI",
       "url": "https://github.com/open-telemetry/semantic-conventions-genai",
+      "kind": "docs"
+    },
+    {
+      "label": "Langfuse: OpenTelemetry integration",
+      "url": "https://langfuse.com/integrations/native/opentelemetry",
       "kind": "docs"
     }
   ],
@@ -1052,8 +1972,18 @@
       "kind": "docs"
     },
     {
+      "label": "Arize Phoenix: Prompts",
+      "url": "https://arize.com/docs/phoenix/prompt-engineering/overview-prompts",
+      "kind": "docs"
+    },
+    {
       "label": "MLflow Prompt Registry",
       "url": "https://mlflow.org/docs/latest/genai/prompt-registry/",
+      "kind": "docs"
+    },
+    {
+      "label": "promptfoo: Prompts",
+      "url": "https://www.promptfoo.dev/docs/configuration/prompts/",
       "kind": "docs"
     }
   ],
@@ -1061,6 +1991,21 @@
     {
       "label": "GitHub Actions quickstart",
       "url": "https://docs.github.com/en/actions/get-started/quickstart",
+      "kind": "docs"
+    },
+    {
+      "label": "Martin Fowler: Continuous integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "kind": "article"
+    },
+    {
+      "label": "GitHub Skills: Hello GitHub Actions",
+      "url": "https://github.com/skills/hello-github-actions",
+      "kind": "practice"
+    },
+    {
+      "label": "promptfoo: GitHub Actions",
+      "url": "https://www.promptfoo.dev/docs/integrations/github-action/",
       "kind": "docs"
     }
   ],
@@ -1071,9 +2016,19 @@
       "kind": "docs"
     },
     {
+      "label": "Amazon Bedrock workshop",
+      "url": "https://github.com/aws-samples/amazon-bedrock-workshop",
+      "kind": "practice"
+    },
+    {
       "label": "Amazon Bedrock: Getting started",
       "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html",
       "kind": "docs"
+    },
+    {
+      "label": "Amazon Bedrock samples",
+      "url": "https://github.com/aws-samples/amazon-bedrock-samples",
+      "kind": "practice"
     }
   ],
   "Azure": [
@@ -1081,6 +2036,21 @@
       "label": "Microsoft Foundry documentation",
       "url": "https://learn.microsoft.com/en-us/azure/foundry/",
       "kind": "docs"
+    },
+    {
+      "label": "Microsoft: Generative AI for beginners",
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "kind": "course"
+    },
+    {
+      "label": "Microsoft Learn: Develop generative AI apps on Foundry",
+      "url": "https://learn.microsoft.com/en-us/training/paths/develop-generative-ai-apps/",
+      "kind": "course"
+    },
+    {
+      "label": "Azure OpenAI samples",
+      "url": "https://github.com/Azure-Samples/openai",
+      "kind": "practice"
     }
   ],
   "GCP": [
@@ -1088,12 +2058,37 @@
       "label": "Gemini Enterprise Agent Platform (formerly Vertex AI): models",
       "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models",
       "kind": "docs"
+    },
+    {
+      "label": "Google Cloud generative AI samples",
+      "url": "https://github.com/GoogleCloudPlatform/generative-ai",
+      "kind": "practice"
+    },
+    {
+      "label": "Kaggle: 5-day Gen AI intensive",
+      "url": "https://www.kaggle.com/learn-guide/5-day-genai",
+      "kind": "course"
     }
   ],
   "Code review": [
     {
       "label": "Google engineering practices: Code review",
       "url": "https://google.github.io/eng-practices/review/",
+      "kind": "docs"
+    },
+    {
+      "label": "Michael Lynch: How to do code reviews like a human",
+      "url": "https://mtlynch.io/human-code-reviews-1/",
+      "kind": "article"
+    },
+    {
+      "label": "Conventional Comments",
+      "url": "https://conventionalcomments.org/",
+      "kind": "docs"
+    },
+    {
+      "label": "GitLab: Code review guidelines",
+      "url": "https://docs.gitlab.com/development/code_review/",
       "kind": "docs"
     }
   ]
