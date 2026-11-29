@@ -1,6 +1,6 @@
 // Package style finds what makes a written CV read as machine-made: bullets that
 // list tools, trailing "-ing" clauses, stock words, bullets that all start or
-// run alike, a summary formula and a skills list with the same skill twice.
+// run alike, a summary formula or a summary of verb-first fragments, and a skills list with the same skill twice.
 // docs/cv-writing.md lists the rules.
 package style
 
@@ -23,6 +23,7 @@ const (
 	SameStart   = "same-start"   // too many bullets start with the same word
 	Uniform     = "uniform"      // a role's bullets are all about as long
 	Formula     = "formula"      // "<title> with N years of experience …"
+	Fragments   = "fragments"    // two or more summary sentences start with a bare verb ("Own …. Wrote ….")
 	DoubleSkill = "double-skill" // the skills name one skill twice
 )
 
@@ -33,6 +34,19 @@ var (
 	ingTail = regexp.MustCompile(`,\s+(?:and\s+)?([a-z]+ing)\b`)
 	formula = regexp.MustCompile(`(?i)^[\pL\d /&+.-]{2,60}\s(?:with\s+\d+\+?\s+years?\s+of\s+experience\b|cu\s+\d+\+?\s+(?:de\s+)?ani\s+de\s+experien)`)
 )
+
+// bareVerbs open an English sentence that has no subject.
+var bareVerbs = map[string]bool{}
+
+func init() {
+	for _, verb := range strings.Fields(`own owned run ran lead led build built write wrote trace traced design designed
+		manage managed drive drove deliver delivered automate automated migrate migrated operate operated maintain
+		maintained create created develop developed implement implemented reduce reduced cut ship shipped scale scaled
+		secure secured architect architected keep kept help helped support supported provision provisioned monitor
+		monitored investigate investigated back backed handle handled`) {
+		bareVerbs[verb] = true
+	}
+}
 
 // notTails are "-ing" words that start a plain clause, not a tacked-on claim.
 var notTails = map[string]bool{"including": true, "during": true, "according": true, "something": true, "nothing": true, "anything": true}
@@ -99,8 +113,15 @@ func (l *linter) done() Report {
 // tools (the person's skills and the CV's).
 func Lint(document models.CvDocument, known []string) Report {
 	l := newLinter(append(append([]string{}, known...), document.Skills...))
+	openers := []string{}
 	for i, line := range sentences(document.Summary) {
 		l.sentence(fmt.Sprintf("summary %d", i+1), line)
+		if fields := strings.Fields(line); len(fields) > 0 && bareVerbs[strings.ToLower(strings.Trim(fields[0], ",.;:"))] {
+			openers = append(openers, fields[0])
+		}
+	}
+	if len(openers) >= 2 {
+		l.add("summary", Fragments, fmt.Sprintf("%d sentences start with a bare verb: %s", len(openers), strings.Join(openers, ", ")))
 	}
 	if formula.MatchString(strings.TrimSpace(document.Summary)) {
 		l.add("summary", Formula, strings.SplitN(document.Summary, ",", 2)[0])
@@ -190,7 +211,7 @@ func tools(text string, skills []string) []string {
 	rest := " " + text + " "
 	for _, skill := range skills {
 		skill = strings.TrimSpace(skill)
-		if skill == "" || cvdoc.IsPractice(skill) || !cvdoc.HasWord(rest, skill) || slices.ContainsFunc(named, func(seen string) bool { return cvdoc.SameSkill(seen, skill) }) {
+		if skill == "" || cvdoc.IsPractice(skill) || cvdoc.IsPlatform(skill) || !cvdoc.HasWord(rest, skill) || slices.ContainsFunc(named, func(seen string) bool { return cvdoc.SameSkill(seen, skill) }) {
 			continue
 		}
 		named = append(named, skill)

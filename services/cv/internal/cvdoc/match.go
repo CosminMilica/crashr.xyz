@@ -280,3 +280,16 @@ var practices = func() map[string]bool {
 // IsPractice reports whether a skill names a kind of work (CI/CD, Monitoring,
 // Security) rather than a tool.
 func IsPractice(skill string) bool { return practices[fold(skill)] }
+
+var platforms = func() map[string]bool {
+	m := map[string]bool{}
+	for _, name := range []string{"AWS", "Amazon Web Services", "Amazon RDS", "AWS RDS", "RDS", "Amazon EKS", "AWS EKS", "EKS",
+		"Amazon ECS", "ECS", "GCP", "Google Cloud", "GKE", "Azure", "Microsoft Azure", "AKS", "Azure SQL"} {
+		m[fold(name)] = true
+	}
+	return m
+}()
+
+// IsPlatform reports whether a skill names where a tool runs (AWS, Amazon RDS, EKS): the context of a
+// claim, which a sentence keeps without it reading as a tool list.
+func IsPlatform(skill string) bool { return platforms[fold(skill)] }
