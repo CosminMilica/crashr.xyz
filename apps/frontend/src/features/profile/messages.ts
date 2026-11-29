@@ -93,6 +93,7 @@ export const en = {
     removeThis: { role: 'Remove this role', project: 'Remove this project' },
     keep: 'Keep it',
     tooMany: (limit: number) => `This list holds at most ${countEn(limit, 'entry', 'entries')}. Remove one to add another.`,
+    already: (name: string) => `${name} is already on the list`,
   },
   about: {
     name: 'Name',
@@ -367,6 +368,7 @@ export const ro: typeof en = {
     removeThis: { role: 'Șterge acest rol', project: 'Șterge acest proiect' },
     keep: 'Păstrează',
     tooMany: (limit: number) => `Lista poate avea cel mult ${countRo(limit, 'intrare', 'intrări')}. Șterge una ca să adaugi alta.`,
+    already: (name: string) => `${name} este deja în listă`,
   },
   about: {
     name: 'Nume',

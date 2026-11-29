@@ -309,15 +309,15 @@ func TestCleanSkills(t *testing.T) {
 	if got, err := services.CleanSkills(nil); err != nil || got == nil || len(got) != 0 {
 		t.Fatalf("nil skills become an empty list: %#v %v", got, err)
 	}
-	fifty := make([]string, 0, 51)
-	for i := range 50 {
-		fifty = append(fifty, fmt.Sprintf("skill-%d", i))
+	hundred := make([]string, 0, 101)
+	for i := range 100 {
+		hundred = append(hundred, fmt.Sprintf("skill-%d", i))
 	}
-	if got, err := services.CleanSkills(append(slices.Clone(fifty), "Skill-0", " ")); err != nil || len(got) != 50 {
-		t.Fatalf("50 skills after cleaning are allowed: %d %v", len(got), err)
+	if got, err := services.CleanSkills(append(slices.Clone(hundred), "Skill-0", " ")); err != nil || len(got) != 100 {
+		t.Fatalf("100 skills after cleaning are allowed: %d %v", len(got), err)
 	}
-	_, err = services.CleanSkills(append(fifty, "one-more"))
-	field(t, "51 skills", err, "skills")
+	_, err = services.CleanSkills(append(hundred, "one-more"))
+	field(t, "101 skills", err, "skills")
 	if _, err := services.CleanSkills(strs(repeat(60), "ü"+repeat(59))); err != nil {
 		t.Fatalf("60 characters are allowed: %v", err)
 	}
