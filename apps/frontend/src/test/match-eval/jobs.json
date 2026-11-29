@@ -1,0 +1,3098 @@
+[
+  {
+    "id": "03ca77b7-0252-434c-9c20-94437adca32e",
+    "title": "Senior Python Developer",
+    "company": "Endava",
+    "city": "Cluj-Napoca",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": 6,
+    "must_have": [
+      "Python",
+      "Flask",
+      "Django",
+      "Git"
+    ],
+    "nice_to_have": [
+      "Linux",
+      "Docker",
+      "Kubernetes",
+      "MongoDB",
+      "C++"
+    ],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "6+ years of experience working in Python;",
+      "High level of autonomy and capacity to deal with limited information available;",
+      "Familiarity with some ORM (Object Relational Mapper) libraries;",
+      "Good unit test and debugging skills;",
+      "Flask/Django.",
+      "Good understanding of code versioning tools, such as Git."
+    ],
+    "bonuses": [
+      "Experience with Linux, Docker and Kubernetes;",
+      "Knowledge of MongoDB;",
+      "Knowledge of C++."
+    ],
+    "responsibilities": [
+      "Develop functionalities according to defined acceptance criteria;",
+      "Write reusable, testable, and efficient code;",
+      "Take part in all application development lifecycle phases;",
+      "Review the test cases written by testers, in order to valid"
+    ],
+    "url": "https://jobs.smartrecruiters.com/Endava/744000154669041",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-10-09T12:43:56.549+00:00"
+  },
+  {
+    "id": "097278b1-db1c-46d5-829d-311b967193c6",
+    "title": "Database Administrator",
+    "company": "PwC Romania",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [],
+    "nice_to_have": [
+      "CI/CD",
+      "Git",
+      "Infrastructure as Code",
+      "Terraform",
+      "Azure"
+    ],
+    "areas": [
+      "Sysadmin"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Familiarity with DevOps methodologies, CI/CD pipelines, and source control platforms such as Git.",
+      "Knowledge of Infrastructure as Code (IaC) and automation practices, including tools such as Terraform or similar technologies.",
+      "Soft skills (incl. language)",
+      "You are fluent (written and spoken) in English.",
+      "You have strong analytical and problem‑solving skills with a proactive mindset.",
+      "You have a strong positive, service-oriented attitude and team-working ability.",
+      "You communicate clearly and confidently with both technical and non‑technical stakeholders.",
+      "Educational qualifications (incl. certificates)",
+      "You have a higher education degree (BSc and/or MSc) in Computer Science, Software Engineering, or a related field.",
+      "AZ-900 Azure Fundamentals",
+      "DP-300 Azure Database Administrator Associate",
+      "Terraform (nice to have)",
+      "AZ-104 Azure Administrator Associate (nice to have)",
+      "#LI-BS1 #LI-Hybrid"
+    ],
+    "responsibilities": [],
+    "url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Bucharest/Database-Administrator_767931WD",
+    "origin": "workday",
+    "posted_at": "2026-10-21T00:00:00+00:00"
+  },
+  {
+    "id": "0c046116-e9b4-435f-986d-2ff42669fc1e",
+    "title": "Manager, Software Engineering",
+    "company": "SugarAI",
+    "city": "Craiova",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "mid",
+    "years_required": 4,
+    "must_have": [
+      "Agile",
+      "CI/CD"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Experience managing in an AI-first or agentic engineering environment where most code is AI-assisted",
+      "Background building or improving engineering team operating systems: sprint cadences, spec review processes, quality gates, or delivery metrics programs",
+      "Experience hiring senior engineers and building teams in a competitive talent market",
+      "Background in B2B SaaS, CRM, or revenue technology",
+      "We understand that no candidate is perfectly qualified for any job. Experience comes in different forms; many skills are transferable; and passion goes a long way. Even more important than your resume is a clear demonstration of dedication, impact, and the ability to thrive in a fluid and collaborative environment. We want you to learn new things in this role, and we encourage you to apply if your",
+      "We use artificial intelligence (AI) tools to support our recruiting process, including scheduling, candidate search, prioritization. AI does not make hiring decisions or automatically reject candidates; those decisions are made by people at SugarAI."
+    ],
+    "responsibilities": [
+      "AI-First Performance & Systems",
+      "Build and operate the team systems that make high-velocity, high-quality AI-first delivery repeatable — not just possible once, but the default way your team works",
+      "Drive full adoption of agentic development practices across your team: SDD/BDD spec standards, agentic tool utilization, attestation review norms, and AI-assisted test generation; don't just encourage adoption, build the workflows and hold the bar",
+      "Track and act on team performance signals: velocity trends, quality metrics, AI tool utilization, spec coverage, and defect rates; use data to coach and improve, not just to report upward",
+      "Identify and eliminate systemic blockers — process gaps, tooling friction, unclear requirements, unresolved dependencies — before they become a drag on delivery",
+      "Stay current with advances in agentic development tooling and bring the most relevant to your team; be the person on your team who knows what's coming next",
+      "Delivery & Execution",
+      "Own your team's delivery commitments: scope, sequencing, estimation quality, and on-time execution across sprints and program increments",
+      "Translate strategy and roadmap priorities into well-sequenced team plans with clear ownership, realistic estimates, and explicit risk surface",
+      "Partner closely with product managers and technical leads to drive clear requirements, prevent late-breaking scope changes, and protect engineering focus",
+      "Escalate risks, blockers, and trade-off decisions with enough lead time to be acted on; don't absorb problems — surface them with a recommended path forward",
+      "People Development & Culture",
+      "Build a team where people do their best work: high trust, high accountability, candid feedback, and a genuine belief that the work matters",
+      "Coach engineers on agentic development skills — not just tool adoption, but the judgment to work effectively with AI-generated code: when to trust it, when to push back, and how to write the specs that make it useful",
+      "Own the full talent lifecycle for your team: hiring to your bar, onboarding that gets people productive fast, performance management that's honest and timely, and career development conversations that don't wait for review cycles",
+      "Develop the senior engineers on your team into leaders who can own initiatives end-to-end and mentor others; your team's depth is part of your deliverable",
+      "Technical Partnership",
+      "Maintain enough technical depth to be a credible partner to your engineers — understand the trade-offs they're navigating, push back when a design is over-engineered, and recognize when a technical decision deserves more scrutiny",
+      "Participate actively in engineering processes: spec reviews, design reviews, architecture discussions, and incident retrospectives; your presence in the work signals that quality is owned, not delegated",
+      "Collaborate with peer EMs, Staff engineers, and your Director to align on cross-team technical practices, shared standards, and architectural consistency",
+      "What Success Looks Like",
+      "Your team ships at a predictably high cadence with low defect rates and high attestation quality; performance trends are visible, positive, and tied to specific things you built or changed",
+      "Every engineer on your team is working with agentic tools as standard practice — not experimenting, not dabbling, but working this way because you built the environment where that's the norm",
+      "Engineers on your team are growing: skills are sharpening, scope is expanding, and you can name what each person is working toward and what you're doing to help them get there",
+      "You rarely absorb blockers quietly — your Director knows what's in flight, what's at risk, and what decisions they need to make, before those things become problems",
+      "Peer EMs and your Director describe you as someone with strong execution fundamentals who is developing a point of view on how to lead at scale",
+      "Required Qualifications",
+      "Personal fluency with agentic development tools (Claude Code, Cursor, Copilot, or equivalents) — you use these yourself and can coach others on how to work effectively with them, not just point to their existence",
+      "4+ years of software engineering experience in production SaaS environments; you have genuine technical depth and can engage credibly with the engineers on your team",
+      "2+ years of engineering management experience with direct responsibility for a team's delivery and people outcomes"
+    ],
+    "url": "https://jobs.ashbyhq.com/sugarai/bc56870d-41a1-4e7a-ad4f-1132117d699e",
+    "origin": "ashby",
+    "posted_at": "2026-11-05T11:58:11.839+00:00"
+  },
+  {
+    "id": "0c4dd1a4-9977-4d12-b037-fb2af25f5069",
+    "title": "Senior Developer (Python)",
+    "company": "Endava",
+    "city": "Târgu Mureș",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": 6,
+    "must_have": [
+      "Python",
+      "Flask",
+      "Django",
+      "Git"
+    ],
+    "nice_to_have": [
+      "Linux",
+      "Docker",
+      "Kubernetes",
+      "MongoDB",
+      "C++"
+    ],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "6+ years of experience working in Python;",
+      "High level of autonomy and capacity to deal with limited information available;",
+      "Familiarity with some ORM (Object Relational Mapper) libraries;",
+      "Good unit test and debugging skills;",
+      "Flask/Django.",
+      "Good understanding of code versioning tools, such as Git."
+    ],
+    "bonuses": [
+      "Experience with Linux, Docker and Kubernetes;",
+      "Knowledge of MongoDB;",
+      "Knowledge of C++."
+    ],
+    "responsibilities": [
+      "Develop functionalities according to defined acceptance criteria;",
+      "Write reusable, testable, and efficient code;",
+      "Take part in all application development lifecycle phases;",
+      "Review the test cases written by testers, in order to valid"
+    ],
+    "url": "https://jobs.smartrecruiters.com/Endava/744000154944855",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-10-12T08:15:04.871+00:00"
+  },
+  {
+    "id": "1c8f0495-14b5-405b-80d9-ab5379127772",
+    "title": "IVQ Infrastructure Engineer (NATO Project)",
+    "company": "Thales",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "CI/CD",
+      "Terraform",
+      "Jenkins",
+      "Ansible",
+      "GitLab CI",
+      "Backup",
+      "Python"
+    ],
+    "nice_to_have": [
+      "Testing",
+      "Linux",
+      "Cybersecurity",
+      "Security"
+    ],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Working experience in performances testing (JMeter)",
+      "Command line configuration of applications running under Linux",
+      "French",
+      "Leadership skills",
+      "Presentation skills",
+      "Your careeer at Thales:",
+      "Future opportunities will allow you to discover other domains or sites. You will be able to evolve and grow your competences in different areas:",
+      "Room and attention to personal development.",
+      "Build your talents in another domain of Thales Group, discovering new products, new customers, new country or go to a more complex Solutiom",
+      "Choose between a technical expertise or a leadership path.",
+      "Build an international career within a leading Engineering Group.",
+      "Work for different Thales domains & entities.",
+      "Your immediate benefits:",
+      "24 holiday days a year",
+      "Benefit Online",
+      "A good work-life balance which includes flexible working hours",
+      "A comprehensive compensation and benefit package including medical coverage & life insurance",
+      "GoFluent & Udemy Subscription",
+      "Engineering, Technology & Management Academies",
+      "At Thales, we're committed to fostering a workplace where respect, trust, collaboration, and passion drive everything we do. Here, you'll feel empowered to bring your best self, thrive in a supportive culture, and love the work you do. Join us, and be part of a team reimagining technology to create solutions that truly make a difference – for a safer, greener, and more inclusive world.",
+      "Thales is a global technology leader trusted by governments, institutions, and enterprises to tackle their most demanding challenges. From quantum applications and artificial intelligence to cybersecurity and 6G innovation, our solutions empower critical decisions rooted in human intelligence. Operating at the forefront of defence and security, aerospace and space, cybersecurity and digital identi",
+      "In Romania, we are advancing innovation through software engineering, research and development, delivering solutions in key markets in which Thales Group operates. Our engineers design, develop and integrate solutions that impact global industries – from fully operational systems and subsystems for naval warfare and maritime security operations, to air traffic management systems, satellite-based s"
+    ],
+    "responsibilities": [
+      "Understand and clarify, if needed, any requirements related to testing new features and/or bug fix",
+      "Create manual and automated tests for the ITM platform",
+      "Create / Update test cases and associated tests data in order to test the new features and/or bug fix (manual and automated)",
+      "Run test cases (manual and automated) during the testing phase of each release (enhancement releases, patches…)",
+      "Investigate when problems occur during the tests in order to precisely define what the problem is (a bug, a wrong installation on tests platforms, inconsistency among test data and/or test sheet…) and synchronize with FRANCE team to share information and take the relevant actions and resume the activities",
+      "Monitor and reports on the progress of tests activities using appropriate quality assurance processes to ensure that projects are carried out in accordance with agreed standards, methods and procedures",
+      "Testing existing system processes and provide recommendations for improvements",
+      "Meeting with key stakeholders to determine business system needs and requirements",
+      "Conducting and reporting on technical and business analyses",
+      "Assessing new software requirements and features for compatibility with current systems",
+      "Ensuring product quality throughout the development process",
+      "Integrate/commissioning from NATO facilities",
+      "Support project deployment",
+      "Capacity to move for several days/weeks (depending project phases) to NATO facilities",
+      "Required Skills & Experience:",
+      "Testing in order to validate the customer requirements",
+      "All of the tests will be automated -> automation skills -> CI/CD chain",
+      "Operations skills:",
+      "Terraform - Mandatory",
+      "Jenkins - Nice to have",
+      "Ansible - Mandatory (+ Molecule – Nice to have)",
+      "Gitlab (basic knowledge) - Mandatory (higher is Nice to Have)",
+      "VCF (VM Ware Cloud Foundation), full detail bellow:",
+      "vCenter – Mandatory",
+      "vSan - Mandatory",
+      "vCFA – Nice to have",
+      "ESX - Mandatory",
+      "vOPS – Nice to have",
+      "AVI – Nice to have",
+      "NSX – Nice to have"
+    ],
+    "url": "https://thales.wd3.myworkdayjobs.com/Careers/job/Bucharest/IVQ-Operations-Engineer--NATO-Project-_R0337371",
+    "origin": "workday",
+    "posted_at": "2026-10-20T00:00:00+00:00"
+  },
+  {
+    "id": "2d62ce03-f4b9-448e-ace0-5d452f859322",
+    "title": "Software Engineer",
+    "company": "Bitdefender",
+    "city": "Iași",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Bash",
+      "Python",
+      "Git"
+    ],
+    "nice_to_have": [
+      "Linux",
+      "Security",
+      "Cybersecurity"
+    ],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Pursuing a Bachelor's or Master's degree in Computer Science, Software Engineering, or a related field.",
+      "Strong knowledge of Windows, Linux and MacOS architectures.",
+      "Good understanding of security concepts.",
+      "Good knowledge of scripting languages such as bash, python.",
+      "Basic understanding of version control systems, such as Git.",
+      "Strong problem-solving and analytical skills.",
+      "Excellent communication and teamwork abilities.",
+      "Self-motivated with a passion for learning and a strong willingness to take on new challenges."
+    ],
+    "bonuses": [
+      "Familiarity with Linux development environment and tools.",
+      "Previous experience with security, EDR or XDR oriented solutions.",
+      "Previous experience with virtualising environments",
+      "Why Bitdefender?",
+      "At Bitdefender, you'll be part of a mission-driven company that is shaping the future of cybersecurity. We foster a culture of innovation, ownership, and continuous learning.",
+      "You'll have the opportunity to work with highly skilled professionals, contribute to impactful global projects, and grow your career in a fast-paced, technology-driven environment."
+    ],
+    "responsibilities": [
+      "Implement and debug validation tests in our framework using already designed attack scenarios.",
+      "Coordinate with internal teams to understand user requirements and provide technical solutions.",
+      "Assist in troubleshooting and debugging in order to identify bugs in detection mechanisms.",
+      "Develop components to cover new features required for the validation scenarios, improve responsiveness and overall performance.",
+      "Collaborate with team members on various projects and tasks as assigned."
+    ],
+    "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/5018821101",
+    "origin": "greenhouse",
+    "posted_at": "2026-11-16T12:19:51+00:00"
+  },
+  {
+    "id": "33dc50ac-42b0-4ccf-8d85-93e62c597e48",
+    "title": "Senior Full-Stack Engineer",
+    "company": "Bitdefender",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": null,
+    "must_have": [
+      "Python",
+      "PHP",
+      "TypeScript",
+      "JavaScript",
+      "SQL",
+      "NoSQL",
+      "Databases",
+      "Testing"
+    ],
+    "nice_to_have": [
+      "Cybersecurity",
+      "Security",
+      "CI/CD",
+      "Containers",
+      "Kubernetes",
+      "MongoDB",
+      "Redis",
+      "AWS",
+      "Azure",
+      "GCP"
+    ],
+    "areas": [
+      "Full stack"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "You have a bachelor's degree in computer science, engineering, or a related field, or equivalent practical experience.",
+      "You have at least five years of software engineering experience and a proven track record of independently delivering complex production systems.",
+      "You are proficient in one or more of Python, PHP, TypeScript/JavaScript, SQL / NoSQL databases systems and are comfortable contributing across frontend and backend systems.",
+      "You have experience designing, building, troubleshooting, and operating cloud-based applications and distributed services.",
+      "You write secure, maintainable code and apply appropriate automated testing practices.",
+      "You are comfortable working with ambiguous requirements, identifying risks, making technical trade-offs, and developing a practical path toward delivery.",
+      "You communicate concepts clearly and support other engineers through mentoring, feedback, documentation, and knowledge sharing.",
+      "You balance delivery speed with quality, maintainability, technical risk, and long-term product needs.",
+      "You have a growth mindset and proactively identify opportunities to automate repetitive engineering tasks, improve team efficiency, and expand your capabilities.",
+      "You have experience building or integrating AI-powered systems into production applications, with an understanding of how to evaluate their performance, reliability, security, and practical value."
+    ],
+    "bonuses": [
+      "Experience working effectively in distributed or remote-first teams.",
+      "Experience building cloud products, particularly in cybersecurity, cloud security, or endpoint protection.",
+      "Experience with CI/CD pipelines, containers, and Kubernetes.",
+      "Experience with MongoDB, Redis, or large-scale database systems.",
+      "Hands-on experience with AWS, Azure, or GCP services and cloud-native architectures.",
+      "Experience developing or integrating AI-powered solutions.",
+      "#LI-BM1"
+    ],
+    "responsibilities": [],
+    "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/4998839101",
+    "origin": "greenhouse",
+    "posted_at": "2026-10-13T13:16:03+00:00"
+  },
+  {
+    "id": "36b1215d-44a3-402e-bb14-4bff49aec44e",
+    "title": "Administrator de retea de calculatoare",
+    "company": "UNIVERSITATEA POLITEHNICA TIMISOARA",
+    "city": "Timișoara",
+    "country": "Romania",
+    "work_mode": "onsite",
+    "level": "mid",
+    "years_required": 3,
+    "must_have": [
+      "JavaScript",
+      "TypeScript",
+      "Monitoring",
+      "Backup"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Sysadmin"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [],
+    "responsibilities": [
+      "Dezvoltarea și mentenanța platformei web UPT, utilizând JavaScript/TypeScript, framework-uri moderne și CMS headless;",
+      "Crearea de șabloane și module reutilizabile și migrarea site-urilor entităților UPT;",
+      "Administrarea platformei în producție: publicare, monitorizare, backup, depanare și optimizare;",
+      "Asigurarea securității, actualizărilor și accesibilității WCAG 2.1 AA;",
+      "Documentarea tehnică și transferul de cunoștințe în echipă;",
+      "Utilizarea documentației și comunicarea avansată în limba engleză.",
+      "Nivel de educație: Universitar - ÎNVĂȚĂMÂNT SUPERIOR",
+      "Experiență profesională: Experiență puțină - mai puțin de 3 ani",
+      "Tip contract: Cu durată nedeterminată",
+      "Tip normă: Cu normă întreagă",
+      "Regim de muncă: Sediu"
+    ],
+    "url": "https://mediere.anofm.ro/app/module/mediere/job/3446816",
+    "origin": "anofm",
+    "posted_at": "2026-11-13T12:45:25+00:00"
+  },
+  {
+    "id": "3dc86388-effb-4254-b7a4-9a9ddff7858c",
+    "title": "Senior Software Engineer with React and Node.js",
+    "company": "Accesa",
+    "city": "",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": null,
+    "must_have": [
+      "Security",
+      "Compliance",
+      "React",
+      "TypeScript",
+      "Node.js",
+      "GraphQL",
+      "CSS",
+      "Testing",
+      "Playwright",
+      "Jest",
+      "GCP"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Strong experience with React",
+      "Strong experience with TypeScript",
+      "Strong experience with Node.js",
+      "Strong experience with GraphQL",
+      "Experience with CSS-in-JS (PandaCSS)",
+      "Components and design system Storybook, shared frontend components",
+      "Testing Playwright, Jest",
+      "Accessibility WCAG-aligned implementation and testing",
+      "Development environment Monorepo, GitHub, GitHub Copilot",
+      "Google Cloud",
+      "Content Contentful headless CMS",
+      "Experimentation Optimizely for A/B testing",
+      "Strong communication skills and ability to engage proactively in discussions",
+      "Independent and self-driven approach to work",
+      "Ability to work autonomously and take ownership of tasks and decisions",
+      "Regular use of AI tools to improve productivity, automate or reduce repetitive work, support decision-making, and deliver higher-quality outcomes.",
+      "Ability to use AI tools responsibly by structuring effective prompts, critically validating outputs, understanding limitations, and taking ownership of the final result.",
+      "As a people-first organization, we believe diversity strengthens our teams and drives innovation. All employment decisions are based on merit, skills, and performance, without discriminating based on any personal characteristic. This reinforces our commitment to providing an inclusive and respectful workplace."
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "UI development: build complex, responsive interfaces in the project's framework.",
+      "Code quality: write clean, testable code with unit and e2e tests, and review peers' code.",
+      "Frontend design: shape component structure, state management, and API integration.",
+      "Performance: optimize load times, rendering.",
+      "Accessibility & security: ensure accessibility compliance and protect against XSS and similar risks.",
+      "Cross-browser support: deliver consistent behavior across browsers and devices.",
+      "Collaboration: turn UX designs into working UI and align on API contracts with backend.",
+      "Mentoring: guide junior developers and share frontend best practices."
+    ],
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000159109889",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-11-02T11:07:03.61+00:00"
+  },
+  {
+    "id": "40f7caa0-f965-4f7b-9d6b-85983324acfe",
+    "title": "DevOps Team Leader",
+    "company": "Bosch",
+    "city": "Timișoara",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "mid",
+    "years_required": 2,
+    "must_have": [
+      "Ansible",
+      "Docker",
+      "Kubernetes",
+      "Helm",
+      "Azure",
+      "Terraform"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "2 years of previous experience as a Team Leader;",
+      "Knowledge of and experience with key development frameworks:",
+      "Knowledge of key DevOps technologies would be a plus : Ansible, Docker, Kubernetes, Helm, Azure, Elastic, Terraform and others",
+      "Several years of experience in IT service management;",
+      "Bachelors degree in related field, or equivalent work experience;",
+      "Internally motivated, able to work proficiently both independently and in a team environment;",
+      "Exceptional communication skills with both internal team members and external business stakeholders;",
+      "Proactivity in finding solutions;",
+      "Creativity and analytical skills, able to work with deadlines and in pressing situations;",
+      "Entrepreneurship mindset and ability to work with stakeholders from different areas and hierarchical levels;",
+      "A candidate for this position must be a result oriented individual, be self-motivated, be proactive going beyond the call of duty, be a creative and strategic thinker, work comfortably in a constantly evolving environment;"
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160898681",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-11-10T15:07:35.906+00:00"
+  },
+  {
+    "id": "442c7f68-2989-4796-8377-6b45d7f582ec",
+    "title": "API Solutions Engineer -  Multilingual",
+    "company": "Coface",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": 5,
+    "must_have": [
+      "Go",
+      "Testing",
+      "AWS",
+      "Collections"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "This mission is yours, if you have these core skills:",
+      "Technical Expertise",
+      "Solid experience in technical support, IT troubleshooting, and debugging in environments involving web services.",
+      "Good understanding of API concepts (REST/JSON, SOAP/XML) and ability to follow predefined integration steps.",
+      "Hands‑on experience with web service testing tools such as Postman or SoapUI.",
+      "Familiarity with cloud environments (AWS or similar) is a plus, not a requirement.",
+      "Ability to read logs, identify root causes, and escalate complex issues when needed.",
+      "Experience",
+      "2–5 years",
+      "in technical support, IT troubleshooting, application support, or junior implementation roles. Experience working with APIs at a practical level (testing, debugging, basic integration steps). Exposure to international clients or cross‑country teams is a plus. Industry knowledge (credit insurance, collections, banking) is a plus, not mandatory.",
+      "Language Requirements:",
+      "English is a must",
+      "A second language is required at C1 level or above. Preferred languages include German, Italian, Spanish",
+      "Analytical Thinking & Detail Orientation",
+      "Organized, structured, and attentive to detail. Able to synthesize information and document findings clearly.",
+      "International Collaboration",
+      "Enjoys working with international clients and multicultural teams. Comfortable communicating in English and German in daily interactions.",
+      "Project Coordination",
+      "Ability to manage multiple client requests and small technical tasks in parallel. Supports senior colleagues in larger projects; owns smaller, well‑defined activities.",
+      "Customer-Facing Ability",
+      "Strong interpersonal skills and a service‑oriented attitude. Able to build trust with clients through clear communication and reliable follow‑up. Acts as a helpful technical point of contact rather than a senior \"trusted advisor\".",
+      "Problem-Solving",
+      "Strong troubleshooting mindset: able to investigate unknown issues, propose practical fixes, and collaborate with senior technical teams when needed. Resourceful and proactive in finding solutions within defined procedures.",
+      "Communication & Presentation",
+      "Able to explain technical issues in a clear, structured way to non‑technical stakeholders. Comfortable interacting with clients and internal teams in a professional, service‑oriented manner."
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "Technical Discovery & Scoping: Engaging with prospects to understand business requirements, technical environments, and pain points to design optimal, tailored solutions.",
+      "Pre‑Sales Support Analyze customer needs and formalize requirements, define the appropriate solution, support the setting up of the contract, responsible for the technical solution proposal and its implementation",
+      "Product Demonstrations: Delivering high-impact, customized product demos that highlight value and ROI, rather than just features.",
+      "Proof of Concept (PoC/PoV) Management: Leading technical validations (PoC/PoV) to prove the software meets specific customer requirements.",
+      "Implementation: Define the implementation model and coordinate the technical team; deploy the technical solution.",
+      "Post‑Go‑Live Support: Manage incidents and provide after‑sales technical support",
+      "Post-Sales Handover: Ensuring a smooth transition of knowledge from the sales team to the Professional Services/Delivery team"
+    ],
+    "url": "https://jobs.smartrecruiters.com/coface/744000157730419",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-10-26T07:03:32.643+00:00"
+  },
+  {
+    "id": "4625edb4-e49e-45fc-bfb9-0e4d99415979",
+    "title": "Senior Product Manager, Data Intelligence & Knowledge Graph",
+    "company": "Showpad",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": 5,
+    "must_have": [
+      "Data modeling",
+      "RAG",
+      "LLMs",
+      "Data lake",
+      "BigQuery"
+    ],
+    "nice_to_have": [
+      "Databases",
+      "Neo4j"
+    ],
+    "areas": [
+      "Data",
+      "Product"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "5+ years in PM: at least 2 years specifically owning data platforms, search, analytics, or ML products.",
+      "Retrieval Expertise: Hands-on experience shipping RAG pipelines or search systems. You understand the trade-offs between BM25, vector search, and reranking.",
+      "Data Technicality: Fluency with Datalake architectures (Delta Lake, BigQuery, etc.) and strong entity-relationship modeling skills.",
+      "ML Fluency: Ability to define features, label designs, and evaluation metrics. You can review a technical design doc alongside engineers.",
+      "Skilled at translating complex technical infrastructure into clear business value for executive stakeholders."
+    ],
+    "bonuses": [
+      "Experience in B2B SaaS, CRM, or Sales Enablement.",
+      "Knowledge of graph databases (Neo4j, Neptune).",
+      "Prior background as a Data Engineer or Scientist.",
+      "Company Highlights:",
+      "Welcome to the new era of revenue effectiveness. The merger of Showpad and Bigtincan is creating the first AI-powered platform to strengthen the entire field selling motion.",
+      "By unifying two industry-acclaimed solutions for content, readiness, engagement, and intelligence into a single operating system, we are delivering unrivaled scale and accelerated growth for our 2,000+ combined customers worldwide, including leaders in manufacturing (Dow, Dupont), healthcare (Fujifilm, Kaiser Permanente, Johnson&Johnson), CPG (Smucker's, Mitsubishi, Stanley Black & Decker), and en",
+      "Acclaimed by analysts and adored by customers, we're recognized as a Leader in the Forrester Wave™ Revenue Enablement Platforms, honored by Gartner as a Customers' Choice in Revenue Enablement Platforms, and, together, endorsed by nearly 3,000 5-star customer reviews on G2.",
+      "United, we're focused on powering the next generation of field selling success through a more holistic engine that creates lasting value for our customers and a new vision for our category.",
+      "Discover the revenue team outcomes we're driving together at showpad.com.",
+      "What you can expect from Showpad",
+      "We welcome every voice and are committed to building a truly inclusive environment where your differences are not just welcomed, they are celebrated. We're building a best-in-class experience for our employees and are always identifying opportunities to encourage our team to be their authentic selves. Whether it's additional company-wide days off, paid time off to volunteer at non-profit organisat",
+      "We are committed to creating a diverse and inclusive organisation and are proud to be an equal opportunity employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, gender, gender identity or expression, sexual orientation, national origin, genetics, pregnancy, disability, age, veteran status, or other dimensions of identity."
+    ],
+    "responsibilities": [
+      "Data Modeling & Architecture: Define the canonical model for entities (deals, contacts, skills) and establish the retrieval strategy—choosing between keyword, dense vector, hybrid, or graph traversal based on latency and accuracy.",
+      "Search & RAG Ownership: Own the end-to-end RAG pipeline (chunking, embeddings, indexing). Write technical specs for retrieval layers in Meeting Prep and Roleplay AI, and define evaluation metrics (Recall@k, MRR).",
+      "Revenue Intelligence Roadmap: Drive the vision from \"trusted foundation\" to \"prescriptive AI.\" Own the product logic for Deal Health and Winning Behavior models.",
+      "Platform Enablement: Act as the internal PM champion for the data platform, providing semantic primitives, event taxonomies, and data contracts to other product squads.",
+      "Discovery & Strategy: Conduct deep customer discovery and stay ahead of LLM/Search trends, translating fuzzy business questions into scoped ML problems.",
+      "Required Skills"
+    ],
+    "url": "https://job-boards.greenhouse.io/showpad/jobs/7930069",
+    "origin": "greenhouse",
+    "posted_at": "2026-05-25T14:34:41+00:00"
+  },
+  {
+    "id": "49517335-d796-4a7a-93bb-ac34837481c1",
+    "title": "PHP GO Developer - E-commerce",
+    "company": "Qualysoft",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Agile",
+      "Monitoring",
+      "PHP",
+      "MySQL",
+      "REST APIs",
+      "Git",
+      "Unit testing",
+      "Symfony",
+      "Laravel",
+      "RabbitMQ",
+      "Redis",
+      "NoSQL",
+      "MongoDB",
+      "Elasticsearch",
+      "Code review",
+      "Design patterns",
+      "CI/CD",
+      "Containers",
+      "Docker",
+      "Infrastructure as Code",
+      "Go",
+      "AWS",
+      "Amazon S3"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Experience with PHP 8 and MySQL;",
+      "Good programming knowledge (HTTP Requests, API, REST, GIT, Unit Tests);",
+      "Previous work experience with any modern Framework (Symfony, Yii, Laravel, Laminas, etc);",
+      "Writing high quality code that is testable and maintainable;",
+      "Staying up to date with emerging technologies/industry trends and apply them into operations and activities;",
+      "Experience with RabbitMQ, Memcache, Redis.",
+      "Experience with at least one NoSQL database (MongoDB, ElasticSearch, Redis, etc.);",
+      "Experience with caching strategies and technologies (Redis, Memcached, CDN caching, HTTP caching);",
+      "Proficiency in using AI-powered tools for code generation, code review and data analysis (e.g. GitHub Copilot, ChatGPT,",
+      "Cursor, etc.);",
+      "Strong understanding of software design patterns and SOLID principles;",
+      "Experience with performance optimization, profiling and debugging in production environments;",
+      "Familiarity with CI/CD pipelines, containerization (Docker) and infrastructure-as-code concepts;",
+      "Openness to working with other programming languages (Golang is a plus)",
+      "Experience with AWS services (EC2, S3, RDS, Lambda, etc.) is a strong advantage"
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "Following AGILE development methodologies to deliver high quality software products and client oriented projects;",
+      "Build strategies of monitoring and alerting;",
+      "Keep software versions up to date;",
+      "Be a part of the development teams in order to be aware of their needs;",
+      "Proposing improvement ideas for the applications, procedures and technologies used;",
+      "Documenting and sharing knowledge to other team members."
+    ],
+    "url": "https://jobs.lever.co/qualysoft/3d1c5eed-a669-427c-bab4-9caec75a1e9a",
+    "origin": "lever",
+    "posted_at": "2026-04-06T12:10:45.239+00:00"
+  },
+  {
+    "id": "4fab4919-9da5-4937-9354-477eaf4dd6f0",
+    "title": "Senior Android IoT Software Engineer",
+    "company": "Accesa",
+    "city": "",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": 5,
+    "must_have": [
+      "Kotlin",
+      "Security",
+      "Incident management",
+      "Monitoring",
+      "Git",
+      "GitLab CI"
+    ],
+    "nice_to_have": [
+      "Flutter",
+      "Swift",
+      "C++",
+      "Android",
+      "AWS",
+      "Serverless"
+    ],
+    "areas": [
+      "Mobile"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "5+ years' experience in Android application development, Kotlin, Firebase",
+      "Solid understanding of the Android platform below the app layer, applied to validating firmware and diagnosing failures across the whole device.",
+      "Experience in Android IoT fleet management (FOTA roll-outs, Monitoring, Validating OS firmware, APK rollouts)",
+      "Understanding of Incident- and Problem management particularities (restore services, root cause analysis, debugging, diagnosis)",
+      "Experience with tools for source code and version control such as Git/GitLab",
+      "Excellent ability to collaborate with other functional and technical roles",
+      "Ability to drive discovery sessions with client counterpart",
+      "Regular use of AI tools to improve productivity, automate or reduce repetitive work, support decision-making, and deliver higher-quality outcomes.",
+      "Ability to use AI tools responsibly by structuring effective prompts, critically validating outputs, understanding limitations, and taking ownership of the final result.",
+      "Strong communication skills in English"
+    ],
+    "bonuses": [
+      "Native experience with Flutter/Swift/C++.",
+      "Experience with mobile applications for IoT devices, device pairing, diagnostics, connectivity.",
+      "Understanding of Android firmware/app rollout concepts, canary releases, rollback strategies, and device fleet operations.",
+      "Familiarity with AWS-backed systems or serverless architectures.",
+      "Experience with AI-augmented development practices.",
+      "Experience with solutions in the manufacturing/agricultural sector",
+      "As a people-first organization, we believe diversity strengthens our teams and drives innovation. All employment decisions are based on merit, skills, and performance, without discriminating based on any personal characteristic. This reinforces our commitment to providing an inclusive and respectful workplace."
+    ],
+    "responsibilities": [
+      "Full Technical Ownership -> Own the Android IoT application end to end (Kotlin, Firebase), including architecture, implementation, feature delivery, code quality, and long-term maintainability, as well as how the app behaves on the device and at the OS level.",
+      "Cross-Functional Collaboration -> Collaborate with product, design, backend, QA, and support teams.",
+      "Production Issue Resolution -> Troubleshoot, debug, and resolve defects, crashes, and production issues.",
+      "Release Management Support -> Support release preparation, deployment, rollout, and post-release validation.",
+      "Code Quality Improvement -> Improve code quality, maintainability, and test coverage while participating in code reviews, technical discussions, and architecture decisions.",
+      "Continuous Improvement Focus -> Support continuous improvement by addressing technical debt and operational feedback.",
+      "Operational Target Contribution -> Contribute to operational targets for uptime, quality, stability, processing latency, release stability, security, and incident response across platforms.",
+      "Documentation Ownership -> Maintain technical documentation, technical decision records, runbooks, onboarding materials, engineering best practices, and secure SDLC practices."
+    ],
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000161082752",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-11-11T13:19:54.502+00:00"
+  },
+  {
+    "id": "59a38b41-3100-405a-ad1b-85536830112c",
+    "title": "Java Software Engineer",
+    "company": "TSYS",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Microservices",
+      "Docker",
+      "Spring Boot",
+      "Java",
+      "TDD",
+      "Terraform",
+      "Kubernetes",
+      "AWS",
+      "Kafka"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Collaboratively develop the features and engineering capabilities for the products your squad own. We aim to employ automation for everything",
+      "Collaborate in all stages of development from requirement discussions with the Product Owner to the deployment of the feature in the cloud",
+      "Join the on-call rota to support the highly available products developed by the squad",
+      "Provide your squad with the tools to enable data driven decision making",
+      "Participate in driving decisions around technologies, patterns and approaches to adopt in collaboration with your fellow engineers from other squads",
+      "Experience in designing, implementing and operating large scale and highly available microservices deployed to the cloud",
+      "Experience building microservices with Docker, Spring Boot, Java and Reactive Programming",
+      "Experience with Test Driven Development",
+      "An engineering skillset that is focused on quality and a test first philosophy, regardless of the activity",
+      "An inquisitive personality that is always looking for constant improvement opportunity",
+      "It's a bonus if you have",
+      "Experience with Terraform, Kubernetes and AWS",
+      "Experience with Kafka or any other messaging-oriented middleware",
+      "Exposure to the Payments industry domain (especially Cards and other payment schemes)",
+      "Exposure to PCI-DSS",
+      "About the team",
+      "Our inclusive and global teams win together every day. We're proud to have the best minds in the industry, who you can learn from as you grow your career. The people, the energy, the connections – it's unmatched. Come and be part of an ever-evolving company and get dynamic opportunities that go beyond borders.",
+      "What makes a Globalpayer?",
+      "Globalpayers think like a client, act like an owner and win as one team. We're curious and innovative – always finding better ways to deliver impact. We empower each other to make decisions, and it's our passion that drives excellence in everything we set out to do.",
+      "Does this sound like you? Then you sound like a Globalpayer. Apply now to take your career global.",
+      "#LI-AP1"
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://tsys.wd1.myworkdayjobs.com/TSYS/job/BUCHAREST--ROMANIA/Java-Software-Engineer_R0076767-1",
+    "origin": "workday",
+    "posted_at": "2026-11-15T00:00:00+00:00"
+  },
+  {
+    "id": "6252e461-56e0-45a9-b6af-38b654f19b0b",
+    "title": "Lead Devops Engineer",
+    "company": "LSEG",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "lead",
+    "years_required": null,
+    "must_have": [
+      "CI/CD",
+      "Infrastructure as Code",
+      "Terraform",
+      "Helm",
+      "CloudFormation",
+      "Ansible",
+      "GCP",
+      "Docker",
+      "SRE",
+      "GitLab CI",
+      "Jenkins",
+      "Azure DevOps",
+      "Containers",
+      "Python",
+      "Bash",
+      "Networking",
+      "DNS",
+      "Load balancing",
+      "Firewalls"
+    ],
+    "nice_to_have": [
+      "LLMs",
+      "Azure",
+      "Databases",
+      "Monitoring",
+      "Prometheus",
+      "Grafana",
+      "Datadog",
+      "ELK",
+      "AWS",
+      "Kubernetes",
+      "Agile",
+      "Scrum",
+      "Security",
+      "Compliance"
+    ],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Required Qualifications",
+      "Bachelor's degree or equivalent experience in Computer Science, Engineering, or related field",
+      "validated experience in DevOps, Site Reliability Engineering, or related roles",
+      "Strong experience with CI/CD tools such as GitLab CI, Jenkins, or Azure DevOps",
+      "Proficiency with containerization technologies including Kubernetes and Docker",
+      "Experience with Infrastructure as Code tools such as Terraform, Ansible, or Helm",
+      "Solid understanding of cloud platforms (Azure, AWS, or GCP)",
+      "Programming/scripting skills in Python, Shell/Bash, or similar languages",
+      "Good understanding of networking fundamentals (TCP/IP, DNS, load balancing, firewalls)",
+      "Ability to participate in on-call rotation and respond to production incidents",
+      "Strong problem-solving skills and attention to detail",
+      "Good interpersonal skills and ability to work optimally in a distributed team"
+    ],
+    "bonuses": [
+      "Experience building agentic workflows or AI-driven automation systems",
+      "Familiarity with LLM APIs (OpenAI, Anthropic Claude, Azure OpenAI) and prompt engineering",
+      "Experience with agent frameworks such as LangChain, AutoGen, CrewAI, or Model Context Protocol (MCP)",
+      "Knowledge of RAG (Retrieval-Augmented Generation) systems and vector databases",
+      "Experience with network automation tools and frameworks",
+      "Familiarity with monitoring and observability tools (Prometheus, Grafana, Datadog, ELK stack)",
+      "Azure/AWS certifications, Kubernetes Administrator (CKA), or DevOps certifications",
+      "Experience with Agile/Scrum methodologies",
+      "Knowledge of security standards and compliance frameworks",
+      "Experience working in financial services or regulated industries",
+      "Proud to share LSEG in the India is Great Place to Work certified (Jun '25 – Jun '26).",
+      "Learn more about life and purpose of our company directly from India colleagues' video: Bengaluru, India | Where We Work | LSEG",
+      "Career Stage:",
+      "Senior Associate",
+      "London Stock Exchange Group (LSEG) Information:",
+      "Join us and be part of a team that values innovation, quality, and continuous improvement. If you're ready to take your career to the next level and make a significant impact, we'd love to hear from you.",
+      "LSEG is a leading global financial markets infrastructure and data provider. Our purpose is driving financial stability, empowering economies and enabling customers to create sustainable growth.",
+      "Our purpose is the foundation on which our culture is built. Our values of Integrity, Partnership, Excellence and Change underpin our purpose and set the standard for everything we do, every day. They go to the heart of who we are and guide our decision making and everyday actions.",
+      "Working with us means that you will be part of a dynamic organisation of 25,000 people across 65 countries. However, we will value your individuality and enable you to bring your true self to work so you can help enrich our diverse workforce.",
+      "We are proud to be an equal opportunities employer. This means that we do not discriminate on the basis of anyone's race, religion, colour, national origin, gender, sexual orientation, gender identity, gender expression, age, marital status, veteran status, pregnancy or disability, or any other basis protected under applicable law. Conforming with applicable law, we can reasonably accommodate appl",
+      "You will be part of a collaborative and creative culture where we encourage new ideas. We are committed to sustainability across our global business and we are proud to partner with our customers to help them meet their sustainability objectives. Our charity, the LSEG Foundation provides charitable grants to community groups that help people access economic opportunities and build a secure future",
+      "LSEG offers a range of tailored benefits and support, including healthcare, retirement planning, paid volunteering days and wellbeing initiatives.",
+      "Please take a moment to read this privacy notice carefully, as it describes what personal information London Stock Exchange Group (LSEG) (we) may hold about you, what it's used for, and how it's obtained, your rights and how to contact us as a data subject.",
+      "If you are submitting as a Recruitment Agency Partner, it is essential and your responsibility to ensure that candidates applying to LSEG are aware of this privacy notice."
+    ],
+    "responsibilities": [
+      "CI/CD & Automation",
+      "Design, implement, and maintain CI/CD pipelines to automate build, test, and deployment processes for network automation products",
+      "Develop and maintain Infrastructure as Code (IaC) using tools such as Terraform, Helm charts, CloudFormation, and Ansible",
+      "Automate infrastructure provisioning, configuration management, and application deployments",
+      "Continuously improve automation coverage to reduce manual intervention and increase system reliability",
+      "Cloud Infrastructure & Operations",
+      "Deploy, manage, and optimize cloud infrastructure on Azure, AWS, or GCP platforms",
+      "Manage containerized workloads using Kubernetes and Docker, ensuring high availability and scalability",
+      "Implement monitoring, logging, and alerting solutions using tools such as Prometheus, Grafana, and Datadog",
+      "Collaborate with security teams to implement and maintain security best practices across all infrastructure",
+      "Network Operations & Support",
+      "Support network automation software products, understanding the relationship between DevOps infrastructure and network components",
+      "Fix and resolve issues related to network automation platforms and their integration with underlying infrastructure",
+      "Participate in 24x7 on-call rotation to provide incident support for production systems",
+      "Respond to and resolve production incidents, conducting root cause analysis and implementing preventive measures",
+      "Document runbooks, standard operating procedures, and post-incident reports",
+      "Teamwork & Continuous Improvement",
+      "Work closely with software development teams to ensure smooth integration and deployment of applications",
+      "Collaborate with SRE and operations teams to improve system reliability and performance",
+      "Participate in Agile ceremonies and contribute to sprint planning and retrospectives",
+      "Stay ahead of with emerging DevOps technologies, tools, and guidelines"
+    ],
+    "url": "https://lseg.wd3.myworkdayjobs.com/Careers/job/IND-BLR-Divyasree-Technopolis/Lead-Devops-Engineer_R0115046-1",
+    "origin": "workday",
+    "posted_at": "2026-09-21T00:00:00+00:00"
+  },
+  {
+    "id": "69053bc1-9c18-4d97-ba08-c07d09d790b4",
+    "title": "Senior Full-Stack Engineer - Team Platform",
+    "company": "Taktile",
+    "city": "Iași",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": 5,
+    "must_have": [
+      "RBAC",
+      "OAuth",
+      "SOC",
+      "ISO 27001",
+      "Python",
+      "FastAPI",
+      "REST APIs",
+      "Databases",
+      "React",
+      "TypeScript",
+      "AWS",
+      "English",
+      "Data modeling",
+      "DynamoDB",
+      "PostgreSQL",
+      "GDPR"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Full stack"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Taktile operates through regional entities worldwide. Depending on the location of this role, your employment or engagement will be with Taktile LLC (US), Taktile GmbH (Germany), Taktile Ltd (UK), or Taktile SRL (Romania). The applicable entity will be confirmed during the offer process.",
+      "Your Privacy",
+      ". Taktile (\"we\" or \"us\") is the controller of the personal data you provide during this",
+      "application process. We collect and process your name, contact details, resume/CV, work history, education, and any other information you submit or that we obtain from publicly available sources or references.",
+      "How we use your data",
+      ": We process your personal data to evaluate your candidacy, communicate with you about the recruitment process, comply with legal obligations (such as right-to-work verification), and, with your consent, to consider you for future opportunities.",
+      "Legal basis (EU/UK applicants):",
+      "We rely on (i) pre-contractual steps at your request (GDPR/UK GDPR Art.6(1)(b)), (ii) legal obligations (Art. 6(1)(c)), and (iii) our legitimate interest in evaluating candidates (Art.6(1)(f)).",
+      "Retention:",
+      "If your application is unsuccessful, we retain your data for 12 months after the recruitment process concludes, unless you consent to longer retention. Successful candidates' data becomes part of their employment records.",
+      "Your rights:",
+      "Depending on your location, you may have the right to access, correct, delete, or restrict the processing of your personal data, to data portability, and to withdraw consent.",
+      "Automated decision-making:",
+      "We use automated tools to assist in screening applications. No hiring decision is made solely by automated means without human review.",
+      "International transfers:",
+      "Your data may be transferred to and processed in the United States, Germany, the United Kingdom, or Romania. Where required, transfers are protected by Standard Contractual Clauses or other approved mechanisms.",
+      "By submitting your application, you acknowledge that you have read and understood Taktile's Applicant Privacy Policy. To exercise your rights or ask questions, contact privacy@taktile.com"
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "Design, build, and operate core authorization primitives such as roles, policies, and fine-grained permission checks (RBAC/ReBAC), along with the authentication and SSO/OAuth/OIDC flows that sit on top of them.",
+      "Guarantee strict multi-tenant isolation so every customer's data and decisions stay fully segregated.",
+      "Keep fine-grained permission checks fast in the hot path of millions of automated decisions per day, where both latency and correctness are non-negotiable.",
+      "Build audit and access-trail capabilities that give customers and auditors a verifiable record of who accessed what, when, and why.",
+      "Design for regulated-industry constraints (financial services, SOC 2 / ISO 27001, data residency), where access control is a compliance requirement, not just a feature.",
+      "Leverage leading edge AI tools (e.g. Claude) on a daily basis to build industry-shaping AI-native capabilities.",
+      "Requirement:",
+      "5+ years of professional full-stack experience building backend services in Python (FastAPI or equivalent), including REST APIs and databases",
+      "Strong proficiency with React and TypeScript.",
+      "Experience building access control systems, with exposure to authentication and authorization concepts (RBAC, SSO, OAuth/OIDC, multi-tenant permissions).",
+      "Strong engineering fundamentals with a passion for simplicity and precision.",
+      "Experience integrating into AWS or similar cloud providers.",
+      "Fluency in English, both written and spoken, is essential as we operate in a remote environment requiring clear and effective communication.",
+      "Nice, but not required",
+      "Deeper backend specialization (async patterns, performance tuning, data modeling).",
+      "DynamoDB or Postgres, SQLAlchemy.",
+      "Hands-on experience designing authorization systems at scale: fine-grained / ReBAC models, policy engines (OpenFGA or Zanzibar-style systems, OPA), or multi-tenant RBAC for enterprise SaaS.",
+      "Prior ops or on-call experience.",
+      "Our Offer",
+      "Work with colleagues that lift you up, challenge you, celebrate you and help you grow. We come from many different backgrounds, but what we have in common is the desire to operate at the very top of our fields. If you are similarly capable, caring, and driven, you'll find yourself at home here.",
+      "Experience a truly flat hierarchy and communicate directly with founding team members. Having an opinion and voicing your ideas is not only welcome but encouraged, especially when they challenge the status quo.",
+      "Learn from experienced mentors and achieve tremendous personal and professional growth. Get to know and leverage our network of leading tech investors and advisors around the globe.",
+      "Receive a top-of-market equity and cash compensation package.",
+      "Get access to a self-development budget you can use to e.g. attend conferences, buy books or take classes.",
+      "Receive a new Apple MacBook Pro, as well as meaningful home office set-up."
+    ],
+    "url": "https://jobs.ashbyhq.com/taktile/050f12b4-23ed-400d-bdd1-ddbc8a8d0ac5",
+    "origin": "ashby",
+    "posted_at": "2026-06-26T15:28:49.223+00:00"
+  },
+  {
+    "id": "71c391c9-7718-4376-a584-294f19ef33a9",
+    "title": "Sr. Full Stack Engineer (Back-end), Agentic Governance",
+    "company": "Adobe",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "senior",
+    "years_required": 5,
+    "must_have": [
+      "Testing",
+      "Python",
+      "Java",
+      "GraphQL",
+      "React",
+      "TypeScript",
+      "AWS",
+      "Azure",
+      "Kubernetes",
+      "CI/CD"
+    ],
+    "nice_to_have": [
+      "Kafka",
+      "Monitoring",
+      "Infrastructure as Code"
+    ],
+    "areas": [
+      "Backend",
+      "Full stack",
+      "AI"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "5+ years of professional software engineering experience.",
+      "Strong backend experience in Python or Java(FAST API, Spring or similar), designing, testing and operating REST and GraphQL APIs",
+      "Working proficiency in React and TypeScript: you can ship a UI feature end to end.",
+      "Cloud and infrastructure: AWS or Azure, Kubernetes, CI/CD.",
+      "You have owned a service in production, including deployments, on-call, incidents and cloud cost.",
+      "You use AI-assisted development daily and review its output as carefully as your own code."
+    ],
+    "bonuses": [
+      "Accessibility standards (WCAG).",
+      "RAG or vector search in a production API.",
+      "Event streaming, such as Kafka.",
+      "Observability and distributed tracing.",
+      "Infrastructure as code."
+    ],
+    "responsibilities": [
+      "Design, build and operate services and APIs for agent identity, permissions, policy and audit.",
+      "Ship UI features throughout the entire process.",
+      "Own services running live: deployments, on-call, observability and cloud cost.",
+      "Engage in AI-driven development responsibly, and contribute to the team's testing and quality gates.",
+      "Take part in design discussions and code reviews, and help improve how the team builds and runs services."
+    ],
+    "url": "https://adobe.wd5.myworkdayjobs.com/external_experienced/job/Bucharest/Sr-Full-Stack-Engineer--Back-end---Agentic-Governance_R172297",
+    "origin": "workday",
+    "posted_at": "2026-10-30T00:00:00+00:00"
+  },
+  {
+    "id": "7bc4dc2d-9f80-4941-9895-9e706d01de81",
+    "title": "C++ Software Engineer - Defence Naval Business",
+    "company": "Thales",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "mid",
+    "years_required": 4,
+    "must_have": [
+      "C++",
+      "Security",
+      "Jenkins",
+      "Git",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Monitoring",
+      "Ansible",
+      "Linux",
+      "Kubernetes",
+      "ELK",
+      "Python",
+      "Java"
+    ],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Do you have a passion for technology, do you enjoy constantly developing your skills and are you interested in working on Naval Command & Control systems? Then you are the person we are looking for.",
+      "You are a talented Software Engineer, with minimum 4 years of relevant experience (in Linux) using one of the technologies: C/C++ and wilingness to improve your knowledge",
+      "You have the ability to collaborate on projects and work independently when required",
+      "With every design decision you take, security is the first thing you consider. Relevant technologies that you will use in your activities include: Linux, Jenkins, Bitbuket/Git, Podman/Docker;",
+      "Knowledge of the Linux operating system (in particular RHEL6 - 8) is highly appreciated;"
+    ],
+    "bonuses": [
+      "Observability: Ansible, Linux, QT, Kubernetes, ELK stack",
+      "Window Management: Ansible",
+      "System Thinking",
+      "Python or Java",
+      "YOUR CAREER AT THALES",
+      "Joining Thales, you will integrate into a tight-knit team working in an international and friendly environment. Thanks to various teams working on multiple fields and domains, all located in Bucharest, you will be able to evolve and grow your competences in different areas.",
+      "Room for and attention to personal development",
+      "The opportunity to grow within the organisation, for instance on a technical, managerial or international level, within the various markets Thales is working in",
+      "YOUR IMMEDIATE BENEFITS",
+      "24 holiday days a year",
+      "Benefit Online",
+      "A good work-life balance which includes flexible working hours",
+      "A comprehensive compensation and benefit package including medical coverage & life insurance",
+      "Hybrid Workplace",
+      "Coursera and goFLUENT Subscription",
+      "At Thales, we're committed to fostering a workplace where respect, trust, collaboration, and passion drive everything we do. Here, you'll feel empowered to bring your best self, thrive in a supportive culture, and love the work you do. Join us, and be part of a team reimagining technology to create solutions that truly make a difference – for a safer, greener, and more inclusive world."
+    ],
+    "responsibilities": [],
+    "url": "https://thales.wd3.myworkdayjobs.com/Careers/job/Bucharest/C-C---Software-Engineer---Defence-Naval-Business_R0190603-1",
+    "origin": "workday",
+    "posted_at": "2026-06-16T00:00:00+00:00"
+  },
+  {
+    "id": "820ef496-5d99-4361-8b9a-20ec0002648b",
+    "title": "1 post de Analist programator II(S)/Direcția Tehnologia Informației și Comunicații",
+    "company": "Academia de Studii Economice din București",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "senior",
+    "years_required": 6,
+    "must_have": [
+      "Networking"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://posturi.gov.ro/joburi/1-post-de-analist-programator-iis-directia-tehnologia-informatiei-si-comunicatii/",
+    "origin": "posturi-gov",
+    "posted_at": "2026-11-16T00:00:00+00:00"
+  },
+  {
+    "id": "8b5fc8ca-cfac-4067-b1ee-dff5d19b1d1b",
+    "title": "Data Developer",
+    "company": "Ubisoft",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "mid",
+    "years_required": 2,
+    "must_have": [
+      "ETL",
+      "Testing",
+      "Snowflake",
+      "Databricks",
+      "SQL",
+      "Airflow",
+      "Monitoring",
+      "CI/CD",
+      "Git",
+      "Power BI",
+      "Tableau"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Backend",
+      "Data"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "A minimum of 2 years experience as a Data Developer/Engineer",
+      "Strong experience in Data Warehouse development, including building, optimizing and troubleshooting ETL processes and data pipelines.",
+      "Hands-on experience with cloud-based data platforms, preferably Snowflake; exposure to Databricks is considered a strong advantage.",
+      "Strong SQL proficiency, with the ability to write efficient, maintainable and reusable code (including performance tuning and debugging).",
+      "Experience building, optimizing, and troubleshooting data pipelines for reporting and analytics.",
+      "Practical experience with workflow orchestration tools such as Apache Airflow (DAG design, scheduling, dependency monitoring).",
+      "Knowledge of DataOps practices, including CI/CD, version control (Git), testing, monitoring, and release management.",
+      "Experience with reporting and analytics tools such as Power BI, Tableau or similar, including optimizing models for dashboards.",
+      "Advanced level of English (written and spoken), for collaboration with international teams.",
+      "Autonomous and innovative",
+      "Problem-solving skills",
+      "Result oriented: respects the deadlines whilst maintaining a high-quality service",
+      "Adaptability – being able to cope with change, be it on the technological landscape or organizational wise"
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "Analyze and understand business requirements, translating them into scalable, efficient data warehouse solutions and data models.",
+      "Design, build, optimize and maintain ETL processes and data pipelines ensuring reliable, accurate and timely data delivery.",
+      "Perform data validation, testing and root cause analysis to identify and resolve data quality, performance and consistency issues.",
+      "Support troubleshooting and incident resolution for data integration and reporting issues.",
+      "Produce and maintain clear technical documentation for data models, ETL processes, reporting semantic models, data mappings and development activities.",
+      "Participate in project meetings, workshops, and solution design discussions, providing technical expertise and recommendations.",
+      "Contribute to the continuous improvement of data architecture, development standards and best practices.",
+      "Collaborate closely with business stakeholders, analysts and technical teams to ensure successful project delivery.",
+      "Communicate technical concepts effectively to both technical and non-technical audiences, ensuring alignment between business needs and technical solutions."
+    ],
+    "url": "https://jobs.smartrecruiters.com/Ubisoft2/744000162743169",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-11-20T14:09:40.065+00:00"
+  },
+  {
+    "id": "94cdc89a-efce-4688-b2af-5e1ffd4da643",
+    "title": ".NET Software Engineer",
+    "company": "Wizeline",
+    "city": "",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": 5,
+    "must_have": [
+      ".NET",
+      "C#",
+      "Testing",
+      "Microservices",
+      "Databases",
+      "Azure",
+      "SQL",
+      "Monitoring",
+      "Infrastructure as Code",
+      "Terraform",
+      "Networking",
+      "Algorithms",
+      "Data structures",
+      "English"
+    ],
+    "nice_to_have": [
+      "Docker",
+      "Kubernetes",
+      "TDD"
+    ],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "5+ years of experience working with .NET/ C#",
+      "Automated testing (xUnit and BDTest).",
+      "SOLID principles.",
+      "Familiarity with CQRS.",
+      "Microservices architecture and related patterns.",
+      "Databases (Azure SQL and Cosmos DB).",
+      "Messaging systems (Azure Service Bus).",
+      "Cloud computing and related concepts (Microsoft Azure).",
+      "Kubernetes.",
+      "Monitoring and Alerting.",
+      "Infrastructure as Code (Terraform).",
+      "Hands-on working experience developing secure, scalable enterprise applications.",
+      "Passion and experience building web-based technology products or applications.",
+      "Comfortable in learning new coding languages and frameworks, and seamlessly switching from one to another, when required.",
+      "Familiarity with computer science algorithms and data structures to optimize solutions.",
+      "Strong communication skills in English.",
+      "Experience in one or more of the most commonly used web applications stacks."
+    ],
+    "bonuses": [
+      "BS/MS in Computer Science, Engineering, or a related subject.",
+      "Strong experience in working directly with clients.",
+      "A code repository you can share with the team, showcasing your contributions to open source projects.",
+      "Being a DevOps advocate, with working knowledge of Docker and/or Kubernetes.",
+      "TDD methodologies using a Unit test Framework like nUnit or xUnit is a plus."
+    ],
+    "responsibilities": [],
+    "url": "https://www.wizeline.ai/careers/job?gh_jid=6428142",
+    "origin": "greenhouse",
+    "posted_at": "2024-11-23T02:45:05+00:00"
+  },
+  {
+    "id": "99f79c63-754c-4fa0-9705-7c197da57117",
+    "title": "AI Engineer (Remote - Contractor)",
+    "company": "Masabi",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Testing",
+      "Monitoring",
+      "Security",
+      "LLMs",
+      "TypeScript",
+      "Vue.js",
+      "Python",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "MCP",
+      "Infrastructure as Code",
+      "Terraform",
+      "Kotlin",
+      "Java",
+      "Distributed systems",
+      "Microservices"
+    ],
+    "areas": [
+      "AI"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "A track record of taking AI agents or LLM-based features into production, where real users rely on them",
+      "Someone who takes initiative and is at ease with ambiguity, able to take a loosely defined problem from proof of concept to production",
+      "A strong full-stack background, including frontend (TypeScript and a modern framework such as Vue) and backend (ideally Python), ready to own the Justride Hub UI and use AI coding tools with good judgement",
+      "Hands-on experience with retrieval, tool use or agent frameworks, and a good sense of where they fall short",
+      "Practical experience evaluating and monitoring AI systems, and using what you learn to improve them",
+      "Confidence working with cloud platforms (AWS preferred) and modern engineering practices",
+      "Generous with your knowledge and keen to help the engineers around you grow",
+      "A clear communicator when explaining technical ideas to people with different backgrounds",
+      "If you've done work like this but don't match every line, we'd still love to hear from you"
+    ],
+    "bonuses": [
+      "Experience building integrations for AI assistants or agent platforms, such as MCP",
+      "Experience working with payments or other regulated data",
+      "Experience with infrastructure as code (Terraform)",
+      "Kotlin or Java backend experience",
+      "Experience with distributed systems and microservices",
+      "Experience in transit, ticketing or B2B SaaS",
+      "Careers at Masabi are for people going places - driven by a mission to make transit fair and accessible for all.",
+      "// We are a network of innovators from all walks of life, passionate about making a difference. At Masabi, we operate with openness and trust, creating an environment where everyone feels empowered to bring their whole, authentic selves to work.",
+      "Whoever you are, just be yourself.",
+      "// We welcome applications from underrepresented groups, including disabled and neurodivergent people, and can make adjustments at any stage of the process. You're also welcome to share your pronouns whenever you feel comfortable. Together, we simplify journeys, remove barriers, and improve daily life for millions."
+    ],
+    "responsibilities": [
+      "// We're looking for a Senior AI Engineer to help build the AI capabilities that will live inside Justride, the platform behind fare collection for transit agencies around the world. This is a 12-month contractor role, with potential for extension.",
+      "Justride holds the fares, rules and ticketing data that keep public transport moving. You'll help turn that into AI features that riders and agency teams can trust, especially where getting the answer right really matters.",
+      "This is a hands-on role across the full stack. You'll build the services and the interfaces agency teams use, including new experiences in Justride Hub, our back-office platform for agencies. You'll take features from idea to production, help shape how we test, release and run AI safely, and share what you learn so engineers across Masabi can build with AI with confidence.",
+      "You'll join a small, growing AI team at an exciting moment, with plenty of room to shape how things are done. We work on early proofs of concept as well as production features, often without detailed tickets, so you'll shape the work as much as deliver it.",
+      "Location_",
+      "// This is a fully remote contract role for candidates based in Romania",
+      "Design and build AI agents and features end to end, from model integration and backend services through to the interfaces people use",
+      "Build the frontend for our AI features, so agency teams get experiences that feel clear and easy to trust",
+      "Connect Justride with the AI tools riders and agency teams already use, in a safe and reliable way",
+      "Set up testing, evaluation and monitoring, so we understand how AI features behave before and after release",
+      "Make thoughtful choices on models, prompting, retrieval and tool use, balancing quality, speed and cost",
+      "Make sure AI features use our platform's rules and data accurately wherever precision matters",
+      "Partner with product and design colleagues to turn early ideas and proofs of concept into production products",
+      "Help shape good practice for building with AI across engineering, through reviews, guidance and pairing",
+      "Contribute to security and privacy reviews for features that handle rider and payment data"
+    ],
+    "url": "https://jobs.ashbyhq.com/masabi/6fd8569c-9a1e-426c-9381-e2712b22fe56",
+    "origin": "ashby",
+    "posted_at": "2026-11-26T16:44:43.896+00:00"
+  },
+  {
+    "id": "9a34d2fc-fc42-41b9-b4de-6d5cf285cc6a",
+    "title": "System Engineer/Solution Consultant - Air Traffic Management (smartSTRIPS/smartTOOLS)",
+    "company": "Frequentis",
+    "city": "Cluj-Napoca",
+    "country": "Romania",
+    "work_mode": "onsite",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Testing",
+      "Linux",
+      "Python",
+      "Java",
+      "Networking",
+      "Agile"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Sysadmin"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Your profile",
+      "Linux (RHEL)",
+      "Scripting experience (shell, python, Java – would be an advantage)",
+      "Comprehensive requirements management know-how - how to create a scope and customer requirement specification document",
+      "ATM know-how would be an advantage",
+      "IP networking know-how",
+      "Consultancy skills - can guide customers through the products, is a trusted advisor and decision coach",
+      "Capable of working under pressure",
+      "Highly self-organized",
+      "Excellent communication skills",
+      "Good English skills (both written and spoken)",
+      "Experience working in an Agile team"
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "Perform feasibility studies and risk assessments in collaboration with SW",
+      "Development in connection with standard vs. extra features",
+      "Participate in solution design and the corresponding cost estimation",
+      "Perform gap analyses (to the existing FRQ product) and identify deviations and/or define necessary changes",
+      "Configure the application",
+      "Support test specifications development",
+      "Support system testing and commissioning",
+      "Your tasks",
+      "Create technical concepts including cost estimations and possible solution approaches with cost estimation in collaboration with Pre Sales and Product Management PDM",
+      "Perform feasibility studies and risk assessments in collaboration with the Development department (System Architect) with regard to standard vs. extra features along the product roadmap",
+      "Provide Sales with technical support during on-site meetings with the customer, supporting product management PDM with designing new product releases",
+      "Analyse customer's requirements and needs and advising customers",
+      "Create specifications",
+      "Minimize customer-specified SW development incl. calculating the technical concept and time required",
+      "Implement the specification at the application level (e.g. configuration, customizing) technical interface to the external customer (Principal) and Product Management, Project Execution, Sales and Development (R&D)",
+      "Map customer's requirements (WHAT the customer needs) based on FRQ products (HOW we implement it)"
+    ],
+    "url": "https://jobs.smartrecruiters.com/Frequentis/743999680479427",
+    "origin": "smartrecruiters",
+    "posted_at": "2018-12-10T13:13:44+00:00"
+  },
+  {
+    "id": "9be7b305-6411-4956-ada0-acfba6f95c5d",
+    "title": "Senior Data Platform Engineer (Azure, Databricks, Terraform)",
+    "company": "Accesa",
+    "city": "",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": null,
+    "must_have": [
+      "Terraform",
+      "Azure",
+      "Airflow",
+      "Infrastructure as Code",
+      "OpenShift"
+    ],
+    "nice_to_have": [
+      "Docker",
+      "Containers",
+      "Kubernetes",
+      "Databricks"
+    ],
+    "areas": [
+      "DevOps",
+      "Data"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Strong experience with Databricks (workspace administration, governance/Unity Catalog)",
+      "Solid Terraform / infrastructure-as-code experience in Azure",
+      "Apache Airflow for orchestration and automation",
+      "Data engineering fundamentals: reliable data sync/integration pipelines",
+      "Kubernetes experience (the platform runs on OpenShift)",
+      "Senior-level autonomy: able to take ownership and challenge technical decisions"
+    ],
+    "bonuses": [
+      "Docker / containerization: building and packaging platform components as container images for deployment on the Kubernetes-based runtime",
+      "GenAI on Databricks (agents, RAG) — potential future direction, not a current requirement",
+      "German (not mandatory; working language is English)",
+      "Experience in regulated industries (banking / financial services)",
+      "As a people-first organisation, we believe diversity strengthens our teams and drives innovation. All employment decisions are based on merit, skills, and performance, without discriminating based on any personal characteristic. This reinforces our commitment to providing an inclusive and respectful workplace."
+    ],
+    "responsibilities": [
+      "Contribute to building and evolving the platform that automates the provisioning of Databricks workspaces",
+      "Write Terraform code for deploying and managing Azure infrastructure",
+      "Develop orchestration and provisioning logic in Apache Airflow",
+      "Build data synchronization pipelines between on-premises data lakes and the cloud platform",
+      "Work on the governance layer, keeping Databricks governance in sync with on-premises data governance",
+      "Collaborate with the client's engineering team, including quarterly on-site PI Planning weeks in Germany"
+    ],
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000149808482",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-09-16T09:07:37.284+00:00"
+  },
+  {
+    "id": "9ee3cd80-8df5-4cff-bf78-bdd930ac7862",
+    "title": "Front-End Developer",
+    "company": "Romanian Software",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "React",
+      "Angular",
+      "Vue.js",
+      "JavaScript",
+      "Unit testing",
+      "Testing",
+      "HTML",
+      "CSS",
+      "REST APIs",
+      "Git",
+      "Jira",
+      "Confluence",
+      "Databases",
+      "MongoDB",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Frontend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Mandatory skills:",
+      "Working experience in React JS or similar (i.e. Angular or Vue) is strongly desired",
+      "Working experience in JavaScript, MVC pattern, JavaScript unit testing",
+      "Strong experience working with HTML and CSS;",
+      "Experience in designing and implementing REST APIs;",
+      "Experience with software engineering practices;",
+      "High level analysis, pro-activity, and problem-solving skills;",
+      "Good verbal and written communication in English;",
+      "Excellent communication and interpersonal skills;",
+      "Desirable skills:",
+      "Knowledge of Atlassian products (Git, JIRA, Confluence);",
+      "Knowledge of FHIR standard would be very desirable;",
+      "Knowledge in developing web services, using noSQL databases (Couchbase DB or MongoDB);",
+      "Knowledge of Docker and Kubernetes."
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://jobs.smartrecruiters.com/ROMANIANSOFTWARE/743999707045284",
+    "origin": "smartrecruiters",
+    "posted_at": "2020-02-13T13:52:07+00:00"
+  },
+  {
+    "id": "a1c0f4bf-6d26-4d45-9fbe-087e00a68b53",
+    "title": "Technical Expert - Agentic Systems",
+    "company": "Esko",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": 10,
+    "must_have": [
+      "Go",
+      "Testing",
+      "Python",
+      "TypeScript",
+      "Java",
+      "Monitoring",
+      "Security",
+      "Machine learning"
+    ],
+    "nice_to_have": [
+      "LLMs"
+    ],
+    "areas": [
+      "AI"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Public technical-leadership signals: conference talks, published papers or blog posts, significant open-source contributions, or patents in AI/agentic systems.",
+      "Semantic and symbolic tooling (RDF/OWL, SHACL, Datalog, DMN, production rule engines, policy-as-code) as one of several tools in a broader agentic toolkit.",
+      "Experience in high-accountability, regulated domains (pharmaceutical or food labelling, legal technology, financial services) or the packaging/graphic arts industry.",
+      "Experience scaling an AI or data platform from a handful of internal consumers to many, including the governance and support model that requires.",
+      "What success looks like",
+      "The platform's hardest technical problems get solved correctly and durably.",
+      "The team turns to you as the deep technical authority on agentic AI and LLM systems - for the \"how\" and \"why it breaks,\".",
+      "The components you build are robust, well-tested, and well-documented, with edge cases and failure modes properly accounted for rather than discovered in production.",
+      "Your specialist expertise ends up embedded in the platform itself - in code, designs, and documentation - not just in advice given in meetings, and also reflected in growing knowledge and capabilities of more junior team members.",
+      "Emerging techniques and tools get properly evaluated on their technical merits, so adoption decisions are grounded in real hands-on assessment rather than hype.",
+      "Agents built on components you own reliably apply the correct context, explain their reasoning, justify / evidence actions, and escalate rather than guess when evidence is ambiguous or absent.",
+      "At Esko, a Veralto Company, innovation comes in every color and never in the same package. Join Esko and see how diversity of people and thought fuels a career journey like no other. Create unique technology solutions for the packaging value chain, bring new ideas to life, make and influence decisions, and experience career growth, rewards, and recognition in our global Packaging & Color organizat",
+      "#LI-Remote",
+      "At Veralto, we value diversity and the existence of similarities and differences, both visible and not, found in our workforce, workplace and throughout the markets we serve. Our associates, customers and shareholders contribute unique and different perspectives as a result of these diverse attributes.",
+      "Unsolicited Assistance",
+      "We do not accept unsolicited assistance from any headhunters or recruitment firms for any of our job openings. All resumes or profiles submitted by search firms to any employee at any of the Veralto companies, in any form without a valid, signed search agreement in place for the specific position, approved by Talent Acquisition, will be deemed the sole property of Veralto and its companies. No fee"
+    ],
+    "responsibilities": [
+      "Go deep on the hardest technical problems inside the agentic AI platform - the ones where progress depends on specialist expertise, not just engineering effort: data discovery & consolidation, agent planning and tool-use, retrieval and grounding, validation-before-action, conflict/ambiguity handling, and similar hard sub-problems.",
+      "Personally design, build, and harden the platform's most technically demanding components - the pieces where correctness, edge cases, and failure modes are subtle enough to need deep, hands-on ownership rather than delegation.",
+      "Act as the team's go-to technical expert on agentic AI and LLM systems: the person others bring their hardest \"how do we actually make this work\" problems to, providing depth on specific technical questions rather than setting overall team direction.",
+      "Diagnose and resolve the platform's toughest technical issues - performance, reliability, correctness, and edge-case failures - where specialist knowledge is the difference between a real fix and a workaround.",
+      "Contribute into architecture discussions, stress-testing designs against hard technical realities (scaling limits, failure modes, subtle correctness issues) that come from real specialist experience.",
+      "Evaluate emerging techniques, frameworks, and tools in agentic AI and LLM tooling, and give the team pragmatic, evidence-based recommendations on what's worth adopting.",
+      "Write technical deep-dives and documentation that make complex mechanisms legible to the rest of the team, so your expertise compounds rather than staying tacit.",
+      "What we are looking for",
+      "Strong software engineering experience designing, building, and operating production systems in Python, TypeScript, Java, or a similar language.",
+      "10+ years of software engineering experience, including substantial time as a senior/staff/principal-level individual contributor architecting and operating production agentic AI systems involving multi-step reasoning, tool use, planning, or orchestration, where alignment and dependability of the agent's output is a key success factor.",
+      "Experience across multiple distinct agentic AI projects, able to draw on that breadth to guide technical decisions in unfamiliar contexts.",
+      "Deep, hands-on expertise in: LLM agent frameworks and orchestration, tool-calling and validation-before-action patterns, RAG and retrieval architecture, evaluation and observability for AI systems.",
+      "A track record of setting technical direction and shaping outcomes across teams without formal management authority.",
+      "Sound engineering judgement on production concerns at platform scale: reliability, security, multi-tenancy, performance, and observability for services consumed by many internal teams.",
+      "Excellent technical communication - able to write RFCs and architectural documents that align diverse stakeholders, and to move fluently between deeply technical and business audiences.",
+      "Comfort operating with significant ambiguity and autonomy, including defining the right problem as much as solving it.",
+      "Undergraduate, Master's, or PhD in Computer Science, Machine Learning, Data Science, Artificial Intelligence, or a related field (or equivalent experience)."
+    ],
+    "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/CZE---Remote/Technical-Expert---Agentic-Systems_R10268744",
+    "origin": "workday",
+    "posted_at": "2026-11-12T00:00:00+00:00"
+  },
+  {
+    "id": "a33b79d7-dcea-401d-86cc-a6da2e715de4",
+    "title": "AI Senior Risk Manager (Fixed Term)",
+    "company": "LSEG",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "senior",
+    "years_required": 10,
+    "must_have": [
+      "NLP",
+      "Python"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "AI",
+      "Risk & compliance"
+    ],
+    "domains": [
+      "it",
+      "finance"
+    ],
+    "qualifications": [
+      "We're seeking a developer or model risk expert with a strong foundation in AI and a passion for validation.",
+      "7-10 years of experience in AI development or model risk, including GenAI and NLP/ML",
+      "Postgraduate degree (MS/PhD) in Computer Science, Engineering, Mathematics, or related fields",
+      "Solid theoretical knowledge of Predictive and Generative AI techniques",
+      "Hands-on experience with GenAI model development and validation, including bias, fairness, and toxicity assessments",
+      "Strong Python skills for modelling and analysis",
+      "Familiarity with the full AI development lifecycle",
+      "Curiosity and enthusiasm for AI research and emerging trends"
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://lseg.wd3.myworkdayjobs.com/Careers/job/Bucharest-Romania/AI-Senior-Risk-Manager_R0119757-1",
+    "origin": "workday",
+    "posted_at": "2026-06-26T00:00:00+00:00"
+  },
+  {
+    "id": "a62796d8-c555-4743-91c7-a784a7b06949",
+    "title": "Software Engineer Intern",
+    "company": "Taktile",
+    "city": "Iași",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Python",
+      "FastAPI",
+      "AWS",
+      "Serverless",
+      "React",
+      "TypeScript",
+      "English",
+      "Data structures",
+      "Algorithms",
+      "Networking",
+      "Distributed systems",
+      "Databases",
+      "GDPR"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Taktile is a hybrid company that requires working 3 days/week from our Berlin HQ in Germany or our Engineering Hub in Iasi, Romania.",
+      "Fluency in English, both written and spoken, is essential as we operate in a remote environment requiring clear and effective communication.",
+      "Strong engineering fundamentals with a passion for simplicity and precision",
+      "Required Experience",
+      "Fantastic Computer Science fundamentals. Data structures, algorithms, networking, distributed systems, databases, and everything in between!",
+      "Ideal, But Not Required",
+      "Exposure to AWS, especially Lambda.",
+      "Experience with frontend development - React or similar frameworks.",
+      "Our Offer",
+      "Work with colleagues who lift you up, challenge you, celebrate you, and help you grow. We come from many different backgrounds, but what we have in common is the desire to operate at the very top of our fields. If you are similarly capable, caring, and driven, you'll find yourself at home here.",
+      "Experience a truly flat hierarchy and communicate directly with founding team members. Having an opinion and voicing your ideas is not only welcome but encouraged, especially when they challenge the status quo.",
+      "Learn from experienced mentors and achieve tremendous personal and professional growth. Get to know and leverage our network of leading tech investors and advisors around the globe.",
+      "Receive a new Apple MacBook Pro as well as cutting-edge hardware.",
+      "Our Stance",
+      "We're eager to meet talented and driven candidates regardless of whether they tick all the boxes. We're looking for someone who will add to our culture, not just fit within it. We strongly encourage individuals from groups traditionally underestimated and underrepresented in tech to apply.",
+      "We seek to actively recognize and combat racism, sexism, ableism and ageism. We embrace and support all gender identities and expressions, and celebrate love in its many forms. We won't inquire about how you identify or if you've experienced discrimination, but if you want to tell your story, we are all ears.",
+      "Taktile operates through regional entities worldwide. Depending on the location of this role, your employment or engagement will be with Taktile LLC (US), Taktile GmbH (Germany), Taktile Ltd (UK), or Taktile SRL (Romania). The applicable entity will be confirmed during the offer process.",
+      "Your Privacy",
+      "Taktile (\"we\" or \"us\") is the controller of the personal data you provide during this application process. We collect and process your name, contact details, resume/CV, work history, education, and any other information you submit or that we obtain from publicly available sources or references.",
+      "How we use your data",
+      "We process your personal data to evaluate your candidacy, communicate with you about the recruitment process, comply with legal obligations (such as right-to-work verification), and, with your consent, to consider you for future opportunities.",
+      "Legal basis (EU/UK applicants)",
+      "We rely on (i) pre-contractual steps at your request (GDPR/UK GDPR Art. 6(1)(b)), (ii) legal obligations (Art. 6(1)(c)), and (iii) our legitimate interest in evaluating candidates (Art. 6(1)(f)).",
+      "Retention",
+      "If your application is unsuccessful, we retain your data for 12 months after the recruitment process concludes, unless you consent to longer retention. Successful candidates' data becomes part of their employment records.",
+      "Your rights",
+      "Depending on your location, you may have the right to access, correct, delete, or restrict the processing of your personal data, to data portability, and to withdraw consent.",
+      "Automated decision-making",
+      "We use automated tools to assist in screening applications. No hiring decision is made solely by automated means without human review.",
+      "International transfers"
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "Depending on your final team, either work on backend components written in Python / FastAPI, hosted on an AWS serverless architecture, or work on React/Typescript front-end components, or a combination of both!",
+      "Engage actively in team rituals such as daily syncs, planning sessions, demos, and technical deep-dive discussions.",
+      "Grow as an individual and accelerate your career by learning from our experienced team, contributing to a foundational layer of the product, and joining cross-team learning groups."
+    ],
+    "url": "https://jobs.ashbyhq.com/taktile/bce11078-1da2-4826-a70e-7eccfd702dd1",
+    "origin": "ashby",
+    "posted_at": "2026-10-07T09:12:55.275+00:00"
+  },
+  {
+    "id": "a730e62d-ba46-4679-880c-fdea2bf3f416",
+    "title": "C++ Software Developer – Endpoint Security Windows",
+    "company": "Bitdefender",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Code review",
+      "OOP",
+      "Data structures",
+      "Algorithms",
+      "Windows"
+    ],
+    "nice_to_have": [
+      "Networking",
+      "Cybersecurity",
+      "Security",
+      "Firewalls",
+      "Python",
+      "PowerShell",
+      "Rust",
+      "C++"
+    ],
+    "areas": [
+      "Backend",
+      "Security"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Strong knowledge of C++ and experience developing production software.",
+      "Good knowledge of modern C++ and the C++ Standard Library.",
+      "Good understanding of:",
+      "object-oriented programming and software design;",
+      "data structures and algorithms;",
+      "memory management;",
+      "multithreading;",
+      "synchronization primitives;",
+      "inter-process communication.",
+      "Experience developing software for Microsoft Windows.",
+      "Good knowledge of the Windows API (Win32) and Windows system programming concepts.",
+      "Good understanding of operating-system concepts such as:",
+      "processes and threads;",
+      "virtual memory;",
+      "files and I/O;",
+      "services;",
+      "synchronization;",
+      "CPU and storage behavior.",
+      "Strong debugging and troubleshooting skills.",
+      "Ability to investigate complex problems methodically, including problems that cannot be easily reproduced locally.",
+      "Basic understanding of computer networking and common network protocols.",
+      "Good software architecture and design skills.",
+      "Good written and verbal communication skills.",
+      "Ability to collaborate effectively with engineers from different teams."
+    ],
+    "bonuses": [
+      "Experience in one or more of the following areas is a plus:",
+      "Windows internals.",
+      "WinDbg and crash dump analysis.",
+      "ETW, Windows Performance Recorder and Windows Performance Analyzer.",
+      "Windows kernel or driver development.",
+      "Network programming and Windows networking APIs.",
+      "Cybersecurity or endpoint security products.",
+      "Windows Firewall / Windows Filtering Platform.",
+      "TLS, certificates and cryptography.",
+      "Software deployment, installation and update technologies.",
+      "Performance profiling and optimization.",
+      "Python or PowerShell scripting.",
+      "Rust.",
+      "Large-scale software products with long-lived codebases and strong backward-compatibility requirements.",
+      "What you can expect",
+      "You will join a team working on technically challenging problems at the intersection of C++, Windows internals and cybersecurity.",
+      "The role provides opportunities to work on both high-level product architecture and low-level technical problems, from designing new components to analyzing crashes, performance problems and operating-system interactions occurring on real customer machines.",
+      "You will collaborate with experienced engineers across Bitdefender and contribute directly to the reliability, performance and security of the Endpoint Security product.",
+      "#LI-LG1"
+    ],
+    "responsibilities": [
+      "Design, develop, maintain, and improve C++ components running on Windows.",
+      "Integrate security technologies and components developed by other Bitdefender teams into the Endpoint Security product.",
+      "Design and implement Windows services, processes, libraries, and supporting components.",
+      "Work with Windows APIs and operating-system-level functionality.",
+      "Investigate and resolve complex issues involving performance, memory, concurrency, networking, operating system behavior, and interactions between product components.",
+      "Debug problems using tools such as Visual Studio, WinDbg, Windows Performance Analyzer (WPA), ETW, and other Windows diagnostic tools.",
+      "Analyze crashes, hangs, memory corruption, performance regressions, and other problems occurring in production environments.",
+      "Design reliable solutions involving multithreading, synchronization and inter-process communication.",
+      "Participate in technical and architectural discussions and propose improvements to existing components.",
+      "Write clean, maintainable, testable, and efficient code.",
+      "Perform code reviews and contribute to improving engineering practices within the team.",
+      "Collaborate with QA, product management, and other engineering teams throughout the development lifecycle.",
+      "Continuously learn about new Windows capabilities, security technologies, development tools, and programming languages."
+    ],
+    "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/5026024101",
+    "origin": "greenhouse",
+    "posted_at": "2026-11-09T07:51:36+00:00"
+  },
+  {
+    "id": "a8ec9e28-5a9e-478c-b9d6-8b3604877d95",
+    "title": "Network Engineering Operations Engineer",
+    "company": "Webbing",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Incident management",
+      "Networking",
+      "Linux"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Sysadmin"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Solid understanding of IP networking, packet core technologies, VoLTE/IMS and telecom protocols (TCP/IP, GTP, SIP, DIAMETER, MAP, SMPP).",
+      "Strong troubleshooting skills using tracing tools and Wireshark.",
+      "Experience in Linux/Unix environments for network diagnostics (preferred).",
+      "Ability to analyze complex problems and implement effective solutions.",
+      "Strong communication skills for collaboration with technical and non-technical stakeholders.",
+      "Detail-oriented with excellent documentation skills.",
+      "Ability to work in a fast-paced, 24/7 operational environment, including participation in on-call rotations."
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "Incident Management: Handle customer tickets, investigate reported issues, and ensure timely resolution within agreed SLAs.",
+      "Cross-Team Collaboration: Work closely with engineering teams, vendors, and suppliers to troubleshoot and resolve complex issues.",
+      "Knowledge Sharing: Document troubleshooting steps and resolutions to improve processes and empower NOC and Customer Support teams.",
+      "Root Cause Analysis: Conduct post-incident reviews to identify systemic issues and recommend platform enhancements.",
+      "Project Involvement: Participate in special projects and task forces requiring multi-platform investigations and advanced problem-solving.",
+      "Change Management: Support network changes, ensuring minimal impact and adherence to operational best practices.",
+      "Performance Optimization: Monitor and analyze network performance to proactively prevent recurring issues."
+    ],
+    "url": "https://job-boards.eu.greenhouse.io/webbing/jobs/5009672101",
+    "origin": "greenhouse",
+    "posted_at": "2026-10-20T09:13:50+00:00"
+  },
+  {
+    "id": "aab91e3a-b295-4647-9ce7-9ffd932cf3c7",
+    "title": "Senior Product Owner",
+    "company": "TSYS",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": null,
+    "must_have": [
+      "Agile"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Product"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Qualifications/ certifications and relevant experience in a software development environment as a Business Analyst or Product Owner",
+      "Knowledge of agile methodologies",
+      "Strong analytical and problem-solving abilities",
+      "Demonstrated experience in scoping product roadmap initiatives, refining epics/ features, writing and prioritizing user stories and defining acceptance criteria",
+      "Experience of creating detailed specifications and user/training guides",
+      "Ability to understand multiple user journeys and regional requirements",
+      "An understanding of APIs, their design and lifecycle",
+      "Excellent interpersonal skills, the ability to work cross-functionally and across organizational boundaries with multiple internal and external stakeholders' engagement",
+      "It's a bonus if you have",
+      "Experience in financial services, especially Payouts, FX, Finance or Banking would be advantageous",
+      "About the team",
+      "Our inclusive and global teams win together every day. We're proud to have the best minds in the industry, who you can learn from as you grow your career. The people, the energy, the connections – it's unmatched. Come and be part of an ever-evolving company and get dynamic opportunities that go beyond borders.",
+      "What makes a Globalpayer?",
+      "Globalpayers think like a client, act like an owner and win as one team. We're curious and innovative – always finding better ways to deliver impact. We empower each other to make decisions, and it's our passion that drives excellence in everything we set out to do.",
+      "Does this sound like you? Then you sound like a Globalpayer. Apply now to take your career global.",
+      "#LI-AP1"
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://tsys.wd1.myworkdayjobs.com/TSYS/job/BUCHAREST--ROMANIA/Senior-Product-Owner_R0075455-1",
+    "origin": "workday",
+    "posted_at": "2026-10-12T00:00:00+00:00"
+  },
+  {
+    "id": "ae729ac6-eff6-462a-b5bb-f2f308130604",
+    "title": "Embedded Software/Firmware Engineer (Network products)",
+    "company": "Ubiquiti",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "mid",
+    "years_required": 3,
+    "must_have": [
+      "Networking",
+      "C++",
+      "Bash",
+      "Embedded systems",
+      "VPN",
+      "Firewalls",
+      "Security"
+    ],
+    "nice_to_have": [
+      "Linux"
+    ],
+    "areas": [
+      "Embedded",
+      "Sysadmin"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Knowledge of Buildroot / LFS",
+      "Knowledge of NOS technology such as ONL / SnapRoute / Cumulus Network / OpenSwitch",
+      "Experience with Quagga / FRR",
+      "Understanding of dataplane processing and performance enhancement",
+      "Knowledge of Broadcom, Arista, Barefoot switch framework",
+      "Experience of data center switch development",
+      "Experience with BSP and Linux device driver development",
+      "Experience with software management process",
+      "Good team player who can work both independently and also as a team with ability to take initiative",
+      "Ability to organize and prioritize work across several projects simultaneously",
+      "Able to think broad and discuss on software architectural level",
+      "Aggressive working attitude with great communication skill and curiosity"
+    ],
+    "responsibilities": [
+      "Deliver new upcoming Unifi switch product",
+      "Work with hardware team from BSP level up to networking software application level",
+      "Communicate with foreign customer closely to implement desired new features and bugfixing",
+      "Knowledge and experience",
+      "Minimum of 3 years of software development experience",
+      "Detailed knowledge of Linux operating system internals",
+      "Strong C/C++ language, Bash and debugging skills on embedded systems",
+      "Strong networking knowledge",
+      "Experience in gateway features development — VPN, firewall, IPv6, QoS, security, Routing, etc.",
+      "Bachelor or MS in Computer Science or Electrical Engineering"
+    ],
+    "url": "https://job-boards.greenhouse.io/ubiquiti/jobs/4074814009",
+    "origin": "greenhouse",
+    "posted_at": "2026-03-03T08:41:40+00:00"
+  },
+  {
+    "id": "aefa1c3f-76c6-4a50-b5cd-a0cdc13f9e06",
+    "title": "Microsoft Cloud Architect - Pre-Sales",
+    "company": "PwC Romania",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": 8,
+    "must_have": [
+      "Machine learning",
+      "Security",
+      "Compliance",
+      "Networking",
+      "Databases",
+      "Infrastructure as Code",
+      "Monitoring",
+      "Python",
+      "Databricks"
+    ],
+    "nice_to_have": [
+      "Azure"
+    ],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Previous experience in consulting or professional services environments.",
+      "Industry expertise in one or more sectors such as Financial Services, Healthcare, Manufacturing, Government, Retail, Energy, or Automotive.",
+      "Experience with Azure Synapse, Azure Cognitive Services, Azure IoT, Azure Stack, or similar Microsoft technologies.",
+      "Exposure to emerging technologies and their business applications beyond cloud and AI.",
+      "Experience contributing to thought leadership through speaking engagements, blogs, whitepapers, case studies, or industry publications.",
+      "Fluency in English.",
+      "We Offer:",
+      "Opportunities to impact:",
+      "Work on high-impact cloud and AI transformation initiatives across diverse industries, helping clients achieve measurable business outcomes.",
+      "Mentoring:",
+      "Access continuous learning opportunities through PwC University, professional certifications, knowledge-sharing programs, and a clear career development path within a collaborative team of cloud and AI specialists.",
+      "Work-life balance:",
+      "Benefit from flexible working arrangements and work-life balance initiatives in a supportive and inclusive environment.",
+      "Extra perks:",
+      "Enjoy a competitive compensation and benefits package, access to PwC's global network and Cloud & AI ecosystem, and recognition for exceptional performance and client impact.",
+      "#LI-SC1"
+    ],
+    "responsibilities": [
+      "Client Engagement & Pre-Sales (50%)",
+      "Lead discovery sessions, workshops, and assessments to identify business challenges, strategic priorities, and cloud & AI transformation opportunities.",
+      "Build trusted relationships with executives, business stakeholders, and technical teams, developing a deep understanding of client objectives and operating environments.",
+      "Present cloud and AI value propositions, architecture solutions, technology demonstrations, and executive recommendations.",
+      "Support RFPs, POCs, competitive bids, and go-to-market initiatives in collaboration with sales and delivery teams.",
+      "Assess cloud and AI readiness, define transformation opportunities, and represent PwC at client and industry events.",
+      "Solution Architecture & Design (35%)",
+      "Design scalable Microsoft cloud solutions integrated with AI and advanced analytics capabilities.",
+      "Translate business requirements into architecture blueprints, technical specifications, and implementation roadmaps.",
+      "Develop business cases, ROI analyses, and TCO models demonstrating the value of cloud and AI initiatives.",
+      "Design secure, compliant, and cost-optimized architectures enabling AI-ready infrastructure, cloud migration, application modernization, and hybrid-cloud adoption.",
+      "Architect AI solutions using Azure AI Services, Machine Learning, Cognitive Services, and Azure Synapse.",
+      "Conduct security, governance, and compliance assessments and ensure alignment with client strategy, budget, and organizational capabilities.",
+      "Proposal Development & Commercial Execution (10%)",
+      "Lead the development of business and technical proposals, including executive summaries, solution approaches, delivery methodologies, implementation plans, pricing models, and resource estimates.",
+      "Define business outcomes, success criteria, KPIs, and value realization metrics.",
+      "Ensure proposal quality, accuracy, competitiveness, and alignment with market positioning.",
+      "Thought Leadership & Capability Development (5%)",
+      "Maintain expertise in Microsoft cloud technologies, AI/ML capabilities, advanced analytics, and industry best practices.",
+      "Contribute to internal knowledge assets, reusable solution templates, and PwC cloud and AI capability initiatives.",
+      "Mentor junior architects and consultants and participate in industry events, webinars, conferences, and thought leadership activities.",
+      "What we need from you:",
+      "Professional Experience",
+      "8+ years of experience in cloud architecture, enterprise IT solutions, digital transformation, or consulting environments.",
+      "5+ years of hands-on Microsoft Azure experience across multiple client engagements.",
+      "Experience delivering AI/ML, advanced analytics, data engineering, or cloud transformation projects.",
+      "Proven success leading enterprise transformation initiatives, developing business cases, and supporting complex pre-sales engagements.",
+      "Experience working with C-level executives, business stakeholders, and technical teams.",
+      "Technical Expertise",
+      "Expert knowledge of Microsoft Azure, including infrastructure, networking, databases, security, governance, migration, hybrid-cloud, and multi-cloud architectures."
+    ],
+    "url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Bucharest/Microsoft-Cloud-Architect---Pre-Sales_749296WD",
+    "origin": "workday",
+    "posted_at": "2026-10-06T00:00:00+00:00"
+  },
+  {
+    "id": "b37b90eb-3a20-4190-8cc3-9fbc7b59fb20",
+    "title": "Software Engineer (Future Hiring)",
+    "company": "SugarAI",
+    "city": "Craiova",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [],
+    "nice_to_have": [
+      "AWS",
+      "Microservices",
+      "Containers",
+      "Infrastructure as Code",
+      "Monitoring"
+    ],
+    "areas": [
+      "Backend"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Experience with cloud platforms (AWS or equivalent) and microservices architectures",
+      "Familiarity with containerization, infrastructure-as-code, or observability tooling",
+      "Experience developing or integrating with AI/ML features in a production SaaS product",
+      "Background in B2B SaaS, CRM, or revenue technology",
+      "We understand that no candidate is perfectly qualified for any job. Experience comes in different forms; many skills are transferable; and passion goes a long way. Even more important than your resume is a clear demonstration of dedication, impact, and the ability to thrive in a fluid and collaborative environment. We want you to learn new things in this role, and we encourage you to apply if your"
+    ],
+    "responsibilities": [],
+    "url": "https://jobs.ashbyhq.com/sugarai/969331b2-6259-42a3-aa3d-ddce1ecf88fc",
+    "origin": "ashby",
+    "posted_at": "2026-10-16T05:00:28.729+00:00"
+  },
+  {
+    "id": "b41ee5a0-d4ea-4ee8-acfa-2d1e2e9ace3d",
+    "title": "DevOps Engineer for Customer Operations Development team (hybrid)",
+    "company": "IONOS",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Linux",
+      "Debian",
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Ansible",
+      "Bash",
+      "Python",
+      "Networking",
+      "TCP/IP",
+      "DNS",
+      "Monitoring",
+      "Incident management"
+    ],
+    "nice_to_have": [
+      "ArgoCD",
+      "Kustomize",
+      "HashiCorp Vault",
+      "Cilium",
+      "BGP",
+      "GoCD",
+      "Jenkins"
+    ],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Experience migrating from VM-based infrastructure to container orchestration",
+      "Experience with cloud native architectures (design, build, operations)",
+      "Exposure to GitOps tooling such as ArgoCD and Kustomize",
+      "Exposure to HashiCorp Vault or other secrets management tools",
+      "Knowledge of BGP or Cilium networking",
+      "Exposure to AI-driven development workflows"
+    ],
+    "responsibilities": [
+      "Build, maintain, and improve CI/CD pipelines in collaboration with development teams",
+      "Contribute to the gradual move of our infrastructure toward container orchestration, potentially based on Kubernetes",
+      "Maintain and optimize Debian-based Linux systems",
+      "Help ensure high availability and monitoring across multiple data centers",
+      "Contribute to observability, logging, and incident response practices",
+      "Take part in automating infrastructure provisioning and configuration",
+      "Take part in the team's on-call rotation",
+      "Help maintain security across the infrastructure: ISO security standards, vulnerability handling, and dependency tracking",
+      "Work closely with developers to optimize deployment workflows and runtime environments",
+      "Use AI tooling effectively (Claude, ChatGPT, internal MCP tools) to improve productivity and automation",
+      "Required Skills and Experience",
+      "Solid Linux administration experience, preferably Debian-based systems",
+      "Some hands-on experience with Docker in production environments",
+      "Working knowledge of Kubernetes fundamentals and deployment mechanisms",
+      "Fair understanding of networking fundamentals (TCP/IP, DNS, routing)",
+      "Some experience with CI/CD systems and infrastructure automation tools",
+      "Good scripting skills (Bash, Python or similar)",
+      "Good Ansible skills",
+      "Structured approach to troubleshooting across multiple services"
+    ],
+    "url": "https://job-boards.eu.greenhouse.io/ionos2/jobs/5030878101",
+    "origin": "greenhouse",
+    "posted_at": "2026-11-09T14:40:25+00:00"
+  },
+  {
+    "id": "b7226755-020b-4286-b484-4f96abc6d123",
+    "title": "Platform Engineer III",
+    "company": "Yes Energy",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Kubernetes",
+      "Containers",
+      "CI/CD",
+      "Infrastructure as Code",
+      "Python",
+      "Bash",
+      "Monitoring",
+      "Networking"
+    ],
+    "nice_to_have": [
+      "Terraform",
+      "PowerShell",
+      "Azure",
+      "AWS",
+      "OCI",
+      "Elastic Stack",
+      "SOC 2"
+    ],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Bachelor's or Master's degree in Computer Science, Information Technology, Engineering, or a related field; or equivalent practical experience.",
+      "Six or more years of professional experience in platform engineering, infrastructure, DevOps, SRE, or software engineering supporting production systems.",
+      "Strong, hands-on experience designing and operating production cloud infrastructure, including compute, networking, identity, storage, and monitoring.",
+      "Strong, hands-on experience operating containers and Kubernetes in production.",
+      "Strong experience designing and maintaining CI/CD pipelines and deployment automation for complex systems.",
+      "Production experience with infrastructure as code; Terraform strongly preferred.",
+      "Strong working knowledge of observability, monitoring, logging, and alerting.",
+      "Solid scripting and automation skills (e.g., Python, Bash, PowerShell).",
+      "A self-directed learner who picks up new technologies independently, makes pragmatic decisions about technology selection, and is comfortable mentoring peers and shaping team standards.",
+      "Key Competencies & Preferred Qualifications",
+      "Systems Thinking: Connects technical work to business priorities and long-term goals, identifies systemic issues, proposes holistic solutions, and helps others see the broader impact of their work.",
+      "Problem Solving: Solves complex, ambiguous problems that span systems or teams, finds root causes, guides others through structured problem-solving, and implements well-reasoned fixes.",
+      "Platform Architecture & Design: Designs platform components that scale across teams and environments, leads discussions of trade-offs, simplifies complexity, and knows when to use containers, orchestration, and automation based on context.",
+      "Pragmatic Technology Selection: Chooses technologies based on long-term value, maintainability, and fit, not novelty, keeping the team's skill set consolidated while staying open to better ideas.",
+      "Security & Compliance: Builds with access controls, data protection, audit logging, and change management in mind, and partners with Security and Compliance to enforce standards in a SOC 2-compliant environment.",
+      "Process Management: Breaks workflows down into clear, repeatable processes and organizes people and activities to deliver them efficiently.",
+      "Effective Communication: Leads group conversations on complex problems, goals, and trade-offs, keeps the team focused on actionable next steps, and coaches others in written and verbal communication.",
+      "Technical Leadership & Growth Mindset: Mentors engineers through code review, pairing, and knowledge sharing, influences team direction, and models inclusive collaboration. Brings grit and a growth mindset, and stays steady through ambiguity and change.",
+      "AI/ML Support (Preferred): Exposure to supporting AI/ML or data science workloads, such as ML pipelines or the infrastructure behind them, is a plus.",
+      "Energy Industry Knowledge (Preferred): Experience with power markets or grid infrastructure is beneficial, though not required.",
+      "At Yes Energy, we value connecting directly with candidates. We kindly ask that third-party recruiters and agencies not submit resumes, as we are not open to external recruiting partnerships."
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://job-boards.greenhouse.io/yesenergy/jobs/5479603008",
+    "origin": "greenhouse",
+    "posted_at": "2026-11-11T21:16:09+00:00"
+  },
+  {
+    "id": "bf178a4e-942f-48af-a221-dcaa8685bcb3",
+    "title": "Senior Cloud Architect",
+    "company": "Esko",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "senior",
+    "years_required": 15,
+    "must_have": [
+      "Distributed systems",
+      "Security",
+      "Microservices",
+      "Design patterns",
+      "Kubernetes",
+      "Containers",
+      "Infrastructure as Code",
+      "PostgreSQL",
+      "DynamoDB",
+      "Databases"
+    ],
+    "nice_to_have": [
+      "AWS"
+    ],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Experience designing data or platform capabilities supporting AI-enabled products, agents, or intelligent applications.",
+      "Experience leading significant cloud modernization or platform transformation initiatives.",
+      "AWS Professional-level certification.",
+      "Experience with complex product/data domains, particularly consumer goods, life sciences, manufacturing, or other regulated industries",
+      "What Does Success Look Like"
+    ],
+    "responsibilities": [
+      "Define cloud and platform architecture for a secure, scalable, resilient, multi-tenant platform supporting multiple products and thousands of customers.",
+      "Design distributed systems and establish patterns for service boundaries, event-driven interactions, consistency, resiliency, performance, scalability, and failure recovery.",
+      "Shape data architecture and modeling across relational, NoSQL, graph, and distributed data systems, defining how data is modeled, governed, distributed, and accessed across products.",
+      "Develop knowledge and semantic architecture, including knowledge graphs, ontologies, domain models, entity relationships, and semantic models that connect information across domains and enable AI-powered experiences.",
+      "Build critical platform capabilities. Spend up to 50% of your time hands-on, developing foundational components, critical software modules, prototypes, and reference implementations.",
+      "Establish architecture standards and guide technical decisions across software, APIs, data, cloud infrastructure, security, and platform engineering.",
+      "Drive platform evolution, partnering with Product and Engineering leaders to translate business needs into architecture decisions and long-term technology investments.",
+      "Required Experience",
+      "15+ years of experience designing and building enterprise software, SaaS products, or large-scale cloud platforms.",
+      "Strong software engineering background with recent hands-on experience building production software and platform components.",
+      "Deep expertise in distributed systems, including microservices, event-driven architectures, scalability, resiliency, consistency models, fault tolerance, and distributed system design patterns.",
+      "Strong expertise in data architecture and data modeling across relational, NoSQL, graph, and distributed data technologies.",
+      "Experience designing knowledge graphs, semantic models, ontologies, or graph-based architectures for complex domains.",
+      "Deep experience designing and operating multi-tenant, cloud-native platforms on AWS.",
+      "Experience with platform APIs, Kubernetes/EKS, containers, Infrastructure as Code, and modern DevSecOps practices.",
+      "Experience with technologies such as PostgreSQL, DynamoDB, graph databases, and other cloud-native data stores.",
+      "Strong understanding of cloud security, identity, authorization, and tenant-isolation patterns.",
+      "Strong technical leadership and communication skills, with the ability to influence engineers, architects, product leaders, and executives.",
+      "Teams have clear patterns for building distributed services and managing data across product and domain boundaries.",
+      "Esko establishes a strong semantic and knowledge architecture that enables data to be connected and used effectively by AI-powered products and agents.",
+      "Product teams can build and evolve cloud capabilities faster and with less architectural complexity, while maintaining security, reliability, and scalability.",
+      "Critical architectural decisions are translated into working software and reusable platform patterns, not just documentation.",
+      "You become a trusted technical partner who can move effectively between architecture, code, and business strategy.",
+      "At Veralto, we value diversity and the existence of similarities and differences, both visible and not, found in our workforce, workplace and throughout the markets we serve. Our associates, customers and shareholders contribute unique and different perspectives as a result of these diverse attributes.",
+      "Unsolicited Assistance",
+      "We do not accept unsolicited assistance from any headhunters or recruitment firms for any of our job openings. All resumes or profiles submitted by search firms to any employee at any of the Veralto companies, in any form without a valid, signed search agreement in place for the specific position, approved by Talent Acquisition, will be deemed the sole property of Veralto and its companies. No fee"
+    ],
+    "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/Prague-Czechia/Senior-Cloud-Architect_R10269237",
+    "origin": "workday",
+    "posted_at": "2026-11-10T00:00:00+00:00"
+  },
+  {
+    "id": "c37bdf98-d0cc-4943-ab10-b2032a67da83",
+    "title": "Staff Security Engineer, Abuse Control",
+    "company": "Stripe",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "lead",
+    "years_required": 10,
+    "must_have": [
+      "Cybersecurity",
+      "Python",
+      "Go",
+      "Java",
+      "SQL"
+    ],
+    "nice_to_have": [
+      "A/B testing",
+      "Security",
+      "Testing",
+      "Databricks",
+      "Spark",
+      "Distributed systems"
+    ],
+    "areas": [
+      "Security"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "We're looking for someone who meets the minimum requirements to be considered for the role. If you meet these requirements, you are encouraged to apply. The preferred qualifications are a bonus, not a requirement.",
+      "Minimum requirements",
+      "10+ years of experience in security engineering, software engineering, application security, or anti-abuse engineering in a high-scale production environment.",
+      "A bachelor's or master's degree in computer science, cybersecurity, software engineering, or a related technical field, or equivalent practical experience.",
+      "A strong software development background, with proficiency in Python, Go, Java, or a similar production programming language, as well as advanced SQL skills for analyzing system telemetry.",
+      "Experience using frontier AI models for software development, learning, and analysis.",
+      "Hands-on experience building API-level safeguards, rate-limiting frameworks, authentication or authorization checks, or input-validation controls.",
+      "Experience with automated testing frameworks, including writing unit, integration, and regression tests for critical backend software.",
+      "Strong cross-functional collaboration and communication skills, with a track record of partnering across security, product, and platform teams to drive technical outcomes."
+    ],
+    "bonuses": [
+      "A track record of designing and executing A/B tests, evaluating control efficacy, and balancing security safeguards against user conversion friction.",
+      "Expertise in threat modeling, secure systems architecture, and modern application-security design principles.",
+      "Familiarity with established threat frameworks, such as FT3 or MITRE ATT&CK, and experience applying adversary kill-chain analysis to build resilient defenses.",
+      "Knowledge of financial fraud vectors, threat-actor tactics, techniques, and procedures, and attacker infrastructure, including account takeover, card testing, and credential stuffing.",
+      "Hands-on experience with large-scale data-processing platforms, such as Databricks, Trino, or PySpark, to monitor and measure control performance across distributed systems.",
+      "Experience incubating software features, establishing clear operational handoff criteria, and transitioning ownership to partner engineering teams."
+    ],
+    "responsibilities": [
+      "As an Abuse Control Engineer on the ACE team, you will design, prototype, and incubate technical defenses that safeguard Stripe's financial ecosystem against complex, cross-cutting abuse vectors.",
+      "When emerging threat patterns reveal weaknesses in Stripe products, ACE rapidly builds and experiments with technical safeguards. Guided by empirical evidence and Stripe's Fraud Taxonomy 3.0 (FT3) framework, you will translate threat intelligence into precise technical control requirements, such as API rate limits, step-up challenges, parameter validation, and pre-debit holds.",
+      "You will run experiments to evaluate risk reduction against the impact on legitimate user conversion, carefully balancing security and product velocity. You will manage controls through a structured incubation lifecycle, build automated regression suites to prevent threats from recurring, and partner with product engineering teams to transfer mature, long-term defenses.",
+      "Rapid control prototyping: Design, prototype, and deploy technical controls across API, protocol, and product boundaries to address high-impact abuse vectors.",
+      "Evidence-based technical requirements: Translate empirical attacker evidence and FT3 threat research from Abuse Research, Fraud, and Security teams into precise technical abuse requirements and control specifications.",
+      "Control co-design: Collaborate with teams across Stripe to design resilient, secure controls across payments, onboarding, identity, and Connect surfaces.",
+      "Risk experimentation: Run rigorous experiments and A/B tests to measure risk reduction against the impact on legitimate user conversion, optimizing controls to minimize friction while neutralizing threats.",
+      "Regression testing: Build comprehensive regression test suites and automated attack simulations with Abuse Research to ensure mitigated abuse vectors do not recur.",
+      "Stakeholder management: Execute ACE's incubation model by defining handoff criteria, operational documentation, timelines, and target dates for transferring successful controls to product teams."
+    ],
+    "url": "https://stripe.com/jobs/search?gh_jid=8356912",
+    "origin": "greenhouse",
+    "posted_at": "2026-11-05T20:46:02+00:00"
+  },
+  {
+    "id": "cb628fca-6ceb-4f43-ae0e-72f6a217217e",
+    "title": "Senior DevOps Engineer",
+    "company": "Accesa",
+    "city": "",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": null,
+    "must_have": [
+      "CI/CD",
+      "Infrastructure as Code",
+      "Docker",
+      "OpenShift",
+      "Monitoring",
+      "AWS",
+      "Azure",
+      "GCP",
+      "Linux",
+      "Networking",
+      "DNS",
+      "Load balancing",
+      "GitLab CI",
+      "GitHub Actions",
+      "Jenkins",
+      "Azure DevOps",
+      "Terraform",
+      "Ansible",
+      "Bash",
+      "Python",
+      "PowerShell",
+      "Git",
+      "Prometheus",
+      "Grafana",
+      "ELK"
+    ],
+    "nice_to_have": [
+      "Argo CD",
+      "Helm",
+      "Disaster recovery",
+      "Security",
+      "Kubernetes"
+    ],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Strong hands-on experience in DevOps, cloud engineering, or infrastructure automation, including ownership of production environments.",
+      "Solid experience with at least one major cloud platform: AWS, Azure, or Google Cloud.",
+      "Strong Linux administration and troubleshooting skills, with a good understanding of networking, DNS, TLS, and load balancing.",
+      "Practical experience with Docker and Kubernetes or OpenShift.",
+      "Experience building and maintaining CI/CD pipelines using tools such as GitLab CI/CD, GitHub Actions, Jenkins, or Azure DevOps.",
+      "Proficiency with Infrastructure as Code tools such as Terraform, and familiarity with configuration management tools such as Ansible.",
+      "Scripting skills in Bash, Python, or PowerShell.",
+      "Strong understanding of Git workflows and collaborative development practices.",
+      "Experience with monitoring and logging solutions such as Prometheus, Grafana, Elastic Stack, or cloud-native equivalents.",
+      "Ability to evaluate technical trade-offs, work independently, and take responsibility for solutions from implementation through operation.",
+      "Clear communication skills and confidence working with technical and non-technical stakeholders.",
+      "Good English skills, both written and spoken."
+    ],
+    "bonuses": [
+      "Experience with GitOps tools such as Argo CD or Flux, and application packaging with Helm.",
+      "Exposure to cloud migrations, disaster recovery, and highly available architectures.",
+      "Familiarity with DevSecOps practices and automated security checks.",
+      "Relevant cloud or Kubernetes certifications."
+    ],
+    "responsibilities": [
+      "Build CI/CD pipelines:",
+      "Design, implement, and maintain CI/CD pipelines across multiple environments.",
+      "Manage cloud infrastructure:",
+      "Build and manage cloud infrastructure using Infrastructure as Code and configuration management practices.",
+      "Operate containerized applications:",
+      "Deploy and operate containerized applications using Docker and Kubernetes or OpenShift.",
+      "Improve observability:",
+      "Improve monitoring, logging, and alerting to support service availability and effective troubleshooting.",
+      "Resolve complex issues:",
+      "Investigate complex infrastructure and deployment issues, identify root causes, and implement lasting improvements.",
+      "Integrate security practices:",
+      "Integrate security into infrastructure and delivery workflows, including access control, secrets management, and vulnerability remediation.",
+      "Optimize infrastructure:",
+      "Optimize infrastructure performance, scalability, resilience, and cost.",
+      "Collaborate with stakeholders:",
+      "Collaborate with stakeholders to clarify requirements, assess technical options, and propose suitable solutions.",
+      "Maintain documentation:",
+      "Maintain technical documentation, operational procedures, and recovery processes.",
+      "Support and mentor colleagues:",
+      "Support colleagues through mentoring, knowledge sharing, and technical reviews."
+    ],
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000159599899",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-11-04T10:43:48.418+00:00"
+  },
+  {
+    "id": "cba66eac-20f3-4f70-8638-26dbef8a6108",
+    "title": "Analyst - Process Analytics - Trust & Safety 5A",
+    "company": "Genpact",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "AML",
+      "Security",
+      "Agile",
+      "Forecasting",
+      "ETL",
+      "Excel",
+      "Python",
+      "SAP",
+      "Tableau"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Data"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Bachelors - Business Analytics, Bachelors - Computer Science, Bachelors - Statistics, Masters - Data Science",
+      "Certifications -",
+      "CCP – Certified Credit Professional - Credit Institute of CanadaCredit Institute of Canada, Certified Anti-Money Laundering Specialist (CAMS) - Professional School of Indian Banking (PSIB)Professional School of Indian Banking (PSIB), Certified Information Privacy Professional, U.S. private-sector (CIPP/US) - International Association of Administrative Professionals (IAAP)International Association",
+      "Required Skills -",
+      "Ab Initio, Agile Methodology, Alteryx, Collaboration Tools, Data Integration, Data Modeling, Demand Forecasting, Design Thinking, High Volume Replication, Inclusion, Informatica PowerCenter, Matillion ETL, Microsoft Excel, Microsoft Power Business Intelligence (PBI), Microsoft Visual Basic for Applications, Oracle Data Integrator (ODI), Personal Effectiveness, Python (Programming Language), SAP BO",
+      "Language",
+      "Russian (Required)",
+      "Language Proficiency -",
+      "Advanced - C1",
+      "Additional Job Location -",
+      "Job Type",
+      "Regular",
+      "Master Skill List -",
+      "Process Analytics - Trust & Safety",
+      "Remote Type -",
+      "Office",
+      "Work Shift -",
+      "With shift (Romania)"
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://genpact.wd108.myworkdayjobs.com/External_Careers/job/6102-G-Romania-HermesDimitrie-Pompei-Blvd-Bucharest/Analyst---Process-Analytics---Trust---Safety-5A_JR10033635",
+    "origin": "workday",
+    "posted_at": "2026-11-03T00:00:00+00:00"
+  },
+  {
+    "id": "cdba10f5-7ee0-47a4-8c4e-143fc6fa1be9",
+    "title": "Regional Network & Peering Engineer",
+    "company": "Bosch",
+    "city": "Timișoara",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "mid",
+    "years_required": 2,
+    "must_have": [
+      "Networking",
+      "Monitoring",
+      "iOS"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Sysadmin"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Degree in Computer Science, Information Technology, Telecommunications, Network Engineering, or a comparable technical field, or equivalent practical experience.",
+      "English Language Level: B2/C1",
+      "2+ years of relevant professional experience in a similar network management, technical implementation or consulting role",
+      "CCNP/CCIE level or equivalent.",
+      "Practical knowledge of IP networking and routing fundamentals, including IPv4/IPv6, subnetting, TCP/IP, VLANs, Ethernet, and network switching concepts.",
+      "Good understanding of BGP routing concepts, including route propagation, routing policies, local preference, AS paths, and AS-path prepending.",
+      "Deep knowledge of routing principles and the interaction between regional, WAN, and interconnected network environments.",
+      "Familiarity with routers, WAN edge devices, switches, interfaces, network links, and interconnection infrastructure.",
+      "Ability to collect and interpret network diagnostic information, including routing tables, interface statistics, device logs, connectivity tests, and network monitoring information.",
+      "Knowledge of cisco IOS-XE and NXOS operating systems.",
+      "Strong organizational and time management skills, with the ability to manage multiple priorities simultaneously.",
+      "Proactive mindset with a strong focus on automation and DevOps, continuous improvement, and operational excellence.",
+      "Ability to work independently while maintaining a collaborative team-oriented approach"
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://jobs.smartrecruiters.com/BoschGroup/744000157457582",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-10-23T12:20:55.851+00:00"
+  },
+  {
+    "id": "d23602e4-9929-4aa6-a440-af58783fae64",
+    "title": "AI Platform Engineer (InsightOps, DevEx & Cloud Enablement Team)",
+    "company": "eMAG",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "mid",
+    "years_required": 3,
+    "must_have": [
+      "AWS",
+      "GCP",
+      "LLMs",
+      "Jira",
+      "GitLab CI",
+      "Tableau",
+      "Elasticsearch",
+      "MCP",
+      "Networking",
+      "Security",
+      "Python",
+      "TypeScript",
+      "Node.js",
+      "SQL",
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Monitoring",
+      "Kibana",
+      "React",
+      "REST APIs"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "DevOps",
+      "AI"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://teams.emag.ro/jobs/?gh_jid=5042596101",
+    "origin": "greenhouse",
+    "posted_at": "2026-11-19T15:04:10+00:00"
+  },
+  {
+    "id": "d3b1e03b-8d43-46f0-9f61-bfba0308b5ee",
+    "title": "Platform Engineer II",
+    "company": "Yes Energy",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Kubernetes",
+      "Containers",
+      "CI/CD",
+      "Terraform",
+      "Infrastructure as Code",
+      "Python",
+      "Bash",
+      "PowerShell",
+      "Monitoring",
+      "Networking"
+    ],
+    "nice_to_have": [
+      "AWS",
+      "Azure",
+      "OCI",
+      "Elastic Stack"
+    ],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Bachelor's or Master's degree in Computer Science, Information Technology, Engineering, or a related field; or equivalent practical experience.",
+      "Three or more years of professional experience in platform engineering, infrastructure, DevOps, SRE, or software engineering supporting production systems.",
+      "Hands-on experience provisioning and operating production cloud infrastructure, including compute, networking, identity, storage, and monitoring.",
+      "Hands-on experience with containers and Kubernetes in production.",
+      "Experience building and maintaining CI/CD pipelines and deployment automation.",
+      "Production experience with infrastructure as code; Terraform strongly preferred.",
+      "Working knowledge of observability, monitoring, logging, and alerting.",
+      "Solid scripting and automation skills (e.g., Python, Bash, PowerShell).",
+      "Able to work independently on well-scoped projects, pick up new technologies, and communicate clearly with engineers and stakeholders.",
+      "Key Competencies & Preferred Qualifications",
+      "Systems Thinking: Considers scalability, reliability, and maintainability when designing solutions, and communicates how decisions affect other teams and parts of the system.",
+      "Problem Solving: Independently troubleshoots and resolves common problems across systems and services, using debugging tools and analytical thinking to find root causes.",
+      "Platform Architecture & Design: Applies architectural patterns to build reliable, maintainable infrastructure, and understands when to use containers, orchestration, or automation based on context.",
+      "Pragmatic Technology Selection: Chooses technologies based on long-term value, maintainability, and fit, not novelty, keeping the team's skill set consolidated while staying open to better ideas.",
+      "Security & Compliance: Builds with access controls, data protection, and governance in mind, partnering with Security and Compliance to enforce standards in a SOC 2-compliant environment.",
+      "Process Management: Breaks workflows down into repeatable steps and can organize people and activities to get work done efficiently.",
+      "Effective Communication: Independently presents complex problems, goals, and ideas in written and verbal form so that people unfamiliar with the project can follow them.",
+      "Technical Followership & Growth Mindset: Contributes independently to team projects, models good engineering practices, and begins mentoring junior engineers. Brings grit and a growth mindset to the team.",
+      "AI/ML Support (Preferred): Exposure to supporting AI/ML or data science workloads, such as ML pipelines or the infrastructure behind them, is a plus.",
+      "Energy Industry Knowledge (Preferred): Experience with power markets or grid infrastructure is beneficial, though not required.",
+      "At Yes Energy, we value connecting directly with candidates. We kindly ask that third-party recruiters and agencies not submit resumes, as we are not open to external recruiting partnerships."
+    ],
+    "bonuses": [],
+    "responsibilities": [],
+    "url": "https://job-boards.greenhouse.io/yesenergy/jobs/5479576008",
+    "origin": "greenhouse",
+    "posted_at": "2026-11-11T20:52:14+00:00"
+  },
+  {
+    "id": "e6bf5d7f-f794-4131-84fd-f449d69880d6",
+    "title": "Senior Network Engineer",
+    "company": "Accesa",
+    "city": "",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": null,
+    "must_have": [
+      "Security",
+      "Monitoring",
+      "DNS",
+      "DHCP",
+      "Ansible",
+      "Python",
+      "GitLab CI",
+      "Networking"
+    ],
+    "nice_to_have": [
+      "CI/CD"
+    ],
+    "areas": [
+      "Sysadmin"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Strong experience in enterprise network engineering and network security, including hands-on implementation of macro- and microsegmentation.",
+      "Advanced knowledge of Cisco ACI, including Multi-Pod architectures, connectivity and security policy configuration.",
+      "Hands-on experience with Cisco WLC, Cisco ISE, Cisco Catalyst Center, Security Group Tags (SGTs) and Cisco TrustSec.",
+      "Experience managing Infoblox IPAM, DNS and DHCP services.",
+      "Familiarity with network security monitoring and Network Detection and Response (NDR) solutions.",
+      "Strong experience with Ansible for network automation and Python for scripting and integrations.",
+      "Experience applying Network as Code principles and using GitLab or GitHub for version control.",
+      "Strong analytical and troubleshooting skills, with the ability to resolve complex network and security challenges.",
+      "Excellent collaboration and communication skills, with a good command of written and spoken English.",
+      "Regular use of AI tools to improve productivity, automate or reduce repetitive work, support decision-making, and deliver higher-quality outcomes.",
+      "Ability to use AI tools responsibly by structuring effective prompts, critically validating outputs, understanding limitations, and taking ownership of the final result."
+    ],
+    "bonuses": [
+      "Experience designing, building or maintaining CI/CD pipelines for automated network configuration validation and deployment."
+    ],
+    "responsibilities": [
+      "Network Segmentation & Security: Implement and maintain macro- and microsegmentation strategies, leveraging Cisco TrustSec and Security Group Tags (SGTs) to ensure secure traffic control and network access.",
+      "Cisco Network Infrastructure: Configure and maintain Cisco ACI Multi-Pod environments, managing connectivity, security policies and network performance across enterprise infrastructures.",
+      "Network Access & Management: Manage Cisco WLC, Cisco ISE and Cisco Catalyst Center to optimise wireless connectivity, enforce network access policies and support network provisioning.",
+      "Network Services & Security Monitoring: Administer Infoblox IPAM, DNS and DHCP services, while supporting security monitoring and investigations using Network Detection and Response (NDR) solutions.",
+      "Network Automation & DevOps: Develop and maintain Ansible playbooks and Python scripts to automate network configurations and operational tasks, leveraging GitLab or GitHub for version control and supporting CI/CD workflows.",
+      "Troubleshooting & Collaboration: Investigate and resolve complex network and security issues, maintain technical documentation and collaborate with clients and cross-functional infrastructure and security teams."
+    ],
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000162725069",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-11-20T12:39:06.29+00:00"
+  },
+  {
+    "id": "e81290d1-a4bc-45d3-b782-7f068e07f53b",
+    "title": "DevOps Engineer",
+    "company": "Pitech",
+    "city": "Cluj-Napoca",
+    "country": "Romania",
+    "work_mode": "",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Monitoring",
+      "Linux",
+      "Docker",
+      "Scrum",
+      "Kanban"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "DevOps"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Mastery of Linux related technologies",
+      "Experience with container / Docker technologies",
+      "Experience with Linux scripting",
+      "Knowledge configuration and deployment automation",
+      "Additional Skills",
+      "Problem solver attitude, with strong analytical skills and willingness to take ownership",
+      "Ability to communicate effectively",
+      "Ability to adapt to changes and to handle multiple priorities",
+      "Team player",
+      "Knowledge of the full software lifecycle",
+      "Experience in working with Scrum/Kanban methodologies"
+    ],
+    "bonuses": [],
+    "responsibilities": [
+      "Support the project continuous build, integration and delivery processes",
+      "Assist the development team to build and scale the application's infrastructure",
+      "Proactively assure smooth running of all systems used by the projects such as application and database servers",
+      "Solve and maintain logging, monitoring and alerting tasks into an automatic manner",
+      "Responsible for: technical investigation and analysis of incidents, problem replication, fault diagnosis, performance and reliability problems"
+    ],
+    "url": "https://jobs.smartrecruiters.com/pitechplus/743999665402719",
+    "origin": "smartrecruiters",
+    "posted_at": "2018-01-30T13:25:36+00:00"
+  },
+  {
+    "id": "eac60b30-38ca-4ee5-a0ae-cd5333b0e9cb",
+    "title": "AI DevOps and SRE Specialist",
+    "company": "Patrianna",
+    "city": "",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "",
+    "years_required": null,
+    "must_have": [
+      "Infrastructure as Code",
+      "CI/CD",
+      "Terraform",
+      "Distributed systems",
+      "Incident management",
+      "Python",
+      "Bash",
+      "Go",
+      "Networking",
+      "GCP",
+      "Airflow",
+      "Kubernetes",
+      "OpenTelemetry"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "DevOps",
+      "AI"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [],
+    "responsibilities": [
+      "You'll keep our cloud platform, apps and AI agents fast, observable and resilient, using automation and AI to make reliability everyone's default.",
+      "You'll run reproducible, multi-environment cloud infrastructure using Infrastructure as Code (IaC).",
+      "You'll build and own CI/CD pipelines, deployment checks and recovery procedures so shipping is fast and safe.",
+      "You'll set up logs, metrics, traces and alerts across apps, AI agents and their dependencies. Every alert will be one someone can actually act on.",
+      "You'll lead incident diagnosis, keep runbooks sharp and regularly test recovery, including safe automated rollback.",
+      "You'll automate repetitive ops work and use AI to speed up log analysis, root-cause hunting and fixes.",
+      "You'll make reliability a shared habit by documenting decisions, setting clear SLOs and helping teams own what they ship.",
+      "What we are looking for",
+      "Strong cloud operations experience, with deep hands-on CI/CD and IaC skills (e.g. Terraform).",
+      "Confidence diagnosing distributed systems through logs, metrics and traces, including when the clock is ticking.",
+      "Proven hands-on incident response experience. You've been on call, led the fix and written the post-mortem.",
+      "Solid scripting skills (e.g. Python, Bash, Go) and strong knowledge of networking, secrets management and service identities.",
+      "An AI-first approach to automation. You reach for AI tooling to remove toil, not add it.",
+      "Bonus points for GCP, Cloud Run, Pub/Sub, Airflow, Vercel, Supabase, Kubernetes or OpenTelemetry, plus SLO/error-budget experience.",
+      "Why you will love it",
+      "Real ownership:",
+      "You won't just maintain someone else's setup. You'll shape how we build, ship and recover.",
+      "Cool stuff, at scale:",
+      "Your work keeps games running smoothly for millions of players.",
+      "No-nonsense culture:",
+      "We're direct, transparent and accountable. Conversations happen in open Slack channels, outcomes are documented in Monday.com, and deadlines are agreed, not imposed.",
+      "Progress over perfectionism:",
+      "We ship, learn and improve, and we don't wait for perfect.",
+      "Great people only:",
+      "We have high standards, a strong team spirit and a strict no ass-hole policy.",
+      "Connected, wherever you are:",
+      "We use Google Meet with cameras on, because we like actually knowing each other.",
+      "Equal Opportunities",
+      "We hire based on skills, drive, and ideas — nothing else. Your background, gender, age, race, ethnicity, disability, sexual orientation, religion, neurodiversity, or educational path will never be a barrier to joining us. We also welcome candidates from non-traditional career journeys and value diverse perspectives that challenge conventional thinking. Diversity fuels our innovation, collaboration"
+    ],
+    "url": "https://jobs.ashbyhq.com/patrianna/e173f6ec-69cc-473e-bbb1-ce66d16a6985",
+    "origin": "ashby",
+    "posted_at": "2026-11-02T15:20:33.965+00:00"
+  },
+  {
+    "id": "eb1a7e03-d009-44a4-8977-386dcd49b90a",
+    "title": "Senior IAM Consultant – Authorization & Governance (f/m/x)",
+    "company": "Deutsche Bank",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": null,
+    "must_have": [
+      "IAM",
+      "Compliance",
+      "Risk management",
+      "Excel"
+    ],
+    "nice_to_have": [],
+    "areas": [
+      "Security"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [],
+    "responsibilities": [
+      "Define and maintain enterprise Authorization frameworks, standards, policies, and controls, driving consistent adoption across the Bank.",
+      "Shape Authorization product capabilities, business requirements, and priorities, ensuring alignment with IAM strategy and business needs.",
+      "Govern Authorization requirements for new application onboarding and technology changes, ensuring compliance with established standards.",
+      "Act as the key contact for Authorization audits and regulatory reviews, coordinating evidence, stakeholder responses, and remediation activities.",
+      "Coordinate cross-functional initiatives, technology delivery and external vendors, ensuring agreed outcomes, timelines and control requirements are met.",
+      "Skills",
+      "Strong knowledge of Identity & Access Management, particularly Authorization, access control models, entitlement management and governance.",
+      "Experience in developing and implementing IAM frameworks, policies, standards and controls within complex enterprise environments.",
+      "Ability to translate business needs into product direction, functional requirements and priorities, working closely with technology teams.",
+      "Good understanding of regulatory expectations, risk management, audit processes and control remediation.",
+      "Strong stakeholder management and delivery coordination skills. Understanding of IAM enterprise architecture and integration patterns would be an advantage.",
+      "Proven ability to leverage AI tools to enhance productivity, optimise workflows to solve business problems, while applying critical judgment to ensure responsible and ethical use of data and AI outputs.",
+      "Well-being & Benefits",
+      "Emotionally and mentally balanced:",
+      "We support you in dealing with life crises, maintaining stability through illness, and maintaining good mental health.",
+      "Empowering managers who value your ideas and decisions. Show your positive attitude, determination, and open-mindedness.",
+      "A professional, passionate, and fun workplace.",
+      "A modern office with fun and relaxing areas to boost creativity.",
+      "Continuous learning culture with coaching and support from team experts.",
+      "A culture where you can openly speak about mental health.",
+      "Physically thriving:",
+      "We support you in managing your physical health by taking appropriate preventive measures and providing a workplace that helps you thrive. For example, Private healthcare and life insurance with premium benefits for you and discounts for your loved ones, healthier ways of working and check-ups.",
+      "Socially connected:",
+      "We strongly believe in collaboration, inclusion and feeling connected to open up new perspectives and strengthen our self-confidence and well-being.",
+      "24 days holiday, loyalty days, and bank holidays (including weekdays for weekend bank holidays).",
+      "Hybrid working model with 40% remote work.",
+      "Options for flexible working hours.",
+      "Enjoy retailer discounts, cultural and CSR activities, workshops, and more.",
+      "Financially secure:",
+      "We support you in meeting personal financial goals during your active career and for the future."
+    ],
+    "url": "https://db.wd3.myworkdayjobs.com/DBWebsite/job/Bucharest-6A-Dimitrie-Pompeiu-Blvd/Senior-IAM-Consultant---Authorization---Governance--f-m-x-_R0456389-1",
+    "origin": "workday",
+    "posted_at": "2026-11-12T00:00:00+00:00"
+  },
+  {
+    "id": "f71743c4-ecb8-4f42-bd16-653fa96b0671",
+    "title": "Senior AI Platform Engineer - Knowledge & Reasoning",
+    "company": "Esko",
+    "city": "Bucharest",
+    "country": "Romania",
+    "work_mode": "remote",
+    "level": "senior",
+    "years_required": 5,
+    "must_have": [
+      "Monitoring",
+      "Python",
+      "TypeScript",
+      "Java",
+      "Machine learning"
+    ],
+    "nice_to_have": [
+      "Security"
+    ],
+    "areas": [
+      "DevOps",
+      "AI"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [],
+    "bonuses": [
+      "Semantic and symbolic tooling (RDF/OWL, SHACL, Datalog, DMN, production rule engines, policy-as-code).",
+      "Agentic systems with tools calling and validation-before-action.",
+      "Multi-tenant SaaS with strict isolation and audit requirements.",
+      "Experience in a high-accountability domain such as pharmaceutical or food labelling, and legal technology.",
+      "Experience in packaging graphics or the wider graphic arts industry.",
+      "What success looks like",
+      "Delivery of the knowledge module, conforming to agreed specifications and architecture, in a way that delivers measurable improvements in AI agent and service effectiveness (e.g. increased end-user productivity).",
+      "Product teams build shared knowledge services rather than constructing their own.",
+      "Agents apply the correct tenant-, market-, and customer-specific constraints with measurably high recall, can explain which knowledge items influenced a recommendation or validation result, and escalate rather than guess when knowledge is ambiguous, conflicting, or absent.",
+      "Tenant-specific knowledge never crosses tenant boundaries.",
+      "The knowledge base itself is versioned, tested, legible – and curatable by the humans who must ultimately stand behind it.",
+      "Delivery of initiatives occurs in line with Esko's Software Development Lifecycle and in accordance with company policy and security best practices.",
+      "The knowledge module grows as a coherent whole rather than fragmenting into one-off, team-specific solutions."
+    ],
+    "responsibilities": [
+      "Design the knowledge representation: how constraints, transformations, procedures, and guidelines are modelled so that both agents and deterministic validators can use them, and so that humans can read, curate and correct them.",
+      "Build and operate platform services for ingesting, curating, retrieving, and versioning knowledge, ensuring it is scoped correctly to the relevant customer and workflow context.",
+      "Define how semantic retrieval, deterministic validation, and human review work together, including how applicability, uncertainty, conflicting evidence, and escalation are handled.",
+      "Design and implement reusable APIs and tools that allow AI systems and deterministic services to apply, validate, and explain contextual knowledge.",
+      "Build evaluation suites covering retrieval quality, applicability, conflict and ambiguity handling, and explanation quality, using measurable results as the primary evidence of progress.",
+      "Take end-to-end ownership of substantial technical areas, including their security, tenant isolation, reliability, observability, performance, and compatibility for consuming teams.",
+      "Work directly with domain experts and product engineering teams to turn informal expertise into structured, testable knowledge with clear provenance, citation, and release practices.",
+      "What we are looking for",
+      "Strong software engineering experience designing, building, and operating production systems in Python, TypeScript, Java, or a similar language.",
+      "At least 5 years' experience in a software engineering role, preferably including ownership of a platform, API or other shared-services product used across multiple internal teams.",
+      "Experience building knowledge, retrieval, or rule systems that other teams depend on, and the judgement to choose the right formalism for a problem, whether that is a schema, decision table, rules engine, graph, or retrieval.",
+      "Practical experience with RAG, information extraction, and structured validation (JSON Schema, Pydantic, or equivalent).",
+      "Sound judgement when reasoning about applicability, exceptions, missing evidence, and ambiguity, including recognizing when a system should decline to answer or require human review.",
+      "Experience constructing evaluation datasets, and the ability to write clearly about modelling decisions, tradeoffs, and failure modes.",
+      "Undergraduate, Master's degree or PhD in Computer Science / Machine Learning / Data Science / Artificial Intelligence, or related disciplines.",
+      "Comfort operating at the boundary between a platform team and the domain engineering teams that consume it, balancing shared needs and central objectives against individual team priorities and timelines.",
+      "Excellent written and verbal communication, with the ability to work fluently with both technical and business stakeholders alike."
+    ],
+    "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/CZE---Remote/Senior-AI-Platform-Engineer---Knowledge---Reasoning_R10268086-1",
+    "origin": "workday",
+    "posted_at": "2026-10-21T00:00:00+00:00"
+  },
+  {
+    "id": "fb3bb215-722b-4c2d-839a-5c25b6b86527",
+    "title": "Senior Data Engineer (Snowflake & AWS)",
+    "company": "Endava",
+    "city": "Brașov",
+    "country": "Romania",
+    "work_mode": "hybrid",
+    "level": "senior",
+    "years_required": null,
+    "must_have": [
+      "Snowflake",
+      "AWS",
+      "Reconciliations",
+      "Monitoring",
+      "CI/CD",
+      "Data structures",
+      "Security",
+      "Git"
+    ],
+    "nice_to_have": [
+      "dbt",
+      "SQL",
+      "Testing",
+      "ETL",
+      "Python",
+      "Airflow"
+    ],
+    "areas": [
+      "Data"
+    ],
+    "domains": [
+      "it"
+    ],
+    "qualifications": [
+      "Required Skills and Experience:",
+      "Strong professional experience in Data Engineering, with a focus on enterprise data integration, transformation, and cloud-based data platforms",
+      "Extensive hands-on experience with Snowflake, including data ingestion, transformation, data modeling, and performance optimization",
+      "Advanced SQL skills, including complex queries, analytical functions, stored procedures, and query optimization",
+      "Solid experience with AWS cloud services",
+      "Strong understanding of ETL/ELT architectures, data warehousing concepts, and enterprise data integration patterns",
+      "Good understanding of relational and dimensional data modeling, data warehouse design principles, and analytical data structures",
+      "Experience implementing data quality checks, reconciliation processes, and data validation mechanisms",
+      "Understanding of data security, access controls, and data protection principles when working with sensitive or regulated information",
+      "Familiarity with Git-based development workflows, CI/CD pipelines, and automated deployment practices",
+      "Strong analytical, troubleshooting, and problem-solving skills",
+      "Ability to work independently, take ownership of technical deliverables, and collaborate effectively with technical and business stakeholders"
+    ],
+    "bonuses": [
+      "Hands-on experience with dbt (data build tool) for SQL-based transformations, data modeling, testing, and documentation",
+      "Experience with Oracle Data Integrator (ODI), including developing, maintaining, or migrating enterprise ETL workflows",
+      "Knowledge of Python for data processing, automation, and pipeline development",
+      "Experience with orchestration tools such as Apache Airflow"
+    ],
+    "responsibilities": [
+      "Design, develop, and maintain scalable data pipelines and integration solutions using Snowflake and AWS",
+      "Build and optimize ETL/ELT processes to integrate data from multiple enterprise systems",
+      "Develop and maintain data models, schemas, and transformation logic within Snowflake",
+      "Implement data transformations, mappings, and business rules",
+      "Develop and optimize complex SQL queries and data processing workflows, ensuring performance, scalability, and cost efficiency",
+      "Implement data quality controls, validation mechanisms, and reconciliation processes",
+      "Collaborate with business and technical stakeholders to translate data requirements into reliable, production-ready implementations",
+      "Support secure and controlled data processing practices, particularly when handling sensitive customer and financial information",
+      "Implement monitoring, troubleshooting, and continuous improvement practices for data pipelines and integration workflows",
+      "Contribute to CI/CD processes, technical documentation, and data engineering best practices."
+    ],
+    "url": "https://jobs.smartrecruiters.com/Endava/744000160601300",
+    "origin": "smartrecruiters",
+    "posted_at": "2026-11-09T12:27:19.429+00:00"
+  }
+]
