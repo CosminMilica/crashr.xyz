@@ -55,16 +55,19 @@ describe('profile changes made one after another', () => {
     await mountPage(ProfilePage)
     await click(sectionToggle('Work preferences'))
     let calls = 0
+    let failFirst!: () => void
+    const firstHeld = new Promise<void>((resolve) => { failFirst = resolve })
     server.use(http.patch('*/api/profile/v1/profiles/me', async () => {
       calls += 1
       if (calls === 1) {
-        await new Promise(resolve => setTimeout(resolve, 20))
+        await firstHeld
         return HttpResponse.json({ message: 'down' }, { status: 503 })
       }
     }))
     const reads = track('get', /\/api\/profile\/v1\/profiles\/me$/)
     await click(button('Remote'))
     await click(button('On-site'))
+    failFirst()
     await vi.waitFor(() => expect(reads.seen).toHaveLength(1))
     await settle()
     expect(profile.work_modes).toEqual(['remote', 'onsite'])

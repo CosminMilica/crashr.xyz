@@ -34,6 +34,27 @@ jobs:
       - name: Audit dependencies
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
 
+  # The production build type-checks the frontend (vue-tsc); the quality workflow runs its tests but not the build.
+  # It installs from the frontend's own lockfile, as its Dockerfile does.
+  frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Lint, type-check and build
+        run: |
+          npm run lint
+          npm run build
+
   # database.rls_app_role: the tenant isolation tests run as the role the
   # service runs as, created by deploy/compose/db-app-role.sh over the real
   # migrations, against a Postgres service container.
