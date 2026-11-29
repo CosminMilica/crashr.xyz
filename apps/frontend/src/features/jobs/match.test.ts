@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { setLocale } from '@/features/common/i18n'
 import { catalogJob } from '@/test/jobs'
 import { sampleProfile } from '@/test/profile-service'
-import { keywordsIn, knockoutFor, levelLabel, lookFor, marketNote, matchJob, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, verdictFor, yearsLine } from './match'
+import { keywordsIn, knockoutFor, levelLabel, lookFor, marketNote, matchJob, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, seniorityGap, seniorityLine, verdictFor } from './match'
 
 describe('matchJob', () => {
   it('scores the requirements the skills cover, ignoring case, a must-have twice a nice-to-have', () => {
@@ -12,6 +12,24 @@ describe('matchJob', () => {
     expect(matchJob(job, ['Kubernetes', 'AWS'])).toMatchObject({ score: 33 })
     expect(matchJob({ must_have: [], nice_to_have: [] }, ['x']).score).toBe(0)
     expect(requirementsOf(job)).toEqual(['Linux', 'Docker', 'Kubernetes', 'AWS'])
+  })
+
+  it('lowers the score by a tenth for each year short of what the job asks, down to half, and says so', () => {
+    const job = { must_have: ['Networking'], nice_to_have: [], level: 'lead' as const, years_required: null }
+    expect(matchJob(job, ['Networking']).score).toBe(100)
+    const lead = matchJob(job, ['Networking'], 2)
+    expect([lead.skills, lead.score, lead.seniority]).toEqual([100, 50, { asked: 7, have: 2, level: 'lead' }])
+    expect(lead.verdict).toBe(verdictFor(50))
+    expect(matchJob({ ...job, level: 'senior' as const }, ['Networking'], 2).score).toBe(70)
+    expect(matchJob({ ...job, years_required: 3 }, ['Networking'], 2)).toMatchObject({ score: 90, seniority: { asked: 3, have: 2, level: '' } })
+    expect(matchJob({ ...job, level: 'mid' as const }, ['Networking'], 2)).toMatchObject({ score: 100, seniority: null })
+    expect(matchJob({ ...job, level: 'junior' as const }, ['Networking'], 0).seniority).toBeNull()
+    expect(matchJob({ ...job, level: '' as const }, ['Networking'], 0).score).toBe(100)
+    expect(matchJob(job, [], 2).score).toBe(0)
+    expect(matchJob({ ...job, level: 'mid' as const, title: 'DevOps Team Leader' }, ['Networking'], 2)).toMatchObject({ score: 50, seniority: { asked: 7, level: 'lead' } })
+    expect(matchJob({ ...job, level: '' as const, title: 'Sr. Cloud Engineer' }, ['Networking'], 2).score).toBe(70)
+    expect(matchJob({ ...job, level: 'lead' as const, title: 'Senior Engineer' }, ['Networking'], 2).seniority?.level).toBe('lead')
+    expect(matchJob({ ...job, level: 'junior' as const, title: 'Tech Leadership Program' }, ['Networking'], 0).seniority).toBeNull()
   })
 
   it('knows other names, umbrella terms and close tools', () => {
@@ -64,8 +82,9 @@ describe('knockoutFor', () => {
 
 describe('job lines', () => {
   it('says how many years the job asks for, against the person’s', () => {
-    expect(yearsLine({ years_required: 4 }, sampleProfile(), new Date('2026-11-25'))).toBe('Asks for 4+ years of experience. You have about 6.')
-    expect(yearsLine({ years_required: null }, sampleProfile())).toBe('')
+    expect(seniorityLine(seniorityGap({ years_required: 4, level: 'lead' }, 2))).toBe('Asks for 4+ years of experience. You have about 2.')
+    expect(seniorityLine(seniorityGap({ years_required: null, level: 'lead' }, 2))).toBe('Lead role: usually 7+ years of experience. You have about 2.')
+    expect(seniorityLine(seniorityGap({ years_required: 4 }, 6))).toBe('')
   })
 
   it('describes where a job comes from, where it is and what it asks', () => {
@@ -106,7 +125,8 @@ describe('in Romanian', () => {
       .toBe('La birou în Cluj-Napoca. În profil ai ales să lucrezi remote sau hibrid și nu vrei să te muți.')
     expect(knockoutFor({ city: '', work_mode: 'remote' }, sampleProfile({ work_modes: ['onsite'] }))).toBe('Remote. În profil ai ales să lucrezi la birou.')
     expect(knockoutFor({ city: 'Cluj-Napoca', work_mode: 'hybrid' }, person)).toBe('Jobul e în Cluj-Napoca, hibrid. Tu locuiești în Iași și nu vrei să te muți.')
-    expect(yearsLine({ years_required: 4 }, sampleProfile(), new Date('2026-11-25'))).toBe('Cere cel puțin 4 ani de experiență. Tu ai cam 6 ani.')
+    expect(seniorityLine(seniorityGap({ years_required: 4 }, 2))).toBe('Cere cel puțin 4 ani de experiență. Tu ai cam 2 ani.')
+    expect(seniorityLine(seniorityGap({ level: 'senior' }, 2))).toBe('Rol senior: de obicei cel puțin 5 ani de experiență. Tu ai cam 2 ani.')
     expect(placeOf(catalogJob(0))).toBe('Iași, la birou')
     expect(placeOf({ city: '', work_mode: '' })).toBe('Locație nespecificată')
     expect(tagline(catalogJob(0))).toBe('DevOps, Date · Senior')

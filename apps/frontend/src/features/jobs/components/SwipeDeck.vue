@@ -6,7 +6,7 @@ import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import CaughtUp from './CaughtUp.vue'
 import type { Decision, ScoredJob } from '../composables/useDeck'
-import { placeOf, sourceLine, tagline } from '../match'
+import { placeOf, seniorityLine, sourceLine, tagline } from '../match'
 
 const props = defineProps<{ deck: ScoredJob[], toast: string }>()
 const emit = defineEmits<{
@@ -107,6 +107,7 @@ function onUp() {
           <h2 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ current.title }}</h2>
           <span class="text-base font-medium text-muted">{{ [current.company, placeOf(current)].filter(Boolean).join(' · ') }}</span>
           <span class="text-[13px] font-bold text-toned">{{ tagline(current) }}</span>
+          <span v-if="current.seniority" class="text-[13px] font-semibold text-warning" data-test="seniority">{{ seniorityLine(current.seniority) }}</span>
         </div>
         <p class="m-0 line-clamp-4 text-[15px] leading-normal font-medium">{{ current.about }}</p>
         <div class="flex flex-col gap-1.5">

@@ -1,10 +1,9 @@
 import { areaLabel, formatDate, t } from '@/features/common/i18n'
 import type { Profile } from '@/features/profile/api/profile.schema'
-import { yearsOfExperience } from '@/features/profile/format'
 import type { Job } from './api/jobs.schema'
 import skillMap from './skillmap.json' with { type: 'json' }
 
-type Requirements = Pick<Job, 'must_have' | 'nice_to_have'>
+type Requirements = Pick<Job, 'must_have' | 'nice_to_have'> & Partial<Pick<Job, 'level' | 'years_required' | 'title'>>
 
 /** A requirement the person has not used but knows a close equivalent of (Argo CD for someone who uses FluxCD). */
 export interface RelatedSkill {
@@ -14,13 +13,46 @@ export interface RelatedSkill {
   category: string
 }
 
+/** The years a job asks for when the person has fewer: its own number, else what its level usually means. */
+export interface SeniorityGap {
+  asked: number
+  have: number
+  /** The level the years come from, when the ad gives no number. */
+  level: string
+}
+
 export interface JobMatch {
   matched: string[]
   related: RelatedSkill[]
   missing: string[]
+  /** The skills alone, before seniority. */
+  skills: number
+  seniority: SeniorityGap | null
   score: number
   verdict: string
 }
+
+/** The years a level usually asks for when the ad gives no number. */
+const LEVEL_YEARS: Record<string, number> = { mid: 2, senior: 5, lead: 7 }
+
+const LEVEL_RANK = ['junior', 'mid', 'senior', 'lead']
+const titleLevels: [string, RegExp][] = [['lead', /\b(?:lead|leader|principal|staff|head of|architect)\b/i], ['senior', /\b(?:senior|sr)\b/i]]
+
+/** The job's level, or the one its title names when that is higher ("DevOps Team Leader" read as mid is a lead). */
+export function levelOf(job: Partial<Pick<Job, 'level' | 'title'>>): string {
+  const named = titleLevels.find(([, pattern]) => pattern.test(job.title ?? ''))?.[0] ?? ''
+  return LEVEL_RANK.indexOf(named) > LEVEL_RANK.indexOf(job.level ?? '') ? named : (job.level ?? '')
+}
+
+/** How far the person's years fall short of what the job asks; null when they have enough or the job says nothing. */
+export function seniorityGap(job: Partial<Pick<Job, 'level' | 'years_required' | 'title'>>, years: number): SeniorityGap | null {
+  const level = levelOf(job)
+  const asked = job.years_required || LEVEL_YEARS[level] || 0
+  return asked > years ? { asked, have: years, level: job.years_required ? '' : level } : null
+}
+
+/** Each year short of what the job asks costs a tenth of the match, down to half of it. */
+const seniorityFactor = (gap: SeniorityGap | null) => (gap ? Math.max(0.5, 1 - (gap.asked - gap.have) * 0.1) : 1)
 
 /** Every requirement of the job: the must-haves, then the nice-to-haves. */
 export function requirementsOf(job: Requirements): string[] {
@@ -49,9 +81,10 @@ const families = skillMap.close.map(family => ({ category: family.category, keys
  * How the job's requirements line up with a set of skills (skillmap.json, the cv service's copy): a requirement
  * is matched when the person has it under any of its names or has a tool that proves it (GitHub Actions proves
  * CI/CD), related when they have a close equivalent, missing otherwise. A must-have counts twice a
- * nice-to-have; a related one counts half.
+ * nice-to-have; a related one counts half. Given the person's years, a job that asks for more lowers the score
+ * (seniorityGap); without them the score is the skills alone.
  */
-export function matchJob(job: Requirements, skills: string[]): JobMatch {
+export function matchJob(job: Requirements, skills: string[], years?: number): JobMatch {
   const have = new Map<string, string>()
   for (const skill of skills) {
     const key = skillKey(skill)
@@ -84,8 +117,10 @@ export function matchJob(job: Requirements, skills: string[]): JobMatch {
       missing.push(item)
     }
   }
-  const score = total ? Math.round((got / total) * 100) : 0
-  return { matched, related, missing, score, verdict: verdictFor(score) }
+  const skillScore = total ? Math.round((got / total) * 100) : 0
+  const seniority = years === undefined ? null : seniorityGap(job, years)
+  const score = Math.round(skillScore * seniorityFactor(seniority))
+  return { matched, related, missing, skills: skillScore, seniority, score, verdict: verdictFor(score) }
 }
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -121,12 +156,6 @@ export function knockoutFor(job: Pick<Job, 'city' | 'work_mode'>, profile: Pick<
     return t.value.jobs.match.basedIn(job.city, mode === 'hybrid', profile.city)
   }
   return ''
-}
-
-/** "Asks for 4+ years of experience. You have about 6." Empty when the job asks for no number. */
-export function yearsLine(job: Pick<Job, 'years_required'>, profile: Pick<Profile, 'experience'>, now = new Date()): string {
-  if (!job.years_required) return ''
-  return t.value.jobs.match.years(job.years_required, yearsOfExperience(profile, now))
 }
 
 const hostOf = (url: string) => url.replace(/^https?:\/\//i, '').split('/')[0] ?? ''
@@ -165,6 +194,12 @@ export function sourceLine(job: Pick<Job, 'sample' | 'source' | 'url' | 'added_b
 /** "Iași, hybrid", from the city and the work mode. */
 export function placeOf(job: Pick<Job, 'city' | 'work_mode'>): string {
   return [job.city, modeLabel(job.work_mode).toLowerCase()].filter(Boolean).join(', ') || t.value.jobs.match.noLocation
+}
+
+/** "Lead role: usually 7+ years. You have about 2." or the ad's own number; empty without a gap. */
+export function seniorityLine(gap: SeniorityGap | null): string {
+  if (!gap) return ''
+  return gap.level ? t.value.jobs.match.levelYears(levelLabel(gap.level), gap.asked, gap.have) : t.value.jobs.match.years(gap.asked, gap.have)
 }
 
 export function levelLabel(level: string): string {
