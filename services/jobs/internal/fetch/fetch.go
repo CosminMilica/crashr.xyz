@@ -82,6 +82,11 @@ type Options struct {
 	Hosts map[string]string
 	// PagePause is the wait between the pages of a board's list.
 	PagePause time.Duration
+	// PosturiPause is the wait between two requests to posturi.gov.ro, which blocks a faster reader; 3 s by default.
+	PosturiPause time.Duration
+	// Sleep and Now stand in for the timer and the clock of a guarded site's pacing in tests.
+	Sleep func(ctx context.Context, d time.Duration) error
+	Now   func() time.Time
 }
 
 const (
@@ -90,13 +95,15 @@ const (
 	defaultMaxAPIBytes  = 10 << 20
 	defaultMaxRedirects = 3
 	defaultUserAgent    = "crashr/0.1 (job reader)"
+	defaultPosturiPause = 3 * time.Second
 	minMainText         = 300
 )
 
 // Reader fetches and reads job pages.
 type Reader struct {
-	client *http.Client
-	opts   Options
+	client  *http.Client
+	opts    Options
+	posturi guard
 }
 
 func New(opts Options) *Reader {
@@ -114,6 +121,15 @@ func New(opts Options) *Reader {
 	}
 	if opts.UserAgent == "" {
 		opts.UserAgent = defaultUserAgent
+	}
+	if opts.PosturiPause <= 0 {
+		opts.PosturiPause = defaultPosturiPause
+	}
+	if opts.Sleep == nil {
+		opts.Sleep = wait
+	}
+	if opts.Now == nil {
+		opts.Now = time.Now
 	}
 	dialer := &net.Dialer{Timeout: opts.Timeout, Control: control(opts.AllowLoopback)}
 	transport := &http.Transport{
@@ -297,7 +313,7 @@ func (r *Reader) send(ctx context.Context, method string, target *url.URL, body 
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return nil, nil, fail(FetchFailed, fmt.Errorf("status %d", resp.StatusCode))
+		return nil, nil, fail(FetchFailed, &statusError{code: resp.StatusCode, retryAfter: resp.Header.Get("Retry-After")})
 	}
 	if got, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type")); err != nil || !slices.Contains(media, got) {
 		return nil, nil, fail(FetchFailed, fmt.Errorf("content type %q is not %s", resp.Header.Get("Content-Type"), strings.Join(media, " or ")))

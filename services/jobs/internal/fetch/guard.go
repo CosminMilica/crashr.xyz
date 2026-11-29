@@ -1,0 +1,122 @@
+package fetch
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math/rand/v2"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// ErrPaused is a site the reader stopped calling after guardFailures failed requests in a row, or that answered with
+// Retry-After: until the next run (NewRun), or until the time the site asked.
+var ErrPaused = errors.New("paused after repeated failures")
+
+// guardFailures is how many failed requests in a row pause a guarded site.
+const guardFailures = 2
+
+// guard paces the requests to one site, one at a time, and pauses the site after it fails.
+type guard struct {
+	mu       sync.Mutex
+	last     time.Time
+	failures int
+	paused   bool
+	until    time.Time
+}
+
+// statusError is an answer that is not a 2xx, with the Retry-After it sent.
+type statusError struct {
+	code       int
+	retryAfter string
+}
+
+func (e *statusError) Error() string { return fmt.Sprintf("status %d", e.code) }
+
+func wait(ctx context.Context, d time.Duration) error {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return fail(FetchFailed, ctx.Err())
+	case <-timer.C:
+		return nil
+	}
+}
+
+// NewRun starts an import run: a site paused in the last run is called again, unless its Retry-After has not passed.
+func (r *Reader) NewRun() {
+	g := &r.posturi
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.failures = 0
+	if g.until.IsZero() || !r.opts.Now().Before(g.until) {
+		g.paused, g.until = false, time.Time{}
+	}
+}
+
+// polite gets target from a guarded site: pause after its last request, plus up to a tenth more, and ErrPaused while
+// the site is paused.
+func (r *Reader) polite(ctx context.Context, g *guard, pause time.Duration, target *url.URL) ([]byte, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	now := r.opts.Now()
+	if g.paused && (g.until.IsZero() || now.Before(g.until)) {
+		return nil, fail(FetchFailed, ErrPaused)
+	}
+	g.paused, g.until = false, time.Time{}
+	if !g.last.IsZero() {
+		if d := pause + rand.N(pause/10+1) - now.Sub(g.last); d > 0 {
+			if err := r.opts.Sleep(ctx, d); err != nil {
+				return nil, err
+			}
+		}
+	}
+	body, _, err := r.get(ctx, target, "text/html", r.opts.MaxBytes)
+	g.last = r.opts.Now()
+	if err == nil || !siteFailed(ctx, err) {
+		g.failures = 0
+		return body, err
+	}
+	g.failures++
+	until := retryAfter(err, g.last)
+	if until.IsZero() && g.failures < guardFailures {
+		return nil, err
+	}
+	g.paused, g.until = true, until
+	return nil, fail(FetchFailed, fmt.Errorf("%w: %w", ErrPaused, err))
+}
+
+// siteFailed reports a failure of the site rather than of the request: no answer in time, no connection, or a 403,
+// 429 or 5xx answer.
+func siteFailed(ctx context.Context, err error) bool {
+	var status *statusError
+	var transport *url.Error
+	switch {
+	case ctx.Err() != nil:
+		return false
+	case errors.As(err, &status):
+		return status.code == http.StatusForbidden || status.code == http.StatusTooManyRequests || status.code >= 500
+	}
+	return errors.As(err, &transport)
+}
+
+// retryAfter is when a 429 or 503 answer asks to be called again, or zero.
+func retryAfter(err error, now time.Time) time.Time {
+	var status *statusError
+	if !errors.As(err, &status) || (status.code != http.StatusTooManyRequests && status.code != http.StatusServiceUnavailable) {
+		return time.Time{}
+	}
+	value := strings.TrimSpace(status.retryAfter)
+	if seconds, err := strconv.Atoi(value); err == nil && seconds > 0 {
+		return now.Add(time.Duration(seconds) * time.Second)
+	}
+	if at, err := http.ParseTime(value); err == nil && at.After(now) {
+		return at
+	}
+	return time.Time{}
+}
