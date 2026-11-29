@@ -92,6 +92,10 @@ type Profile struct {
 	Education      []Education     `json:"education"`
 	Certifications []Certification `json:"certifications"`
 	Languages      []Language      `json:"languages"`
+	// TargetRoles, WorkModes and OpenToRelocation are what the match score reads beyond skills (cvdoc.ScoreJob).
+	TargetRoles      []string `json:"target_roles"`
+	WorkModes        []string `json:"work_modes"`
+	OpenToRelocation bool     `json:"open_to_relocation"`
 }
 
 // Job is the part of the jobs service's job (docs/api/jobs.md) a CV is written
@@ -113,4 +117,8 @@ type Job struct {
 	// Qualifications and Bonuses are the ad's own lines for what it asks and what is a plus.
 	Qualifications []string `json:"qualifications"`
 	Bonuses        []string `json:"bonuses"`
+	// Areas, City and WorkMode are what the match score reads beyond requirements (cvdoc.ScoreJob).
+	Areas    []string `json:"areas"`
+	City     string   `json:"city"`
+	WorkMode string   `json:"work_mode"`
 }

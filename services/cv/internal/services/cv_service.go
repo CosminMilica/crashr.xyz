@@ -354,7 +354,7 @@ func (s *CvService) Questions(ctx context.Context, ident identity.IdentityContex
 	if err != nil {
 		return nil, err
 	}
-	questions := cvdoc.Questions(cvdoc.ReadJob(job), profile)
+	questions := cvdoc.Questions(cvdoc.ReadJob(job), profile, time.Now())
 	return &questions, nil
 }
 

@@ -156,10 +156,11 @@ function addToProfile(skill: string) {
       <aside class="contents min-[900px]:sticky min-[900px]:top-0 min-[900px]:col-start-2 min-[900px]:row-span-2 min-[900px]:row-start-2 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-4" :aria-label="t.cv.prep.progressLabel">
         <div class="flex flex-col gap-2.5 rounded-2xl border border-default bg-elevated p-4">
           <div class="flex items-baseline justify-between">
-            <span class="text-xs font-extrabold tracking-wider text-ink-300 uppercase">{{ t.cv.prep.keywordMatch }}</span>
+            <span class="text-xs font-extrabold tracking-wider text-ink-300 uppercase">{{ t.cv.prep.match }}</span>
             <span class="text-2xl font-extrabold text-crashr-400" data-test="match">{{ prep.matchLabel.value }}</span>
           </div>
-          <ProgressBar :value="prep.score.value" :label="t.cv.prep.keywordMatch" />
+          <ProgressBar :value="prep.score.value" :label="t.cv.prep.match" />
+          <span v-for="note in prep.notes.value" :key="note" class="text-[13px] leading-snug font-semibold text-warning" data-test="match-note">{{ note }}</span>
           <span class="text-[13px] leading-snug font-medium text-ink-300">{{ t.cv.prep.matchHint }}</span>
           <span class="text-[13px] font-extrabold">{{ prep.progress.value }}</span>
         </div>

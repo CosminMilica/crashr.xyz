@@ -12,10 +12,26 @@ import (
 	"testing"
 	"time"
 
+	"cv/internal/cvdoc"
+	"cv/internal/models"
 	"cv/tests/testutil"
 )
 
 const jobID = "00000000-0000-4000-8000-000000000001"
+
+// expectedScore is the base score the test data gets today, as Find jobs scores it.
+func expectedScore(t *testing.T) int {
+	t.Helper()
+	var profile models.Profile
+	var jobs []models.Job
+	for path, into := range map[string]any{"../testdata/profile.json": &profile, "../testdata/jobs.json": &jobs} {
+		raw, err := os.ReadFile(path)
+		if err != nil || json.Unmarshal(raw, into) != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+	}
+	return cvdoc.Questions(cvdoc.ReadJob(jobs[0]), profile, time.Now()).BaseScore
+}
 
 // sourcesServer plays the profile and jobs services with the test data.
 func sourcesServer(t *testing.T) string {
@@ -150,7 +166,7 @@ func TestCvContractEndToEnd(t *testing.T) {
 	base := startServer(t, schema, sourcesServer(t))
 
 	status, questions := call(t, http.MethodGet, base+"/jobs/"+jobID+"/questions", nil)
-	if status != http.StatusOK || questions["base_score"] != float64(56) {
+	if status != http.StatusOK || questions["base_score"] != float64(expectedScore(t)) {
 		t.Fatalf("questions: %d %v", status, questions)
 	}
 	status, queued := call(t, http.MethodPost, base+"/cvs", map[string]any{"job_id": jobID, "skip_roles": []string{}, "focus": []string{}, "confirmed": []int{1}})

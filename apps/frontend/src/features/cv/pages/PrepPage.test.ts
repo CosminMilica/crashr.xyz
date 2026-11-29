@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
@@ -14,6 +14,12 @@ const within = (root: HTMLElement, name: string) =>
   [...root.querySelectorAll<HTMLButtonElement>('button')].find(element => (element.getAttribute('aria-label') ?? element.textContent?.trim()) === name)!
 const gaps = () => [...document.querySelectorAll('[data-test="gap"] h3')].map(element => element.textContent)
 
+// The match reads the person's years and recent roles from today's date: a fixed one keeps the scores put.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-29T12:00:00Z'))
+})
+
 afterEach(() => {
   document.body.innerHTML = ''
   vi.useRealTimers()
@@ -25,7 +31,7 @@ describe('PrepPage', () => {
     await mountPage(PrepPage, { at: `/jobs/${seedId(1)}/prepare`, props: { id: seedId(1) } })
     expect(text()).toContain('Snowflake Administrator DevOps · Capgemini Romania')
     expect(text()).toContain('0 of 8 questions answered')
-    expect(document.querySelector('[data-test="match"]')!.textContent).toBe('56%')
+    expect(document.querySelector('[data-test="match"]')!.textContent).toBe('54%')
 
     const terraform = () => card('[data-test="gap"]', 'Terraform')
     expect(within(terraform(), 'Add to my CV').disabled).toBe(true)
@@ -35,7 +41,7 @@ describe('PrepPage', () => {
     await click(within(terraform(), 'Add to my CV'))
     expect(profile.experience[1]!.notes).toEqual([{ text: 'Wrote modules for 3 environments', skills: ['Terraform'] }])
     expect(terraform().textContent).toContain('Saved in your profile under Junior system administrator at Bonbon Labs')
-    expect(document.querySelector('[data-test="match"]')!.textContent).toBe('56% → 78%')
+    expect(document.querySelector('[data-test="match"]')!.textContent).toBe('54% → 67%')
     await click(within(terraform(), 'Also add Terraform to my skills'))
     expect(profile.skills).toContain('Terraform')
     expect(terraform().textContent).toContain('In your profile skills')
@@ -90,7 +96,8 @@ describe('PrepPage', () => {
     await mountPage(PrepPage, { at: `/jobs/${seedId(2)}/prepare`, props: { id: seedId(2) } })
     expect(gaps()).toEqual(['Kubernetes', 'AWS'])
     expect(text()).toContain('Terraform')
-    expect(document.querySelector('[data-test="match"]')!.textContent).toBe('75%')
+    expect(document.querySelector('[data-test="match"]')!.textContent).toBe('40%')
+    expect([...document.querySelectorAll('[data-test="match-note"]')].map(note => note.textContent)).toContainEqual(expect.stringContaining('not open to relocation'))
   })
 
   it('saves results and extra lines in the profile, and keeps the CV’s choices', async () => {
@@ -135,7 +142,7 @@ describe('PrepPage', () => {
     applications.track(seedId(1), 'saved')
     const { router } = await mountPage(PrepPage, { at: `/jobs/${seedId(1)}/prepare`, props: { id: seedId(1) } })
     vi.useFakeTimers()
-    button('Generate CV · 56% match').click()
+    button('Generate CV · 54% match').click()
     await vi.advanceTimersByTimeAsync(50)
     expect(text()).toContain('Tailoring your CV')
     await vi.advanceTimersByTimeAsync(1000)
@@ -154,7 +161,7 @@ describe('PrepPage', () => {
     applications.track(seedId(1), 'saved')
     const { router } = await mountPage(PrepPage, { at: `/jobs/${seedId(1)}/prepare`, props: { id: seedId(1) } })
     vi.useFakeTimers()
-    button('Generate CV · 56% match').click()
+    button('Generate CV · 54% match').click()
     await vi.advanceTimersByTimeAsync(4600)
     expect(text()).toContain('Tailoring your CV')
     expect(text()).not.toContain('Rewritten for this job')
@@ -171,7 +178,7 @@ describe('PrepPage', () => {
     applications.track(seedId(1), 'saved')
     await mountPage(PrepPage, { at: `/jobs/${seedId(1)}/prepare`, props: { id: seedId(1) } })
     vi.useFakeTimers()
-    button('Generate CV · 56% match').click()
+    button('Generate CV · 54% match').click()
     await vi.advanceTimersByTimeAsync(2500)
     vi.useRealTimers()
     await settle()

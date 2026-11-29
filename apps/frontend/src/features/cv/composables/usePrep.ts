@@ -1,7 +1,7 @@
 import { computed, reactive, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { locale, t } from '@/features/common/i18n'
 import type { Job } from '@/features/jobs/api/jobs.schema'
-import { keywordsIn, matchJob, requirementsOf } from '@/features/jobs/match'
+import { keywordsIn, matchJob, matchNotes, personOf, requirementsOf } from '@/features/jobs/match'
 import type { Bullet, Profile } from '@/features/profile/api/profile.schema'
 import { monthRange } from '@/features/profile/format'
 import { bulletLine, knownSkills } from '@/features/profile/skills'
@@ -55,6 +55,9 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
   const keywords = computed(() => { const current = toValue(job); return current ? requirementsOf(current) : [] })
   const known = computed(() => (current() ? knownSkills(current()!) : []))
   const match = computed(() => matchJob(toValue(job) ?? { must_have: [], nice_to_have: [] }, known.value))
+  // The score Find jobs shows, with the person's answers counted: the cv service's base_score is the same before them.
+  const scored = computed(() => matchJob(toValue(job) ?? { must_have: [], nice_to_have: [] }, known.value, current() ? personOf(current()!) : undefined))
+  const score = computed(() => scored.value.score)
   const includedRoles = computed(() => experience.value.filter(role => !state.skip[role.id]))
 
   const choices = computed(() => [
@@ -97,7 +100,7 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
   }
 
   const baseScore = computed(() => toValue(questions)?.base_score ?? 0)
-  const matchLabel = computed(() => (match.value.score !== baseScore.value ? `${baseScore.value}% → ${match.value.score}%` : `${match.value.score}%`))
+  const matchLabel = computed(() => (score.value !== baseScore.value ? `${baseScore.value}% → ${score.value}%` : `${score.value}%`))
   const progress = computed(() => {
     const gaps = toValue(questions)?.gaps ?? []
     const asked = toValue(probe) ?? []
@@ -189,7 +192,8 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
     whereLabel,
     roleChoices,
     pickRole,
-    score: computed(() => match.value.score),
+    score,
+    notes: computed(() => matchNotes(scored.value)),
     matched: computed(() => match.value.matched),
     known,
     matchLabel,

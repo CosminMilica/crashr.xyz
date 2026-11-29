@@ -1,0 +1,670 @@
+{
+  "now": "2026-11-29T12:00:00Z",
+  "profiles": [
+    {
+      "name": "owner",
+      "patch": {}
+    },
+    {
+      "name": "elsewhere",
+      "patch": {
+        "city": "Iași",
+        "work_modes": [
+          "onsite"
+        ],
+        "open_to_relocation": false,
+        "languages": [
+          {
+            "name": "English",
+            "level": "C1"
+          }
+        ],
+        "certifications": [
+          {
+            "name": "CCNA"
+          }
+        ]
+      }
+    },
+    {
+      "name": "certified",
+      "patch": {
+        "languages": [
+          {
+            "name": "Engleză",
+            "level": "C1"
+          },
+          {
+            "name": "German",
+            "level": "B2"
+          }
+        ],
+        "certifications": [
+          {
+            "name": "CISSP"
+          },
+          {
+            "name": "Cisco CCNP Enterprise"
+          }
+        ]
+      }
+    },
+    {
+      "name": "veteran",
+      "patch": {
+        "experience": [
+          {
+            "end": "2015-06",
+            "role": "Software Engineer",
+            "notes": [],
+            "start": "2012-01",
+            "tools": [
+              "Node.js",
+              "Flask",
+              "MongoDB",
+              "React",
+              "Redux",
+              "RabbitMQ",
+              "Docker",
+              "PyTest",
+              "Jest"
+            ],
+            "bullets": [
+              {
+                "text": "",
+                "result": "",
+                "skills": [
+                  "Node.js",
+                  "Flask",
+                  "MongoDB",
+                  "React"
+                ]
+              },
+              {
+                "text": "",
+                "result": "",
+                "skills": [
+                  "RabbitMQ",
+                  "Docker",
+                  "PyTest",
+                  "Jest"
+                ]
+              }
+            ]
+          },
+          {
+            "end": "2016-06",
+            "role": "DevOps Engineer",
+            "notes": [
+              {
+                "text": "",
+                "skills": [
+                  "Infrastructure as Code"
+                ]
+              },
+              {
+                "text": "",
+                "skills": [
+                  "Microservices"
+                ]
+              },
+              {
+                "text": "",
+                "skills": [
+                  "Monitoring"
+                ]
+              },
+              {
+                "text": "",
+                "skills": [
+                  "Security"
+                ]
+              },
+              {
+                "text": "",
+                "skills": [
+                  "HashiCorp Vault"
+                ]
+              },
+              {
+                "text": "",
+                "skills": [
+                  "Incident management"
+                ]
+              },
+              {
+                "text": "",
+                "skills": []
+              },
+              {
+                "text": "",
+                "skills": [
+                  "EKS"
+                ]
+              },
+              {
+                "text": "",
+                "skills": []
+              },
+              {
+                "text": "",
+                "skills": []
+              },
+              {
+                "text": "",
+                "skills": []
+              },
+              {
+                "text": "",
+                "skills": []
+              }
+            ],
+            "start": "2013-01",
+            "tools": [
+              "AWS",
+              "OpenTofu",
+              "Terraform",
+              "Terragrunt",
+              "Kubernetes",
+              "Helm",
+              "FluxCD",
+              "GitHub Actions",
+              "Prometheus",
+              "Mimir",
+              "Loki",
+              "Tempo",
+              "Alloy",
+              "Grafana",
+              "PostgreSQL",
+              "Valkey",
+              "Harbor",
+              "Traefik",
+              "cert-manager",
+              "Karpenter",
+              "Vault"
+            ],
+            "bullets": [
+              {
+                "text": "",
+                "result": "",
+                "skills": [
+                  "AWS",
+                  "OpenTofu",
+                  "Terraform",
+                  "Terragrunt"
+                ]
+              },
+              {
+                "text": "",
+                "result": "",
+                "skills": [
+                  "Kubernetes",
+                  "Helm",
+                  "FluxCD",
+                  "GitOps"
+                ]
+              },
+              {
+                "text": "",
+                "result": "",
+                "skills": [
+                  "GitHub Actions"
+                ]
+              },
+              {
+                "text": "",
+                "result": "",
+                "skills": [
+                  "Prometheus",
+                  "Mimir",
+                  "Loki",
+                  "Tempo",
+                  "Alloy",
+                  "Grafana"
+                ]
+              },
+              {
+                "text": "",
+                "result": "",
+                "skills": [
+                  "PostgreSQL",
+                  "Valkey",
+                  "Harbor",
+                  "Traefik",
+                  "cert-manager",
+                  "Karpenter"
+                ]
+              },
+              {
+                "text": "",
+                "result": "",
+                "skills": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "company": "Rules Inc",
+      "country": "Romania",
+      "level": "",
+      "years_required": null,
+      "nice_to_have": [],
+      "bonuses": [],
+      "responsibilities": [],
+      "url": "",
+      "origin": "rules",
+      "posted_at": null,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "DevOps Engineer with German",
+      "city": "București",
+      "work_mode": "hybrid",
+      "areas": [
+        "DevOps"
+      ],
+      "domains": [
+        "it"
+      ],
+      "must_have": [
+        "Kubernetes",
+        "Terraform",
+        "English"
+      ],
+      "qualifications": [
+        "Fluent in English and German (B2)",
+        "Hands-on Kubernetes in production"
+      ]
+    },
+    {
+      "company": "Rules Inc",
+      "country": "Romania",
+      "level": "",
+      "years_required": null,
+      "nice_to_have": [],
+      "bonuses": [],
+      "responsibilities": [],
+      "url": "",
+      "origin": "rules",
+      "posted_at": null,
+      "id": "00000000-0000-4000-8000-000000000002",
+      "title": "Network Engineer",
+      "city": "Cluj-Napoca",
+      "work_mode": "onsite",
+      "areas": [
+        "Sysadmin"
+      ],
+      "domains": [
+        "it"
+      ],
+      "must_have": [
+        "Networking",
+        "Linux"
+      ],
+      "qualifications": [
+        "CCNP certification required",
+        "Strong BGP and OSPF troubleshooting"
+      ]
+    },
+    {
+      "company": "Rules Inc",
+      "country": "Romania",
+      "level": "",
+      "years_required": null,
+      "nice_to_have": [],
+      "bonuses": [],
+      "responsibilities": [],
+      "url": "",
+      "origin": "rules",
+      "posted_at": null,
+      "id": "00000000-0000-4000-8000-000000000003",
+      "title": "Security Engineer",
+      "city": "Iași",
+      "work_mode": "remote",
+      "areas": [
+        "Security"
+      ],
+      "domains": [
+        "it"
+      ],
+      "must_have": [
+        "Linux",
+        "Python"
+      ],
+      "qualifications": [
+        "Relevant certifications such as CISSP, CISM or equivalent.",
+        "Deep knowledge of ITIL processes",
+        "A strong eye for UI quality and polish."
+      ]
+    },
+    {
+      "company": "Rules Inc",
+      "country": "Romania",
+      "level": "",
+      "years_required": null,
+      "nice_to_have": [],
+      "bonuses": [],
+      "responsibilities": [],
+      "url": "",
+      "origin": "rules",
+      "posted_at": null,
+      "id": "00000000-0000-4000-8000-000000000004",
+      "title": "Support Engineer",
+      "city": "",
+      "work_mode": "",
+      "areas": [
+        "Sysadmin"
+      ],
+      "domains": [
+        "it"
+      ],
+      "must_have": [
+        "German",
+        "Linux"
+      ],
+      "qualifications": []
+    },
+    {
+      "company": "Rules Inc",
+      "country": "Romania",
+      "level": "junior",
+      "years_required": null,
+      "nice_to_have": [
+        "Go"
+      ],
+      "bonuses": [],
+      "responsibilities": [],
+      "url": "",
+      "origin": "rules",
+      "posted_at": null,
+      "id": "00000000-0000-4000-8000-000000000005",
+      "title": "Junior Platform Engineer",
+      "city": "București",
+      "work_mode": "remote",
+      "areas": [
+        "DevOps"
+      ],
+      "domains": [
+        "it"
+      ],
+      "must_have": [
+        "Docker",
+        "GitHub Actions",
+        "AWS"
+      ],
+      "qualifications": [
+        "ITIL Foundation certification.",
+        "Romanian (Required)",
+        "3+ years of experience with containers"
+      ]
+    },
+    {
+      "company": "Rules Inc",
+      "country": "Romania",
+      "level": "",
+      "years_required": 6,
+      "nice_to_have": [],
+      "bonuses": [],
+      "responsibilities": [],
+      "url": "",
+      "origin": "rules",
+      "posted_at": null,
+      "id": "00000000-0000-4000-8000-000000000006",
+      "title": "Senior Backend Developer (Node.js)",
+      "city": "Iași",
+      "work_mode": "hybrid",
+      "areas": [
+        "Backend"
+      ],
+      "domains": [
+        "it"
+      ],
+      "must_have": [
+        "Node.js",
+        "TypeScript",
+        "PostgreSQL",
+        "Redis"
+      ],
+      "qualifications": [
+        "Experience with event-driven architectures",
+        "Mentoring other engineers"
+      ]
+    }
+  ],
+  "scores": {
+    "owner": {
+      "03ca77b7-0252-434c-9c20-94437adca32e": 43,
+      "097278b1-db1c-46d5-829d-311b967193c6": 56,
+      "0c046116-e9b4-435f-986d-2ff42669fc1e": 40,
+      "0c4dd1a4-9977-4d12-b037-fb2af25f5069": 43,
+      "1c8f0495-14b5-405b-80d9-ab5379127772": 61,
+      "2d62ce03-f4b9-448e-ace0-5d452f859322": 63,
+      "33dc50ac-42b0-4ccf-8d85-93e62c597e48": 43,
+      "36b1215d-44a3-402e-bb14-4bff49aec44e": 40,
+      "3dc86388-effb-4254-b7a4-9a9ddff7858c": 38,
+      "40f7caa0-f965-4f7b-9d6b-85983324acfe": 69,
+      "442c7f68-2989-4796-8377-6b45d7f582ec": 39,
+      "4625edb4-e49e-45fc-bfb9-0e4d99415979": 8,
+      "49517335-d796-4a7a-93bb-ac34837481c1": 53,
+      "4fab4919-9da5-4937-9354-477eaf4dd6f0": 29,
+      "59a38b41-3100-405a-ad1b-85536830112c": 54,
+      "6252e461-56e0-45a9-b6af-38b654f19b0b": 29,
+      "69053bc1-9c18-4d97-ba08-c07d09d790b4": 29,
+      "71c391c9-7718-4376-a584-294f19ef33a9": 46,
+      "7bc4dc2d-9f80-4941-9895-9e706d01de81": 55,
+      "820ef496-5d99-4361-8b9a-20ec0002648b": 34,
+      "8b5fc8ca-cfac-4067-b1ee-dff5d19b1d1b": 47,
+      "94cdc89a-efce-4688-b2af-5e1ffd4da643": 45,
+      "99f79c63-754c-4fa0-9705-7c197da57117": 34,
+      "9a34d2fc-fc42-41b9-b4de-6d5cf285cc6a": 41,
+      "9be7b305-6411-4956-ada0-acfba6f95c5d": 42,
+      "9ee3cd80-8df5-4cff-bf78-bdd930ac7862": 37,
+      "a1c0f4bf-6d26-4d45-9fbe-087e00a68b53": 17,
+      "a33b79d7-dcea-401d-86cc-a6da2e715de4": 14,
+      "a62796d8-c555-4743-91c7-a784a7b06949": 53,
+      "a730e62d-ba46-4679-880c-fdea2bf3f416": 47,
+      "a8ec9e28-5a9e-478c-b9d6-8b3604877d95": 51,
+      "aab91e3a-b295-4647-9ce7-9ffd932cf3c7": 19,
+      "ae729ac6-eff6-462a-b5bb-f2f308130604": 34,
+      "aefa1c3f-76c6-4a50-b5cd-a0cdc13f9e06": 25,
+      "b37b90eb-3a20-4190-8cc3-9fbc7b59fb20": 75,
+      "b41ee5a0-d4ea-4ee8-acfa-2d1e2e9ace3d": 58,
+      "b7226755-020b-4286-b484-4f96abc6d123": 62,
+      "bf178a4e-942f-48af-a221-dcaa8685bcb3": 30,
+      "c37bdf98-d0cc-4943-ab10-b2032a67da83": 14,
+      "cb628fca-6ceb-4f43-ae0e-72f6a217217e": 48,
+      "cba66eac-20f3-4f70-8638-26dbef8a6108": 22,
+      "cdba10f5-7ee0-47a4-8c4e-143fc6fa1be9": 42,
+      "d23602e4-9929-4aa6-a440-af58783fae64": 55,
+      "d3b1e03b-8d43-46f0-9f61-bfba0308b5ee": 63,
+      "e6bf5d7f-f794-4131-84fd-f449d69880d6": 32,
+      "e81290d1-a4bc-45d3-b782-7f068e07f53b": 52,
+      "eac60b30-38ca-4ee5-a0ae-cd5333b0e9cb": 62,
+      "eb1a7e03-d009-44a4-8977-386dcd49b90a": 8,
+      "f71743c4-ecb8-4f42-bd16-653fa96b0671": 36,
+      "fb3bb215-722b-4c2d-839a-5c25b6b86527": 25,
+      "00000000-0000-4000-8000-000000000001": 40,
+      "00000000-0000-4000-8000-000000000002": 40,
+      "00000000-0000-4000-8000-000000000003": 34,
+      "00000000-0000-4000-8000-000000000004": 34,
+      "00000000-0000-4000-8000-000000000005": 40,
+      "00000000-0000-4000-8000-000000000006": 41
+    },
+    "elsewhere": {
+      "03ca77b7-0252-434c-9c20-94437adca32e": 40,
+      "097278b1-db1c-46d5-829d-311b967193c6": 40,
+      "0c046116-e9b4-435f-986d-2ff42669fc1e": 40,
+      "0c4dd1a4-9977-4d12-b037-fb2af25f5069": 40,
+      "1c8f0495-14b5-405b-80d9-ab5379127772": 40,
+      "2d62ce03-f4b9-448e-ace0-5d452f859322": 63,
+      "33dc50ac-42b0-4ccf-8d85-93e62c597e48": 40,
+      "36b1215d-44a3-402e-bb14-4bff49aec44e": 40,
+      "3dc86388-effb-4254-b7a4-9a9ddff7858c": 38,
+      "40f7caa0-f965-4f7b-9d6b-85983324acfe": 40,
+      "442c7f68-2989-4796-8377-6b45d7f582ec": 39,
+      "4625edb4-e49e-45fc-bfb9-0e4d99415979": 8,
+      "49517335-d796-4a7a-93bb-ac34837481c1": 40,
+      "4fab4919-9da5-4937-9354-477eaf4dd6f0": 29,
+      "59a38b41-3100-405a-ad1b-85536830112c": 40,
+      "6252e461-56e0-45a9-b6af-38b654f19b0b": 29,
+      "69053bc1-9c18-4d97-ba08-c07d09d790b4": 29,
+      "71c391c9-7718-4376-a584-294f19ef33a9": 40,
+      "7bc4dc2d-9f80-4941-9895-9e706d01de81": 40,
+      "820ef496-5d99-4361-8b9a-20ec0002648b": 34,
+      "8b5fc8ca-cfac-4067-b1ee-dff5d19b1d1b": 40,
+      "94cdc89a-efce-4688-b2af-5e1ffd4da643": 40,
+      "99f79c63-754c-4fa0-9705-7c197da57117": 34,
+      "9a34d2fc-fc42-41b9-b4de-6d5cf285cc6a": 40,
+      "9be7b305-6411-4956-ada0-acfba6f95c5d": 40,
+      "9ee3cd80-8df5-4cff-bf78-bdd930ac7862": 37,
+      "a1c0f4bf-6d26-4d45-9fbe-087e00a68b53": 17,
+      "a33b79d7-dcea-401d-86cc-a6da2e715de4": 14,
+      "a62796d8-c555-4743-91c7-a784a7b06949": 40,
+      "a730e62d-ba46-4679-880c-fdea2bf3f416": 40,
+      "a8ec9e28-5a9e-478c-b9d6-8b3604877d95": 40,
+      "aab91e3a-b295-4647-9ce7-9ffd932cf3c7": 19,
+      "ae729ac6-eff6-462a-b5bb-f2f308130604": 34,
+      "aefa1c3f-76c6-4a50-b5cd-a0cdc13f9e06": 25,
+      "b37b90eb-3a20-4190-8cc3-9fbc7b59fb20": 40,
+      "b41ee5a0-d4ea-4ee8-acfa-2d1e2e9ace3d": 40,
+      "b7226755-020b-4286-b484-4f96abc6d123": 40,
+      "bf178a4e-942f-48af-a221-dcaa8685bcb3": 30,
+      "c37bdf98-d0cc-4943-ab10-b2032a67da83": 14,
+      "cb628fca-6ceb-4f43-ae0e-72f6a217217e": 40,
+      "cba66eac-20f3-4f70-8638-26dbef8a6108": 22,
+      "cdba10f5-7ee0-47a4-8c4e-143fc6fa1be9": 40,
+      "d23602e4-9929-4aa6-a440-af58783fae64": 40,
+      "d3b1e03b-8d43-46f0-9f61-bfba0308b5ee": 40,
+      "e6bf5d7f-f794-4131-84fd-f449d69880d6": 32,
+      "e81290d1-a4bc-45d3-b782-7f068e07f53b": 40,
+      "eac60b30-38ca-4ee5-a0ae-cd5333b0e9cb": 40,
+      "eb1a7e03-d009-44a4-8977-386dcd49b90a": 8,
+      "f71743c4-ecb8-4f42-bd16-653fa96b0671": 36,
+      "fb3bb215-722b-4c2d-839a-5c25b6b86527": 25,
+      "00000000-0000-4000-8000-000000000001": 40,
+      "00000000-0000-4000-8000-000000000002": 40,
+      "00000000-0000-4000-8000-000000000003": 34,
+      "00000000-0000-4000-8000-000000000004": 34,
+      "00000000-0000-4000-8000-000000000005": 40,
+      "00000000-0000-4000-8000-000000000006": 40
+    },
+    "certified": {
+      "03ca77b7-0252-434c-9c20-94437adca32e": 43,
+      "097278b1-db1c-46d5-829d-311b967193c6": 56,
+      "0c046116-e9b4-435f-986d-2ff42669fc1e": 40,
+      "0c4dd1a4-9977-4d12-b037-fb2af25f5069": 43,
+      "1c8f0495-14b5-405b-80d9-ab5379127772": 61,
+      "2d62ce03-f4b9-448e-ace0-5d452f859322": 63,
+      "33dc50ac-42b0-4ccf-8d85-93e62c597e48": 43,
+      "36b1215d-44a3-402e-bb14-4bff49aec44e": 40,
+      "3dc86388-effb-4254-b7a4-9a9ddff7858c": 38,
+      "40f7caa0-f965-4f7b-9d6b-85983324acfe": 69,
+      "442c7f68-2989-4796-8377-6b45d7f582ec": 39,
+      "4625edb4-e49e-45fc-bfb9-0e4d99415979": 8,
+      "49517335-d796-4a7a-93bb-ac34837481c1": 53,
+      "4fab4919-9da5-4937-9354-477eaf4dd6f0": 29,
+      "59a38b41-3100-405a-ad1b-85536830112c": 54,
+      "6252e461-56e0-45a9-b6af-38b654f19b0b": 29,
+      "69053bc1-9c18-4d97-ba08-c07d09d790b4": 29,
+      "71c391c9-7718-4376-a584-294f19ef33a9": 46,
+      "7bc4dc2d-9f80-4941-9895-9e706d01de81": 55,
+      "820ef496-5d99-4361-8b9a-20ec0002648b": 34,
+      "8b5fc8ca-cfac-4067-b1ee-dff5d19b1d1b": 47,
+      "94cdc89a-efce-4688-b2af-5e1ffd4da643": 45,
+      "99f79c63-754c-4fa0-9705-7c197da57117": 34,
+      "9a34d2fc-fc42-41b9-b4de-6d5cf285cc6a": 41,
+      "9be7b305-6411-4956-ada0-acfba6f95c5d": 42,
+      "9ee3cd80-8df5-4cff-bf78-bdd930ac7862": 37,
+      "a1c0f4bf-6d26-4d45-9fbe-087e00a68b53": 17,
+      "a33b79d7-dcea-401d-86cc-a6da2e715de4": 14,
+      "a62796d8-c555-4743-91c7-a784a7b06949": 53,
+      "a730e62d-ba46-4679-880c-fdea2bf3f416": 47,
+      "a8ec9e28-5a9e-478c-b9d6-8b3604877d95": 51,
+      "aab91e3a-b295-4647-9ce7-9ffd932cf3c7": 19,
+      "ae729ac6-eff6-462a-b5bb-f2f308130604": 34,
+      "aefa1c3f-76c6-4a50-b5cd-a0cdc13f9e06": 25,
+      "b37b90eb-3a20-4190-8cc3-9fbc7b59fb20": 75,
+      "b41ee5a0-d4ea-4ee8-acfa-2d1e2e9ace3d": 58,
+      "b7226755-020b-4286-b484-4f96abc6d123": 62,
+      "bf178a4e-942f-48af-a221-dcaa8685bcb3": 30,
+      "c37bdf98-d0cc-4943-ab10-b2032a67da83": 14,
+      "cb628fca-6ceb-4f43-ae0e-72f6a217217e": 48,
+      "cba66eac-20f3-4f70-8638-26dbef8a6108": 22,
+      "cdba10f5-7ee0-47a4-8c4e-143fc6fa1be9": 42,
+      "d23602e4-9929-4aa6-a440-af58783fae64": 55,
+      "d3b1e03b-8d43-46f0-9f61-bfba0308b5ee": 63,
+      "e6bf5d7f-f794-4131-84fd-f449d69880d6": 32,
+      "e81290d1-a4bc-45d3-b782-7f068e07f53b": 52,
+      "eac60b30-38ca-4ee5-a0ae-cd5333b0e9cb": 62,
+      "eb1a7e03-d009-44a4-8977-386dcd49b90a": 8,
+      "f71743c4-ecb8-4f42-bd16-653fa96b0671": 36,
+      "fb3bb215-722b-4c2d-839a-5c25b6b86527": 25,
+      "00000000-0000-4000-8000-000000000001": 77,
+      "00000000-0000-4000-8000-000000000002": 46,
+      "00000000-0000-4000-8000-000000000003": 34,
+      "00000000-0000-4000-8000-000000000004": 53,
+      "00000000-0000-4000-8000-000000000005": 40,
+      "00000000-0000-4000-8000-000000000006": 41
+    },
+    "veteran": {
+      "03ca77b7-0252-434c-9c20-94437adca32e": 62,
+      "097278b1-db1c-46d5-829d-311b967193c6": 46,
+      "0c046116-e9b4-435f-986d-2ff42669fc1e": 39,
+      "0c4dd1a4-9977-4d12-b037-fb2af25f5069": 62,
+      "1c8f0495-14b5-405b-80d9-ab5379127772": 53,
+      "2d62ce03-f4b9-448e-ace0-5d452f859322": 57,
+      "33dc50ac-42b0-4ccf-8d85-93e62c597e48": 53,
+      "36b1215d-44a3-402e-bb14-4bff49aec44e": 37,
+      "3dc86388-effb-4254-b7a4-9a9ddff7858c": 46,
+      "40f7caa0-f965-4f7b-9d6b-85983324acfe": 59,
+      "442c7f68-2989-4796-8377-6b45d7f582ec": 40,
+      "4625edb4-e49e-45fc-bfb9-0e4d99415979": 12,
+      "49517335-d796-4a7a-93bb-ac34837481c1": 43,
+      "4fab4919-9da5-4937-9354-477eaf4dd6f0": 34,
+      "59a38b41-3100-405a-ad1b-85536830112c": 48,
+      "6252e461-56e0-45a9-b6af-38b654f19b0b": 48,
+      "69053bc1-9c18-4d97-ba08-c07d09d790b4": 39,
+      "71c391c9-7718-4376-a584-294f19ef33a9": 54,
+      "7bc4dc2d-9f80-4941-9895-9e706d01de81": 53,
+      "820ef496-5d99-4361-8b9a-20ec0002648b": 56,
+      "8b5fc8ca-cfac-4067-b1ee-dff5d19b1d1b": 34,
+      "94cdc89a-efce-4688-b2af-5e1ffd4da643": 54,
+      "99f79c63-754c-4fa0-9705-7c197da57117": 28,
+      "9a34d2fc-fc42-41b9-b4de-6d5cf285cc6a": 38,
+      "9be7b305-6411-4956-ada0-acfba6f95c5d": 50,
+      "9ee3cd80-8df5-4cff-bf78-bdd930ac7862": 30,
+      "a1c0f4bf-6d26-4d45-9fbe-087e00a68b53": 30,
+      "a33b79d7-dcea-401d-86cc-a6da2e715de4": 28,
+      "a62796d8-c555-4743-91c7-a784a7b06949": 50,
+      "a730e62d-ba46-4679-880c-fdea2bf3f416": 46,
+      "a8ec9e28-5a9e-478c-b9d6-8b3604877d95": 48,
+      "aab91e3a-b295-4647-9ce7-9ffd932cf3c7": 28,
+      "ae729ac6-eff6-462a-b5bb-f2f308130604": 32,
+      "aefa1c3f-76c6-4a50-b5cd-a0cdc13f9e06": 42,
+      "b37b90eb-3a20-4190-8cc3-9fbc7b59fb20": 60,
+      "b41ee5a0-d4ea-4ee8-acfa-2d1e2e9ace3d": 49,
+      "b7226755-020b-4286-b484-4f96abc6d123": 54,
+      "bf178a4e-942f-48af-a221-dcaa8685bcb3": 41,
+      "c37bdf98-d0cc-4943-ab10-b2032a67da83": 25,
+      "cb628fca-6ceb-4f43-ae0e-72f6a217217e": 56,
+      "cba66eac-20f3-4f70-8638-26dbef8a6108": 20,
+      "cdba10f5-7ee0-47a4-8c4e-143fc6fa1be9": 35,
+      "d23602e4-9929-4aa6-a440-af58783fae64": 45,
+      "d3b1e03b-8d43-46f0-9f61-bfba0308b5ee": 54,
+      "e6bf5d7f-f794-4131-84fd-f449d69880d6": 41,
+      "e81290d1-a4bc-45d3-b782-7f068e07f53b": 46,
+      "eac60b30-38ca-4ee5-a0ae-cd5333b0e9cb": 52,
+      "eb1a7e03-d009-44a4-8977-386dcd49b90a": 11,
+      "f71743c4-ecb8-4f42-bd16-653fa96b0671": 46,
+      "fb3bb215-722b-4c2d-839a-5c25b6b86527": 29,
+      "00000000-0000-4000-8000-000000000001": 40,
+      "00000000-0000-4000-8000-000000000002": 40,
+      "00000000-0000-4000-8000-000000000003": 34,
+      "00000000-0000-4000-8000-000000000004": 34,
+      "00000000-0000-4000-8000-000000000005": 40,
+      "00000000-0000-4000-8000-000000000006": 60
+    }
+  }
+}

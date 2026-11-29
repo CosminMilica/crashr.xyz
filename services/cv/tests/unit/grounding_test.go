@@ -200,7 +200,7 @@ func TestCloseToolsAreNeverNamedOnlyTheirCategory(t *testing.T) {
 	equal(t, c.Check(grounding.Sentence{Text: "Deployed with FluxCD, which carries over to Argo CD.", Facts: []string{"E1.B1"}}, "E1"),
 		"names Argo CD, which the person knows only through FluxCD")
 
-	questions := cvdoc.Questions(read, profile)
+	questions := cvdoc.Questions(read, profile, now)
 	equal(t, questions.Related[0].Note, "You use FluxCD, a GitOps tool like Argo CD. Your CV shows your GitOps experience, without naming Argo CD.")
 	var message map[string]any
 	if err := json.Unmarshal([]byte(c.Prompt(read, request(), c.Known, nil)), &message); err != nil {

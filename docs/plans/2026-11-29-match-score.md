@@ -1,6 +1,6 @@
 # Plan: an honest match score
 
-Status: phases 0 and 1 merged (#35, #37), ratings still to do; phase 2 built on feat/match-fit, 2026-11-29.
+Status: phases 0 to 2 merged (#35, #37, #38), ratings still to do; phase 3 built on feat/match-one-formula, 2026-11-29.
 
 The match percentage on a job card says how many of the skills we *recognized* in the ad the person has, not how
 well they fit the job. "Network Engineering Operations Engineer" shows 100% because the extractor found three
@@ -122,6 +122,20 @@ Measured on the 761 open IT jobs of 2026-11-29, for the owner:
 
 The rules live in `match.ts` and `match.go` as a port with shared fixtures (`match-cases.json`), the way
 `areas.json` is kept identical today. Prepare CV shows the same number as the card.
+
+As built:
+
+| Part | Where |
+| --- | --- |
+| The port | `services/cv/internal/cvdoc/score.go`: `PersonOf` and `ScoreJob`, rule for rule as `matchJob` with a person; diacritics folded by a table of the letters NFD decomposes, no new dependency |
+| What it reads | `target_roles`, `work_modes`, `open_to_relocation` on the profile and `areas`, `city`, `work_mode` on the job, added to the cv service's models |
+| Shared cases | `apps/frontend/src/test/match-eval/match-cases.json`: the 50 frozen jobs and 6 jobs made for the rules (German required, CCNP required, a certification menu, a must-have language without lines, Romanian and ITIL required for a junior job, a 6-year senior role), each scored for 4 profiles (the owner, on-site only in Iași without relocation, certified with German, a veteran with no recent role): 224 scores both `match.eval.test.ts` and `score_test.go` must reproduce |
+| `areas.json` | copied to `services/cv/internal/cvdoc/areas.json`, kept identical by a test |
+| `base_score` | `cvdoc.Questions(job, profile, now)` takes it from `ScoreJob`; covered, gaps and related stay the skills alone, so the CV never claims a language the profile does not list |
+| Prepare | the score and "54% → 67%" use the person, the progress bar reads "Match" (no longer "Keyword match"), and the score's notes show under it, so a capped job says why it does not move |
+
+Tests that read today's date (Prepare, the route tests) now pin it or compute the expected score from the same
+test data, so they do not drift as the test profile's years grow.
 
 ### Phase 4: feedback
 
