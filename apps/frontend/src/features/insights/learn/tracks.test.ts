@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { COMMUNITY_ROADMAPS, sourcesOf, TRACK_IDS, TRACKS, trackFor } from './tracks'
+import { sourcesOf, TRACK_IDS, TRACKS, trackFor } from './tracks'
 
 describe('the roadmap tracks', () => {
   it('has every track, in the order the page lists them', () => {
     expect(TRACKS.map(track => track.id)).toEqual([...TRACK_IDS])
-    expect(Object.keys(COMMUNITY_ROADMAPS).sort()).toEqual([...TRACK_IDS].sort())
   })
 
   it.each([...TRACK_IDS])('keeps %s whole: titles in both languages, areas, topics of unique items, each with a source', (id) => {

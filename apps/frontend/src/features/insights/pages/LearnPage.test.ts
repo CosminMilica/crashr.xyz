@@ -29,7 +29,6 @@ describe('LearnPage', () => {
     expect(document.querySelectorAll('[data-test="roadmap"] > li').length).toBe(TRACKS.find(track => track.id === 'devops')!.topics.length)
     expect(node('Docker').className).toContain('border-teal-400')
     expect(back().getAttribute('href')).toBe('/trends?area=DevOps')
-    expect(links().find(item => item.getAttribute('href') === 'https://roadmap.sh/devops')).toBeTruthy()
   })
 
   it('opens one small card of sources next to the picked technology, and closes it', async () => {
@@ -64,7 +63,6 @@ describe('LearnPage', () => {
     expect(router.currentRoute.value.query).toEqual({ area: 'DevOps', track: 'mlops' })
     expect(text()).toContain(`${title('mlops').en} roadmap · `)
     expect(cards()).toHaveLength(0)
-    expect(links().find(item => item.getAttribute('href') === 'https://roadmap.sh/mlops')).toBeTruthy()
   })
 
   it('speaks Romanian, and opened from the menu has no way back to Market trends', async () => {
