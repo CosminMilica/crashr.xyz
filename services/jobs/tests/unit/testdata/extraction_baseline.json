@@ -1,0 +1,8 @@
+{
+  "precision": 0.907,
+  "recall": 0.842,
+  "languages": {
+    "en": {"precision": 0.898, "recall": 0.827},
+    "ro": {"precision": 0.932, "recall": 0.882}
+  }
+}

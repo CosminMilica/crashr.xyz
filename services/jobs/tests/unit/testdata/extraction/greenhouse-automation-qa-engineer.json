@@ -1,0 +1,21 @@
+{
+  "source": "greenhouse",
+  "language": "en",
+  "url": "https://job-boards.greenhouse.io/ubiquiti/jobs/4074896009",
+  "built_from": "database",
+  "title": "Automation QA Engineer",
+  "company": "Ubiquiti",
+  "text": "Responsibilities\n- Design and implement wide variety of test scripts;\n- Take part in test planning and estimation;\n- Extend functionality of Python test framework;\n- Adapt and create tools to support new features/hardware;\n- MQA lab setups maintaining;\n- Knowledge and experience\n- 3+ years of software testing experience;\n- 1+ year QA Automation(backend) using Python, 1 year of manual testing experience;\n- 5+ years networking related experience;\n- Strong knowledge of software QA methodologies, tools and processes;\n- Experience with testing of networks and embedded systems;\n- Good knowledge of Linux administration and shell scripting;\n- Solid knowledge of Python;\n- Experience with Python test frameworks (PyTest, etc.);\n- Upper-intermediate level of spoken and written English;\n- BS degree in Computer Science or related engineering degree.\nBenefits\n- International work environment and work with global development teams\n- Compensation package matching global standards\n- Flexible work hours (as required)\n- Paid parking, courses, training, conferences and business trips\n- We will contact candidates who meet our criteria within the next two weeks.\nAbout us\nAt Ubiquiti Inc., we create technology platforms for Businesses, Smart Homes, and Internet Service Providers, driven by our goal to connect everyone, everywhere. To date, Ubiquiti has shipped over 100 million devices worldwide, from ISP networking products to next generation of IT solutions. Our growth is made possible by the dedicated team of hundreds behind the scenes. From software developers a",
+  "must": [
+    "Testing",
+    "Test automation",
+    "Python",
+    "pytest",
+    "Networking",
+    "Embedded systems",
+    "Linux",
+    "Bash",
+    "English"
+  ],
+  "nice": []
+}

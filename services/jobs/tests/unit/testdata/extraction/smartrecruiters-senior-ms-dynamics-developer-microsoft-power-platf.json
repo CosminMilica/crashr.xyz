@@ -1,0 +1,31 @@
+{
+  "source": "smartrecruiters",
+  "language": "en",
+  "url": "https://jobs.smartrecruiters.com/Endava/744000145458999",
+  "built_from": "database",
+  "title": "Senior MS Dynamics Developer (Microsoft Power Platform)",
+  "company": "Endava",
+  "text": "Our Business Platforms team develops and manages integrated digital platforms that support various business functions, efficiency, connectivity, and innovation across the organization. They are experts in Customer Relationship Management (CRM), Marketing Automation, Content Management Systems (CMS), Information Technology Management Systems (ITMS), E-Commerce, Intranet and InsurTech. As a Senior MS Dynamics Developer at Endava you will integrate Dynamics D365 CE solutions into other client's legacy systems like ERP, Intranet, etc.\nResponsibilities\n- Design, code, test and deploy Dynamics 365 application modules that meet Architecture Blueprint specification\n- Document design specifications\n- Participate in execution and documentation of tests, ensuring that an application or architecture meets agreed Quality standards\n- Cooperate and communicate with the client and client teams to follow up on business requirements\n- Provide guidance and mentoring to newer team members\nRequirements\n- Technical background including C#, .Net, Javascript, SQL Server, Design principles\n- At least 3 years of hands-on experience\n- Model-Driven App Knowledge, Dynamics CRM Knowledge, code components, Dataverse Knowledge, proficiency in power platforms tools, previous experience in architecture field\n- Understanding of MS D365 CE capabilities and architecture and the ability to determine the best approach as to when to employ out of the box configurations vs. custom development;\n- Web application development experience including HTML, CSS, JavaScript + JS frameworks (jQuery, Angular JS, TypeScript);\n- Real life experience with Application Lifecycle Management and DevOps;\n- Experience with other MS technologies e.g.: Resco Mobile CRM, SharePoint, Microsoft Flows, PowerApps, PowerBI, etc. and integration platforms (Logic Apps, SSIS, Scribe, BizTalk) are very welcomed\nBenefits\n- Discover some of the global benefits that empower our people to become the best version of themselves:\n- Finance: Competitive salary package, share plan, company performance bonuses, value-based recognition awards, referral bonus;\n- Career Development: Career coaching, global career opportunities, non-linear career paths, internal development programmes for management and technical leadership;\n- Learning Opportunities: Complex projects, rotations, internal tech communities, training, certifications, coaching, online learning platforms subscriptions, pass-it-on sessions, workshops, conferences;\n- Work-Life Balance: Hybrid work and flexible working hours, employee assistance programme;\n- Health: Global internal wellbeing programme, access to wellbeing apps;\n- Community: Global internal tech communities, hobby clubs and interest groups, inclusion and diversity programmes, events and celebrations.\n- At Endava, we're committed to creating an open, inclusive, and respectful environment where everyone feels safe, valued, and empowered to be their best. We welcome applications from people of all backgrounds, experiences, and perspectives—because we know that inclusive teams help us deliver smarter, more innovative solutions for our customers. Hiring decisions are based on merit, skills, qualifica\nAbout us\nTechnology is our how. And people are our why. For over two decades, we have been harnessing technology to drive meaningful change. By combining world-class engineering, industry expertise and a people-centric mindset, we consult and partner with leading brands from various industries to create dynamic platforms and intelligent digital experiences that drive innovation and transform businesses. From prototype to real-world impact - be part of a global shift by doing work that matters.",
+  "must": [
+    "Microsoft Dynamics 365",
+    "C#",
+    ".NET",
+    "JavaScript",
+    "SQL Server",
+    "Power Platform",
+    "Dataverse",
+    "HTML",
+    "CSS",
+    "jQuery",
+    "Angular",
+    "TypeScript"
+  ],
+  "nice": [
+    "SharePoint",
+    "Power Automate",
+    "Power BI",
+    "Logic Apps",
+    "SSIS",
+    "BizTalk"
+  ]
+}

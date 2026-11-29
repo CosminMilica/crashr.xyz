@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"unicode/utf8"
 )
 
 //go:embed skills.json
@@ -15,11 +16,13 @@ var skillsJSON []byte
 
 // skillEntry is one dictionary entry: the canonical name, aliases matched
 // case-insensitively and exact spellings matched case-sensitively. The name is
-// an alias too unless it is listed as exact.
+// an alias too unless it is listed as exact or the entry is labelled only, for a
+// name that is also a common word ("Sales").
 type skillEntry struct {
 	Name    string   `json:"name"`
 	Aliases []string `json:"aliases"`
 	Exact   []string `json:"exact"`
+	Label   bool     `json:"label"`
 }
 
 type skill struct {
@@ -54,7 +57,7 @@ func newDictionary(entries []skillEntry) *Dictionary {
 	d := &Dictionary{}
 	for _, e := range entries {
 		aliases := slices.Clone(e.Aliases)
-		if !slices.Contains(e.Exact, e.Name) {
+		if !e.Label && !slices.Contains(e.Exact, e.Name) {
 			aliases = append(aliases, e.Name)
 		}
 		s := skill{name: e.Name, any: pattern(aliases, Fold), exact: pattern(e.Exact, foldMarks)}
@@ -107,6 +110,28 @@ func (d *Dictionary) Find(text string) []string {
 		names[i] = h.name
 	}
 	return names
+}
+
+// known reports, per rune of text, whether a skill's name, alias or exact spelling covers it.
+func (d *Dictionary) known(runes []rune) []bool {
+	covered := make([]bool, len(runes))
+	folded, marks := foldRunes(runes), foldMarks(string(runes))
+	mark := func(p *regexp.Regexp, text string) {
+		if p == nil {
+			return
+		}
+		for _, m := range p.FindAllStringSubmatchIndex(text, -1) {
+			from := utf8.RuneCountInString(text[:m[2]])
+			for i := range utf8.RuneCountInString(text[m[2]:m[3]]) {
+				covered[from+i] = true
+			}
+		}
+	}
+	for _, s := range d.skills {
+		mark(s.any, folded)
+		mark(s.exact, marks)
+	}
+	return covered
 }
 
 var romanian = strings.NewReplacer(

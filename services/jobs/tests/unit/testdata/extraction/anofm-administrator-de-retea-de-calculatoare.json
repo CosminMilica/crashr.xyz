@@ -1,0 +1,20 @@
+{
+  "source": "anofm",
+  "language": "ro",
+  "url": "https://mediere.anofm.ro/app/module/mediere/job/3446816",
+  "built_from": "database",
+  "title": "Administrator de retea de calculatoare",
+  "company": "UNIVERSITATEA POLITEHNICA TIMISOARA",
+  "text": "Responsabilități\n- Dezvoltarea și mentenanța platformei web UPT, utilizând JavaScript/TypeScript, framework-uri moderne și CMS headless;\n- Crearea de șabloane și module reutilizabile și migrarea site-urilor entităților UPT;\n- Administrarea platformei în producție: publicare, monitorizare, backup, depanare și optimizare;\n- Asigurarea securității, actualizărilor și accesibilității WCAG 2.1 AA;\n- Documentarea tehnică și transferul de cunoștințe în echipă;\n- Utilizarea documentației și comunicarea avansată în limba engleză.\nNivel de educație: Universitar - ÎNVĂȚĂMÂNT SUPERIOR\nExperiență profesională: Experiență puțină - mai puțin de 3 ani\nTip contract: Cu durată nedeterminată\nTip normă: Cu normă întreagă\nRegim de muncă: Sediu",
+  "must": [
+    "JavaScript",
+    "TypeScript",
+    "Headless CMS",
+    "Monitoring",
+    "Backup",
+    "Security",
+    "WCAG",
+    "English"
+  ],
+  "nice": []
+}

@@ -1,0 +1,30 @@
+{
+  "source": "lever",
+  "language": "en",
+  "url": "https://jobs.lever.co/techquarter/d86be1fc-bed0-4668-8d80-f5266fae9ec4",
+  "built_from": "database",
+  "title": "AWS Data & Reporting Expert",
+  "company": "TechQuarter",
+  "text": "We are looking to hire an experienced AWS Data & Reporting Expert to join our team. This individual will be responsible for designing, building, and maintaining scalable data infrastructure on AWS, supporting both analytical and operational data needs.\nRequirements\n- Cloud & Data Warehousing\n- Hands-on experience with AWS Redshift for data warehousing and large-scale analytical queries\n- Experience with AWS Glue for ETL pipeline development and data cataloging\n- Solid understanding of Data Warehouse and Data Lake architectures on AWS (S3-based lakes, Glue Data Catalog, Lake Formation)\n- NoSQL Databases\n- Practical experience with at least one NoSQL database solution such as Amazon DynamoDB, MongoDB, or equivalent\nNice to have\n- Familiarity with AWS analytics services (Athena, PowerBI or QuickSight)\n- Experience with infrastructure-as-code (Terraform, CloudFormation)\n- Knowledge of data governance and security best practices on AWS\n- WHAT ABOUT US\n- We're a results-driven team of IT professionals with a knack for innovation and using the latest technologies to help enterprises achieve digital transformation. Our winning formula encompasses a holistic approach to software development, expert guidance, and a trusted partnership.\n- Our mission is to help build cutting-edge software solutions specifically designed to improve operational efficiency, increase productivity, help alleviate costs, and enhance customer experience.\nBenefits\n- 🏥 Comprehensive Medical Insurance to ensure you're covered.\n- 🏋️ Monthly Gym allowance up to 150 RON to keep you active and fit.\n- 🌴 24 holiday days plus 3 bonus days off for rest and relaxation.\n- 🎂 A day off on your Birthday because it's your special day!\n- 🏡 3 days of remote work per week for work-life flexibility.\n- 📚Bookster\n- 🛠️ Technical Trainings & Certificates to keep your skills sharp.\n- 🎓 Learning & Development sessions to fuel your growth.\n- 🍽️ Weekly breakfast/lunch at the office to fuel your productivity.\n- 🏞️ Yearly team building and other exciting company gatherings!",
+  "must": [
+    "AWS",
+    "Redshift",
+    "AWS Glue",
+    "ETL",
+    "Data warehousing",
+    "Data lake",
+    "Amazon S3",
+    "NoSQL",
+    "DynamoDB",
+    "MongoDB"
+  ],
+  "nice": [
+    "Athena",
+    "Power BI",
+    "QuickSight",
+    "Infrastructure as Code",
+    "Terraform",
+    "CloudFormation",
+    "Security"
+  ]
+}

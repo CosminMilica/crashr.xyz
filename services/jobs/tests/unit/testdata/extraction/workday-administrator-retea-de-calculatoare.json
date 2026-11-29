@@ -1,0 +1,19 @@
+{
+  "source": "workday",
+  "language": "ro",
+  "url": "https://ag.wd3.myworkdayjobs.com/Airbus/job/Brasov-30-Hermann/Administrator-retea-de-calculatoare_JR10441515",
+  "built_from": "database",
+  "title": "Administrator retea de calculatoare",
+  "company": "Airbus",
+  "text": "Căutăm un Administrator de Rețea de Calculatoare proactiv și organizat, care să se alăture echipei noastre IT. Persoana selectată va fi responsabilă de menținerea infrastructurii IT în parametri optimi, gestionarea echipamentelor hardware și software ale companiei, oferirea de suport tehnic de nivel 1, 2 și 3, precum și implicarea activă în proiectele strategice de dezvoltare IT.\nResponsabilități\n- Configurare și administrare hardware:\n- Configurarea, instalarea și mentenanța echipamentelor de tip desktop, laptop, smartphone-uri de companie, imprimante și echipamente multifuncționale.\n- Gestionarea inventarului echipamentelor IT (hardware și periferice) și menținerea evidenței acestora.\n- Deploy și rollout software:\n- Pregătirea, instalarea și actualizarea sistemelor de operare și a aplicațiilor utilizate în companie.\n- Automatizarea proceselor de rollout software și distribuirea de patch-uri de securitate.\n- Suport tehnic (On-Site & Remote):\n- Asigurarea suportului tehnic de nivel 1, 2 și 3 pentru utilizatorii interni.\n- Diagnosticarea și rezolvarea rapidă a problemelor hardware, software și de conectivitate.\n- Crearea și actualizarea documentației interne de suport și a ghidurilor pentru utilizatori.\n- Administrare rețea și infrastructură:\n- Monitorizarea și configurarea echipamentelor de rețea (switch-uri, routere, access point-uri, firewall-uri).\n- Menținerea măsurilor de securitate cibernetică și asigurarea salvărilor periodice de date (backup).\n- Implicare în proiecte IT:\n- Participarea activă la proiectele de expansiune, migrare sau modernizare a infrastructurii IT din cadrul companiei.\n- This job requires an awareness of any potential compliance risks and a commitment to act with integrity, as the foundation for the Company's success, reputation and sustainable growth.\n- Company:\n- Airbus Aerostructures S.R.L.\n- Employment Type:\n- Permanent\n- ------\n- Experience Level:\n- Entry Level\n- Job Family:\n- Digital <JF-IM-DI>\n- By submitting your CV or application you are consenting to Airbus using and storing information about you for monitoring purposes relating to your application or future employment. This information will only be used by Airbus.\n- Airbus is committed to achieving workforce diversity and creating an inclusive working environment. We welcome all applications irrespective of social and cultural background, age, gender, disability, sexual orientation or religious belief.\n- Airbus is, and always has been, committed to equal opportunities for all. As such, we will never ask for any type of monetary exchange in the frame of a recruitment process. Any impersonation of Airbus to do so should be reported to contact@example.com.\n- At Airbus, we support you to work, connect and collaborate more easily and flexibly. Wherever possible, we foster flexible working arrangements to stimulate innovative thinking.",
+  "must": [
+    "IT support",
+    "Networking",
+    "Firewalls",
+    "Backup",
+    "Cybersecurity",
+    "Monitoring",
+    "Patch management"
+  ],
+  "nice": []
+}

@@ -1,0 +1,35 @@
+{
+  "source": "smartrecruiters",
+  "language": "ro",
+  "url": "https://jobs.smartrecruiters.com/ROMANIANSOFTWARE/743999707019855",
+  "built_from": "database",
+  "title": "Java Back-end developer",
+  "company": "Romanian Software",
+  "text": "Gasirea de solutii pentru remedierea bug-urilor; Trebuie sa Aleaga corect tehnologiile si principiile java in functie de necesitatiileproiectului; Sa aiba cunostiinte configurari de servere si deploy; Sa stie cum sa configureze securitatea unui proiect; Sa cunoasca f bine principiile oop, design pattern-uri si securitate.\nCerințe\n- TREBUIE SA CUNOSTI:\n- Cunoaștere puternice de Java 7;\n- Bună cunoaștere a JAVA 8;\n- Spring COI ;\n- Spring MVC sau Spring Boot; • JDBC, JPA, Hibernate;\n- Maven, GIT, SUBVERSIE;\n- Experiență de optimizare și reglare optimă;\n- Autonomie deplină;\n- Revizuirea codului și îndrumare.\n- ESTE BINE SA AI:\n- Spring Batch;\n- CXF pentru REST și SOAP;\n- Experiența metodologiei agile / waterfall;\n- Spring DATA, Spring JDBC;\n- Spring Tx (Pentru tranzacție);\n- Aptitudini FRONT-END (HTML; CSS; TYPE SCRIPT; ANGULAR 5+).\nBeneficii\n- Tichete de masa (15 lei/zi lucratoare);\n- Bonus anual in functie de rezultatul evaluarii anuale;\n- Asigurare privata de sanitate\nDespre noi\nColorful HR Leasing, membra a grupului ROMANIAN SOFTWARE, este o companie românească ce oferă servicii de Recrutare și Leasing de personal. Totodată, Colorful HR Leasing se ocupă de salarizarea și administrarea personalului, oferind consultanță legislativă și întocmirea de rapoarte rapoarte variate privind activitatea de HR.",
+  "must": [
+    "Java",
+    "Spring Framework",
+    "Spring Boot",
+    "JDBC",
+    "JPA",
+    "Hibernate",
+    "Maven",
+    "Git",
+    "SVN",
+    "OOP",
+    "Design patterns",
+    "Security",
+    "Code review"
+  ],
+  "nice": [
+    "Apache CXF",
+    "REST APIs",
+    "SOAP",
+    "Agile",
+    "Waterfall",
+    "HTML",
+    "CSS",
+    "TypeScript",
+    "Angular"
+  ]
+}

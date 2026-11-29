@@ -1,0 +1,35 @@
+{
+  "source": "greenhouse",
+  "language": "en",
+  "url": "https://job-boards.greenhouse.io/ubiquiti/jobs/4074888009",
+  "built_from": "database",
+  "title": "Manual QA for Networking products",
+  "company": "Ubiquiti",
+  "text": "Responsibilities\n- Plan and execute manual test strategies for Layer 2/Layer 3 switching platforms, ProAV (Audio/Video over IP), and associated UI software.\n- Validate features related to VLAN, QoS, IGMP snooping, multicast routing, Dante, and network-based audio/video control protocols.\n- Design and maintain test cases in collaboration with developers, product managers, and system architects.\n- Perform functional, regression, performance, and stress testing on web interfaces, mobile apps, and embedded device firmware.\n- Log detailed and reproducible issues in Jira; verify fixes and provide input on root cause analysis.\n- Analyze system behavior across multiple platforms (Web, Mobile, Networked Devices).\n- Contribute to test documentation including test plans, bug reports, and test summaries.\nRequirements\n- 3+ years of experience in manual QA for Networking products or ProAV systems\n- Solid understanding of QA methodologies, test case management tools (TestRail, Zephyr, etc.).\n- Hands-on experience with Jira and Confluence.\n- Familiarity with networking concepts (VLANs, switching, routing, WiFi, VPNs, OSI model).\n- Exposure to AV protocols and devices such as Dante, Q-Sys, Crestron.\n- Strong analytical skills and attention to detail.\n- Fluency in English and Romanian (written and spoken).\n- Ability to work effectively in a collaborative and agile team environment.\nNice to have\n- Basic scripting knowledge in Python or Bash for test automation or log analysis.\n- Experience testing or working with Ethernet switches, PoE, AVB/TSN, or broadcast-level streaming protocols.\n- Familiarity with embedded systems, SNMP, or remote device debugging.\n- Previous experience working with Ubiquiti or similar enterprise networking hardware.\nBenefits\n- International work environment and work with global development teams;\n- Compensation package matching global standards;\n- Flexible work hours (as required);\n- Paid parking, courses, training, conferences and business trips.\n- We will contact candidates who meet our criteria within the next two weeks.\nAbout us\nAt Ubiquiti Inc., we create technology platforms for Businesses, Smart Homes, and Internet Service Providers, driven by our goal to connect everyone, everywhere. To date, Ubiquiti has shipped over 100 million devices worldwide, from ISP networking products to next generation of IT solutions. Our growth is made possible by the dedicated team of hundreds behind the scenes. From software developers a",
+  "must": [
+    "Testing",
+    "Networking",
+    "VLAN",
+    "QoS",
+    "Dante",
+    "Jira",
+    "Confluence",
+    "TestRail",
+    "Zephyr",
+    "Wi-Fi",
+    "VPN",
+    "Q-Sys",
+    "Crestron",
+    "English",
+    "Romanian",
+    "Agile"
+  ],
+  "nice": [
+    "Python",
+    "Bash",
+    "Test automation",
+    "PoE",
+    "Embedded systems",
+    "SNMP"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "source": "greenhouse",
+  "language": "en",
+  "url": "https://teams.emag.ro/jobs/?gh_jid=5016243101",
+  "built_from": "database",
+  "title": "IT Risk & Compliance Security Specialist (Cybersecurity & IT Infrastructure Team)",
+  "company": "eMAG",
+  "text": "We're always looking for the ones truly passionate about their work. If you are amongst them, you can rest assured there is a place for you in eMAG. We've grown very fast and are determined to keep doing so. What brought us here is our desire for continuous evolution and practical results. More than 6000 colleagues are part of eMAG Teams. We strongly believe in people's development and therefore every year we invest more and more energy and resources to remain an organization that is constantly learning. We want to ensure that you'll have the most talented colleagues and the proper environment to grow and achieve great results, to become what you desire on a personal and professional level. Join us, grow faster! IT Risk & Compliance Security Specialist (Cybersecurity & IT Infrastructure Team) The Risk and Compliance Security Specialist will play an important role in implementing and managing the risk and compliance programs related to IT security. This position involves assessing, identifying, and mitigating risks, as well as ensuring the company's IT infrastructure complies with requisite standards and regulations. Develop, implement, and maintain a robust IT security program aligned with regulatory and industry standards (ISO 27001, DORA, NIS2, PCI DSS, NIST CSF). Collaborate with senior leadership and business stakeholders to foster awareness of risk and compliance across the organization. Promote best practices and ensure alignment with broader governance objectives. Establish security baselines for both on-premises and cloud-based environments. Create and maintain IT governance policies, including access control, change management, data retention, and business continuity. Develop and maintain an incident response plan, ensuring a structured approach for detecting, containing, and recovering from security breaches. Conduct regular training sessions for employees to raise awareness of IT risk and compliance issues. Implement a robust IT risk management framework that supports proactive identification, assessment, mitigation, and monitoring of risks. Regularly review and update the framework to reflect changes in the internal and external environment. Conduct periodic IT risk assessments to identify vulnerabilities, assess potential impacts, and develop mitigation strategies. Collaborate with IT and business units to develop risk mitigation plans and ensure timely implementation. Run the third-party risk management process, including security due diligence for new suppliers, contractual security requirements, and periodic reassessment of critical vendors, in line with NIS2 supply chain security requirements. Manage a risk register, ensuring that identified risks are continuously monitored and addressed. Manage the risk acceptance and policy exception process, ensuring exceptions are documented, approved by the appropriate risk owners, time-bound, and periodically reviewed. Monitor regulatory changes and ensure organizational compliance with relevant laws and regulations (e.g., GDPR, DORA, NIS2, PCI DSS). Track regulatory requirements across the countries where we operate (Romania, Hungary, Bulgaria), including national NIS2 transpositions, and assess their impact on the organization. Coordinate mandatory incident notifications to competent authorities and national CSIRTs (e.g., DNSC in Romania), ensuring reports are submitted within NIS2 timelines. Coordinate internal and external IT audits, ensuring all compliance requirements are met. Act as the Single Point of Contact (SPOC) for auditors, managing collaboration throughout audit engagements, from information requests and evidence collection to follow-up on findings and remediation actions. Ensure documentation is accurate, up-to-date, and readily accessible for audits and governance reviews. Plan and perform periodic testing of security controls to verify their design and operating effectiveness, and track remediation of identified gaps. Develop key performance indicators",
+  "must": [
+    "ISO 27001",
+    "DORA",
+    "NIS2",
+    "PCI DSS",
+    "NIST",
+    "Business continuity",
+    "Incident management",
+    "Risk management",
+    "GDPR",
+    "IT audit",
+    "Compliance",
+    "Security"
+  ],
+  "nice": []
+}
