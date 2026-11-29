@@ -10,6 +10,7 @@ import { useJobSearchStore } from '../stores/search'
 import type { CompanyOption } from '../companies'
 import CompanyFilter from './CompanyFilter.vue'
 import DomainFilter from './DomainFilter.vue'
+import PostedFilter from './PostedFilter.vue'
 
 const props = defineProps<{ count: number, companies: CompanyOption[] }>()
 const emit = defineEmits<{ show: [] }>()
@@ -60,6 +61,11 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
       <div class="flex flex-wrap gap-2">
         <ToggleChip v-for="level in search.levelOptions" :key="level.value" :label="level.label" :pressed="level.pressed" @toggle="search.level = level.value" />
       </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <SectionLabel as="span">{{ t.jobs.search.postedLabel }}</SectionLabel>
+      <PostedFilter />
     </div>
 
     <div class="mt-1 flex flex-col gap-2">

@@ -9,6 +9,7 @@ import { useJobSearchStore } from '../stores/search'
 import type { CompanyOption } from '../companies'
 import CompanyFilter from './CompanyFilter.vue'
 import DomainFilter from './DomainFilter.vue'
+import PostedFilter from './PostedFilter.vue'
 
 defineProps<{ companies: CompanyOption[] }>()
 
@@ -35,6 +36,7 @@ const note = computed(() => (profile.data.value ? marketNote(profile.data.value)
       <div role="group" :aria-label="t.jobs.search.level" class="flex flex-wrap gap-2">
         <ToggleChip v-for="level in search.levelOptions" :key="level.value" :label="level.label" :pressed="level.pressed" @toggle="search.level = level.value" />
       </div>
+      <PostedFilter />
     </div>
     <DomainFilter />
     <div class="flex flex-wrap items-center justify-between gap-2">
