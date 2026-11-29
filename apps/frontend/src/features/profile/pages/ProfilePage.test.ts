@@ -62,21 +62,33 @@ describe('ProfilePage', () => {
     expect(text()).toContain('Next up: add your phone number')
   })
 
-  it('adds and removes skills, ignoring duplicates', async () => {
+  const addSkill = async (value: string) => {
+    await type(input('Add a skill'), value)
+    input('Add a skill').closest('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await settle()
+  }
+
+  it('adds and removes skills, and says when a skill is already listed', async () => {
     const { profile } = useServices()
     await mountPage(ProfilePage)
-    const add = async (value: string) => {
-      await type(input('Add a skill'), value)
-      input('Add a skill').closest('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
-      await settle()
-    }
-    await add('Terraform')
-    await add('terraform')
-    await add(' ')
+    await addSkill('Terraform')
+    await addSkill('terraform')
+    expect(text()).toContain('Terraform is already on the list')
+    await addSkill(' ')
+    expect(text()).not.toContain('is already on the list')
     expect(profile.skills.filter(skill => skill.toLowerCase() === 'terraform')).toHaveLength(1)
     await click(button('Remove SQL'))
     expect(profile.skills).not.toContain('SQL')
     expect(text()).toContain('8 skills')
+  })
+
+  it('says the skill list is full instead of ignoring the click', async () => {
+    const { profile } = useServices(sampleProfile({ skills: Array.from({ length: 100 }, (_, i) => `Skill ${i + 1}`) }))
+    await mountPage(ProfilePage)
+    await addSkill('Rust')
+    expect(text()).toContain('This list holds at most 100 entries. Remove one to add another.')
+    expect(profile.skills).not.toContain('Rust')
+    expect((input('Add a skill') as HTMLInputElement).value).toBe('Rust')
   })
 
   it('adds a role newest first and removes one after confirming', async () => {

@@ -1,17 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { t } from '@/features/common/i18n'
 import { cleanList } from '../api/profile.schema'
 
-const props = withDefaults(defineProps<{ items: string[], label: string, placeholder: string, maxlength?: number, max?: number }>(), { maxlength: 60, max: 50 })
+const props = withDefaults(defineProps<{ items: string[], label: string, placeholder: string, maxlength?: number, max?: number }>(), { maxlength: 60, max: 100 })
 const emit = defineEmits<{ change: [items: string[]] }>()
 const draft = ref('')
+const refusal = ref('')
+
+watch(draft, () => { refusal.value = '' })
 
 function add() {
   const value = draft.value.trim()
   if (!value) return
+  const existing = props.items.find(item => item.toLowerCase() === value.toLowerCase())
+  if (existing) {
+    refusal.value = t.value.profile.entry.already(existing)
+    return
+  }
+  if (props.items.length >= props.max) {
+    refusal.value = t.value.profile.entry.tooMany(props.max)
+    return
+  }
   draft.value = ''
-  if (props.items.some(item => item.toLowerCase() === value.toLowerCase()) || props.items.length >= props.max) return
   emit('change', cleanList([...props.items, value]))
 }
 </script>
@@ -26,8 +37,8 @@ function add() {
       </button>
     </li>
   </ul>
-  <form class="flex gap-2" @submit.prevent="add">
-    <UFormField :label="label" :ui="{ label: 'sr-only' }" class="min-w-0 flex-1">
+  <form class="flex items-start gap-2" @submit.prevent="add">
+    <UFormField :label="label" :error="refusal || undefined" :ui="{ label: 'sr-only' }" class="min-w-0 flex-1">
       <UInput v-model="draft" :placeholder="placeholder" :maxlength="maxlength" class="w-full" />
     </UFormField>
     <UButton type="submit" color="neutral" :label="t.profile.entry.add" class="px-[18px]" />

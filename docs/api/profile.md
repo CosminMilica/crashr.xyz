@@ -92,7 +92,7 @@ Strings are never null: an unset string is `""`, an unset array is `[]`. `notice
 | `app_language` | empty (not picked yet) or one of `en`, `ro`: the language the person uses the app in |
 | `domains` | each one of `it`, `banking`, `accounting`, `finance`, `insurance`, `hr` (the jobs service's domains); duplicates dropped. Empty until the person is through onboarding |
 | `additional_info` | trimmed, empty entries dropped, at most 10, each at most 300 characters |
-| `skills` | trimmed, empty entries dropped, duplicates dropped case-insensitively (first spelling kept), at most 50, each at most 60 characters |
+| `skills` | trimmed, empty entries dropped, duplicates dropped case-insensitively (first spelling kept), at most 100, each at most 60 characters |
 | `role` (experience), `name` (project, certification, language) | required, at most 120 characters |
 | `role` (project), `company`, `location`, `school`, `field`, `degree`, `issuer`, `credential_id` | at most 120 characters |
 | `team_size`, `people_managed` | `null` or an integer from 0 to 100000 |

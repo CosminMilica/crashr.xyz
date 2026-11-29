@@ -425,11 +425,11 @@ func CleanPatch(patch models.ProfilePatch) (models.ProfilePatch, error) {
 }
 
 // CleanSkills trims, drops empty entries and case-insensitive duplicates
-// (keeping the first spelling), then enforces at most 50 entries of at most
+// (keeping the first spelling), then enforces at most 100 entries of at most
 // 60 characters.
 func CleanSkills(skills []string) ([]string, error) {
 	var c cleaner
-	c.list("skills", &skills, 50, 60, true)
+	c.list("skills", &skills, 100, 60, true)
 	return skills, c.err
 }
 
