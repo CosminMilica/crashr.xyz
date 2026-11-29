@@ -88,6 +88,22 @@ fiscal-budget law. On the 2026-11-29 crawl (2,030 open jobs) the title rules kee
 title-only rules kept, and leave 75 maybes (about 4% of jobs, a few a day): each costs two requests, its page and its
 `.docx`, once while it is listed; a maybe left out is remembered for 7 days, in memory, so a restart reads it again.
 
+## 4d. Poșta Română and BNR: imported (checked 2026-11-29)
+
+Two public employers that don't post on posturi.gov.ro, one board each, the institution as employer:
+
+| Platform | How it reads | 2026-11-29 | Closes when |
+| --- | --- | --- | --- |
+| `posta-romana` | the WordPress REST list of recrutare.posta-romana.ro, 100 a page to `X-WP-Total`, every ad included | 160 listed, 10 kept (DBA, data analysts, software engineers, economist) | it leaves the list, or its ad's "nu mai târziu de data de …" passes |
+| `bnr` | the HTML block bnr.ro's vacancies page loads (`POST /blocks`), then a kept job's page and its block | 13 listed, all past their last day; 5 of them in the domains (statistics, audit, macro modelling, HR, financial stability) | its last day to apply passes, or it leaves the list |
+
+Both lists are complete in one or two requests, so, unlike posturi.gov.ro, a job missing from them closes. Poșta
+Română's REST answer has no expiry date, and its office posts state none; BNR keeps a job listed after its last day,
+so the deadline closes it first. Titles: Poșta Română names jobs like a company ("Software engineer la …") and goes
+through the usual title rules; BNR names a function and its directorate and service ("Referent de specialitate la
+Direcția audit intern, Serviciul Audit general 1") and goes through the public-sector rules. Requests to both go about
+3 s apart and stop for the run after two failures, like posturi.gov.ro.
+
 ## 5. Not now
 
 | Source | Why |
