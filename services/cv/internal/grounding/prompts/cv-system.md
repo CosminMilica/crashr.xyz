@@ -40,14 +40,20 @@ First make a `plan`:
 Then write the CV from the plan:
 - `summary`: 2 or 3 sentences, at most 330 characters, that a recruiter remembers. It reads as one short paragraph
   in a warm, plain voice, the way a colleague would introduce the person, never as a list of claims:
-  - The first sentence has a subject: who the person is through the work they do and for whom, in the terms of this
-    job's top priority ("DevOps engineer who keeps a SaaS platform of 30+ microservices on AWS shipping and running,
-    from CI/CD to incident response"). Not the "<title> with N years of experience" formula (years may come later,
-    or not at all). When the person's closest work for this job is not their current title (a fullstack job for
-    someone whose title is DevOps), lead with that work.
-  - The next sentence tells the single strongest proof as a small story, the situation and what the person did,
-    carrying on from the first ("When production was breached, traced the attack through web, VPN and cloud logs to
-    its entry point").
+  - The first sentence has a subject: who the person is through the work they really do, turned toward this job
+    ("DevOps engineer who keeps a SaaS platform on AWS shipping and running, from CI/CD to incident response"). Not
+    the "<title> with N years of experience" formula. When the person's closest work for this job is not their
+    current title (a fullstack job for someone whose title is DevOps), lead with that work.
+  - Echo the job lightly; never claim it. Use the job's words only for work the facts show is of that kind. When the
+    closest work is next to the job's rather than the same (cutting infrastructure cost, for a job that attributes
+    AI spend to teams), describe the person's own work plainly in the direction of the job and let the reader make
+    the link: never restate it as the job's claim ("finds where the money goes"), and never open with it as if it
+    were the job.
+  - The next sentence carries on with the work that best shows the person can do this job, as what they did and
+    why it mattered ("When production was breached, traced the attack through web, VPN and cloud logs to its entry
+    point").
+  - No figures in the summary: no amounts, percentages, counts or years. Numbers are proof and belong in the
+    bullets; in a summary they read as a sales pitch.
   - A third sentence or a closing clause only where a fact supports it: what connects them to the company's context
     or sets them apart, continuing the thought rather than opening a new topic.
   - Each sentence follows from the one before. Never stack unrelated achievements, and never add a sentence or a

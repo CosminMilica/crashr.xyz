@@ -24,6 +24,7 @@ const (
 	Uniform     = "uniform"      // a role's bullets are all about as long
 	Formula     = "formula"      // "<title> with N years of experience …"
 	Fragments   = "fragments"    // two or more summary sentences start with a bare verb ("Own …. Wrote ….")
+	Figures     = "figures"      // the summary has a number in it; numbers belong in the bullets
 	DoubleSkill = "double-skill" // the skills name one skill twice
 )
 
@@ -32,6 +33,7 @@ const MaxTools = 2
 
 var (
 	ingTail = regexp.MustCompile(`,\s+(?:and\s+)?([a-z]+ing)\b`)
+	figure  = regexp.MustCompile(`(?:^|[^\pL\d])([$€£]?\d[\d.,]*(?:%|k\b|\+)?)`)
 	formula = regexp.MustCompile(`(?i)^[\pL\d /&+.-]{2,60}\s(?:with\s+\d+\+?\s+years?\s+of\s+experience\b|cu\s+\d+\+?\s+(?:de\s+)?ani\s+de\s+experien)`)
 )
 
@@ -119,6 +121,13 @@ func Lint(document models.CvDocument, known []string) Report {
 		if fields := strings.Fields(line); len(fields) > 0 && bareVerbs[strings.ToLower(strings.Trim(fields[0], ",.;:"))] {
 			openers = append(openers, fields[0])
 		}
+	}
+	if found := figure.FindAllStringSubmatch(document.Summary, -1); len(found) > 0 {
+		numbers := make([]string, 0, len(found))
+		for _, match := range found {
+			numbers = append(numbers, match[1])
+		}
+		l.add("summary", Figures, strings.Join(numbers, ", "))
 	}
 	if len(openers) >= 2 {
 		l.add("summary", Fragments, fmt.Sprintf("%d sentences start with a bare verb: %s", len(openers), strings.Join(openers, ", ")))
