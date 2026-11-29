@@ -1,23 +1,38 @@
 {
   "Testing": [
     {
-      "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
-      "kind": "docs"
-    },
-    {
       "label": "Martin Fowler: The Practical Test Pyramid",
       "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
       "kind": "article"
     },
     {
+      "label": "ISTQB Foundation Level syllabus",
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
+    },
+    {
       "label": "MIT 6.005: Testing",
       "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
       "kind": "lectures"
+    },
+    {
+      "label": "Software Engineering at Google: Testing overview",
+      "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+      "kind": "book"
+    },
+    {
+      "label": "Fireship: Software testing explained in 100 seconds",
+      "url": "https://www.youtube.com/watch?v=u6QfIXgjwGQ",
+      "kind": "video"
     }
   ],
   "Testing principles": [
     {
+      "label": "Michael Bolton: Testing vs. checking",
+      "url": "https://developsense.com/blog/2009/08/testing-vs-checking",
+      "kind": "article"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
@@ -26,61 +41,121 @@
       "label": "MIT 6.005: Testing",
       "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
       "kind": "lectures"
+    },
+    {
+      "label": "Software Testing Mentor: Seven principles of software testing",
+      "url": "https://www.youtube.com/watch?v=Tmh5cRGR0bg",
+      "kind": "video"
     }
   ],
   "Test levels": [
     {
+      "label": "Martin Fowler: The Practical Test Pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "kind": "article"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
     },
     {
-      "label": "Martin Fowler: The Practical Test Pyramid",
-      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "label": "Google Testing Blog: Test sizes",
+      "url": "https://testing.googleblog.com/2010/12/test-sizes.html",
       "kind": "article"
+    },
+    {
+      "label": "Software Engineering at Google: Larger testing",
+      "url": "https://abseil.io/resources/swe-book/html/ch14.html",
+      "kind": "book"
+    },
+    {
+      "label": "Alex Hyett: 5 types of testing every developer needs to know",
+      "url": "https://www.youtube.com/watch?v=YaXJeUkBe4Y",
+      "kind": "video"
     }
   ],
   "Functional and non-functional testing": [
     {
+      "label": "ISO/IEC 25010 product quality model",
+      "url": "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010",
+      "kind": "article"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
     },
     {
-      "label": "ISO/IEC 25010 product quality model",
-      "url": "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010",
+      "label": "arc42 quality model",
+      "url": "https://quality.arc42.org/",
       "kind": "article"
+    },
+    {
+      "label": "Paul Gerrard: Functional and non-functional testing",
+      "url": "https://www.youtube.com/watch?v=wDICqkJQLdM",
+      "kind": "video"
     }
   ],
   "Static testing": [
     {
+      "label": "Google Engineering Practices: Code review",
+      "url": "https://google.github.io/eng-practices/review/",
+      "kind": "article"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
     },
     {
-      "label": "Google Engineering Practices: Code review",
-      "url": "https://google.github.io/eng-practices/review/",
-      "kind": "article"
+      "label": "University of Oslo IN3240: Static testing",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/20250213-chapter-3.pdf",
+      "kind": "lectures"
     }
   ],
   "Regression testing": [
     {
+      "label": "Google Testing Blog: Just say no to more end-to-end tests",
+      "url": "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html",
+      "kind": "article"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
     },
     {
-      "label": "Google Testing Blog: Just say no to more end-to-end tests",
-      "url": "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html",
+      "label": "Kent C. Dodds: Write tests. Not too many. Mostly integration.",
+      "url": "https://kentcdodds.com/blog/write-tests",
       "kind": "article"
+    },
+    {
+      "label": "EvilTester: What is regression testing?",
+      "url": "https://www.youtube.com/watch?v=xmQuLTarGI4",
+      "kind": "video"
     }
   ],
   "ISTQB Foundation Level": [
     {
+      "label": "ISTQB CTFL v4.0.1 general summary",
+      "url": "https://www.youtube.com/watch?v=4g45XHmt590",
+      "kind": "video"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
+    },
+    {
+      "label": "ISTQB Glossary",
+      "url": "https://glossary.istqb.org/",
+      "kind": "docs"
+    },
+    {
+      "label": "University of Oslo IN3240: Software testing lectures",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/",
+      "kind": "lectures"
     }
   ],
   "Equivalence partitioning": [
@@ -93,6 +168,16 @@
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
+    },
+    {
+      "label": "University of Oslo IN3240: Test techniques, part 1",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/chapter-4-part-1.pdf",
+      "kind": "lectures"
+    },
+    {
+      "label": "Software Testing Mentor: Equivalence partitioning",
+      "url": "https://www.youtube.com/watch?v=gXZgInvjaqc",
+      "kind": "video"
     }
   ],
   "Boundary value analysis": [
@@ -105,23 +190,63 @@
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
+    },
+    {
+      "label": "University of Oslo IN3240: Test techniques, part 1",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/chapter-4-part-1.pdf",
+      "kind": "lectures"
+    },
+    {
+      "label": "Software Testing Mentor: Boundary value analysis",
+      "url": "https://www.youtube.com/watch?v=DpDgaGP-jsQ",
+      "kind": "video"
     }
   ],
   "Decision table testing": [
     {
-      "label": "ISTQB Foundation Level syllabus",
-      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
-      "kind": "docs"
-    }
-  ],
-  "State transition testing": [
+      "label": "Software Testing 101: Decision table testing with examples",
+      "url": "https://www.youtube.com/watch?v=gM6QmyydI68",
+      "kind": "video"
+    },
     {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
+    },
+    {
+      "label": "University of Oslo IN3240: Test techniques, part 1",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/chapter-4-part-1.pdf",
+      "kind": "lectures"
+    }
+  ],
+  "State transition testing": [
+    {
+      "label": "Software Testing Mentor: State transition testing",
+      "url": "https://www.youtube.com/watch?v=ZWGiBbZdO1Q",
+      "kind": "video"
+    },
+    {
+      "label": "ISTQB Foundation Level syllabus",
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
+    },
+    {
+      "label": "University of Oslo IN3240: Test techniques, part 1",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/chapter-4-part-1.pdf",
+      "kind": "lectures"
+    },
+    {
+      "label": "GraphWalker: Model-based testing",
+      "url": "https://graphwalker.github.io/",
+      "kind": "docs"
     }
   ],
   "Pairwise testing": [
+    {
+      "label": "Pairwise Testing",
+      "url": "https://www.pairwise.org/",
+      "kind": "article"
+    },
     {
       "label": "NIST: Combinatorial testing",
       "url": "https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software",
@@ -133,16 +258,26 @@
       "kind": "docs"
     },
     {
-      "label": "Pairwise Testing",
-      "url": "https://www.pairwise.org/",
-      "kind": "article"
+      "label": "Testing.Business: The power of pairwise testing",
+      "url": "https://www.youtube.com/watch?v=jlOcUOK3gNQ",
+      "kind": "video"
     }
   ],
   "Error guessing": [
     {
+      "label": "Automation Testing Insider: What is error guessing?",
+      "url": "https://www.youtube.com/watch?v=ejhRBJ4CfXk",
+      "kind": "video"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
+    },
+    {
+      "label": "Big List of Naughty Strings",
+      "url": "https://github.com/minimaxir/big-list-of-naughty-strings",
+      "kind": "practice"
     }
   ],
   "Statement and branch coverage": [
@@ -160,6 +295,16 @@
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
+    },
+    {
+      "label": "Coverage.py: Branch coverage",
+      "url": "https://coverage.readthedocs.io/en/latest/branch.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Udacity: Branch coverage (Georgia Tech)",
+      "url": "https://www.youtube.com/watch?v=JkJFxPy08rk",
+      "kind": "video"
     }
   ],
   "Exploratory testing": [
@@ -172,6 +317,16 @@
       "label": "Satisfice: Exploratory testing",
       "url": "https://www.satisfice.com/exploratory-testing",
       "kind": "article"
+    },
+    {
+      "label": "University of Oslo IN3240: Exploratory testing",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/exploratory_testing_2026_v8.pdf",
+      "kind": "lectures"
+    },
+    {
+      "label": "EvilTester: Test pages for practice",
+      "url": "https://testpages.eviltester.com/",
+      "kind": "practice"
     }
   ],
   "Session-based test management": [
@@ -179,6 +334,16 @@
       "label": "Satisfice: Session-based test management",
       "url": "https://www.satisfice.com/download/session-based-test-management",
       "kind": "article"
+    },
+    {
+      "label": "InfoQ: Applying session-based test management",
+      "url": "https://www.infoq.com/articles/session-based-test-management/",
+      "kind": "article"
+    },
+    {
+      "label": "Nicola Lindgren: Getting started with session-based test management",
+      "url": "https://www.youtube.com/watch?v=sGk9uW22NlM",
+      "kind": "video"
     }
   ],
   "Testing heuristics": [
@@ -186,6 +351,21 @@
       "label": "Satisfice: Heuristic Test Strategy Model",
       "url": "https://www.satisfice.com/download/heuristic-test-strategy-model",
       "kind": "article"
+    },
+    {
+      "label": "Michael Bolton: FEW HICCUPPS",
+      "url": "https://developsense.com/blog/2012/07/few-hiccupps",
+      "kind": "article"
+    },
+    {
+      "label": "University of Oslo IN3240: Exploratory testing",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/exploratory_testing_2026_v8.pdf",
+      "kind": "lectures"
+    },
+    {
+      "label": "Daniel Knott: Heuristics in software testing",
+      "url": "https://www.youtube.com/watch?v=WGKg0wdlAPw",
+      "kind": "video"
     }
   ],
   "Usability testing": [
@@ -193,9 +373,24 @@
       "label": "Nielsen Norman Group: Usability testing 101",
       "url": "https://www.nngroup.com/articles/usability-testing-101/",
       "kind": "article"
+    },
+    {
+      "label": "GOV.UK Service Manual: Moderated usability testing",
+      "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing",
+      "kind": "article"
+    },
+    {
+      "label": "NNgroup: Usability testing 101",
+      "url": "https://www.youtube.com/watch?v=n8MnoJyl3W4",
+      "kind": "video"
     }
   ],
   "Defect life cycle": [
+    {
+      "label": "Software Testing Mentor: Defect life cycle",
+      "url": "https://www.youtube.com/watch?v=wJUQ45dGkS8",
+      "kind": "video"
+    },
     {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
@@ -217,36 +412,81 @@
       "label": "Mozilla: Bug writing guidelines",
       "url": "https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html",
       "kind": "docs"
+    },
+    {
+      "label": "Chromium: Bug reporting guidelines",
+      "url": "https://www.chromium.org/for-testers/bug-reporting-guidelines/",
+      "kind": "docs"
+    },
+    {
+      "label": "Daniel Knott: How to write a good bug report",
+      "url": "https://www.youtube.com/watch?v=Qqfbr2itLGM",
+      "kind": "video"
     }
   ],
   "Test planning": [
     {
+      "label": "Google Testing Blog: The 10 minute test plan",
+      "url": "https://testing.googleblog.com/2011/09/10-minute-test-plan.html",
+      "kind": "article"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
     },
     {
-      "label": "Google Testing Blog: The 10 minute test plan",
-      "url": "https://testing.googleblog.com/2011/09/10-minute-test-plan.html",
-      "kind": "article"
+      "label": "Software Testing Mentor: Test plan vs test strategy",
+      "url": "https://www.youtube.com/watch?v=RoncJ3S9gHY",
+      "kind": "video"
+    },
+    {
+      "label": "University of Oslo IN3240: Test management",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/20250320-chapter-5-part-1.pdf",
+      "kind": "lectures"
     }
   ],
   "Risk-based testing": [
     {
+      "label": "Google Testing Blog: The 10 minute test plan",
+      "url": "https://testing.googleblog.com/2011/09/10-minute-test-plan.html",
+      "kind": "article"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
       "kind": "docs"
     },
     {
-      "label": "Google Testing Blog: The 10 minute test plan",
-      "url": "https://testing.googleblog.com/2011/09/10-minute-test-plan.html",
-      "kind": "article"
+      "label": "BBST Test Design: Risk-based testing and the Heuristic Test Strategy Model",
+      "url": "https://www.youtube.com/watch?v=P6htYOpla7c",
+      "kind": "lectures"
+    },
+    {
+      "label": "Paul Gerrard: What is risk based testing?",
+      "url": "https://www.youtube.com/watch?v=yqNJVw4vOl4",
+      "kind": "video"
+    },
+    {
+      "label": "University of Oslo IN3240: Test management",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3240/v26/forelesninger/20250320-chapter-5-part-1.pdf",
+      "kind": "lectures"
     }
   ],
   "Requirements traceability": [
     {
+      "label": "David McLachlan: The requirements traceability matrix",
+      "url": "https://www.youtube.com/watch?v=0JNtC616w0w",
+      "kind": "video"
+    },
+    {
       "label": "ISTQB Foundation Level syllabus",
       "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+      "kind": "docs"
+    },
+    {
+      "label": "NASA: Requirements management",
+      "url": "https://www.nasa.gov/reference/6-2-requirements-management/",
       "kind": "docs"
     }
   ],
@@ -255,6 +495,21 @@
       "label": "Jira: Getting started",
       "url": "https://www.atlassian.com/software/jira/guides/getting-started/introduction",
       "kind": "docs"
+    },
+    {
+      "label": "Kevin Stratvert: Jira tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=GPOWZSxEslU",
+      "kind": "video"
+    },
+    {
+      "label": "Atlassian: Agile tutorials",
+      "url": "https://www.atlassian.com/agile/tutorials",
+      "kind": "article"
+    },
+    {
+      "label": "Atlassian Community: Get the most out of Jira (free account)",
+      "url": "https://community.atlassian.com/learning/path/get-the-most-out-of-jira",
+      "kind": "course"
     }
   ],
   "Agile": [
@@ -267,6 +522,16 @@
       "label": "Martin Fowler: The New Methodology",
       "url": "https://martinfowler.com/articles/newMethodology.html",
       "kind": "article"
+    },
+    {
+      "label": "Atlassian: Agile coach",
+      "url": "https://www.atlassian.com/agile",
+      "kind": "article"
+    },
+    {
+      "label": "AJ&Smart: What is Agile?",
+      "url": "https://www.youtube.com/watch?v=vYI7-UD9tEQ",
+      "kind": "video"
     }
   ],
   "Scrum": [
@@ -274,6 +539,16 @@
       "label": "The Scrum Guide",
       "url": "https://scrumguides.org/scrum-guide.html",
       "kind": "docs"
+    },
+    {
+      "label": "Atlassian: Scrum",
+      "url": "https://www.atlassian.com/agile/scrum",
+      "kind": "article"
+    },
+    {
+      "label": "Benjamin Day: Scrum in 20 minutes or less",
+      "url": "https://www.youtube.com/watch?v=uhxZcq1RRwM",
+      "kind": "video"
     }
   ],
   "Java": [
@@ -286,6 +561,16 @@
       "label": "Learn Java (dev.java)",
       "url": "https://dev.java/learn/",
       "kind": "docs"
+    },
+    {
+      "label": "Exercism: Java track",
+      "url": "https://exercism.org/tracks/java",
+      "kind": "practice"
+    },
+    {
+      "label": "Programming with Mosh: Java full course for beginners",
+      "url": "https://www.youtube.com/watch?v=eIrMbAQSU34",
+      "kind": "video"
     }
   ],
   "Python": [
@@ -298,6 +583,16 @@
       "label": "Python Programming MOOC (University of Helsinki)",
       "url": "https://programming-25.mooc.fi/",
       "kind": "course"
+    },
+    {
+      "label": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "book"
+    },
+    {
+      "label": "Exercism: Python track",
+      "url": "https://exercism.org/tracks/python",
+      "kind": "practice"
     }
   ],
   "JavaScript": [
@@ -310,6 +605,16 @@
       "label": "MDN: JavaScript Guide",
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
       "kind": "docs"
+    },
+    {
+      "label": "Eloquent JavaScript",
+      "url": "https://eloquentjavascript.net/",
+      "kind": "book"
+    },
+    {
+      "label": "Exercism: JavaScript track",
+      "url": "https://exercism.org/tracks/javascript",
+      "kind": "practice"
     }
   ],
   "TypeScript": [
@@ -317,6 +622,21 @@
       "label": "The TypeScript Handbook",
       "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
       "kind": "docs"
+    },
+    {
+      "label": "Total TypeScript: Beginner's TypeScript",
+      "url": "https://www.totaltypescript.com/tutorials/beginners-typescript",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Exercism: TypeScript track",
+      "url": "https://exercism.org/tracks/typescript",
+      "kind": "practice"
+    },
+    {
+      "label": "Programming with Mosh: TypeScript tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=d56mG7DezGs",
+      "kind": "video"
     }
   ],
   "SQL": [
@@ -329,6 +649,21 @@
       "label": "PostgreSQL tutorial",
       "url": "https://www.postgresql.org/docs/current/tutorial.html",
       "kind": "docs"
+    },
+    {
+      "label": "SQLZoo",
+      "url": "https://sqlzoo.net/wiki/SQL_Tutorial",
+      "kind": "practice"
+    },
+    {
+      "label": "Select Star SQL",
+      "url": "https://selectstarsql.com/",
+      "kind": "book"
+    },
+    {
+      "label": "freeCodeCamp: SQL full database course for beginners",
+      "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+      "kind": "video"
     }
   ],
   "Linux": [
@@ -346,6 +681,16 @@
       "label": "LinuxCommand.org: Learning the shell",
       "url": "https://linuxcommand.org/lc3_learning_the_shell.php",
       "kind": "tutorial"
+    },
+    {
+      "label": "OverTheWire: Bandit",
+      "url": "https://overthewire.org/wargames/bandit/",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Linux essentials for ethical hackers",
+      "url": "https://www.youtube.com/watch?v=1hvVcEhcbLM",
+      "kind": "video"
     }
   ],
   "Git": [
@@ -358,6 +703,21 @@
       "label": "Learn Git Branching",
       "url": "https://learngitbranching.js.org/",
       "kind": "tutorial"
+    },
+    {
+      "label": "Atlassian: Git tutorials",
+      "url": "https://www.atlassian.com/git/tutorials",
+      "kind": "tutorial"
+    },
+    {
+      "label": "MIT Missing Semester: Version control (Git)",
+      "url": "https://missing.csail.mit.edu/2020/version-control/",
+      "kind": "lectures"
+    },
+    {
+      "label": "freeCodeCamp: Git and GitHub for beginners",
+      "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+      "kind": "video"
     }
   ],
   "Unit testing": [
@@ -370,6 +730,16 @@
       "label": "MIT 6.005: Testing",
       "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
       "kind": "lectures"
+    },
+    {
+      "label": "Software Engineering at Google: Unit testing",
+      "url": "https://abseil.io/resources/swe-book/html/ch12.html",
+      "kind": "book"
+    },
+    {
+      "label": "Corey Schafer: Unit testing with unittest",
+      "url": "https://www.youtube.com/watch?v=6tNS--WetLI",
+      "kind": "video"
     }
   ],
   "JUnit": [
@@ -377,6 +747,16 @@
       "label": "JUnit user guide",
       "url": "https://docs.junit.org/6.1.3/overview.html",
       "kind": "docs"
+    },
+    {
+      "label": "Baeldung: A guide to JUnit 5",
+      "url": "https://www.baeldung.com/junit-5",
+      "kind": "article"
+    },
+    {
+      "label": "freeCodeCamp: Java testing, JUnit 5 crash course",
+      "url": "https://www.youtube.com/watch?v=flpmSXVTqBI",
+      "kind": "video"
     }
   ],
   "pytest": [
@@ -384,6 +764,16 @@
       "label": "pytest: Get started",
       "url": "https://docs.pytest.org/en/stable/getting-started.html",
       "kind": "docs"
+    },
+    {
+      "label": "Real Python: Effective Python testing with pytest",
+      "url": "https://realpython.com/pytest-python-testing/",
+      "kind": "article"
+    },
+    {
+      "label": "freeCodeCamp: Pytest tutorial",
+      "url": "https://www.youtube.com/watch?v=cHYq1MRoyI0",
+      "kind": "video"
     }
   ],
   "Jest": [
@@ -391,6 +781,16 @@
       "label": "Jest: Getting started",
       "url": "https://jestjs.io/docs/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "Kent C. Dodds: But really, what is a JavaScript test?",
+      "url": "https://kentcdodds.com/blog/but-really-what-is-a-javascript-test",
+      "kind": "article"
+    },
+    {
+      "label": "Traversy Media: Jest crash course",
+      "url": "https://www.youtube.com/watch?v=7r4xVDI2vho",
+      "kind": "video"
     }
   ],
   "Test doubles": [
@@ -403,6 +803,16 @@
       "label": "Martin Fowler: Test double",
       "url": "https://martinfowler.com/bliki/TestDouble.html",
       "kind": "article"
+    },
+    {
+      "label": "Software Engineering at Google: Test doubles",
+      "url": "https://abseil.io/resources/swe-book/html/ch13.html",
+      "kind": "book"
+    },
+    {
+      "label": "Geekific: Mocks vs fakes vs stubs",
+      "url": "https://www.youtube.com/watch?v=oFBkzrwwwW8",
+      "kind": "video"
     }
   ],
   "TDD": [
@@ -410,6 +820,21 @@
       "label": "Martin Fowler: Test Driven Development",
       "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
       "kind": "article"
+    },
+    {
+      "label": "Kent Beck: Canon TDD",
+      "url": "https://newsletter.kentbeck.com/p/canon-tdd",
+      "kind": "article"
+    },
+    {
+      "label": "Learn Go with Tests",
+      "url": "https://quii.gitbook.io/learn-go-with-tests",
+      "kind": "book"
+    },
+    {
+      "label": "Ian Cooper: TDD, where did it all go wrong",
+      "url": "https://www.youtube.com/watch?v=EZ05e7EMOLM",
+      "kind": "video"
     }
   ],
   "REST APIs": [
@@ -427,6 +852,16 @@
       "label": "Microsoft: Web API design best practices",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
       "kind": "article"
+    },
+    {
+      "label": "Restful Booker",
+      "url": "https://restful-booker.herokuapp.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "IBM Technology: What is a REST API?",
+      "url": "https://www.youtube.com/watch?v=lsMQRaeKNDk",
+      "kind": "video"
     }
   ],
   "Postman": [
@@ -434,6 +869,16 @@
       "label": "Postman: Get started",
       "url": "https://learning.postman.com/docs/getting-started/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Postman beginner's course",
+      "url": "https://www.youtube.com/watch?v=VywxIQ2ZXw4",
+      "kind": "video"
+    },
+    {
+      "label": "ReqRes test API",
+      "url": "https://reqres.in/",
+      "kind": "practice"
     }
   ],
   "REST Assured": [
@@ -441,12 +886,32 @@
       "label": "REST Assured usage guide",
       "url": "https://github.com/rest-assured/rest-assured/wiki/Usage",
       "kind": "docs"
+    },
+    {
+      "label": "Baeldung: A guide to REST-assured",
+      "url": "https://www.baeldung.com/rest-assured-tutorial",
+      "kind": "article"
+    },
+    {
+      "label": "Test Automation University: REST Assured (free account)",
+      "url": "https://testautomationu.applitools.com/automating-your-api-tests-with-rest-assured/",
+      "kind": "course"
     }
   ],
   "JSON Schema": [
     {
       "label": "JSON Schema: Getting started",
       "url": "https://json-schema.org/learn/getting-started-step-by-step",
+      "kind": "docs"
+    },
+    {
+      "label": "Tour of JSON Schema",
+      "url": "https://tour.json-schema.org/",
+      "kind": "practice"
+    },
+    {
+      "label": "Ajv: Getting started",
+      "url": "https://ajv.js.org/guide/getting-started.html",
       "kind": "docs"
     }
   ],
@@ -460,6 +925,16 @@
       "label": "Pact docs",
       "url": "https://docs.pact.io/",
       "kind": "docs"
+    },
+    {
+      "label": "Martin Fowler: Contract test",
+      "url": "https://martinfowler.com/bliki/ContractTest.html",
+      "kind": "article"
+    },
+    {
+      "label": "PactFlow: Contract testing and how Pact works",
+      "url": "https://www.youtube.com/watch?v=IetyhDr48RI",
+      "kind": "video"
     }
   ],
   "WireMock": [
@@ -467,6 +942,16 @@
       "label": "WireMock docs",
       "url": "https://wiremock.org/docs/",
       "kind": "docs"
+    },
+    {
+      "label": "SivaLabs: Testing external API integrations with WireMock",
+      "url": "https://www.youtube.com/watch?v=1fLNqzmnLXc",
+      "kind": "video"
+    },
+    {
+      "label": "Baeldung: Introduction to WireMock",
+      "url": "https://www.baeldung.com/introduction-to-wiremock",
+      "kind": "article"
     }
   ],
   "Test automation": [
@@ -479,6 +964,11 @@
       "label": "Google Testing Blog: Just say no to more end-to-end tests",
       "url": "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html",
       "kind": "article"
+    },
+    {
+      "label": "Test Automation University: Foundation for successful test automation (free account)",
+      "url": "https://testautomationu.applitools.com/setting-a-foundation-for-successful-test-automation/",
+      "kind": "course"
     }
   ],
   "Selenium": [
@@ -486,6 +976,21 @@
       "label": "Selenium WebDriver: Getting started",
       "url": "https://www.selenium.dev/documentation/webdriver/getting_started/",
       "kind": "docs"
+    },
+    {
+      "label": "The Internet (practice app)",
+      "url": "https://the-internet.herokuapp.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Test Automation University: Selenium WebDriver with Java (free account)",
+      "url": "https://testautomationu.applitools.com/selenium-webdriver-tutorial-java/",
+      "kind": "course"
+    },
+    {
+      "label": "freeCodeCamp: Java testing with Selenium",
+      "url": "https://www.youtube.com/watch?v=QQliGCtqD2w",
+      "kind": "video"
     }
   ],
   "Playwright": [
@@ -498,6 +1003,21 @@
       "label": "Playwright: Writing tests",
       "url": "https://playwright.dev/docs/writing-tests",
       "kind": "docs"
+    },
+    {
+      "label": "Test Automation University: Playwright with JavaScript (free account)",
+      "url": "https://testautomationu.applitools.com/js-playwright-tutorial/",
+      "kind": "course"
+    },
+    {
+      "label": "Sauce Demo",
+      "url": "https://www.saucedemo.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Software testing course with Playwright",
+      "url": "https://www.youtube.com/watch?v=jydYq7oAtD8",
+      "kind": "video"
     }
   ],
   "Cypress": [
@@ -510,6 +1030,21 @@
       "label": "Cypress: Why Cypress",
       "url": "https://docs.cypress.io/app/get-started/why-cypress",
       "kind": "docs"
+    },
+    {
+      "label": "Test Automation University: Introduction to Cypress (free account)",
+      "url": "https://testautomationu.applitools.com/cypress-tutorial/",
+      "kind": "course"
+    },
+    {
+      "label": "Automation Exercise",
+      "url": "https://automationexercise.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Testing JavaScript with Cypress",
+      "url": "https://www.youtube.com/watch?v=u8vMu7viCm8",
+      "kind": "video"
     }
   ],
   "Page Object Model": [
@@ -527,6 +1062,11 @@
       "label": "Selenium: Page object models",
       "url": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/",
       "kind": "docs"
+    },
+    {
+      "label": "Automation Step by Step: Selenium page object model in 5 minutes",
+      "url": "https://www.youtube.com/watch?v=GKDJk4s_T-s",
+      "kind": "video"
     }
   ],
   "Flaky tests": [
@@ -539,6 +1079,16 @@
       "label": "Google Testing Blog: Flaky tests at Google",
       "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
       "kind": "article"
+    },
+    {
+      "label": "Spotify Engineering: Test flakiness",
+      "url": "https://engineering.atspotify.com/2019/11/test-flakiness-methods-for-identifying-and-dealing-with-flaky-tests/",
+      "kind": "article"
+    },
+    {
+      "label": "Sonja Peterson: Fixing flaky tests like a detective (RailsConf)",
+      "url": "https://www.youtube.com/watch?v=qTyoMg_rmrQ",
+      "kind": "video"
     }
   ],
   "Cucumber": [
@@ -546,6 +1096,16 @@
       "label": "Cucumber: 10-minute tutorial",
       "url": "https://cucumber.io/docs/guides/10-minute-tutorial/",
       "kind": "docs"
+    },
+    {
+      "label": "Dan North: Introducing BDD",
+      "url": "https://dannorth.net/blog/introducing-bdd/",
+      "kind": "article"
+    },
+    {
+      "label": "Test Automation University: BDD with Cucumber (free account)",
+      "url": "https://testautomationu.applitools.com/cucumber-java-tutorial/",
+      "kind": "course"
     }
   ],
   "Appium": [
@@ -558,6 +1118,16 @@
       "label": "Appium: Quickstart",
       "url": "https://appium.io/docs/en/latest/quickstart/",
       "kind": "docs"
+    },
+    {
+      "label": "Test Automation University: Appium (free account)",
+      "url": "https://testautomationu.applitools.com/appium-java-tutorial-1/",
+      "kind": "course"
+    },
+    {
+      "label": "Automation Step by Step: How Appium works",
+      "url": "https://www.youtube.com/watch?v=EH9zzKT4guE",
+      "kind": "video"
     }
   ],
   "Android": [
@@ -565,6 +1135,16 @@
       "label": "Android: Fundamentals of testing",
       "url": "https://developer.android.com/training/testing/fundamentals",
       "kind": "docs"
+    },
+    {
+      "label": "Android Developers: Android testing strategies",
+      "url": "https://www.youtube.com/watch?v=qeFWCYc7u3E",
+      "kind": "video"
+    },
+    {
+      "label": "Android testing samples",
+      "url": "https://github.com/android/testing-samples",
+      "kind": "practice"
     }
   ],
   "iOS": [
@@ -577,6 +1157,16 @@
       "label": "Swift Testing",
       "url": "https://github.com/swiftlang/swift-testing",
       "kind": "docs"
+    },
+    {
+      "label": "Apple WWDC24: Meet Swift Testing",
+      "url": "https://developer.apple.com/videos/play/wwdc2024/10179/",
+      "kind": "video"
+    },
+    {
+      "label": "Hacking with Swift: Unit testing with XCTest",
+      "url": "https://www.hackingwithswift.com/read/39/overview",
+      "kind": "tutorial"
     }
   ],
   "Espresso": [
@@ -584,6 +1174,16 @@
       "label": "Android: Espresso",
       "url": "https://developer.android.com/training/testing/espresso",
       "kind": "docs"
+    },
+    {
+      "label": "Daniel Talks Code: Writing Espresso UI tests",
+      "url": "https://www.youtube.com/watch?v=_bEfTbAxRHA",
+      "kind": "video"
+    },
+    {
+      "label": "Android testing samples",
+      "url": "https://github.com/android/testing-samples",
+      "kind": "practice"
     }
   ],
   "XCUITest": [
@@ -596,6 +1196,11 @@
       "label": "Appium XCUITest driver",
       "url": "https://appium.github.io/appium-xcuitest-driver/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "Karin Prater: Automated UI tests in iOS with XCUITest",
+      "url": "https://www.youtube.com/watch?v=c9lSBCUcy3k",
+      "kind": "video"
     }
   ],
   "Performance testing": [
@@ -603,6 +1208,16 @@
       "label": "Grafana k6: Load test types",
       "url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/",
       "kind": "docs"
+    },
+    {
+      "label": "Brendan Gregg: Active benchmarking",
+      "url": "https://www.brendangregg.com/activebenchmarking.html",
+      "kind": "article"
+    },
+    {
+      "label": "Nick Chapsas: Getting started with API load testing",
+      "url": "https://www.youtube.com/watch?v=r-Jte8Y8zag",
+      "kind": "video"
     }
   ],
   "k6": [
@@ -610,6 +1225,16 @@
       "label": "Grafana k6: Get started",
       "url": "https://grafana.com/docs/k6/latest/get-started/",
       "kind": "docs"
+    },
+    {
+      "label": "QuickPizza demo app",
+      "url": "https://quickpizza.grafana.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Alex Hyett: Performance testing with k6",
+      "url": "https://www.youtube.com/watch?v=ghuo8m7AXEM",
+      "kind": "video"
     }
   ],
   "Apache JMeter": [
@@ -617,6 +1242,16 @@
       "label": "JMeter: Getting started",
       "url": "https://jmeter.apache.org/usermanual/get-started.html",
       "kind": "docs"
+    },
+    {
+      "label": "Baeldung: Intro to performance testing using JMeter",
+      "url": "https://www.baeldung.com/jmeter",
+      "kind": "article"
+    },
+    {
+      "label": "Automation Step by Step: JMeter full course",
+      "url": "https://www.youtube.com/watch?v=SoW2pBak1_Q",
+      "kind": "video"
     }
   ],
   "Gatling": [
@@ -624,6 +1259,16 @@
       "label": "Gatling tutorials",
       "url": "https://docs.gatling.io/tutorials/",
       "kind": "docs"
+    },
+    {
+      "label": "Baeldung: Intro to Gatling",
+      "url": "https://www.baeldung.com/introduction-to-gatling",
+      "kind": "article"
+    },
+    {
+      "label": "James Willett: Gatling load testing crash course",
+      "url": "https://www.youtube.com/watch?v=NzqO6AOKjeg",
+      "kind": "video"
     }
   ],
   "Grafana": [
@@ -631,6 +1276,16 @@
       "label": "Grafana: Getting started",
       "url": "https://grafana.com/docs/grafana/latest/fundamentals/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Grafana Play",
+      "url": "https://play.grafana.org/",
+      "kind": "practice"
+    },
+    {
+      "label": "TechWorld with Nana: Grafana tutorial",
+      "url": "https://www.youtube.com/watch?v=vf5MJLoXUG0",
+      "kind": "video"
     }
   ],
   "Latency percentiles": [
@@ -643,6 +1298,16 @@
       "label": "Google SRE book: Monitoring distributed systems",
       "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
       "kind": "book"
+    },
+    {
+      "label": "Gil Tene: How NOT to measure latency (Strange Loop)",
+      "url": "https://www.youtube.com/watch?v=lJ8ydIuPFeU",
+      "kind": "video"
+    },
+    {
+      "label": "Brave New Geek: Everything you know about latency is wrong",
+      "url": "https://bravenewgeek.com/everything-you-know-about-latency-is-wrong/",
+      "kind": "article"
     }
   ],
   "OWASP Top 10": [
@@ -655,6 +1320,11 @@
       "label": "PortSwigger Web Security Academy",
       "url": "https://portswigger.net/web-security/",
       "kind": "course"
+    },
+    {
+      "label": "OWASP Juice Shop",
+      "url": "https://owasp.org/projects/juice-shop",
+      "kind": "practice"
     }
   ],
   "OWASP Web Security Testing Guide": [
@@ -662,6 +1332,16 @@
       "label": "OWASP Web Security Testing Guide",
       "url": "https://wstg.owasp.org/v4.2/",
       "kind": "docs"
+    },
+    {
+      "label": "PortSwigger Web Security Academy",
+      "url": "https://portswigger.net/web-security/",
+      "kind": "course"
+    },
+    {
+      "label": "Pwning OWASP Juice Shop",
+      "url": "https://pwning.owasp-juice.shop/",
+      "kind": "book"
     }
   ],
   "OWASP ZAP": [
@@ -669,6 +1349,16 @@
       "label": "ZAP: Getting started",
       "url": "https://www.zaproxy.org/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "KodeKloud: OWASP ZAP tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=fK2jHKFtWoo",
+      "kind": "video"
+    },
+    {
+      "label": "DVWA: Damn Vulnerable Web Application",
+      "url": "https://github.com/digininja/DVWA",
+      "kind": "practice"
     }
   ],
   "Burp Suite": [
@@ -676,6 +1366,16 @@
       "label": "Burp Suite: Getting started",
       "url": "https://portswigger.net/burp/documentation/desktop/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "John Hammond: Burp Suite basics",
+      "url": "https://www.youtube.com/watch?v=G3hpAeoZ4ek",
+      "kind": "video"
+    },
+    {
+      "label": "OWASP Juice Shop",
+      "url": "https://owasp.org/projects/juice-shop",
+      "kind": "practice"
     }
   ],
   "SQL injection": [
@@ -688,6 +1388,16 @@
       "label": "OWASP: SQL Injection Prevention Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
       "kind": "docs"
+    },
+    {
+      "label": "Computerphile: Running an SQL injection attack",
+      "url": "https://www.youtube.com/watch?v=ciNHn38EyRc",
+      "kind": "video"
+    },
+    {
+      "label": "Hacksplaining: SQL injection",
+      "url": "https://www.hacksplaining.com/lessons/sql-injection",
+      "kind": "practice"
     }
   ],
   "CI/CD": [
@@ -700,6 +1410,16 @@
       "label": "Understanding GitHub Actions",
       "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
       "kind": "docs"
+    },
+    {
+      "label": "Atlassian: Continuous integration vs delivery vs deployment",
+      "url": "https://www.atlassian.com/continuous-delivery/principles/continuous-integration-vs-delivery-vs-deployment",
+      "kind": "article"
+    },
+    {
+      "label": "TechWorld with Nana: GitHub Actions tutorial",
+      "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+      "kind": "video"
     }
   ],
   "Jenkins": [
@@ -707,6 +1427,16 @@
       "label": "Jenkins tutorials",
       "url": "https://www.jenkins.io/doc/tutorials/",
       "kind": "docs"
+    },
+    {
+      "label": "DevOps Journey: Learn Jenkins, zero to hero",
+      "url": "https://www.youtube.com/watch?v=6YZvp2GwT0A",
+      "kind": "video"
+    },
+    {
+      "label": "Jenkins sample Java Maven app",
+      "url": "https://github.com/jenkins-docs/simple-java-maven-app",
+      "kind": "practice"
     }
   ],
   "GitHub Actions": [
@@ -714,6 +1444,16 @@
       "label": "Understanding GitHub Actions",
       "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
       "kind": "docs"
+    },
+    {
+      "label": "GitHub Skills: Hello GitHub Actions",
+      "url": "https://github.com/skills/hello-github-actions",
+      "kind": "practice"
+    },
+    {
+      "label": "TechWorld with Nana: GitHub Actions tutorial",
+      "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+      "kind": "video"
     }
   ],
   "GitLab CI": [
@@ -721,6 +1461,16 @@
       "label": "GitLab CI/CD: Quick start",
       "url": "https://docs.gitlab.com/ci/quick_start/",
       "kind": "docs"
+    },
+    {
+      "label": "DEV Community: Beginner-friendly introduction to GitLab CI/CD",
+      "url": "https://dev.to/zurihunter/beginner-friendly-introduction-to-gitlabcicd-4p5a",
+      "kind": "article"
+    },
+    {
+      "label": "Valentin Despa: GitLab CI/CD pipeline tutorial",
+      "url": "https://www.youtube.com/watch?v=z7nLsJvEyMY",
+      "kind": "video"
     }
   ],
   "Docker": [
@@ -728,6 +1478,21 @@
       "label": "Docker: Get started",
       "url": "https://docs.docker.com/learn/",
       "kind": "docs"
+    },
+    {
+      "label": "Play with Docker classroom",
+      "url": "https://training.play-with-docker.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Docker Curriculum",
+      "url": "https://docker-curriculum.com/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "TechWorld with Nana: Docker crash course",
+      "url": "https://www.youtube.com/watch?v=pg19Z8LL06w",
+      "kind": "video"
     }
   ],
   "Parallel test execution": [
@@ -740,6 +1505,16 @@
       "label": "pytest-xdist",
       "url": "https://pytest-xdist.readthedocs.io/en/stable/",
       "kind": "docs"
+    },
+    {
+      "label": "JUnit: Parallel execution",
+      "url": "https://docs.junit.org/6.1.3/writing-tests/parallel-execution.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Execute Automation: Playwright sharding",
+      "url": "https://www.youtube.com/watch?v=PyMpeDttMas",
+      "kind": "video"
     }
   ],
   "Allure Report": [
@@ -747,6 +1522,16 @@
       "label": "Allure Report docs",
       "url": "https://allurereport.org/docs/",
       "kind": "docs"
+    },
+    {
+      "label": "Allure Report on GitHub",
+      "url": "https://github.com/allure-framework/allure2",
+      "kind": "docs"
+    },
+    {
+      "label": "Introduction to Allure Report",
+      "url": "https://www.youtube.com/watch?v=G0kcL9lReh4",
+      "kind": "video"
     }
   ],
   "Test data management": [
@@ -754,6 +1539,16 @@
       "label": "Martin Fowler: Object mother",
       "url": "https://martinfowler.com/bliki/ObjectMother.html",
       "kind": "article"
+    },
+    {
+      "label": "Alan Parkinson: Test data builder pattern (SeleniumConf)",
+      "url": "https://www.youtube.com/watch?v=yLg36oBL-PE",
+      "kind": "video"
+    },
+    {
+      "label": "factory_bot: Getting started",
+      "url": "https://github.com/thoughtbot/factory_bot/blob/main/GETTING_STARTED.md",
+      "kind": "docs"
     }
   ],
   "Faker": [
@@ -766,6 +1561,11 @@
       "label": "Faker (JavaScript)",
       "url": "https://fakerjs.dev/guide/",
       "kind": "docs"
+    },
+    {
+      "label": "Datafaker (Java)",
+      "url": "https://www.datafaker.net/",
+      "kind": "docs"
     }
   ],
   "Testcontainers": [
@@ -773,6 +1573,16 @@
       "label": "Testcontainers: Getting started",
       "url": "https://testcontainers.com/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Marco Behler: Testcontainers from zero to hero",
+      "url": "https://www.youtube.com/watch?v=v3eQCIWLYOw",
+      "kind": "video"
+    },
+    {
+      "label": "Testcontainers workshop",
+      "url": "https://github.com/testcontainers/workshop",
+      "kind": "course"
     }
   ],
   "Data masking": [
@@ -780,6 +1590,16 @@
       "label": "PostgreSQL Anonymizer",
       "url": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
       "kind": "docs"
+    },
+    {
+      "label": "Greenmask documentation",
+      "url": "https://www.greenmask.io/docs/greenmask",
+      "kind": "docs"
+    },
+    {
+      "label": "Imperva: Data masking 101",
+      "url": "https://www.youtube.com/watch?v=Q0OFuQQQ7dc",
+      "kind": "video"
     }
   ],
   "Docker Compose": [
@@ -792,6 +1612,16 @@
       "label": "Docker Compose docs",
       "url": "https://docs.docker.com/compose/",
       "kind": "docs"
+    },
+    {
+      "label": "Docker awesome-compose samples",
+      "url": "https://github.com/docker/awesome-compose",
+      "kind": "practice"
+    },
+    {
+      "label": "TechWorld with Nana: Ultimate Docker Compose tutorial",
+      "url": "https://www.youtube.com/watch?v=SXwC9fSwct8",
+      "kind": "video"
     }
   ],
   "Feature flags": [
@@ -804,6 +1634,16 @@
       "label": "OpenFeature: Introduction",
       "url": "https://openfeature.dev/docs/reference/intro/",
       "kind": "docs"
+    },
+    {
+      "label": "Unleash: Feature flag best practices",
+      "url": "https://docs.getunleash.io/guides/feature-flag-best-practices",
+      "kind": "docs"
+    },
+    {
+      "label": "IBM Technology: What are feature flags?",
+      "url": "https://www.youtube.com/watch?v=AJa2B-twtG4",
+      "kind": "video"
     }
   ],
   "Test pyramid": [
@@ -815,6 +1655,16 @@
     {
       "label": "Martin Fowler: Test pyramid",
       "url": "https://martinfowler.com/bliki/TestPyramid.html",
+      "kind": "article"
+    },
+    {
+      "label": "Google Testing Blog: Just say no to more end-to-end tests",
+      "url": "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html",
+      "kind": "article"
+    },
+    {
+      "label": "Kent C. Dodds: The testing trophy",
+      "url": "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications",
       "kind": "article"
     }
   ],
@@ -833,6 +1683,11 @@
       "label": "Coverage.py",
       "url": "https://coverage.readthedocs.io/en/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "Google Testing Blog: Code coverage best practices",
+      "url": "https://testing.googleblog.com/2020/08/code-coverage-best-practices.html",
+      "kind": "article"
     }
   ],
   "Mutation testing": [
@@ -850,6 +1705,16 @@
       "label": "The Fuzzing Book: Mutation analysis",
       "url": "https://www.fuzzingbook.org/html/MutationAnalysis.html",
       "kind": "book"
+    },
+    {
+      "label": "Google Research: State of mutation testing at Google",
+      "url": "https://research.google/pubs/state-of-mutation-testing-at-google/",
+      "kind": "article"
+    },
+    {
+      "label": "Dave Aronson: Kill all mutants (JSConf Hawaii)",
+      "url": "https://www.youtube.com/watch?v=yNMBOj7JUPs",
+      "kind": "video"
     }
   ],
   "DORA metrics": [
@@ -857,12 +1722,37 @@
       "label": "DORA: Software delivery performance metrics",
       "url": "https://dora.dev/guides/dora-metrics/",
       "kind": "docs"
+    },
+    {
+      "label": "Google Cloud: Using the Four Keys to measure DevOps performance",
+      "url": "https://cloud.google.com/blog/products/devops-sre/using-the-four-keys-to-measure-your-devops-performance",
+      "kind": "article"
+    },
+    {
+      "label": "Atlassian: DORA metrics",
+      "url": "https://www.atlassian.com/devops/frameworks/dora-metrics",
+      "kind": "article"
+    },
+    {
+      "label": "Nathen Harvey: State of the art of DORA metrics (GOTO)",
+      "url": "https://www.youtube.com/watch?v=_IKB4h9e4NA",
+      "kind": "video"
     }
   ],
   "SonarQube": [
     {
       "label": "SonarQube: Quality standards",
       "url": "https://docs.sonarsource.com/sonarqube-server/instance-administration/analysis-functions/quality-standards",
+      "kind": "docs"
+    },
+    {
+      "label": "Sonar: SonarQube tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=GRVA4AiO7OM",
+      "kind": "video"
+    },
+    {
+      "label": "SonarQube on GitHub",
+      "url": "https://github.com/SonarSource/sonarqube",
       "kind": "docs"
     }
   ]

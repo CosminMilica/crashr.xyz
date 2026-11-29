@@ -4,6 +4,21 @@
       "label": "The Python Tutorial",
       "url": "https://docs.python.org/3/tutorial/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Learn Python, full course for beginners",
+      "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "kind": "video"
+    },
+    {
+      "label": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "book"
+    },
+    {
+      "label": "Python for Everybody",
+      "url": "https://www.py4e.com/",
+      "kind": "course"
     }
   ],
   "SQL": [
@@ -11,6 +26,11 @@
       "label": "SQLBolt interactive lessons",
       "url": "https://sqlbolt.com/",
       "kind": "tutorial"
+    },
+    {
+      "label": "freeCodeCamp: SQL full database course",
+      "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+      "kind": "video"
     },
     {
       "label": "PostgreSQL tutorial: the SQL language",
@@ -21,6 +41,11 @@
       "label": "Select Star SQL",
       "url": "https://selectstarsql.com/",
       "kind": "book"
+    },
+    {
+      "label": "SQL Murder Mystery",
+      "url": "https://mystery.knightlab.com/",
+      "kind": "practice"
     }
   ],
   "Linux": [
@@ -28,6 +53,11 @@
       "label": "Linux Journey",
       "url": "https://linuxvoyage.github.io/",
       "kind": "course"
+    },
+    {
+      "label": "freeCodeCamp: Introduction to Linux, full course",
+      "url": "https://www.youtube.com/watch?v=sWbUDq4S6Y8",
+      "kind": "video"
     },
     {
       "label": "Learning the Shell (from The Linux Command Line)",
@@ -52,9 +82,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Docker tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=3c-iBn73dDE",
+      "kind": "video"
+    },
+    {
       "label": "Docker Curriculum",
       "url": "https://docker-curriculum.com/",
       "kind": "tutorial"
+    },
+    {
+      "label": "Play with Docker classroom",
+      "url": "https://training.play-with-docker.com/",
+      "kind": "practice"
     }
   ],
   "Git": [
@@ -62,6 +102,11 @@
       "label": "Pro Git",
       "url": "https://git-scm.com/book/en/v2",
       "kind": "book"
+    },
+    {
+      "label": "freeCodeCamp: Git and GitHub for beginners",
+      "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+      "kind": "video"
     },
     {
       "label": "Learn Git Branching (interactive)",
@@ -72,6 +117,11 @@
       "label": "MIT Missing Semester: Version control (Git)",
       "url": "https://missing.csail.mit.edu/2020/version-control/",
       "kind": "lectures"
+    },
+    {
+      "label": "Oh My Git! (open-source learning game)",
+      "url": "https://ohmygit.org/",
+      "kind": "practice"
     }
   ],
   "Machine learning": [
@@ -81,9 +131,19 @@
       "kind": "course"
     },
     {
+      "label": "freeCodeCamp: Machine Learning for Everybody",
+      "url": "https://www.youtube.com/watch?v=i_LwzRVP7bg",
+      "kind": "video"
+    },
+    {
       "label": "Stanford CS229: Machine Learning",
       "url": "https://cs229.stanford.edu/",
       "kind": "lectures"
+    },
+    {
+      "label": "Kaggle Learn: Intro to Machine Learning (free account)",
+      "url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+      "kind": "practice"
     }
   ],
   "Deep learning": [
@@ -91,6 +151,11 @@
       "label": "Dive into Deep Learning",
       "url": "https://d2l.ai/",
       "kind": "book"
+    },
+    {
+      "label": "3Blue1Brown: Neural networks (playlist)",
+      "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi",
+      "kind": "video"
     },
     {
       "label": "fast.ai: Practical Deep Learning for Coders",
@@ -101,6 +166,11 @@
       "label": "MIT 6.S191: Introduction to Deep Learning",
       "url": "https://introtodeeplearning.com/",
       "kind": "lectures"
+    },
+    {
+      "label": "Michael Nielsen: Neural Networks and Deep Learning",
+      "url": "https://neuralnetworksanddeeplearning.com/",
+      "kind": "book"
     }
   ],
   "NumPy": [
@@ -110,9 +180,24 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: NumPy tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=QUT1VHiLmmI",
+      "kind": "video"
+    },
+    {
       "label": "NumPy quickstart",
       "url": "https://numpy.org/doc/stable/user/quickstart.html",
       "kind": "docs"
+    },
+    {
+      "label": "100 NumPy exercises",
+      "url": "https://github.com/rougier/numpy-100",
+      "kind": "practice"
+    },
+    {
+      "label": "From Python to NumPy (Nicolas Rougier)",
+      "url": "https://www.labri.fr/perso/nrougier/from-python-to-numpy/",
+      "kind": "book"
     }
   ],
   "Pandas": [
@@ -120,6 +205,11 @@
       "label": "10 minutes to pandas",
       "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
       "kind": "docs"
+    },
+    {
+      "label": "Keith Galli: Complete Python pandas tutorial",
+      "url": "https://www.youtube.com/watch?v=2uvysYbKdjM",
+      "kind": "video"
     },
     {
       "label": "Python for Data Analysis, 3rd edition (Wes McKinney)",
@@ -130,6 +220,11 @@
       "label": "pandas: Getting started",
       "url": "https://pandas.pydata.org/docs/getting_started/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "Kaggle Learn: Pandas (free account)",
+      "url": "https://www.kaggle.com/learn/pandas",
+      "kind": "practice"
     }
   ],
   "scikit-learn": [
@@ -139,9 +234,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: scikit-learn crash course",
+      "url": "https://www.youtube.com/watch?v=0B5eIE_1vpU",
+      "kind": "video"
+    },
+    {
       "label": "scikit-learn user guide",
       "url": "https://scikit-learn.org/stable/user_guide.html",
       "kind": "docs"
+    },
+    {
+      "label": "Inria: scikit-learn MOOC",
+      "url": "https://inria.github.io/scikit-learn-mooc/",
+      "kind": "course"
     }
   ],
   "PyTorch": [
@@ -151,9 +256,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: PyTorch for deep learning, full course",
+      "url": "https://www.youtube.com/watch?v=V_xro1bcAuA",
+      "kind": "video"
+    },
+    {
       "label": "Deep Learning with PyTorch: a 60 minute blitz",
       "url": "https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html",
       "kind": "docs"
+    },
+    {
+      "label": "Learn PyTorch for Deep Learning (Daniel Bourke)",
+      "url": "https://www.learnpytorch.io/",
+      "kind": "book"
     }
   ],
   "TensorFlow": [
@@ -163,9 +278,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: TensorFlow 2.0 complete course",
+      "url": "https://www.youtube.com/watch?v=tPYj3fFJGjk",
+      "kind": "video"
+    },
+    {
       "label": "TensorFlow tutorials",
       "url": "https://www.tensorflow.org/tutorials",
       "kind": "docs"
+    },
+    {
+      "label": "Deep Learning with Python, 3rd edition (François Chollet)",
+      "url": "https://deeplearningwithpython.io/",
+      "kind": "book"
     }
   ],
   "DVC": [
@@ -175,9 +300,19 @@
       "kind": "docs"
     },
     {
+      "label": "DVC: Versioning data with DVC, hands-on",
+      "url": "https://www.youtube.com/watch?v=kLKBcPonMYw",
+      "kind": "video"
+    },
+    {
       "label": "DVC: Data pipelines",
       "url": "https://doc.dvc.org/start/data-pipelines/data-pipelines",
       "kind": "docs"
+    },
+    {
+      "label": "Made With ML: Versioning code, data and models",
+      "url": "https://madewithml.com/courses/mlops/versioning/",
+      "kind": "course"
     }
   ],
   "lakeFS": [
@@ -185,6 +320,16 @@
       "label": "lakeFS quickstart",
       "url": "https://docs.lakefs.io/quickstart/",
       "kind": "docs"
+    },
+    {
+      "label": "lakeFS: Bring source control to big data",
+      "url": "https://www.youtube.com/watch?v=6sc5kY1JT7k",
+      "kind": "video"
+    },
+    {
+      "label": "lakeFS samples (GitHub)",
+      "url": "https://github.com/treeverse/lakeFS-samples",
+      "kind": "practice"
     }
   ],
   "Apache Parquet": [
@@ -194,9 +339,19 @@
       "kind": "docs"
     },
     {
+      "label": "Databricks: The Parquet format and performance optimization",
+      "url": "https://www.youtube.com/watch?v=1j8SdS7s_NY",
+      "kind": "video"
+    },
+    {
       "label": "Apache Parquet file format",
       "url": "https://parquet.apache.org/docs/file-format/",
       "kind": "docs"
+    },
+    {
+      "label": "Google Research: Dremel, interactive analysis of web-scale datasets",
+      "url": "https://research.google/pubs/dremel-interactive-analysis-of-web-scale-datasets-2/",
+      "kind": "article"
     }
   ],
   "Delta Lake": [
@@ -204,6 +359,16 @@
       "label": "Delta Lake quickstart",
       "url": "https://docs.delta.io/quick-start/",
       "kind": "docs"
+    },
+    {
+      "label": "Databricks: Deep dive into Delta Lake",
+      "url": "https://www.youtube.com/watch?v=de-6a6Bfw6E",
+      "kind": "video"
+    },
+    {
+      "label": "Delta Lake paper (VLDB 2020)",
+      "url": "https://www.vldb.org/pvldb/vol13/p3411-armbrust.pdf",
+      "kind": "article"
     }
   ],
   "Spark": [
@@ -213,15 +378,35 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: PySpark tutorial",
+      "url": "https://www.youtube.com/watch?v=_C8kWso4ne4",
+      "kind": "video"
+    },
+    {
       "label": "Spark SQL getting started",
       "url": "https://spark.apache.org/docs/latest/sql-getting-started.html",
       "kind": "docs"
+    },
+    {
+      "label": "PySpark quickstart: DataFrame",
+      "url": "https://spark.apache.org/docs/latest/api/python/getting_started/quickstart_df.html",
+      "kind": "tutorial"
     }
   ],
   "Great Expectations": [
     {
       "label": "GX Core introduction",
       "url": "https://docs.greatexpectations.io/docs/core/introduction/",
+      "kind": "docs"
+    },
+    {
+      "label": "Anuj Syal: Great Expectations tutorial",
+      "url": "https://www.youtube.com/watch?v=oxOj30rl_xs",
+      "kind": "video"
+    },
+    {
+      "label": "Great Expectations on GitHub",
+      "url": "https://github.com/fivetran/great_expectations",
       "kind": "docs"
     }
   ],
@@ -232,9 +417,19 @@
       "kind": "docs"
     },
     {
+      "label": "Corey Schafer: Jupyter Notebook tutorial",
+      "url": "https://www.youtube.com/watch?v=HW29067qVWk",
+      "kind": "video"
+    },
+    {
       "label": "Project Jupyter documentation",
       "url": "https://docs.jupyter.org/en/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "Try Jupyter in the browser",
+      "url": "https://jupyter.org/try",
+      "kind": "practice"
     }
   ],
   "MLflow": [
@@ -244,9 +439,19 @@
       "kind": "docs"
     },
     {
+      "label": "codebasics: MLflow tutorial",
+      "url": "https://www.youtube.com/watch?v=6ngxBkx05Fs",
+      "kind": "video"
+    },
+    {
       "label": "MLflow tracking",
       "url": "https://mlflow.org/docs/latest/ml/tracking/",
       "kind": "docs"
+    },
+    {
+      "label": "Made With ML: Experiment tracking",
+      "url": "https://madewithml.com/courses/mlops/experiment-tracking/",
+      "kind": "course"
     }
   ],
   "Weights & Biases": [
@@ -254,6 +459,16 @@
       "label": "W&B quickstart",
       "url": "https://docs.coreweave.com/products/wandb/quickstart",
       "kind": "docs"
+    },
+    {
+      "label": "CoreWeave: Weights & Biases end-to-end demo",
+      "url": "https://www.youtube.com/watch?v=tHAFujRhZLA",
+      "kind": "video"
+    },
+    {
+      "label": "W&B examples (GitHub)",
+      "url": "https://github.com/wandb/examples",
+      "kind": "practice"
     }
   ],
   "Optuna": [
@@ -261,12 +476,42 @@
       "label": "Optuna tutorial",
       "url": "https://optuna.readthedocs.io/en/stable/tutorial/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "Ryan & Matt Data Science: Hyperparameter tuning with Optuna",
+      "url": "https://www.youtube.com/watch?v=t-INgABWULw",
+      "kind": "video"
+    },
+    {
+      "label": "Optuna examples (GitHub)",
+      "url": "https://github.com/optuna/optuna-examples",
+      "kind": "practice"
+    },
+    {
+      "label": "Optuna paper (KDD 2019)",
+      "url": "https://arxiv.org/abs/1907.10902",
+      "kind": "article"
     }
   ],
   "Model registry": [
     {
+      "label": "Karndeep Singh: Model versioning and registry with MLflow",
+      "url": "https://www.youtube.com/watch?v=iIiPo4qv97o",
+      "kind": "video"
+    },
+    {
       "label": "MLflow Model Registry",
       "url": "https://mlflow.org/docs/latest/ml/model-registry/",
+      "kind": "docs"
+    },
+    {
+      "label": "W&B Registry overview",
+      "url": "https://docs.coreweave.com/products/registry",
+      "kind": "docs"
+    },
+    {
+      "label": "Vertex AI Model Registry: Introduction",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-registry/introduction",
       "kind": "docs"
     }
   ],
@@ -277,9 +522,19 @@
       "kind": "book"
     },
     {
+      "label": "PyData Warsaw: Reproducible machine learning",
+      "url": "https://www.youtube.com/watch?v=0P0aFGHBI3w",
+      "kind": "video"
+    },
+    {
       "label": "PyTorch notes: Reproducibility",
       "url": "https://docs.pytorch.org/docs/stable/notes/randomness.html",
       "kind": "docs"
+    },
+    {
+      "label": "Made With ML: Versioning code, data and models",
+      "url": "https://madewithml.com/courses/mlops/versioning/",
+      "kind": "course"
     }
   ],
   "Feast": [
@@ -289,16 +544,36 @@
       "kind": "docs"
     },
     {
+      "label": "Feature stores for ML, a beginner's guide (with Feast)",
+      "url": "https://www.youtube.com/watch?v=0InBN_a4cQQ",
+      "kind": "video"
+    },
+    {
       "label": "Feast: Introduction",
       "url": "https://docs.feast.dev/",
       "kind": "docs"
+    },
+    {
+      "label": "Feast examples (GitHub)",
+      "url": "https://github.com/feast-dev/feast/tree/master/examples",
+      "kind": "practice"
     }
   ],
   "Point-in-time joins": [
     {
+      "label": "Feature stores explained: offline vs online and point-in-time joins",
+      "url": "https://www.youtube.com/watch?v=56JLIRXqFNk",
+      "kind": "video"
+    },
+    {
       "label": "Feast: Point-in-time joins",
       "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins",
       "kind": "docs"
+    },
+    {
+      "label": "Hopsworks: Point-in-time correct joins",
+      "url": "https://www.hopsworks.ai/dictionary/point-in-time-correct-joins",
+      "kind": "article"
     }
   ],
   "Training-serving skew": [
@@ -308,9 +583,19 @@
       "kind": "article"
     },
     {
+      "label": "Cassie Kozyrkov: The training-serving skew",
+      "url": "https://www.youtube.com/watch?v=pqe-HB7ZcUI",
+      "kind": "video"
+    },
+    {
       "label": "TensorFlow Data Validation guide",
       "url": "https://www.tensorflow.org/tfx/guide/tfdv",
       "kind": "docs"
+    },
+    {
+      "label": "Google MLCC: Production ML systems",
+      "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems",
+      "kind": "course"
     }
   ],
   "Redis": [
@@ -320,9 +605,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Redis course",
+      "url": "https://www.youtube.com/watch?v=XCsS_NVAa1g",
+      "kind": "video"
+    },
+    {
       "label": "Redis data types",
       "url": "https://redis.io/docs/latest/develop/data-types/",
       "kind": "docs"
+    },
+    {
+      "label": "Architecture Notes: Redis explained",
+      "url": "https://architecturenotes.co/p/redis",
+      "kind": "article"
     }
   ],
   "Kafka": [
@@ -330,6 +625,11 @@
       "label": "Apache Kafka: Introduction",
       "url": "https://kafka.apache.org/intro/",
       "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: Kafka tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=QkdkLdMBuL0",
+      "kind": "video"
     },
     {
       "label": "Apache Kafka quickstart",
@@ -349,15 +649,35 @@
       "kind": "docs"
     },
     {
+      "label": "coder2j: Airflow tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=K9AnJ9_ZAXE",
+      "kind": "video"
+    },
+    {
       "label": "Airflow: Core concepts",
       "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "Astronomer: Airflow guides and tutorials",
+      "url": "https://www.astronomer.io/docs/airflow/overview",
+      "kind": "tutorial"
     }
   ],
   "Kubeflow Pipelines": [
     {
       "label": "Kubeflow Pipelines: Getting started",
       "url": "https://www.kubeflow.org/docs/components/pipelines/getting-started/",
+      "kind": "docs"
+    },
+    {
+      "label": "Google Cloud Tech: Intro to Kubeflow Pipelines",
+      "url": "https://www.youtube.com/watch?v=_AY8mmbR1o4",
+      "kind": "video"
+    },
+    {
+      "label": "Kubeflow Pipelines on GitHub",
+      "url": "https://github.com/kubeflow/pipelines",
       "kind": "docs"
     }
   ],
@@ -368,9 +688,19 @@
       "kind": "docs"
     },
     {
+      "label": "Argo Project: Argo Workflows in 5 minutes",
+      "url": "https://www.youtube.com/watch?v=TZgLkCFQ2tk",
+      "kind": "video"
+    },
+    {
       "label": "Argo Workflows: Core concepts",
       "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-concepts/",
       "kind": "docs"
+    },
+    {
+      "label": "Argo Workflows examples (GitHub)",
+      "url": "https://github.com/argoproj/argo-workflows/tree/main/examples",
+      "kind": "practice"
     }
   ],
   "Dagster": [
@@ -378,6 +708,16 @@
       "label": "Dagster quickstart",
       "url": "https://dagster.io/docs/getting-started/quickstart",
       "kind": "docs"
+    },
+    {
+      "label": "Dagster: Crash course",
+      "url": "https://www.youtube.com/watch?v=ZmUjf3gL1VU",
+      "kind": "video"
+    },
+    {
+      "label": "Dagster University (free account)",
+      "url": "https://courses.dagster.io/",
+      "kind": "course"
     }
   ],
   "Prefect": [
@@ -385,6 +725,16 @@
       "label": "Prefect quickstart",
       "url": "https://www.prefect.io/docs/v3/get-started/quickstart",
       "kind": "docs"
+    },
+    {
+      "label": "Prefect: Prefect basics",
+      "url": "https://www.youtube.com/watch?v=sZaHczwu74k",
+      "kind": "video"
+    },
+    {
+      "label": "Prefect examples (GitHub)",
+      "url": "https://github.com/PrefectHQ/examples",
+      "kind": "practice"
     }
   ],
   "Metaflow": [
@@ -392,6 +742,16 @@
       "label": "What is Metaflow?",
       "url": "https://docs.metaflow.org/introduction/what-is-metaflow",
       "kind": "docs"
+    },
+    {
+      "label": "Saturn Cloud: Getting started with Metaflow",
+      "url": "https://www.youtube.com/watch?v=E-yrHKkIOSw",
+      "kind": "video"
+    },
+    {
+      "label": "Metaflow tutorials",
+      "url": "https://docs.metaflow.org/getting-started/tutorials",
+      "kind": "tutorial"
     }
   ],
   "CI/CD": [
@@ -399,6 +759,11 @@
       "label": "Made With ML: CI/CD for machine learning",
       "url": "https://madewithml.com/courses/mlops/cicd/",
       "kind": "course"
+    },
+    {
+      "label": "Fireship: DevOps CI/CD explained in 100 seconds",
+      "url": "https://www.youtube.com/watch?v=scEDHsr3APg",
+      "kind": "video"
     },
     {
       "label": "Martin Fowler: Continuous Integration",
@@ -409,6 +774,11 @@
       "label": "DORA: Continuous delivery",
       "url": "https://dora.dev/capabilities/continuous-delivery/",
       "kind": "article"
+    },
+    {
+      "label": "MinimumCD: minimum viable continuous delivery",
+      "url": "https://minimumcd.org/",
+      "kind": "article"
     }
   ],
   "GitHub Actions": [
@@ -418,9 +788,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: GitHub Actions tutorial",
+      "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+      "kind": "video"
+    },
+    {
       "label": "Understanding GitHub Actions",
       "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
       "kind": "docs"
+    },
+    {
+      "label": "GitHub Skills: Hello GitHub Actions",
+      "url": "https://github.com/skills/hello-github-actions",
+      "kind": "practice"
     }
   ],
   "pytest": [
@@ -430,9 +810,19 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: pytest tutorial",
+      "url": "https://www.youtube.com/watch?v=cHYq1MRoyI0",
+      "kind": "video"
+    },
+    {
       "label": "pytest: How to use fixtures",
       "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
       "kind": "docs"
+    },
+    {
+      "label": "Ned Batchelder: Getting started testing",
+      "url": "https://nedbatchelder.com/text/test0",
+      "kind": "article"
     }
   ],
   "CML": [
@@ -440,6 +830,16 @@
       "label": "CML: Get started",
       "url": "https://cml.dev/doc/start",
       "kind": "docs"
+    },
+    {
+      "label": "ODSC webinar: CI/CD for machine learning",
+      "url": "https://www.youtube.com/watch?v=FquLH_AN3D0",
+      "kind": "video"
+    },
+    {
+      "label": "CML example: cloud GPU training",
+      "url": "https://github.com/iterative/example_cml",
+      "kind": "practice"
     }
   ],
   "Continuous training": [
@@ -449,12 +849,27 @@
       "kind": "article"
     },
     {
+      "label": "TechWorld with Nana: MLOps explained",
+      "url": "https://www.youtube.com/watch?v=biqYkVf-a7Y",
+      "kind": "video"
+    },
+    {
       "label": "Martin Fowler: Continuous Delivery for Machine Learning",
       "url": "https://martinfowler.com/articles/cd4ml.html",
+      "kind": "article"
+    },
+    {
+      "label": "ml-ops.org: MLOps principles",
+      "url": "https://ml-ops.org/content/mlops-principles",
       "kind": "article"
     }
   ],
   "ONNX": [
+    {
+      "label": "NVIDIA Developer: Introduction to ONNX Runtime",
+      "url": "https://www.youtube.com/watch?v=Wp5PaRpudlk",
+      "kind": "video"
+    },
     {
       "label": "PyTorch: Export a model to ONNX",
       "url": "https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html",
@@ -469,6 +884,11 @@
       "label": "ONNX Runtime documentation",
       "url": "https://onnxruntime.ai/docs/",
       "kind": "docs"
+    },
+    {
+      "label": "ONNX tutorials (GitHub)",
+      "url": "https://github.com/onnx/tutorials",
+      "kind": "practice"
     }
   ],
   "FastAPI": [
@@ -476,6 +896,21 @@
       "label": "FastAPI tutorial",
       "url": "https://fastapi.tiangolo.com/tutorial/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: FastAPI course for beginners",
+      "url": "https://www.youtube.com/watch?v=tLKKmouUams",
+      "kind": "video"
+    },
+    {
+      "label": "TestDriven.io: Developing and testing an async API with FastAPI and pytest",
+      "url": "https://testdriven.io/blog/fastapi-crud/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Full Stack FastAPI template",
+      "url": "https://github.com/fastapi/full-stack-fastapi-template",
+      "kind": "practice"
     }
   ],
   "gRPC": [
@@ -485,22 +920,52 @@
       "kind": "docs"
     },
     {
+      "label": "IBM Technology: What is gRPC?",
+      "url": "https://www.youtube.com/watch?v=hVrwuMnCtok",
+      "kind": "video"
+    },
+    {
       "label": "gRPC Python quick start",
       "url": "https://grpc.io/docs/languages/python/quickstart/",
       "kind": "docs"
+    },
+    {
+      "label": "gRPC examples (GitHub)",
+      "url": "https://github.com/grpc/grpc/tree/master/examples",
+      "kind": "practice"
     }
   ],
   "BentoML": [
     {
+      "label": "Valerio Velardo: Deploy ML models with BentoML",
+      "url": "https://www.youtube.com/watch?v=HHkmfI_yncc",
+      "kind": "video"
+    },
+    {
       "label": "BentoML on GitHub (README and examples)",
       "url": "https://github.com/bentoml/BentoML",
       "kind": "docs"
+    },
+    {
+      "label": "BentoML examples (GitHub)",
+      "url": "https://github.com/bentoml/BentoML/tree/main/examples",
+      "kind": "practice"
     }
   ],
   "KServe": [
     {
       "label": "KServe: Getting started",
       "url": "https://kserve.github.io/website/docs/getting-started/quickstart-guide",
+      "kind": "docs"
+    },
+    {
+      "label": "KubeCon: KServe Next, generative AI model serving",
+      "url": "https://www.youtube.com/watch?v=vbRpeUDN4TQ",
+      "kind": "video"
+    },
+    {
+      "label": "KServe on GitHub",
+      "url": "https://github.com/kserve/kserve",
       "kind": "docs"
     }
   ],
@@ -509,6 +974,16 @@
       "label": "Triton Inference Server quickstart",
       "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/getting_started/quickstart.html",
       "kind": "docs"
+    },
+    {
+      "label": "NVIDIA Developer: Getting started with Triton",
+      "url": "https://www.youtube.com/watch?v=NQDtfSi5QF4",
+      "kind": "video"
+    },
+    {
+      "label": "Triton Inference Server tutorials (GitHub)",
+      "url": "https://github.com/triton-inference-server/tutorials",
+      "kind": "tutorial"
     }
   ],
   "Ray Serve": [
@@ -516,6 +991,16 @@
       "label": "Ray Serve: Getting started",
       "url": "https://docs.ray.io/en/latest/serve/getting_started.html",
       "kind": "docs"
+    },
+    {
+      "label": "Anyscale: Deploying many models with Ray Serve",
+      "url": "https://www.youtube.com/watch?v=QUYucglQzBw",
+      "kind": "video"
+    },
+    {
+      "label": "Ray Serve examples",
+      "url": "https://docs.ray.io/en/latest/serve/examples.html",
+      "kind": "practice"
     }
   ],
   "Batch inference": [
@@ -528,6 +1013,11 @@
       "label": "Ray Data: End-to-end offline batch inference",
       "url": "https://docs.ray.io/en/latest/data/batch-inference.html",
       "kind": "docs"
+    },
+    {
+      "label": "Chip Huyen: Real-time machine learning, challenges and solutions",
+      "url": "https://huyenchip.com/2022/01/02/real-time-machine-learning-challenges-and-solutions.html",
+      "kind": "article"
     }
   ],
   "Kubernetes": [
@@ -537,9 +1027,24 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: Kubernetes tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=X48VuDVv0do",
+      "kind": "video"
+    },
+    {
       "label": "Kubernetes overview",
       "url": "https://kubernetes.io/docs/concepts/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "Killercoda: Kubernetes playground (free account)",
+      "url": "https://killercoda.com/playgrounds/scenario/kubernetes",
+      "kind": "practice"
+    },
+    {
+      "label": "Kubernetes the Hard Way",
+      "url": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
+      "kind": "practice"
     }
   ],
   "Helm": [
@@ -547,12 +1052,32 @@
       "label": "Helm quickstart guide",
       "url": "https://helm.sh/docs/intro/quickstart/",
       "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: Helm and Helm charts explained",
+      "url": "https://www.youtube.com/watch?v=-ykwb1d0DXU",
+      "kind": "video"
+    },
+    {
+      "label": "Killercoda: Helm scenarios (free account)",
+      "url": "https://killercoda.com/helm",
+      "kind": "practice"
     }
   ],
   "Kubeflow": [
     {
       "label": "Introduction to Kubeflow",
       "url": "https://www.kubeflow.org/docs/started/introduction/",
+      "kind": "docs"
+    },
+    {
+      "label": "IBM Technology: What is Kubeflow?",
+      "url": "https://www.youtube.com/watch?v=Dbwj-NHnHfw",
+      "kind": "video"
+    },
+    {
+      "label": "Kubeflow community distribution (GitHub)",
+      "url": "https://github.com/kubeflow/community-distribution",
       "kind": "docs"
     }
   ],
@@ -563,9 +1088,19 @@
       "kind": "docs"
     },
     {
+      "label": "Databricks: Ray, scaling Python and ML applications",
+      "url": "https://www.youtube.com/watch?v=LmROEotKhJA",
+      "kind": "video"
+    },
+    {
       "label": "Ray on Kubernetes (KubeRay)",
       "url": "https://docs.ray.io/en/latest/cluster/kubernetes/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "Ray paper: A distributed framework for emerging AI applications",
+      "url": "https://arxiv.org/abs/1712.05889",
+      "kind": "article"
     }
   ],
   "Kueue": [
@@ -575,16 +1110,36 @@
       "kind": "docs"
     },
     {
+      "label": "KubeCon: Kueue, Volcano and YuniKorn compared",
+      "url": "https://www.youtube.com/watch?v=njT5r3JjIaA",
+      "kind": "video"
+    },
+    {
       "label": "Kueue: Run a Kubernetes Job",
       "url": "https://kueue.sigs.k8s.io/docs/tasks/run/jobs/",
       "kind": "docs"
+    },
+    {
+      "label": "Kubernetes blog: Introducing Kueue",
+      "url": "https://kubernetes.io/blog/2022/10/04/introducing-kueue/",
+      "kind": "article"
     }
   ],
   "KEDA": [
     {
+      "label": "DevOps Toolkit: KEDA explained",
+      "url": "https://www.youtube.com/watch?v=3lcaawKAv6s",
+      "kind": "video"
+    },
+    {
       "label": "KEDA concepts",
       "url": "https://keda.sh/docs/latest/concepts/",
       "kind": "docs"
+    },
+    {
+      "label": "KEDA samples (GitHub)",
+      "url": "https://github.com/kedacore/samples",
+      "kind": "practice"
     }
   ],
   "CUDA": [
@@ -594,9 +1149,19 @@
       "kind": "article"
     },
     {
+      "label": "freeCodeCamp: CUDA programming course",
+      "url": "https://www.youtube.com/watch?v=86FAWCzIe_4",
+      "kind": "video"
+    },
+    {
       "label": "CUDA Programming Guide",
       "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/",
       "kind": "docs"
+    },
+    {
+      "label": "GPU MODE lectures (GitHub)",
+      "url": "https://github.com/gpu-mode/lectures",
+      "kind": "lectures"
     }
   ],
   "NVIDIA GPU Operator": [
@@ -604,13 +1169,33 @@
       "label": "NVIDIA GPU Operator: Getting started",
       "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html",
       "kind": "docs"
+    },
+    {
+      "label": "NVIDIA Developer: GPU Operator overview",
+      "url": "https://www.youtube.com/watch?v=KER0dbfmAqQ",
+      "kind": "video"
+    },
+    {
+      "label": "NVIDIA GPU Operator on GitHub",
+      "url": "https://github.com/NVIDIA/gpu-operator",
+      "kind": "docs"
     }
   ],
   "Multi-Instance GPU": [
     {
+      "label": "Canonical: MIG with MicroK8s on an A100",
+      "url": "https://www.youtube.com/watch?v=4ALztZDlkJ0",
+      "kind": "video"
+    },
+    {
       "label": "NVIDIA Multi-Instance GPU user guide",
       "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/",
       "kind": "docs"
+    },
+    {
+      "label": "NVIDIA blog: Getting the most out of the A100 GPU with MIG",
+      "url": "https://developer.nvidia.com/blog/getting-the-most-out-of-the-a100-gpu-with-multi-instance-gpu/",
+      "kind": "article"
     }
   ],
   "PyTorch Distributed": [
@@ -620,12 +1205,27 @@
       "kind": "docs"
     },
     {
+      "label": "Umar Jamil: Distributed Data Parallel with PyTorch",
+      "url": "https://www.youtube.com/watch?v=toUSzwR0EV8",
+      "kind": "video"
+    },
+    {
       "label": "PyTorch: Distributed Data Parallel series",
       "url": "https://docs.pytorch.org/tutorials/beginner/ddp_series_intro.html",
       "kind": "docs"
+    },
+    {
+      "label": "Hugging Face: The Ultra-Scale Playbook",
+      "url": "https://huggingface.co/spaces/nanotron/ultrascale-playbook",
+      "kind": "book"
     }
   ],
   "Mixed-precision training": [
+    {
+      "label": "NVIDIA Developer: Automatic mixed precision in PyTorch",
+      "url": "https://www.youtube.com/watch?v=b5dAmcBKxHg",
+      "kind": "video"
+    },
     {
       "label": "PyTorch recipe: Automatic mixed precision",
       "url": "https://docs.pytorch.org/tutorials/recipes/recipes/amp_recipe.html",
@@ -640,6 +1240,11 @@
       "label": "NVIDIA: Train with mixed precision",
       "url": "https://docs.nvidia.com/deeplearning/performance/mixed-precision-training/index.html",
       "kind": "docs"
+    },
+    {
+      "label": "Micikevicius et al.: Mixed precision training (paper)",
+      "url": "https://arxiv.org/abs/1710.03740",
+      "kind": "article"
     }
   ],
   "Quantization": [
@@ -649,9 +1254,19 @@
       "kind": "docs"
     },
     {
+      "label": "IBM Technology: What is quantization?",
+      "url": "https://www.youtube.com/watch?v=mmns33BsBcY",
+      "kind": "video"
+    },
+    {
       "label": "ONNX Runtime: Quantize ONNX models",
       "url": "https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html",
       "kind": "docs"
+    },
+    {
+      "label": "Maarten Grootendorst: A visual guide to quantization",
+      "url": "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization",
+      "kind": "article"
     }
   ],
   "LLMs": [
@@ -661,12 +1276,27 @@
       "kind": "course"
     },
     {
+      "label": "Andrej Karpathy: Intro to large language models",
+      "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+      "kind": "video"
+    },
+    {
       "label": "Andrej Karpathy: Neural Networks: Zero to Hero",
       "url": "https://karpathy.ai/zero-to-hero.html",
       "kind": "lectures"
+    },
+    {
+      "label": "Jay Alammar: The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "kind": "article"
     }
   ],
   "Hugging Face Hub": [
+    {
+      "label": "Hugging Face: Models, datasets and Spaces explained",
+      "url": "https://www.youtube.com/watch?v=qP9mbY3wuWk",
+      "kind": "video"
+    },
     {
       "label": "Hugging Face Hub documentation",
       "url": "https://huggingface.co/docs/hub/index",
@@ -676,6 +1306,11 @@
       "label": "Hugging Face Hub: Getting started with repositories",
       "url": "https://huggingface.co/docs/hub/repositories-getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "Hugging Face LLM course: Sharing models and tokenizers",
+      "url": "https://huggingface.co/learn/llm-course/chapter4/1",
+      "kind": "course"
     }
   ],
   "vLLM": [
@@ -683,6 +1318,21 @@
       "label": "vLLM quickstart",
       "url": "https://docs.vllm.ai/en/latest/getting_started/quickstart/",
       "kind": "docs"
+    },
+    {
+      "label": "Anyscale: Fast LLM serving with vLLM and PagedAttention",
+      "url": "https://www.youtube.com/watch?v=5ZlavKF_98U",
+      "kind": "video"
+    },
+    {
+      "label": "vLLM blog: Easy, fast and cheap LLM serving with PagedAttention",
+      "url": "https://vllm.ai/blog/2023-06-20-vllm",
+      "kind": "article"
+    },
+    {
+      "label": "PagedAttention paper (SOSP 2023)",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "kind": "article"
     }
   ],
   "RAG": [
@@ -690,6 +1340,16 @@
       "label": "Hugging Face cookbook: Advanced RAG",
       "url": "https://huggingface.co/learn/cookbook/advanced_rag",
       "kind": "tutorial"
+    },
+    {
+      "label": "IBM Technology: What is retrieval-augmented generation?",
+      "url": "https://www.youtube.com/watch?v=T-D1OfcDW1M",
+      "kind": "video"
+    },
+    {
+      "label": "Pinecone: Retrieval-augmented generation",
+      "url": "https://www.pinecone.io/learn/retrieval-augmented-generation/",
+      "kind": "article"
     },
     {
       "label": "Lewis et al.: Retrieval-Augmented Generation (paper)",
@@ -704,6 +1364,11 @@
       "kind": "tutorial"
     },
     {
+      "label": "Hamel Husain: LLM evals, common mistakes",
+      "url": "https://www.youtube.com/watch?v=GL0XhAj5LPE",
+      "kind": "video"
+    },
+    {
       "label": "Eugene Yan: Task-specific LLM evals that do and don't work",
       "url": "https://eugeneyan.com/writing/evals/",
       "kind": "article"
@@ -712,12 +1377,27 @@
       "label": "EleutherAI lm-evaluation-harness",
       "url": "https://github.com/EleutherAI/lm-evaluation-harness",
       "kind": "docs"
+    },
+    {
+      "label": "Hamel Husain: Your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/",
+      "kind": "article"
     }
   ],
   "Langfuse": [
     {
+      "label": "Langfuse: 10-minute walkthrough",
+      "url": "https://www.youtube.com/watch?v=2E8iTvGo9Hs",
+      "kind": "video"
+    },
+    {
       "label": "Langfuse documentation",
       "url": "https://langfuse.com/docs",
+      "kind": "docs"
+    },
+    {
+      "label": "Langfuse on GitHub",
+      "url": "https://github.com/langfuse/langfuse",
       "kind": "docs"
     }
   ],
@@ -726,6 +1406,11 @@
       "label": "Chip Huyen: Data distribution shifts and monitoring",
       "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
       "kind": "article"
+    },
+    {
+      "label": "Fiddler AI: ML drift, identifying issues early",
+      "url": "https://www.youtube.com/watch?v=uOG685WFO00",
+      "kind": "video"
     },
     {
       "label": "Evidently: What is data drift in ML?",
@@ -740,16 +1425,36 @@
       "kind": "article"
     },
     {
+      "label": "1littlecoder: Concept drift and data drift explained",
+      "url": "https://www.youtube.com/watch?v=QJTRNxUxmuc",
+      "kind": "video"
+    },
+    {
       "label": "Chip Huyen: Data distribution shifts and monitoring",
       "url": "https://huyenchip.com/2022/02/07/data-distribution-shifts-and-monitoring.html",
+      "kind": "article"
+    },
+    {
+      "label": "Lu et al.: Learning under concept drift, a review (paper)",
+      "url": "https://arxiv.org/abs/2004.05785",
       "kind": "article"
     }
   ],
   "Evidently": [
     {
+      "label": "Krish Naik: Evidently AI tutorial",
+      "url": "https://www.youtube.com/watch?v=cgc3dSEAel0",
+      "kind": "video"
+    },
+    {
       "label": "Evidently documentation",
       "url": "https://docs.evidentlyai.com/introduction",
       "kind": "docs"
+    },
+    {
+      "label": "Evidently: Open-source ML observability course",
+      "url": "https://learn.evidentlyai.com/",
+      "kind": "course"
     }
   ],
   "Prometheus": [
@@ -759,9 +1464,19 @@
       "kind": "docs"
     },
     {
+      "label": "TechWorld with Nana: How Prometheus monitoring works",
+      "url": "https://www.youtube.com/watch?v=h4Sl21AKiDg",
+      "kind": "video"
+    },
+    {
       "label": "Prometheus overview",
       "url": "https://prometheus.io/docs/introduction/overview/",
       "kind": "docs"
+    },
+    {
+      "label": "PromLabs: PromQL cheat sheet",
+      "url": "https://promlabs.com/promql-cheat-sheet/",
+      "kind": "article"
     }
   ],
   "Grafana": [
@@ -771,9 +1486,19 @@
       "kind": "docs"
     },
     {
+      "label": "Grafana: Understanding dashboards",
+      "url": "https://www.youtube.com/watch?v=vTiIkdDwT-0",
+      "kind": "video"
+    },
+    {
       "label": "Grafana fundamentals tutorial",
       "url": "https://grafana.com/tutorials/grafana-fundamentals/",
       "kind": "docs"
+    },
+    {
+      "label": "Grafana Play: live demo dashboards",
+      "url": "https://play.grafana.org/",
+      "kind": "practice"
     }
   ],
   "Shadow deployment": [
@@ -781,6 +1506,11 @@
       "label": "Martin Fowler: DarkLaunching",
       "url": "https://martinfowler.com/bliki/DarkLaunching.html",
       "kind": "article"
+    },
+    {
+      "label": "Devoxx: How Swiss Post does reliable ML deployment",
+      "url": "https://www.youtube.com/watch?v=jygFpQ9hao4",
+      "kind": "video"
     },
     {
       "label": "Istio: Traffic mirroring",
@@ -793,6 +1523,16 @@
       "label": "Evan Miller: How Not To Run an A/B Test",
       "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
       "kind": "article"
+    },
+    {
+      "label": "Ronny Kohavi: A/B testing pitfalls",
+      "url": "https://www.youtube.com/watch?v=HEGI5QN3fXE",
+      "kind": "video"
+    },
+    {
+      "label": "Udacity: A/B Testing (free account)",
+      "url": "https://www.udacity.com/course/ab-testing--ud257",
+      "kind": "course"
     }
   ],
   "Amazon SageMaker": [
@@ -800,6 +1540,16 @@
       "label": "What is Amazon SageMaker AI?",
       "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "kind": "docs"
+    },
+    {
+      "label": "AWS: Introduction to Amazon SageMaker",
+      "url": "https://www.youtube.com/watch?v=Qv_Tr_BCFCQ",
+      "kind": "video"
+    },
+    {
+      "label": "Amazon SageMaker example notebooks",
+      "url": "https://github.com/aws/amazon-sagemaker-examples",
+      "kind": "practice"
     }
   ],
   "Azure Machine Learning": [
@@ -807,6 +1557,16 @@
       "label": "What is Azure Machine Learning?",
       "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning",
       "kind": "docs"
+    },
+    {
+      "label": "Kevin Feasel: Azure Machine Learning overview",
+      "url": "https://www.youtube.com/watch?v=YLccHH7bS7g",
+      "kind": "video"
+    },
+    {
+      "label": "Azure ML examples (GitHub)",
+      "url": "https://github.com/Azure/azureml-examples",
+      "kind": "practice"
     }
   ],
   "Vertex AI": [
@@ -814,6 +1574,16 @@
       "label": "Google Cloud: Introduction to machine learning on Vertex AI",
       "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning",
       "kind": "docs"
+    },
+    {
+      "label": "Google Cloud Tech: End-to-end MLOps with Vertex AI",
+      "url": "https://www.youtube.com/watch?v=1ykDWsnL2LE",
+      "kind": "video"
+    },
+    {
+      "label": "Vertex AI sample notebooks",
+      "url": "https://github.com/GoogleCloudPlatform/vertex-ai-samples",
+      "kind": "practice"
     }
   ],
   "Databricks": [
@@ -821,6 +1591,16 @@
       "label": "Databricks: Get started",
       "url": "https://docs.databricks.com/aws/en/getting-started/",
       "kind": "docs"
+    },
+    {
+      "label": "Alex The Analyst: Learn Databricks in under 2 hours",
+      "url": "https://www.youtube.com/watch?v=CoqZTt528ew",
+      "kind": "video"
+    },
+    {
+      "label": "Databricks Free Edition (free account)",
+      "url": "https://www.databricks.com/learn/free-edition",
+      "kind": "practice"
     }
   ],
   "Terraform": [
@@ -830,12 +1610,27 @@
       "kind": "docs"
     },
     {
+      "label": "freeCodeCamp: Terraform course on AWS",
+      "url": "https://www.youtube.com/watch?v=SLB_c_ayRMo",
+      "kind": "video"
+    },
+    {
       "label": "Terraform language documentation",
       "url": "https://developer.hashicorp.com/terraform/language",
       "kind": "docs"
+    },
+    {
+      "label": "Terraform Best Practices (Anton Babenko)",
+      "url": "https://www.terraform-best-practices.com/",
+      "kind": "book"
     }
   ],
   "Model cards": [
+    {
+      "label": "ZazenCodes: Model cards for model reporting",
+      "url": "https://www.youtube.com/watch?v=saAUB_MG2d0",
+      "kind": "video"
+    },
     {
       "label": "Hugging Face: Model cards",
       "url": "https://huggingface.co/docs/hub/model-cards",
@@ -849,6 +1644,11 @@
   ],
   "SHAP": [
     {
+      "label": "A Data Odyssey: SHAP values for beginners",
+      "url": "https://www.youtube.com/watch?v=MQ6fFDwjuco",
+      "kind": "video"
+    },
+    {
       "label": "SHAP documentation",
       "url": "https://shap.readthedocs.io/en/latest/",
       "kind": "docs"
@@ -857,6 +1657,16 @@
       "label": "Interpretable Machine Learning: SHAP chapter",
       "url": "https://christophm.github.io/interpretable-ml-book/shap.html",
       "kind": "book"
+    },
+    {
+      "label": "Kaggle Learn: Machine learning explainability (free account)",
+      "url": "https://www.kaggle.com/learn/machine-learning-explainability",
+      "kind": "practice"
+    },
+    {
+      "label": "Lundberg and Lee: A unified approach to interpreting model predictions (paper)",
+      "url": "https://arxiv.org/abs/1705.07874",
+      "kind": "article"
     }
   ],
   "Fairlearn": [
@@ -866,12 +1676,27 @@
       "kind": "docs"
     },
     {
+      "label": "Microsoft Developer: Testing models for fairness with Fairlearn",
+      "url": "https://www.youtube.com/watch?v=Ts6tB2p97ek",
+      "kind": "video"
+    },
+    {
       "label": "Google MLCC: Fairness",
       "url": "https://developers.google.com/machine-learning/crash-course/fairness",
       "kind": "course"
+    },
+    {
+      "label": "Fairness and Machine Learning (Barocas, Hardt, Narayanan)",
+      "url": "https://fairmlbook.org/",
+      "kind": "book"
     }
   ],
   "EU AI Act": [
+    {
+      "label": "EU Made Simple: The EU AI Act explained",
+      "url": "https://www.youtube.com/watch?v=s_rxOnCt3HQ",
+      "kind": "video"
+    },
     {
       "label": "European Commission: AI Act regulatory framework",
       "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
@@ -885,6 +1710,11 @@
   ],
   "GDPR": [
     {
+      "label": "Privacy Kitchen: The 7 principles of GDPR",
+      "url": "https://www.youtube.com/watch?v=NcHSD3fWJiQ",
+      "kind": "video"
+    },
+    {
       "label": "European Commission: Data protection",
       "url": "https://commission.europa.eu/law/law-topic/data-protection_en",
       "kind": "docs"
@@ -892,6 +1722,11 @@
     {
       "label": "GDPR text with recitals",
       "url": "https://gdpr-info.eu/",
+      "kind": "article"
+    },
+    {
+      "label": "GDPR.eu: What is GDPR?",
+      "url": "https://gdpr.eu/what-is-gdpr/",
       "kind": "article"
     }
   ]

@@ -9,6 +9,16 @@
       "label": "High Performance Browser Networking: HTTP/1.x",
       "url": "https://hpbn.co/http1x/",
       "kind": "book"
+    },
+    {
+      "label": "Traversy Media: HTTP crash course",
+      "url": "https://www.youtube.com/watch?v=iYM2zFP3Zn0",
+      "kind": "video"
+    },
+    {
+      "label": "Cloudflare: What is HTTP?",
+      "url": "https://www.cloudflare.com/learning/ddos/glossary/hypertext-transfer-protocol-http/",
+      "kind": "article"
     }
   ],
   "How browsers render pages": [
@@ -21,6 +31,16 @@
       "label": "Inside look at modern web browser",
       "url": "https://developer.chrome.com/blog/inside-browser-part1",
       "kind": "article"
+    },
+    {
+      "label": "Lin Clark: Inside a super fast CSS engine",
+      "url": "https://hacks.mozilla.org/2017/08/inside-a-super-fast-css-engine-quantum-css-aka-stylo/",
+      "kind": "article"
+    },
+    {
+      "label": "Hitesh Choudhary: How does a browser work?",
+      "url": "https://www.youtube.com/watch?v=5rLFYtXHo9s",
+      "kind": "video"
     }
   ],
   "Git": [
@@ -33,6 +53,21 @@
       "label": "Learn Git Branching",
       "url": "https://learngitbranching.js.org/",
       "kind": "tutorial"
+    },
+    {
+      "label": "Atlassian: Git tutorials",
+      "url": "https://www.atlassian.com/git/tutorials",
+      "kind": "tutorial"
+    },
+    {
+      "label": "MIT Missing Semester: Version control (Git)",
+      "url": "https://missing.csail.mit.edu/2020/version-control/",
+      "kind": "lectures"
+    },
+    {
+      "label": "freeCodeCamp: Git and GitHub for beginners",
+      "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+      "kind": "video"
     }
   ],
   "HTML": [
@@ -45,6 +80,21 @@
       "label": "web.dev: Learn HTML",
       "url": "https://web.dev/learn/html",
       "kind": "course"
+    },
+    {
+      "label": "The Odin Project: Foundations",
+      "url": "https://www.theodinproject.com/paths/foundations/courses/foundations",
+      "kind": "course"
+    },
+    {
+      "label": "freeCodeCamp: Learn HTML full tutorial",
+      "url": "https://www.youtube.com/watch?v=kUMe1FH4CHE",
+      "kind": "video"
+    },
+    {
+      "label": "Frontend Mentor challenges (free account)",
+      "url": "https://www.frontendmentor.io/challenges",
+      "kind": "practice"
     }
   ],
   "Semantic HTML": [
@@ -57,6 +107,16 @@
       "label": "MDN: HTML, a good basis for accessibility",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML",
       "kind": "docs"
+    },
+    {
+      "label": "Kevin Powell: Semantic HTML",
+      "url": "https://www.youtube.com/watch?v=YOsMJQfwqow",
+      "kind": "video"
+    },
+    {
+      "label": "freeCodeCamp: Semantic HTML5 elements explained",
+      "url": "https://www.freecodecamp.org/news/semantic-html5-elements/",
+      "kind": "article"
     }
   ],
   "Forms and validation": [
@@ -69,6 +129,16 @@
       "label": "web.dev: Learn Forms",
       "url": "https://web.dev/learn/forms",
       "kind": "course"
+    },
+    {
+      "label": "Adam Silver: Form design from zero to hero",
+      "url": "https://adamsilver.io/blog/form-design-from-zero-to-hero-all-in-one-blog-post/",
+      "kind": "article"
+    },
+    {
+      "label": "GOV.UK Design System: Validation",
+      "url": "https://design-system.service.gov.uk/patterns/validation/",
+      "kind": "article"
     }
   ],
   "CSS": [
@@ -81,6 +151,21 @@
       "label": "web.dev: Learn CSS",
       "url": "https://web.dev/learn/css",
       "kind": "course"
+    },
+    {
+      "label": "CSS Diner",
+      "url": "https://flukeout.github.io/",
+      "kind": "practice"
+    },
+    {
+      "label": "Shay Howe: Learn to Code HTML & CSS",
+      "url": "https://learn.shayhowe.com/html-css/",
+      "kind": "book"
+    },
+    {
+      "label": "freeCodeCamp: CSS full course for beginners",
+      "url": "https://www.youtube.com/watch?v=OXGznpKZ_sA",
+      "kind": "video"
     }
   ],
   "Cascade and specificity": [
@@ -98,6 +183,16 @@
       "label": "web.dev: Specificity",
       "url": "https://web.dev/learn/css/specificity",
       "kind": "tutorial"
+    },
+    {
+      "label": "Kevin Powell: CSS specificity explained",
+      "url": "https://www.youtube.com/watch?v=c0kfcP_nD9E",
+      "kind": "video"
+    },
+    {
+      "label": "Smashing Magazine: CSS specificity, things you should know",
+      "url": "https://www.smashingmagazine.com/2007/07/css-specificity-things-you-should-know/",
+      "kind": "article"
     }
   ],
   "Box model": [
@@ -110,6 +205,16 @@
       "label": "web.dev: Box model",
       "url": "https://web.dev/learn/css/box-model",
       "kind": "tutorial"
+    },
+    {
+      "label": "Web Dev Simplified: Learn the CSS box model",
+      "url": "https://www.youtube.com/watch?v=rIO5326FgPE",
+      "kind": "video"
+    },
+    {
+      "label": "CSS-Tricks: Box sizing",
+      "url": "https://css-tricks.com/box-sizing/",
+      "kind": "article"
     }
   ],
   "Flexbox": [
@@ -127,6 +232,16 @@
       "label": "CSS-Tricks: A complete guide to Flexbox",
       "url": "https://css-tricks.com/snippets/css/a-guide-to-flexbox/",
       "kind": "article"
+    },
+    {
+      "label": "Flexbox Froggy",
+      "url": "https://flexboxfroggy.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Web Dev Simplified: Learn Flexbox in 15 minutes",
+      "url": "https://www.youtube.com/watch?v=fYq5PXgSsbE",
+      "kind": "video"
     }
   ],
   "CSS Grid": [
@@ -144,6 +259,16 @@
       "label": "CSS-Tricks: A complete guide to CSS Grid",
       "url": "https://css-tricks.com/complete-guide-css-grid-layout/",
       "kind": "article"
+    },
+    {
+      "label": "Grid Garden",
+      "url": "https://cssgridgarden.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Kevin Powell: Learn CSS Grid the easy way",
+      "url": "https://www.youtube.com/watch?v=rg7Fvvl3taU",
+      "kind": "video"
     }
   ],
   "Custom properties": [
@@ -156,6 +281,16 @@
       "label": "CSS-Tricks: A complete guide to custom properties",
       "url": "https://css-tricks.com/a-complete-guide-to-custom-properties/",
       "kind": "article"
+    },
+    {
+      "label": "web.dev: Custom properties",
+      "url": "https://web.dev/learn/css/custom-properties",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Kevin Powell: An introduction to CSS custom properties",
+      "url": "https://www.youtube.com/watch?v=PHO6TBq_auI",
+      "kind": "video"
     }
   ],
   "Transitions and animations": [
@@ -173,6 +308,11 @@
       "label": "web.dev: Animations",
       "url": "https://web.dev/learn/css/animations",
       "kind": "tutorial"
+    },
+    {
+      "label": "Kevin Powell: Animating with CSS transitions",
+      "url": "https://www.youtube.com/watch?v=Nloq6uzF8RQ",
+      "kind": "video"
     }
   ],
   "Responsive design": [
@@ -185,6 +325,16 @@
       "label": "MDN: Responsive design",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
       "kind": "docs"
+    },
+    {
+      "label": "Kevin Powell: A practical guide to responsive web design",
+      "url": "https://www.youtube.com/watch?v=x4u1yp3Msao",
+      "kind": "video"
+    },
+    {
+      "label": "A List Apart: Responsive web design",
+      "url": "https://alistapart.com/article/responsive-web-design/",
+      "kind": "article"
     }
   ],
   "Media queries": [
@@ -197,6 +347,16 @@
       "label": "web.dev: Media queries",
       "url": "https://web.dev/learn/design/media-queries",
       "kind": "tutorial"
+    },
+    {
+      "label": "CSS-Tricks: A complete guide to CSS media queries",
+      "url": "https://css-tricks.com/a-complete-guide-to-css-media-queries/",
+      "kind": "article"
+    },
+    {
+      "label": "Kevin Powell: Learn CSS media queries in 5 minutes",
+      "url": "https://www.youtube.com/watch?v=2KL-z9A56SQ",
+      "kind": "video"
     }
   ],
   "Container queries": [
@@ -209,6 +369,16 @@
       "label": "Josh Comeau: A friendly introduction to container queries",
       "url": "https://www.joshwcomeau.com/css/container-queries-introduction/",
       "kind": "article"
+    },
+    {
+      "label": "Ahmad Shadeed: An interactive guide to container queries",
+      "url": "https://ishadeed.com/article/css-container-query-guide/",
+      "kind": "article"
+    },
+    {
+      "label": "Kevin Powell: Smart design patterns with container queries",
+      "url": "https://www.youtube.com/watch?v=DHj7JhH8ins",
+      "kind": "video"
     }
   ],
   "Sass": [
@@ -216,6 +386,16 @@
       "label": "Sass basics",
       "url": "https://sass-lang.com/guide/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Sass tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=_a5j7KoflTs",
+      "kind": "video"
+    },
+    {
+      "label": "Sass Guidelines",
+      "url": "https://sass-guidelin.es/",
+      "kind": "book"
     }
   ],
   "Tailwind CSS": [
@@ -228,6 +408,16 @@
       "label": "Tailwind CSS: Installation with Vite",
       "url": "https://tailwindcss.com/docs/installation/using-vite",
       "kind": "docs"
+    },
+    {
+      "label": "Coder Coder: Tailwind CSS v4 for beginners",
+      "url": "https://www.youtube.com/watch?v=9I3JQ1q4IMk",
+      "kind": "video"
+    },
+    {
+      "label": "Adam Wathan: CSS utility classes and separation of concerns",
+      "url": "https://adamwathan.me/css-utility-classes-and-separation-of-concerns/",
+      "kind": "article"
     }
   ],
   "JavaScript": [
@@ -245,6 +435,16 @@
       "label": "MDN: JavaScript Guide",
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
       "kind": "docs"
+    },
+    {
+      "label": "Exercism: JavaScript track",
+      "url": "https://exercism.org/tracks/javascript",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Learn JavaScript full course",
+      "url": "https://www.youtube.com/watch?v=PkZNo7MFNFg",
+      "kind": "video"
     }
   ],
   "DOM": [
@@ -257,6 +457,21 @@
       "label": "javascript.info: Document",
       "url": "https://javascript.info/document",
       "kind": "tutorial"
+    },
+    {
+      "label": "The Odin Project: DOM manipulation and events",
+      "url": "https://www.theodinproject.com/lessons/foundations-dom-manipulation-and-events",
+      "kind": "course"
+    },
+    {
+      "label": "JavaScript30",
+      "url": "https://javascript30.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Web Dev Simplified: Learn DOM manipulation",
+      "url": "https://www.youtube.com/watch?v=y17RuWkWdn8",
+      "kind": "video"
     }
   ],
   "Events": [
@@ -269,6 +484,16 @@
       "label": "javascript.info: Introduction to events",
       "url": "https://javascript.info/events",
       "kind": "tutorial"
+    },
+    {
+      "label": "Web Dev Simplified: JavaScript event listeners",
+      "url": "https://www.youtube.com/watch?v=XF1_MlZ5l6M",
+      "kind": "video"
+    },
+    {
+      "label": "QuirksMode: Event order",
+      "url": "https://www.quirksmode.org/js/events_order.html",
+      "kind": "article"
     }
   ],
   "Closures and scope": [
@@ -286,6 +511,11 @@
       "label": "You Don't Know JS Yet: Scope & Closures",
       "url": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/scope-closures/toc.md",
       "kind": "book"
+    },
+    {
+      "label": "Web Dev Simplified: Learn closures in 7 minutes",
+      "url": "https://www.youtube.com/watch?v=3a0I8ICR1Vg",
+      "kind": "video"
     }
   ],
   "Promises and async/await": [
@@ -298,6 +528,16 @@
       "label": "MDN: Asynchronous JavaScript",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS",
       "kind": "docs"
+    },
+    {
+      "label": "Fireship: The async await episode",
+      "url": "https://www.youtube.com/watch?v=vn3tm0quoqE",
+      "kind": "video"
+    },
+    {
+      "label": "Nolan Lawson: We have a problem with promises",
+      "url": "https://pouchdb.com/2015/05/18/we-have-a-problem-with-promises.html",
+      "kind": "article"
     }
   ],
   "Event loop": [
@@ -315,6 +555,16 @@
       "label": "MDN: JavaScript execution model",
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model",
       "kind": "docs"
+    },
+    {
+      "label": "Philip Roberts: What the heck is the event loop anyway? (JSConf EU)",
+      "url": "https://www.youtube.com/watch?v=8aGhZQkoFbQ",
+      "kind": "video"
+    },
+    {
+      "label": "Lydia Hallie: JavaScript visualized, event loop",
+      "url": "https://dev.to/lydiahallie/javascript-visualized-event-loop-3dif",
+      "kind": "article"
     }
   ],
   "ES modules": [
@@ -327,6 +577,16 @@
       "label": "javascript.info: Modules",
       "url": "https://javascript.info/modules-intro",
       "kind": "tutorial"
+    },
+    {
+      "label": "Lin Clark: ES modules, a cartoon deep-dive",
+      "url": "https://hacks.mozilla.org/2018/03/es-modules-a-cartoon-deep-dive/",
+      "kind": "article"
+    },
+    {
+      "label": "Web Dev Simplified: JavaScript ES6 modules",
+      "url": "https://www.youtube.com/watch?v=cRHQNNcYf6s",
+      "kind": "video"
     }
   ],
   "jQuery": [
@@ -334,6 +594,16 @@
       "label": "jQuery Learning Center",
       "url": "https://learn.jquery.com/",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Getting started with jQuery",
+      "url": "https://www.youtube.com/watch?v=KhtEmR2A1Fw",
+      "kind": "video"
+    },
+    {
+      "label": "You Might Not Need jQuery",
+      "url": "https://youmightnotneedjquery.com/",
+      "kind": "article"
     }
   ],
   "TypeScript": [
@@ -346,6 +616,21 @@
       "label": "TypeScript Deep Dive",
       "url": "https://basarat.gitbook.io/typescript",
       "kind": "book"
+    },
+    {
+      "label": "Total TypeScript: Beginner's TypeScript",
+      "url": "https://www.totaltypescript.com/tutorials/beginners-typescript",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Exercism: TypeScript track",
+      "url": "https://exercism.org/tracks/typescript",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Learn TypeScript full tutorial",
+      "url": "https://www.youtube.com/watch?v=30LWjhZzg50",
+      "kind": "video"
     }
   ],
   "Type narrowing": [
@@ -353,6 +638,16 @@
       "label": "TypeScript: Narrowing",
       "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
       "kind": "docs"
+    },
+    {
+      "label": "TypeScript Deep Dive: Type guards",
+      "url": "https://basarat.gitbook.io/typescript/type-system/typeguard",
+      "kind": "book"
+    },
+    {
+      "label": "TypeScript Exercises",
+      "url": "https://typescript-exercises.github.io/",
+      "kind": "practice"
     }
   ],
   "Generics": [
@@ -360,6 +655,21 @@
       "label": "TypeScript: Generics",
       "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html",
       "kind": "docs"
+    },
+    {
+      "label": "Web Dev Simplified: Learn TypeScript generics",
+      "url": "https://www.youtube.com/watch?v=EcCTIExsqmI",
+      "kind": "video"
+    },
+    {
+      "label": "TypeScript Deep Dive: Generics",
+      "url": "https://basarat.gitbook.io/typescript/type-system/generics",
+      "kind": "book"
+    },
+    {
+      "label": "Type Challenges",
+      "url": "https://github.com/type-challenges/type-challenges",
+      "kind": "practice"
     }
   ],
   "tsconfig": [
@@ -372,6 +682,16 @@
       "label": "TSConfig reference",
       "url": "https://www.typescriptlang.org/tsconfig/",
       "kind": "docs"
+    },
+    {
+      "label": "Total TypeScript: The TSConfig cheat sheet",
+      "url": "https://www.totaltypescript.com/tsconfig-cheat-sheet",
+      "kind": "article"
+    },
+    {
+      "label": "Matt Pocock: The TSConfig cheat sheet",
+      "url": "https://www.youtube.com/watch?v=eJXVEju3XLM",
+      "kind": "video"
     }
   ],
   "Type declaration files": [
@@ -379,6 +699,21 @@
       "label": "TypeScript: Declaration files",
       "url": "https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html",
       "kind": "docs"
+    },
+    {
+      "label": "TypeScript Deep Dive: Declaration files",
+      "url": "https://basarat.gitbook.io/typescript/type-system/intro/d.ts",
+      "kind": "book"
+    },
+    {
+      "label": "DefinitelyTyped",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "kind": "docs"
+    },
+    {
+      "label": "Maksim Ivanov: What are .d.ts files?",
+      "url": "https://www.youtube.com/watch?v=s_CZeWuEZ_s",
+      "kind": "video"
     }
   ],
   "Fetch API": [
@@ -391,6 +726,16 @@
       "label": "javascript.info: Fetch",
       "url": "https://javascript.info/fetch",
       "kind": "tutorial"
+    },
+    {
+      "label": "Web Dev Simplified: Learn the Fetch API",
+      "url": "https://www.youtube.com/watch?v=cuEtnrL9-H0",
+      "kind": "video"
+    },
+    {
+      "label": "web.dev: Introduction to fetch()",
+      "url": "https://web.dev/articles/introduction-to-fetch",
+      "kind": "article"
     }
   ],
   "Web Storage": [
@@ -403,6 +748,16 @@
       "label": "javascript.info: localStorage, sessionStorage",
       "url": "https://javascript.info/localstorage",
       "kind": "tutorial"
+    },
+    {
+      "label": "Web Dev Simplified: Cookies vs localStorage vs sessionStorage",
+      "url": "https://www.youtube.com/watch?v=GihQAC1I39Q",
+      "kind": "video"
+    },
+    {
+      "label": "web.dev: Storage for the web",
+      "url": "https://web.dev/articles/storage-for-the-web",
+      "kind": "article"
     }
   ],
   "IndexedDB": [
@@ -415,6 +770,21 @@
       "label": "javascript.info: IndexedDB",
       "url": "https://javascript.info/indexeddb",
       "kind": "tutorial"
+    },
+    {
+      "label": "web.dev: Work with IndexedDB",
+      "url": "https://web.dev/articles/indexeddb",
+      "kind": "article"
+    },
+    {
+      "label": "idb: IndexedDB with usability",
+      "url": "https://github.com/jakearchibald/idb",
+      "kind": "docs"
+    },
+    {
+      "label": "Hussein Nasser: IndexedDB crash course",
+      "url": "https://www.youtube.com/watch?v=vb7fkBeblcw",
+      "kind": "video"
     }
   ],
   "Service Workers": [
@@ -427,6 +797,16 @@
       "label": "web.dev: Service workers",
       "url": "https://web.dev/learn/pwa/service-workers",
       "kind": "tutorial"
+    },
+    {
+      "label": "web.dev: The offline cookbook",
+      "url": "https://web.dev/articles/offline-cookbook",
+      "kind": "article"
+    },
+    {
+      "label": "Net Ninja: Intro to service workers",
+      "url": "https://www.youtube.com/watch?v=hxiggHZOGlQ",
+      "kind": "video"
     }
   ],
   "Web Workers": [
@@ -434,6 +814,21 @@
       "label": "MDN: Using Web Workers",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers",
       "kind": "docs"
+    },
+    {
+      "label": "Surma: When should you be using Web Workers?",
+      "url": "https://surma.dev/things/when-workers/",
+      "kind": "article"
+    },
+    {
+      "label": "web.dev: Use web workers off the main thread",
+      "url": "https://web.dev/articles/off-main-thread",
+      "kind": "article"
+    },
+    {
+      "label": "DevSage: JavaScript Web Workers explained",
+      "url": "https://www.youtube.com/watch?v=Gcp7triXFjg",
+      "kind": "video"
     }
   ],
   "WebSockets": [
@@ -445,6 +840,16 @@
     {
       "label": "javascript.info: WebSocket",
       "url": "https://javascript.info/websocket",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Fireship: WebSockets in 100 seconds and beyond",
+      "url": "https://www.youtube.com/watch?v=1BfCnjr_Vjg",
+      "kind": "video"
+    },
+    {
+      "label": "Socket.IO: Tutorial",
+      "url": "https://socket.io/docs/v4/tutorial/introduction",
       "kind": "tutorial"
     }
   ],
@@ -458,6 +863,21 @@
       "label": "Full Stack Open",
       "url": "https://fullstackopen.com/en/",
       "kind": "course"
+    },
+    {
+      "label": "The Odin Project: React",
+      "url": "https://www.theodinproject.com/paths/full-stack-javascript/courses/react",
+      "kind": "course"
+    },
+    {
+      "label": "Dan Abramov: A complete guide to useEffect",
+      "url": "https://overreacted.io/a-complete-guide-to-useeffect/",
+      "kind": "article"
+    },
+    {
+      "label": "freeCodeCamp: Learn React full beginner's tutorial",
+      "url": "https://www.youtube.com/watch?v=x4rFhThSX04",
+      "kind": "video"
     }
   ],
   "Next.js": [
@@ -470,6 +890,16 @@
       "label": "Next.js: Getting started",
       "url": "https://nextjs.org/docs/app/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Next.js for beginners",
+      "url": "https://www.youtube.com/watch?v=1WmNXEVia8I",
+      "kind": "video"
+    },
+    {
+      "label": "Josh Comeau: Making sense of React Server Components",
+      "url": "https://www.joshwcomeau.com/react/server-components/",
+      "kind": "article"
     }
   ],
   "Vue.js": [
@@ -482,6 +912,16 @@
       "label": "Vue.js guide",
       "url": "https://vuejs.org/guide/introduction.html",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Vue.js course for beginners",
+      "url": "https://www.youtube.com/watch?v=FXpIoQ_rT_c",
+      "kind": "video"
+    },
+    {
+      "label": "Vue School: Vue.js 3 fundamentals with the Composition API (free account)",
+      "url": "https://vueschool.io/courses/vue-js-fundamentals-with-the-composition-api",
+      "kind": "course"
     }
   ],
   "Angular": [
@@ -494,6 +934,16 @@
       "label": "Angular essentials",
       "url": "https://angular.dev/essentials",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Learn Angular full tutorial course",
+      "url": "https://www.youtube.com/watch?v=2OHbjep_WjQ",
+      "kind": "video"
+    },
+    {
+      "label": "freeCodeCamp: Signals in Angular",
+      "url": "https://www.freecodecamp.org/news/angular-signals/",
+      "kind": "article"
     }
   ],
   "RxJS": [
@@ -506,6 +956,21 @@
       "label": "Learn RxJS",
       "url": "https://www.learnrxjs.io/",
       "kind": "tutorial"
+    },
+    {
+      "label": "André Staltz: The introduction to reactive programming you've been missing",
+      "url": "https://gist.github.com/staltz/868e7e9bc2a7b8c1f754",
+      "kind": "article"
+    },
+    {
+      "label": "RxMarbles",
+      "url": "https://rxmarbles.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Fireship: RxJS quick start with practical examples",
+      "url": "https://www.youtube.com/watch?v=2LCo926NFLI",
+      "kind": "video"
     }
   ],
   "Svelte": [
@@ -513,6 +978,21 @@
       "label": "Svelte tutorial",
       "url": "https://svelte.dev/tutorial/svelte/welcome-to-svelte",
       "kind": "docs"
+    },
+    {
+      "label": "Joy of Code: The complete Svelte 5 course",
+      "url": "https://www.youtube.com/watch?v=B2MhkPtBWs4",
+      "kind": "video"
+    },
+    {
+      "label": "Rich Harris: Svelte 3, rethinking reactivity",
+      "url": "https://svelte.dev/blog/svelte-3-rethinking-reactivity",
+      "kind": "article"
+    },
+    {
+      "label": "Joy of Code: Learn Svelte 5, written course",
+      "url": "https://joyofcode.xyz/learn-svelte",
+      "kind": "tutorial"
     }
   ],
   "Redux": [
@@ -520,6 +1000,16 @@
       "label": "Redux Essentials tutorial",
       "url": "https://redux.js.org/tutorials/essentials/part-1-overview-concepts",
       "kind": "docs"
+    },
+    {
+      "label": "Mark Erikson: The Tao of Redux",
+      "url": "https://blog.isquaredsoftware.com/2017/05/idiomatic-redux-tao-of-redux-part-1/",
+      "kind": "article"
+    },
+    {
+      "label": "Cosden Solutions: Redux complete tutorial",
+      "url": "https://www.youtube.com/watch?v=5yEG6GhoJBs",
+      "kind": "video"
     }
   ],
   "Pinia": [
@@ -531,6 +1021,16 @@
     {
       "label": "Pinia: Getting started",
       "url": "https://pinia.vuejs.org/getting-started.html",
+      "kind": "docs"
+    },
+    {
+      "label": "insidewebdev: Pinia crash course",
+      "url": "https://www.youtube.com/watch?v=YG1Q3bT0X6o",
+      "kind": "video"
+    },
+    {
+      "label": "Vue.js: State management",
+      "url": "https://vuejs.org/guide/scaling-up/state-management.html",
       "kind": "docs"
     }
   ],
@@ -544,6 +1044,16 @@
       "label": "TkDodo: Practical React Query",
       "url": "https://tkdodo.eu/blog/practical-react-query",
       "kind": "article"
+    },
+    {
+      "label": "Web Dev Simplified: Learn React Query in 50 minutes",
+      "url": "https://www.youtube.com/watch?v=r8Dg0KVnfMA",
+      "kind": "video"
+    },
+    {
+      "label": "Fireship: Why React Query?",
+      "url": "https://fireship.dev/why-react-query",
+      "kind": "article"
     }
   ],
   "React Router": [
@@ -556,6 +1066,16 @@
       "label": "React Router docs",
       "url": "https://reactrouter.com/home",
       "kind": "docs"
+    },
+    {
+      "label": "Web Dev Simplified: Learn React Router v6",
+      "url": "https://www.youtube.com/watch?v=Ul3y1LXxzdU",
+      "kind": "video"
+    },
+    {
+      "label": "Robin Wieruch: React Router tutorial",
+      "url": "https://www.robinwieruch.de/react-router/",
+      "kind": "article"
     }
   ],
   "REST APIs": [
@@ -568,6 +1088,16 @@
       "label": "MDN: HTTP request methods",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: APIs for beginners",
+      "url": "https://www.youtube.com/watch?v=GZvSYJDk-us",
+      "kind": "video"
+    },
+    {
+      "label": "Zalando RESTful API guidelines",
+      "url": "https://opensource.zalando.com/restful-api-guidelines/",
+      "kind": "article"
     }
   ],
   "GraphQL": [
@@ -580,6 +1110,16 @@
       "label": "Full Stack Open: GraphQL",
       "url": "https://fullstackopen.com/en/part8/",
       "kind": "course"
+    },
+    {
+      "label": "How to GraphQL",
+      "url": "https://www.howtographql.com/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "Fireship: GraphQL explained in 100 seconds",
+      "url": "https://www.youtube.com/watch?v=eIQh02xuVw4",
+      "kind": "video"
     }
   ],
   "Node.js": [
@@ -592,6 +1132,21 @@
       "label": "Full Stack Open: Node.js and Express",
       "url": "https://fullstackopen.com/en/part3/",
       "kind": "course"
+    },
+    {
+      "label": "The Odin Project: NodeJS",
+      "url": "https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",
+      "kind": "course"
+    },
+    {
+      "label": "NodeSchool workshoppers",
+      "url": "https://nodeschool.io/",
+      "kind": "practice"
+    },
+    {
+      "label": "freeCodeCamp: Node.js and Express.js full course",
+      "url": "https://www.youtube.com/watch?v=Oe421EPjeBE",
+      "kind": "video"
     }
   ],
   "npm": [
@@ -599,6 +1154,16 @@
       "label": "About npm",
       "url": "https://docs.npmjs.com/about-npm/",
       "kind": "docs"
+    },
+    {
+      "label": "Node.js: An introduction to npm",
+      "url": "https://nodejs.org/learn/getting-started/an-introduction-to-the-npm-package-manager",
+      "kind": "docs"
+    },
+    {
+      "label": "Traversy Media: npm crash course",
+      "url": "https://www.youtube.com/watch?v=jHDhaSSKmB0",
+      "kind": "video"
     }
   ],
   "Vite": [
@@ -606,6 +1171,16 @@
       "label": "Vite: Getting started",
       "url": "https://vite.dev/guide/",
       "kind": "docs"
+    },
+    {
+      "label": "Fireship: Vite in 100 seconds",
+      "url": "https://www.youtube.com/watch?v=KCrXgy8qtjM",
+      "kind": "video"
+    },
+    {
+      "label": "CSS-Tricks: Adding Vite to your existing web app",
+      "url": "https://css-tricks.com/adding-vite-to-your-existing-web-app/",
+      "kind": "article"
     }
   ],
   "Webpack": [
@@ -618,6 +1193,16 @@
       "label": "webpack: Concepts",
       "url": "https://webpack.js.org/concepts/",
       "kind": "docs"
+    },
+    {
+      "label": "SurviveJS: Webpack",
+      "url": "https://survivejs.com/books/webpack/",
+      "kind": "book"
+    },
+    {
+      "label": "Traversy Media: Webpack 5 crash course",
+      "url": "https://www.youtube.com/watch?v=IZGNcSuwBZs",
+      "kind": "video"
     }
   ],
   "ESLint": [
@@ -625,6 +1210,16 @@
       "label": "ESLint: Getting started",
       "url": "https://eslint.org/docs/latest/use/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "typescript-eslint: Getting started",
+      "url": "https://typescript-eslint.io/getting-started/",
+      "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: ESLint quickstart",
+      "url": "https://www.youtube.com/watch?v=qhuFviJn-es",
+      "kind": "video"
     }
   ],
   "CI/CD": [
@@ -637,6 +1232,16 @@
       "label": "Understanding GitHub Actions",
       "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
       "kind": "docs"
+    },
+    {
+      "label": "TechWorld with Nana: GitHub Actions tutorial",
+      "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+      "kind": "video"
+    },
+    {
+      "label": "Atlassian: Continuous integration vs delivery vs deployment",
+      "url": "https://www.atlassian.com/continuous-delivery/principles/continuous-integration-vs-delivery-vs-deployment",
+      "kind": "article"
     }
   ],
   "Testing": [
@@ -649,6 +1254,21 @@
       "label": "Martin Fowler: The Practical Test Pyramid",
       "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
       "kind": "article"
+    },
+    {
+      "label": "Kent C. Dodds: The testing trophy",
+      "url": "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications",
+      "kind": "article"
+    },
+    {
+      "label": "Software Engineering at Google: Testing overview",
+      "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+      "kind": "book"
+    },
+    {
+      "label": "Fireship: Software testing explained in 100 seconds",
+      "url": "https://www.youtube.com/watch?v=u6QfIXgjwGQ",
+      "kind": "video"
     }
   ],
   "Unit testing": [
@@ -661,6 +1281,16 @@
       "label": "Full Stack Open: Testing React apps",
       "url": "https://fullstackopen.com/en/part5/testing_react_apps/",
       "kind": "course"
+    },
+    {
+      "label": "Software Engineering at Google: Unit testing",
+      "url": "https://abseil.io/resources/swe-book/html/ch12.html",
+      "kind": "book"
+    },
+    {
+      "label": "Programming with Mosh: JavaScript unit testing tutorial",
+      "url": "https://www.youtube.com/watch?v=zuKbR4Q428o",
+      "kind": "video"
     }
   ],
   "Jest": [
@@ -668,6 +1298,16 @@
       "label": "Jest: Getting started",
       "url": "https://jestjs.io/docs/getting-started",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: JavaScript testing with Jest",
+      "url": "https://www.youtube.com/watch?v=IPiUDhwnZxA",
+      "kind": "video"
+    },
+    {
+      "label": "Kent C. Dodds: But really, what is a JavaScript test?",
+      "url": "https://kentcdodds.com/blog/but-really-what-is-a-javascript-test",
+      "kind": "article"
     }
   ],
   "Vitest": [
@@ -675,6 +1315,16 @@
       "label": "Vitest: Getting started",
       "url": "https://vitest.dev/guide/",
       "kind": "docs"
+    },
+    {
+      "label": "The Odin Project: Introduction to React testing",
+      "url": "https://www.theodinproject.com/lessons/node-path-react-new-introduction-to-react-testing",
+      "kind": "course"
+    },
+    {
+      "label": "PedroTech: Vitest testing crash course",
+      "url": "https://www.youtube.com/watch?v=CxSL0knFxAs",
+      "kind": "video"
     }
   ],
   "Testing Library": [
@@ -687,6 +1337,16 @@
       "label": "Kent C. Dodds: Common mistakes with React Testing Library",
       "url": "https://kentcdodds.com/blog/common-mistakes-with-react-testing-library",
       "kind": "article"
+    },
+    {
+      "label": "Testing Playground",
+      "url": "https://testing-playground.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Programming with Mosh: React testing for beginners",
+      "url": "https://www.youtube.com/watch?v=8Xwq35cPwYg",
+      "kind": "video"
     }
   ],
   "Cypress": [
@@ -699,6 +1359,16 @@
       "label": "Cypress: Why Cypress",
       "url": "https://docs.cypress.io/app/get-started/why-cypress",
       "kind": "docs"
+    },
+    {
+      "label": "Test Automation University: Introduction to Cypress (free account)",
+      "url": "https://testautomationu.applitools.com/cypress-tutorial/",
+      "kind": "course"
+    },
+    {
+      "label": "freeCodeCamp: Testing JavaScript with Cypress",
+      "url": "https://www.youtube.com/watch?v=u8vMu7viCm8",
+      "kind": "video"
     }
   ],
   "Playwright": [
@@ -711,6 +1381,16 @@
       "label": "Playwright: Writing tests",
       "url": "https://playwright.dev/docs/writing-tests",
       "kind": "docs"
+    },
+    {
+      "label": "Test Automation University: Playwright with JavaScript (free account)",
+      "url": "https://testautomationu.applitools.com/js-playwright-tutorial/",
+      "kind": "course"
+    },
+    {
+      "label": "freeCodeCamp: Software testing course with Playwright",
+      "url": "https://www.youtube.com/watch?v=jydYq7oAtD8",
+      "kind": "video"
     }
   ],
   "TDD": [
@@ -718,6 +1398,16 @@
       "label": "Martin Fowler: Test Driven Development",
       "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
       "kind": "article"
+    },
+    {
+      "label": "Kent Beck: Canon TDD",
+      "url": "https://newsletter.kentbeck.com/p/canon-tdd",
+      "kind": "article"
+    },
+    {
+      "label": "Ian Cooper: TDD, where did it all go wrong",
+      "url": "https://www.youtube.com/watch?v=EZ05e7EMOLM",
+      "kind": "video"
     }
   ],
   "WCAG": [
@@ -730,6 +1420,16 @@
       "label": "How to Meet WCAG (Quick Reference)",
       "url": "https://www.w3.org/WAI/WCAG22/quickref/",
       "kind": "docs"
+    },
+    {
+      "label": "The A11Y Project: Checklist",
+      "url": "https://www.a11yproject.com/checklist/",
+      "kind": "article"
+    },
+    {
+      "label": "WebAIM: WCAG 2 checklist",
+      "url": "https://webaim.org/standards/wcag/checklist",
+      "kind": "article"
     }
   ],
   "ARIA": [
@@ -747,6 +1447,16 @@
       "label": "web.dev: Learn Accessibility",
       "url": "https://web.dev/learn/accessibility",
       "kind": "course"
+    },
+    {
+      "label": "A11ycasts: Intro to ARIA",
+      "url": "https://www.youtube.com/watch?v=g9Qff0b-lHk",
+      "kind": "video"
+    },
+    {
+      "label": "Heydon Pickering: Inclusive Components",
+      "url": "https://inclusive-components.design/",
+      "kind": "book"
     }
   ],
   "Keyboard navigation": [
@@ -759,6 +1469,16 @@
       "label": "web.dev: Focus",
       "url": "https://web.dev/learn/accessibility/focus",
       "kind": "tutorial"
+    },
+    {
+      "label": "A11ycasts: What is focus?",
+      "url": "https://www.youtube.com/watch?v=EFv9ubbZLKw",
+      "kind": "video"
+    },
+    {
+      "label": "MDN: Keyboard-navigable JavaScript widgets",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Keyboard-navigable_JavaScript_widgets",
+      "kind": "docs"
     }
   ],
   "Screen readers": [
@@ -770,6 +1490,16 @@
     {
       "label": "WebAIM: Using NVDA to evaluate web accessibility",
       "url": "https://webaim.org/articles/nvda/",
+      "kind": "tutorial"
+    },
+    {
+      "label": "A11ycasts: Screen reader basics, VoiceOver",
+      "url": "https://www.youtube.com/watch?v=5R-6WvAihms",
+      "kind": "video"
+    },
+    {
+      "label": "Accessibility Developer Guide: Screen readers",
+      "url": "https://www.accessibility-developer-guide.com/knowledge/screen-readers/",
       "kind": "tutorial"
     }
   ],
@@ -783,6 +1513,16 @@
       "label": "web.dev: Color and contrast",
       "url": "https://web.dev/learn/accessibility/color-contrast",
       "kind": "tutorial"
+    },
+    {
+      "label": "Stripe: Designing accessible color systems",
+      "url": "https://stripe.com/blog/accessible-color-systems",
+      "kind": "article"
+    },
+    {
+      "label": "The Accessibility Guy: How to test for color contrast",
+      "url": "https://www.youtube.com/watch?v=D8TPUqbhRmA",
+      "kind": "video"
     }
   ],
   "axe": [
@@ -795,6 +1535,16 @@
       "label": "Playwright: Accessibility testing",
       "url": "https://playwright.dev/docs/accessibility-testing",
       "kind": "docs"
+    },
+    {
+      "label": "GOV.UK: Testing tools on the least accessible webpage",
+      "url": "https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/",
+      "kind": "article"
+    },
+    {
+      "label": "Test Automation 101: Playwright accessibility testing with axe-core",
+      "url": "https://www.youtube.com/watch?v=PGaF8lE3qm8",
+      "kind": "video"
     }
   ],
   "Core Web Vitals": [
@@ -802,6 +1552,16 @@
       "label": "web.dev: Web Vitals",
       "url": "https://web.dev/articles/vitals",
       "kind": "docs"
+    },
+    {
+      "label": "web-vitals library",
+      "url": "https://github.com/GoogleChrome/web-vitals",
+      "kind": "docs"
+    },
+    {
+      "label": "Syntax: Web Vitals explained",
+      "url": "https://www.youtube.com/watch?v=KY6Cr6t-cuA",
+      "kind": "video"
     }
   ],
   "Lighthouse": [
@@ -809,6 +1569,21 @@
       "label": "Lighthouse overview",
       "url": "https://developer.chrome.com/docs/lighthouse/overview",
       "kind": "docs"
+    },
+    {
+      "label": "QAInsights: Chrome DevTools Lighthouse for performance engineers",
+      "url": "https://www.youtube.com/watch?v=Mff7H1c6-hY",
+      "kind": "video"
+    },
+    {
+      "label": "Lighthouse on GitHub",
+      "url": "https://github.com/GoogleChrome/lighthouse",
+      "kind": "docs"
+    },
+    {
+      "label": "Lighthouse CI: Getting started",
+      "url": "https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/getting-started.md",
+      "kind": "tutorial"
     }
   ],
   "Code splitting": [
@@ -821,6 +1596,16 @@
       "label": "React: lazy",
       "url": "https://react.dev/reference/react/lazy",
       "kind": "docs"
+    },
+    {
+      "label": "webpack: Code splitting",
+      "url": "https://webpack.js.org/guides/code-splitting/",
+      "kind": "docs"
+    },
+    {
+      "label": "Web Dev Simplified: Speed up React apps with code splitting",
+      "url": "https://www.youtube.com/watch?v=JU6sl_yyZqs",
+      "kind": "video"
     }
   ],
   "Lazy loading": [
@@ -833,6 +1618,11 @@
       "label": "web.dev: Browser-level image lazy loading",
       "url": "https://web.dev/articles/browser-level-image-lazy-loading",
       "kind": "article"
+    },
+    {
+      "label": "Web Dev Simplified: How to load images like a pro",
+      "url": "https://www.youtube.com/watch?v=hJ7Rg1821Q0",
+      "kind": "video"
     }
   ],
   "HTTP caching": [
@@ -845,6 +1635,21 @@
       "label": "web.dev: Prevent unnecessary network requests with the HTTP Cache",
       "url": "https://web.dev/articles/http-cache",
       "kind": "article"
+    },
+    {
+      "label": "Jake Archibald: Caching best practices",
+      "url": "https://jakearchibald.com/2016/caching-best-practices/",
+      "kind": "article"
+    },
+    {
+      "label": "Cloudflare: What is caching?",
+      "url": "https://www.cloudflare.com/learning/cdn/what-is-caching/",
+      "kind": "article"
+    },
+    {
+      "label": "DebugBear: Cache-Control headers explained",
+      "url": "https://www.youtube.com/watch?v=Leack-toB4c",
+      "kind": "video"
     }
   ],
   "Server-side rendering": [
@@ -857,6 +1662,11 @@
       "label": "Vue.js: Server-side rendering guide",
       "url": "https://vuejs.org/guide/scaling-up/ssr.html",
       "kind": "docs"
+    },
+    {
+      "label": "Web Dev Simplified: SSR, SSG and CSR explained",
+      "url": "https://www.youtube.com/watch?v=p02AIAoImzU",
+      "kind": "video"
     }
   ],
   "Same-origin policy": [
@@ -864,6 +1674,21 @@
       "label": "MDN: Same-origin policy",
       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy",
       "kind": "docs"
+    },
+    {
+      "label": "PortSwigger: Same-origin policy",
+      "url": "https://portswigger.net/web-security/cors/same-origin-policy",
+      "kind": "tutorial"
+    },
+    {
+      "label": "web.dev: Same-origin policy",
+      "url": "https://web.dev/articles/same-origin-policy",
+      "kind": "article"
+    },
+    {
+      "label": "LiveOverflow: The same origin policy",
+      "url": "https://www.youtube.com/watch?v=bSJm8-zJTzQ",
+      "kind": "video"
     }
   ],
   "CORS": [
@@ -876,6 +1701,21 @@
       "label": "web.dev: Cross-Origin Resource Sharing",
       "url": "https://web.dev/articles/cross-origin-resource-sharing",
       "kind": "article"
+    },
+    {
+      "label": "Jake Archibald: How to win at CORS",
+      "url": "https://jakearchibald.com/2021/cors/",
+      "kind": "article"
+    },
+    {
+      "label": "PortSwigger: CORS labs",
+      "url": "https://portswigger.net/web-security/cors",
+      "kind": "practice"
+    },
+    {
+      "label": "Fireship: CORS in 100 seconds",
+      "url": "https://www.youtube.com/watch?v=4KHiSt0oLJ0",
+      "kind": "video"
     }
   ],
   "Cross-site scripting": [
@@ -888,6 +1728,16 @@
       "label": "OWASP: XSS Prevention Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
       "kind": "docs"
+    },
+    {
+      "label": "Google XSS game",
+      "url": "https://xss-game.appspot.com/",
+      "kind": "practice"
+    },
+    {
+      "label": "Computerphile: Cracking websites with cross site scripting",
+      "url": "https://www.youtube.com/watch?v=L5l9lSnNMxg",
+      "kind": "video"
     }
   ],
   "CSRF": [
@@ -900,6 +1750,16 @@
       "label": "OWASP: CSRF Prevention Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
       "kind": "docs"
+    },
+    {
+      "label": "Computerphile: Cross site request forgery",
+      "url": "https://www.youtube.com/watch?v=vRBihr41JTo",
+      "kind": "video"
+    },
+    {
+      "label": "Scott Helme: Cross-site request forgery is dead",
+      "url": "https://scotthelme.co.uk/csrf-is-dead/",
+      "kind": "article"
     }
   ],
   "Content Security Policy": [
@@ -912,6 +1772,16 @@
       "label": "web.dev: Mitigate XSS with a strict CSP",
       "url": "https://web.dev/articles/strict-csp",
       "kind": "article"
+    },
+    {
+      "label": "Scott Helme: Content Security Policy, an introduction",
+      "url": "https://scotthelme.co.uk/content-security-policy-an-introduction/",
+      "kind": "article"
+    },
+    {
+      "label": "Jan Goebel: Content Security Policy explained",
+      "url": "https://www.youtube.com/watch?v=txHc4zk6w3s",
+      "kind": "video"
     }
   ],
   "OAuth": [
@@ -924,6 +1794,21 @@
       "label": "OAuth 2.0 for Browser-Based Apps",
       "url": "https://oauth.net/2/browser-based-apps/",
       "kind": "docs"
+    },
+    {
+      "label": "Aaron Parecki: OAuth 2 simplified",
+      "url": "https://aaronparecki.com/oauth-2-simplified/",
+      "kind": "article"
+    },
+    {
+      "label": "OktaDev: OAuth 2.0 and OpenID Connect in plain English",
+      "url": "https://www.youtube.com/watch?v=996OiexHze0",
+      "kind": "video"
+    },
+    {
+      "label": "OAuth 2.0 Playground",
+      "url": "https://www.oauth.com/playground/",
+      "kind": "practice"
     }
   ],
   "Cookie security": [
@@ -936,6 +1821,16 @@
       "label": "web.dev: SameSite cookies explained",
       "url": "https://web.dev/articles/samesite-cookies-explained",
       "kind": "article"
+    },
+    {
+      "label": "OWASP: Session Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "kind": "docs"
+    },
+    {
+      "label": "Hussein Nasser: SameSite cookie attribute explained",
+      "url": "https://www.youtube.com/watch?v=aUF2QCEudPo",
+      "kind": "video"
     }
   ],
   "Figma": [
@@ -943,6 +1838,16 @@
       "label": "Figma Learn",
       "url": "https://help.figma.com/hc/en-us",
       "kind": "docs"
+    },
+    {
+      "label": "freeCodeCamp: Figma crash course",
+      "url": "https://www.freecodecamp.org/news/figma-crash-course/",
+      "kind": "article"
+    },
+    {
+      "label": "Kevin Stratvert: Figma tutorial for beginners",
+      "url": "https://www.youtube.com/watch?v=ezldKx-jPag",
+      "kind": "video"
     }
   ],
   "Design tokens": [
@@ -950,6 +1855,21 @@
       "label": "Design Tokens Community Group",
       "url": "https://www.designtokens.org/",
       "kind": "docs"
+    },
+    {
+      "label": "CSS-Tricks: What are design tokens?",
+      "url": "https://css-tricks.com/what-are-design-tokens/",
+      "kind": "article"
+    },
+    {
+      "label": "Style Dictionary",
+      "url": "https://styledictionary.com/",
+      "kind": "docs"
+    },
+    {
+      "label": "UX Lord: What are design tokens?",
+      "url": "https://www.youtube.com/watch?v=wtTstdiBuUk",
+      "kind": "video"
     }
   ],
   "Storybook": [
@@ -962,6 +1882,21 @@
       "label": "Storybook: Get started",
       "url": "https://storybook.js.org/docs",
       "kind": "docs"
+    },
+    {
+      "label": "Component Driven User Interfaces",
+      "url": "https://www.componentdriven.org/",
+      "kind": "article"
+    },
+    {
+      "label": "Brad Frost: Atomic Design",
+      "url": "https://atomicdesign.bradfrost.com/",
+      "kind": "book"
+    },
+    {
+      "label": "Web Dev Simplified: React Storybook crash course",
+      "url": "https://www.youtube.com/watch?v=FUKpWgRyPlU",
+      "kind": "video"
     }
   ],
   "Code review": [
@@ -969,6 +1904,21 @@
       "label": "Google Engineering Practices: Code review",
       "url": "https://google.github.io/eng-practices/review/",
       "kind": "article"
+    },
+    {
+      "label": "Michael Lynch: How to do code reviews like a human",
+      "url": "https://mtlynch.io/human-code-reviews-1/",
+      "kind": "article"
+    },
+    {
+      "label": "Software Engineering at Google: Code review",
+      "url": "https://abseil.io/resources/swe-book/html/ch09.html",
+      "kind": "book"
+    },
+    {
+      "label": "Modern Software Engineering: Better code reviews",
+      "url": "https://www.youtube.com/watch?v=d9_fweNDjKw",
+      "kind": "video"
     }
   ],
   "Agile": [
@@ -981,6 +1931,16 @@
       "label": "Martin Fowler: The New Methodology",
       "url": "https://martinfowler.com/articles/newMethodology.html",
       "kind": "article"
+    },
+    {
+      "label": "Atlassian: Agile coach",
+      "url": "https://www.atlassian.com/agile",
+      "kind": "article"
+    },
+    {
+      "label": "AJ&Smart: What is Agile?",
+      "url": "https://www.youtube.com/watch?v=vYI7-UD9tEQ",
+      "kind": "video"
     }
   ]
 }
