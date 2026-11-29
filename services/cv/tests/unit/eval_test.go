@@ -196,10 +196,14 @@ func TestEvalWritesJudgesAndComparesLetters(t *testing.T) {
 	equal(t, eval.LetterTable(results), "")
 
 	scores := json.RawMessage(`{"specific":3,"human":2,"evidence":3,"relevance":4,"readable":4,"plastic":["excited to apply"],"note":"Start with them."}`)
-	model := &judgeModel{replies: []modelReply{{output: scores}}}
+	audit := json.RawMessage(`{"honest":4,"angle":3,"stretched":["owns every forecast"],"note":"Say what the forecast was."}`)
+	model := &judgeModel{replies: []modelReply{{output: scores}, {output: audit}, {output: scores}}}
 	judged := eval.JudgeRun(context.Background(), model, cases, written)
 	equal(t, judged[0].LetterJudge.Human, 2)
-	equal(t, strings.Contains(model.prompts[1], `"connection_note": "Hi, I applied for the FP&A role."`), true)
+	equal(t, *judged[0].Audit, eval.Audit{Honest: 4, Angle: 3, Stretched: []string{"owns every forecast"}, Note: "Say what the forecast was."})
+	equal(t, strings.Contains(model.prompts[1], `"facts": {`), true)
+	equal(t, strings.Contains(model.prompts[2], `"connection_note": "Hi, I applied for the FP&A role."`), true)
+	equal(t, strings.Contains(eval.Table(judged[:1]), "| 0 | 3.2 | 2 | 4 | 3 |"), true)
 	table := eval.LetterTable(judged)
 	equal(t, strings.Contains(table, "| finance-fpa-analyst | 15 | 32 | 7 | 10 | 0.40 |"), true)
 	equal(t, strings.Contains(table, "| 3.2 | 2 |"), true)

@@ -7,28 +7,41 @@ import (
 	"strings"
 
 	"cv/internal/cvdoc"
+	"cv/internal/style"
 )
+
+// summaryFigures is the style rule for a number in the summary.
+const summaryFigures = style.Figures
 
 // Table is a run's results as a Markdown table, the means last. Style is
 // findings per sentence (lower is better); Judge is the judge's mean, 1 to 5.
 func Table(results []Result) string {
 	var b strings.Builder
-	b.WriteString("| Case | By | ATS | Lines | Refused | Style | Most found | Judge | Human | Seconds |\n")
-	b.WriteString("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
-	var style, judge, human, seconds []float64
+	b.WriteString("| Case | By | ATS | Lines | Refused | Style | Most found | Summary figures | Judge | Human | Honest | Angle | Seconds |\n")
+	b.WriteString("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	var style, figures, refused, judge, human, honest, angle, seconds []float64
 	for _, r := range results {
-		judged, humanly := "", ""
+		judged, humanly, honestly, angled := "", "", "", ""
 		if r.Judge != nil {
 			judged, humanly = fmt.Sprintf("%.1f", r.Judge.Mean), fmt.Sprint(r.Judge.Human)
 			judge = append(judge, r.Judge.Mean)
 			human = append(human, float64(r.Judge.Human))
 		}
+		if r.Audit != nil {
+			honestly, angled = fmt.Sprint(r.Audit.Honest), fmt.Sprint(r.Audit.Angle)
+			honest = append(honest, float64(r.Audit.Honest))
+			angle = append(angle, float64(r.Audit.Angle))
+		}
 		style = append(style, r.Style.Score)
+		figures = append(figures, float64(r.Style.ByRule[summaryFigures]))
+		refused = append(refused, float64(r.By.Refused))
 		seconds = append(seconds, r.Seconds)
-		fmt.Fprintf(&b, "| %s | %s | %d/%d | %d | %d | %.2f | %s | %s | %s | %.0f |\n", r.Case, r.By.WrittenBy, r.Written.Ats.Passed,
-			r.Written.Ats.Total, cvdoc.EstimatedLines(r.Written.Tailored), r.By.Refused, r.Style.Score, mostFound(r.Style.ByRule), judged, humanly, r.Seconds)
+		fmt.Fprintf(&b, "| %s | %s | %d/%d | %d | %d | %.2f | %s | %d | %s | %s | %s | %s | %.0f |\n", r.Case, r.By.WrittenBy, r.Written.Ats.Passed,
+			r.Written.Ats.Total, cvdoc.EstimatedLines(r.Written.Tailored), r.By.Refused, r.Style.Score, mostFound(r.Style.ByRule),
+			r.Style.ByRule[summaryFigures], judged, humanly, honestly, angled, r.Seconds)
 	}
-	fmt.Fprintf(&b, "| **mean** | | | | | **%.2f** | | **%s** | **%s** | %.0f |\n", mean(style), meanText(judge), meanText(human), mean(seconds))
+	fmt.Fprintf(&b, "| **mean** | | | | %.1f | **%.2f** | | %.1f | **%s** | **%s** | **%s** | **%s** | %.0f |\n", mean(refused), mean(style),
+		mean(figures), meanText(judge), meanText(human), meanText(honest), meanText(angle), mean(seconds))
 	return b.String()
 }
 

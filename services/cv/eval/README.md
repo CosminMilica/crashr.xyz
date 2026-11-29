@@ -14,6 +14,8 @@ eval/
 | --- | --- | --- |
 | Style | findings per sentence of `internal/style`: tool lists, trailing "-ing" clauses, stock words, bullets that start or run alike, the summary formula, a skill named twice | lower |
 | Judge | the judge model's 1–5 marks on specific, human, evidence, relevance and readable (`internal/eval/prompts`) | higher |
+| Audit | the judge's 1–5 marks against the person's own facts: `honest` (no claim beyond the facts, nothing stretched into the job's claim) and `angle` (the summary leads with the person's closest real work), with the stretched phrases quoted | higher |
+| Summary figures | numbers in the summary (`style` rule `figures`) | 0 |
 | Compare | the judge picks between two runs' CVs, asked in both orders; a pick that flips with the order is a tie | more wins |
 | ATS, lines, refused, seconds | as the service reports them | |
 | Letters | `eval letters` writes the cover letter and messages from each CV of a run; the same lint (`style.LintLetter`), judge and blind comparison (`compare -letters`) apply | |
