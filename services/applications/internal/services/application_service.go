@@ -47,7 +47,10 @@ func (s *ApplicationService) Put(ctx context.Context, ident identity.IdentityCon
 	if !slices.Contains(Statuses, status) {
 		return nil, invalid("status", "'status' must be one of "+strings.Join(Statuses, ", "))
 	}
-	return s.repo.Put(ctx, ident, jobID, status)
+	if err := checkScore(data.Score); err != nil {
+		return nil, err
+	}
+	return s.repo.Put(ctx, ident, jobID, status, data.Score)
 }
 
 func (s *ApplicationService) Delete(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {
@@ -75,11 +78,27 @@ func (s *ApplicationService) Skips(ctx context.Context, ident identity.IdentityC
 	return &models.SkipList{JobIDs: ids}, nil
 }
 
-func (s *ApplicationService) Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {
+func (s *ApplicationService) Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, score models.Score) error {
 	if err := requireSubject(ident); err != nil {
 		return err
 	}
-	return s.repo.Skip(ctx, ident, jobID)
+	if err := checkScore(score); err != nil {
+		return err
+	}
+	return s.repo.Skip(ctx, ident, jobID, score)
+}
+
+// checkScore accepts no score, or a score of 0 to 100 with the version of the formula that gave it.
+func checkScore(score models.Score) error {
+	switch {
+	case score.Score == nil && score.ScoreVersion == nil:
+		return nil
+	case score.Score == nil || *score.Score < 0 || *score.Score > 100:
+		return invalid("score", "'score' must be 0 to 100, sent with 'score_version'")
+	case score.ScoreVersion == nil || *score.ScoreVersion < 1 || *score.ScoreVersion > 32767:
+		return invalid("score_version", "'score_version' must be a positive number, sent with 'score'")
+	}
+	return nil
 }
 
 func (s *ApplicationService) Unskip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {

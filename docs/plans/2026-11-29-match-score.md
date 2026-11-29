@@ -1,6 +1,6 @@
 # Plan: an honest match score
 
-Status: phases 0 to 2 merged (#35, #37, #38), ratings still to do; phase 3 built on feat/match-one-formula, 2026-11-29.
+Status: phases 0 to 3 merged (#35, #37, #38, #40), ratings still to do; phase 4 built on feat/match-feedback, 2026-11-29. Calibration waits for two weeks of decisions.
 
 The match percentage on a job card says how many of the skills we *recognized* in the ad the person has, not how
 well they fit the job. "Network Engineering Operations Engineer" shows 100% because the extractor found three
@@ -142,6 +142,32 @@ test data, so they do not drift as the test profile's years grow.
 - `applications` keeps `score` and `score_version` with each saved job and skip.
 - The eval script reads them (exported as JSON, no live DB in tests) and prints the share saved per band.
 - Weights are tuned against the owner's ratings and decisions; no per-person model.
+
+As built:
+
+| Part | Where |
+| --- | --- |
+| Storage | `services/applications/migrations/00102_decision_score.sql`: `score` and `score_version` on `applications` and `skips`, both or neither (a CHECK on `(score IS NULL) = (score_version IS NULL)`, since a CHECK that comes out NULL passes) |
+| API | `PUT /applications/{id}` and `PUT /skips/{id}` take `score` and `score_version`, optional; a score is kept with `saved` and through the later statuses (docs/api/applications.md) |
+| Version | `SCORE_VERSION = 1` in `match.ts`; `match-cases.json` carries it and the eval fails until both move together. After a change to the score: bump it, then `UPDATE_MATCH_CASES=1 npx vitest run match.eval` |
+| Sent from | Find jobs (save and skip), the job page (save), Add a job (save): the score on screen when the person decided |
+| Report | `match.eval.test.ts` prints the share saved per band (0–39, 40–59, 60–79, 80–100) from `apps/frontend/src/test/match-eval/decisions.json`, counting only the current `SCORE_VERSION` |
+
+To refresh the decisions from the local stack (the owner's tenant; job ids and scores only):
+
+```bash
+cd /Users/milicacosmin-sergiu/work/crashr.xyz-match
+docker exec hoply-postgres-1 psql -U postgres -d applications -Atc "SELECT coalesce(json_agg(d), '[]') FROM (
+  SELECT job_id, 'saved' AS decision, score, score_version FROM applications
+   WHERE customer_id = '00000000-0000-0000-0000-000000000001' AND score IS NOT NULL
+  UNION ALL
+  SELECT job_id, 'skipped', score, score_version FROM skips
+   WHERE customer_id = '00000000-0000-0000-0000-000000000001' AND score IS NOT NULL) d" \
+  > apps/frontend/src/test/match-eval/decisions.json
+```
+
+Also in this pull request: `services/cv/internal/cvdoc/areas.json` copied again from the web app's, because #41
+changed the area patterns after #40 added the copy, which left `TestAreasCopiesAreIdentical` failing on main.
 
 ## Decisions
 

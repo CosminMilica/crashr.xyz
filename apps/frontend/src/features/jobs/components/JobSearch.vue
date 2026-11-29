@@ -51,11 +51,11 @@ function remember(job: ScoredJob, decision: 'save' | 'skip') {
 
 function onDecide(decision: Decision, job: ScoredJob) {
   if (decision === 'skip') {
-    skip.mutate(job.id)
+    skip.mutate({ jobId: job.id, score: job.score })
     remember(job, 'skip')
     return
   }
-  setStatus.mutate({ jobId: job.id, status: 'saved' })
+  setStatus.mutate({ jobId: job.id, status: 'saved', score: job.score })
   analyzeImported(job)
   if (decision === 'save') remember(job, 'save')
   else router.push({ name: 'crashr-prep', params: { id: job.id } })

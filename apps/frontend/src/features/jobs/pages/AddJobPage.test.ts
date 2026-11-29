@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SCORE_VERSION } from '@/features/jobs/match'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
@@ -51,6 +52,7 @@ describe('AddJobPage', () => {
     await type(input('Add a requirement'), '  ')
     await click(button('+ Must'))
     expect(document.querySelector('[data-test="knockout"]')).toBeNull()
+    const shown = Number(document.querySelector('[aria-label$="% match"]')!.textContent!.replace(/\D/g, ''))
 
     await click(button('Save to my jobs'))
     await settle()
@@ -64,7 +66,7 @@ describe('AddJobPage', () => {
     })
     expect(saved.must_have).not.toContain('kubernetes')
     await vi.waitFor(() => expect(cvs.analyses).toEqual([saved.id]))
-    expect(applications.applications.get(saved.id)?.status).toBe('saved')
+    expect(applications.applications.get(saved.id)).toMatchObject({ status: 'saved', score: shown, score_version: SCORE_VERSION })
     expect(router.currentRoute.value.name).toBe('crashr-saved')
   })
 

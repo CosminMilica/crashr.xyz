@@ -63,3 +63,32 @@ export function report(jobs: Rated[]): Report {
     meanByRating,
   }
 }
+
+/** A save or a skip as the applications service keeps it, with the score the person saw (docs/api/applications.md). */
+export interface Decision {
+  job_id: string
+  decision: 'saved' | 'skipped'
+  score: number | null
+  score_version: number | null
+}
+
+/** The score bands the verdicts use: light, partial, good, strong. */
+const BANDS: [string, number, number][] = [['0-39', 0, 39], ['40-59', 40, 59], ['60-79', 60, 79], ['80-100', 80, 100]]
+
+export interface Band {
+  band: string
+  saved: number
+  skipped: number
+  /** The share of the band's decisions that were saves; null for a band with none. */
+  share: number | null
+}
+
+/** How often the person saved a job at each score band, counting only the scores of one version of the formula. */
+export function savedByBand(decisions: Decision[], version: number): Band[] {
+  const counted = decisions.filter(item => item.score !== null && item.score_version === version)
+  return BANDS.map(([band, low, high]) => {
+    const inBand = counted.filter(item => item.score! >= low && item.score! <= high)
+    const saved = inBand.filter(item => item.decision === 'saved').length
+    return { band, saved, skipped: inBand.length - saved, share: inBand.length ? Math.round((saved / inBand.length) * 100) / 100 : null }
+  })
+}

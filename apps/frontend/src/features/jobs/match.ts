@@ -218,6 +218,12 @@ export function hardMissing(job: Requirements, person: Pick<Person, 'languages' 
   return [...missing.values()]
 }
 
+/**
+ * The version of the score below, stored with each save and skip so scores of different formulas never mix. Bump it
+ * with any change to what matchJob scores for a person; the shared cases (match-cases.json) are written with it.
+ */
+export const SCORE_VERSION = 1
+
 /** Fewer requirements read than this and the score is a rough guess. */
 const FEW_REQUIREMENTS = 3
 

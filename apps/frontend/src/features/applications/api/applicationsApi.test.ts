@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SCORE_VERSION } from '@/features/jobs/match'
 import { server } from '@/shared/mocks/node'
 import { serviceErrorMessage } from '@/features/common/errors'
 import { setLocale } from '@/features/common/i18n'
@@ -16,7 +17,8 @@ describe('applicationsApi', () => {
     await applicationsApi.setStatus(seedId(1), 'applied')
     const ready = await applicationsApi.setStatus(seedId(1), 'cv_ready')
     expect(ready).toMatchObject({ status: 'applied', saved_at: '2026-11-25T09:00:01.000Z', applied_at: '2026-11-25T09:00:02.000Z', cv_ready_at: '2026-11-25T09:00:03.000Z' })
-    await applicationsApi.setStatus(seedId(2), 'saved')
+    expect(await applicationsApi.setStatus(seedId(2), 'saved', 72)).toMatchObject({ score: 72, score_version: SCORE_VERSION })
+    expect(saved).toMatchObject({ score: null, score_version: null })
     expect((await applicationsApi.list()).map(item => item.job_id)).toEqual([seedId(2), seedId(1)])
     await applicationsApi.remove(seedId(1))
     await expect(applicationsApi.remove(seedId(1))).rejects.toThrow()
@@ -34,8 +36,10 @@ describe('applicationsApi', () => {
   })
 
   it('remembers skipped jobs until they are brought back', async () => {
-    server.use(...applicationsServiceHandlers().handlers)
-    await applicationsApi.skip(seedId(1))
+    const { backend, handlers } = applicationsServiceHandlers()
+    server.use(...handlers)
+    await applicationsApi.skip(seedId(1), 31)
+    expect(backend.skipScores.get(seedId(1))).toEqual({ score: 31, score_version: SCORE_VERSION })
     await applicationsApi.skip(seedId(2))
     await applicationsApi.skip(seedId(2))
     expect(await applicationsApi.skips()).toEqual([seedId(2), seedId(1)])

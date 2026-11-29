@@ -35,7 +35,7 @@ const prepareLabel = computed(() => (status.value === 'cv_ready' || status.value
 function toggleSave() {
   if (status.value === 'saved') remove.mutate(props.id)
   else if (!status.value) {
-    setStatus.mutate({ jobId: props.id, status: 'saved' })
+    setStatus.mutate({ jobId: props.id, status: 'saved', score: match.value?.score })
     if (job.value) analyzeImported(job.value)
   }
 }

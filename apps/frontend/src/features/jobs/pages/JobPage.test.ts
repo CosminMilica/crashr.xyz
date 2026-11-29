@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SCORE_VERSION } from '@/features/jobs/match'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
@@ -26,7 +27,7 @@ describe('JobPage', () => {
     expect(text()).not.toContain('View the original ad')
     expect(button('Prepare my CV').getAttribute('href')).toBe(`/jobs/${seedId(2)}/prepare`)
     await click(button('Save for later'))
-    expect(applications.applications.get(seedId(2))?.status).toBe('saved')
+    expect(applications.applications.get(seedId(2))).toMatchObject({ status: 'saved', score: 40, score_version: SCORE_VERSION })
     await click(button('Saved · tap to remove'))
     expect(applications.applications.has(seedId(2))).toBe(false)
     expect(cvs.analyses).toEqual([])

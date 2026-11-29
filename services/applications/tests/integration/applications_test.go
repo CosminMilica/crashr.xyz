@@ -18,7 +18,7 @@ import (
 
 func put(t *testing.T, repo *repositories.PgApplicationRepository, ident identity.IdentityContext, job uuid.UUID, status string) models.Application {
 	t.Helper()
-	application, err := repo.Put(context.Background(), ident, job, status)
+	application, err := repo.Put(context.Background(), ident, job, status, models.Score{})
 	if err != nil {
 		t.Fatalf("put %s: %v", status, err)
 	}
@@ -71,8 +71,64 @@ func TestStatusRules(t *testing.T) {
 	if fresh.SavedAt != nil || fresh.CVReadyAt != nil || fresh.AppliedAt == nil || !fresh.CreatedAt.After(saved.CreatedAt) {
 		t.Fatalf("saving again after a delete starts over: %+v", fresh)
 	}
-	if _, err := repo.Put(ctx, me, uuid.New(), "rejected"); err == nil {
+	if _, err := repo.Put(ctx, me, uuid.New(), "rejected", models.Score{}); err == nil {
 		t.Fatal("the database refuses an unknown status")
+	}
+}
+
+func scoreOf(value, version int) models.Score {
+	return models.Score{Score: &value, ScoreVersion: &version}
+}
+
+func TestScoresStayWithTheDecision(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	repo := repositories.NewPgApplicationRepository(pool).WithScope(bindTenant(pool))
+	me := identity.New(uuid.New(), uuid.NewString())
+	ctx := context.Background()
+	job, skipped := uuid.New(), uuid.New()
+
+	saved, err := repo.Put(ctx, me, job, "saved", scoreOf(72, 1))
+	if err != nil || *saved.Score.Score != 72 || *saved.ScoreVersion != 1 {
+		t.Fatalf("saved with its score: %+v %v", saved, err)
+	}
+	ready, err := repo.Put(ctx, me, job, "cv_ready", scoreOf(90, 2))
+	if err != nil || *ready.Score.Score != 72 || *ready.ScoreVersion != 1 {
+		t.Fatalf("a later status keeps the score of the save: %+v %v", ready, err)
+	}
+	resaved, err := repo.Put(ctx, me, job, "saved", scoreOf(64, 2))
+	if err != nil || *resaved.Score.Score != 64 || *resaved.ScoreVersion != 2 {
+		t.Fatalf("saving again takes the new score: %+v %v", resaved, err)
+	}
+	unscored := put(t, repo, me, uuid.New(), "applied")
+	if unscored.Score.Score != nil || unscored.ScoreVersion != nil {
+		t.Fatalf("no score without one: %+v", unscored)
+	}
+
+	skipScore := func() (score, version *int) {
+		t.Helper()
+		if err := pool.QueryRow(ctx, "SELECT score, score_version FROM skips WHERE job_id = $1", skipped).Scan(&score, &version); err != nil {
+			t.Fatal(err)
+		}
+		return score, version
+	}
+	if err := repo.Skip(ctx, me, skipped, scoreOf(31, 1)); err != nil {
+		t.Fatal(err)
+	}
+	if score, version := skipScore(); *score != 31 || *version != 1 {
+		t.Fatalf("skipped with its score: %v %v", *score, *version)
+	}
+	if err := repo.Skip(ctx, me, skipped, models.Score{}); err != nil {
+		t.Fatal(err)
+	}
+	if score, _ := skipScore(); *score != 31 {
+		t.Fatalf("skipping again without a score keeps it: %v", *score)
+	}
+	if err := repo.Skip(ctx, me, skipped, scoreOf(101, 1)); err == nil {
+		t.Fatal("the database refuses a score over 100")
+	}
+	half := 50
+	if _, err := repo.Put(ctx, me, uuid.New(), "saved", models.Score{Score: &half}); err == nil {
+		t.Fatal("the database refuses a score without its version")
 	}
 }
 
@@ -112,7 +168,7 @@ func TestListOrderAndOwnerIsolation(t *testing.T) {
 		if theirs.SavedAt != nil {
 			t.Fatalf("another person's PUT creates their own application: %+v", theirs)
 		}
-		if err := repo.Skip(ctx, stranger, second); err != nil {
+		if err := repo.Skip(ctx, stranger, second, models.Score{}); err != nil {
 			t.Fatal(err)
 		}
 		if err := repo.ClearSkips(ctx, stranger); err != nil {
@@ -128,11 +184,11 @@ func TestListOrderAndOwnerIsolation(t *testing.T) {
 		t.Fatalf("no skips yet: %v %v", ids, err)
 	}
 	for _, job := range []uuid.UUID{first, second, third, first} {
-		if err := repo.Skip(ctx, me, job); err != nil {
+		if err := repo.Skip(ctx, me, job, models.Score{}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := repo.Skip(ctx, colleague, third); err != nil {
+	if err := repo.Skip(ctx, colleague, third, models.Score{}); err != nil {
 		t.Fatal(err)
 	}
 	if ids, err := repo.Skips(ctx, me); err != nil || !slices.Equal(ids, []uuid.UUID{first, third, second}) {
@@ -160,10 +216,10 @@ func TestListOrderAndOwnerIsolation(t *testing.T) {
 	pool.Close()
 	for name, call := range map[string]func() error{
 		"list":   func() error { _, err := repo.List(ctx, me); return err },
-		"put":    func() error { _, err := repo.Put(ctx, me, first, "saved"); return err },
+		"put":    func() error { _, err := repo.Put(ctx, me, first, "saved", models.Score{}); return err },
 		"delete": func() error { _, err := repo.Delete(ctx, me, first); return err },
 		"skips":  func() error { _, err := repo.Skips(ctx, me); return err },
-		"skip":   func() error { return repo.Skip(ctx, me, first) },
+		"skip":   func() error { return repo.Skip(ctx, me, first, models.Score{}) },
 	} {
 		if err := call(); err == nil {
 			t.Fatalf("%s on a closed pool must fail", name)

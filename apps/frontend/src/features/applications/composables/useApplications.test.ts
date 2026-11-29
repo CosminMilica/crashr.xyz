@@ -40,7 +40,7 @@ describe('useApplicationMutations', () => {
       http.delete('*/api/applications/v1/skips', () => HttpResponse.json({ message: 'no' }, { status: 500 })),
     )
     api().setStatus.mutate({ jobId: seedId(1), status: 'saved' })
-    api().skip.mutate(seedId(1))
+    api().skip.mutate({ jobId: seedId(1) })
     await settle(1)
     expect(queryClient.getQueryData(applicationKeys.list)).toHaveLength(1)
     expect(queryClient.getQueryData(applicationKeys.skips)).toEqual([seedId(1)])
@@ -90,7 +90,7 @@ describe('useApplicationMutations', () => {
     const skipping = hold('put', '*/api/applications/v1/skips/:id')
     api().setStatus.mutate({ jobId: seedId(1), status: 'saved' })
     api().remove.mutate(seedId(1))
-    api().skip.mutate(seedId(2))
+    api().skip.mutate({ jobId: seedId(2) })
     api().unskip.mutate(seedId(2))
     await settle()
     saving.release()
