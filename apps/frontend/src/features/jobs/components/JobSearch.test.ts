@@ -42,6 +42,22 @@ async function pickCompany(option: string) {
   await settle()
   await closeCompanies()
 }
+/** Picks a Posted window in its pop-up, opening it first when it is closed. */
+async function pickPosted(option: string, label = 'Posted') {
+  if (!document.querySelector('[data-test="posted-popup"]')) await click(input(label) as unknown as HTMLElement)
+  const item = [...document.querySelectorAll<HTMLElement>('[data-test="posted-popup"] [role="option"]')].find(element => element.textContent?.trim() === option)
+  if (!item) throw new Error(`No posted window ${option}`)
+  await click(item)
+}
+/** Clicks a day in the pop-up's calendar, YYYY-MM-DD; focused first, as a pointer passing over it would highlight the range. */
+async function pickDay(day: string) {
+  const cell = document.querySelector<HTMLElement>(`[data-test="posted-range"] [data-value="${day}"]`)
+  if (!cell) throw new Error(`No day ${day}`)
+  cell.focus()
+  await settle()
+  await click(cell)
+}
+const postedValue = (label = 'Posted') => (input(label) as unknown as HTMLElement).textContent?.trim()
 const rows = () => [...document.querySelectorAll('[data-test="job-tile"]')].map(row => row.getAttribute('aria-label'))
 
 afterEach(() => {
@@ -73,6 +89,30 @@ describe('JobSearch in swipe view', () => {
     await click(button('Filters'))
     expect(text()).toContain('Field of work')
     expect(text()).toContain('Filters for IT')
+  })
+
+  it('narrows the deck to the jobs posted in a window before showing it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-24T12:00:00Z'))
+    useServices()
+    await mountPage(JobSearch)
+    expect(text()).toContain('Posted')
+    await pickPosted('Past day')
+    expect(postedValue()).toContain('Past day')
+    await showDeck('Show 1 job')
+    expect(text()).toContain('1 job left')
+    expect(text()).toContain('Past day')
+    await click(button('Filters'))
+    await pickPosted('Custom range')
+    expect(button('Show 4 jobs')).toBeTruthy()
+    await pickDay('2026-11-22')
+    await pickDay('2026-11-23')
+    expect(document.querySelector('[data-test="posted-popup"]')).toBeNull()
+    expect(button('Show 2 jobs')).toBeTruthy()
+    expect(postedValue()).toMatch(/^\d+ .+ – \d+ .+$/)
+    expect(useJobSearchStore().summary).toMatch(/Posted \d+ .+ – \d+ .+/)
+    await click(button('Reset filters'))
+    expect(postedValue()).toContain('Any time')
   })
 
   it('narrows the deck to the companies picked before showing it', async () => {
@@ -332,6 +372,30 @@ describe('JobSearch in grid view', () => {
     expect(text()).toContain('4 jobs left, from the newest 4 of 900: narrow the filters to see the rest')
   })
 
+  it('filters the grid by when the jobs were posted, the company counts with it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-24T12:00:00Z'))
+    const { jobs } = useServices()
+    jobs.jobs.find(job => job.id === seedId(4))!.posted_at = '2026-10-01T08:00:00Z'
+    await mountPage(JobSearch)
+    expect(rows()).toHaveLength(4)
+    await pickPosted('Past 2 weeks')
+    expect(rows()).toHaveLength(3)
+    expect(text()).toContain('3 jobs left')
+    expect((await companies()).map(item => item.textContent?.trim())).not.toContain('Carpathia Systems · 1')
+    await closeCompanies()
+    await pickPosted('Custom range')
+    expect(rows()).toHaveLength(4)
+    await pickDay('2026-11-01')
+    await pickDay('2026-11-30')
+    expect(rows()).toHaveLength(3)
+    await click(input('Posted') as unknown as HTMLElement)
+    await click(button('Clear dates'))
+    expect(rows()).toHaveLength(4)
+    await click(button('Reset filters'))
+    expect(useJobSearchStore().postedFilter).toEqual({ window: 'any', from: '', to: '' })
+  })
+
   it('picks companies from the bar above the grid, counting each job once, and keeps a pick other filters leave out', async () => {
     const { jobs } = useServices()
     const devops = jobs.jobs.find(job => job.id === seedId(2))!
@@ -445,6 +509,12 @@ describe('JobSearch by field of work', () => {
     await click(button('Oriunde în Romania'))
     expect(useJobSearchStore().summary).toBe('Contabilitate · Oriunde în Romania')
     expect(input('Companie').textContent).toContain('Orice companie')
+    await pickPosted('Interval personalizat', 'Publicat')
+    expect(document.querySelector('[data-test="posted-range"]')).not.toBeNull()
+    expect(button('Șterge datele')).toBeTruthy()
+    await pickPosted('Ultima lună', 'Publicat')
+    expect(useJobSearchStore().summary).toBe('Contabilitate · Oriunde în Romania · Ultima lună')
+    await pickPosted('Oricând', 'Publicat')
     useJobSearchStore().companies = ['A', 'B']
     expect(useJobSearchStore().summary).toBe('Contabilitate · Oriunde în Romania · 2 companii')
   })

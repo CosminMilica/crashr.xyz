@@ -17,4 +17,24 @@ describe('the job search store', () => {
     expect(search.companies).toEqual([])
     expect(search.summary).toBe('All areas · Anywhere')
   })
+
+  it('names the posted window in the summary, applies it in the browser, and resets it', () => {
+    const search = useJobSearchStore()
+    expect(search.postedFilter).toEqual({ window: 'any', from: '', to: '' })
+    expect(search.postedOptions.map(option => option.label)).toEqual(['Any time', 'Past day', 'Past week', 'Past 2 weeks', 'Past month', 'Custom range'])
+    search.posted = 'week'
+    expect(search.filters).not.toHaveProperty('posted')
+    expect(search.summary).toBe('All areas · Anywhere · Past week')
+    expect(search.postedOptions.find(option => option.pressed)?.value).toBe('week')
+    search.posted = 'custom'
+    expect(search.summary).toBe('All areas · Anywhere · Custom dates')
+    search.postedFrom = '2026-11-01'
+    expect(search.summary).toBe('All areas · Anywhere · Posted from 1 Nov')
+    search.postedTo = '2026-11-20'
+    expect(search.summary).toBe('All areas · Anywhere · Posted 1 Nov – 20 Nov')
+    search.postedFrom = ''
+    expect(search.summary).toBe('All areas · Anywhere · Posted until 20 Nov')
+    search.reset()
+    expect(search.postedFilter).toEqual({ window: 'any', from: '', to: '' })
+  })
 })

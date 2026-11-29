@@ -1,11 +1,18 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
-import { areaLabel, t } from '@/features/common/i18n'
+import { areaLabel, formatDate, t } from '@/features/common/i18n'
 import type { Domain, Profile } from '@/features/profile/api/profile.schema'
 import { CITIES, DOMAIN_AREAS, LEVELS, type JobFilters } from '../api/jobs.schema'
+import { POSTED_WINDOWS, type PostedFilter, type PostedWindow } from '../posted'
 
 /** A city without case or diacritics, its Romanian name folded onto the English one: "București" is "bucharest". */
+/** "1 Nov", from a `YYYY-MM-DD` day. */
+const dayLabel = (day: string) => {
+  const [year, month, date] = day.split('-').map(Number)
+  return formatDate(new Date(year!, month! - 1, date!), { day: 'numeric', month: 'short' })
+}
+
 const cityKey = (city: string) => {
   const folded = city.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase()
   return folded === 'bucuresti' ? 'bucharest' : folded
@@ -20,6 +27,10 @@ export const useJobSearchStore = defineStore('job-search', () => {
   const level = ref('Any')
   /** The companies picked; Find jobs applies them to the jobs it loaded, the service never sees them. */
   const companies = ref<string[]>([])
+  /** When the jobs were posted; like the companies, applied in the browser. */
+  const posted = ref<PostedWindow>('any')
+  const postedFrom = ref('')
+  const postedTo = ref('')
   /** The person's country, from their profile: the search stays in it. */
   const country = ref('')
   /** The fields of work the person picked, from their profile: the search stays in them. */
@@ -62,6 +73,12 @@ export const useJobSearchStore = defineStore('job-search', () => {
   /** The area chips of the field shown. */
   const areaOptions = computed(() => (shownDomain.value ? DOMAIN_AREAS[shownDomain.value] : [])
     .map(area => ({ value: area, label: areaLabel(area), pressed: areas.value.includes(area) })))
+  const postedFilter = computed<PostedFilter>(() => ({ window: posted.value, from: postedFrom.value, to: postedTo.value }))
+  /** The posted window as the picker shows it: the window, or the custom days once there are any. */
+  const postedText = computed(() => (posted.value === 'custom'
+    ? t.value.jobs.search.postedDays(postedFrom.value && dayLabel(postedFrom.value), postedTo.value && dayLabel(postedTo.value))
+    : t.value.jobs.search.posted[posted.value]))
+  const postedOptions = computed(() => POSTED_WINDOWS.map(value => ({ value, label: t.value.jobs.search.posted[value], pressed: posted.value === value })))
   const levelOptions = computed(() => LEVELS.map(value => ({ value, label: t.value.jobs.levels[value], pressed: level.value === value })))
 
   const summary = computed(() => [
@@ -72,7 +89,15 @@ export const useJobSearchStore = defineStore('job-search', () => {
     location.value.trim() ? `${location.value.trim()}${includeRemote.value ? t.value.jobs.search.plusRemote : ''}` : anywhere.value,
     level.value !== 'Any' ? t.value.jobs.levels[level.value as (typeof LEVELS)[number]] : '',
     companies.value.length === 1 ? companies.value[0]! : companies.value.length ? t.value.jobs.search.companiesPicked(companies.value.length) : '',
+    postedSummary(),
   ].filter(Boolean).join(' · '))
+
+  /** "Past week", "1 Nov – 20 Nov"; nothing for any time. */
+  function postedSummary() {
+    if (posted.value === 'any') return ''
+    if (posted.value !== 'custom') return t.value.jobs.search.posted[posted.value]
+    return t.value.jobs.search.postedBetween(postedFrom.value && dayLabel(postedFrom.value), postedTo.value && dayLabel(postedTo.value))
+  }
 
   function pickDomain(value: Domain | '') {
     domain.value = value
@@ -90,6 +115,9 @@ export const useJobSearchStore = defineStore('job-search', () => {
     pickDomain('')
     level.value = 'Any'
     companies.value = []
+    posted.value = 'any'
+    postedFrom.value = ''
+    postedTo.value = ''
   }
 
   /** Once per session: the city, remote work and a single target seniority from the person's preferences. */
@@ -104,7 +132,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
   }
 
   return {
-    query, location, includeRemote, areas, level, companies, country, domains, domain, shownDomain, stage, view, prefilled, filters, anywhere,
+    query, location, includeRemote, areas, level, companies, posted, postedFrom, postedTo, postedFilter, postedOptions, postedText, country, domains, domain, shownDomain, stage, view, prefilled, filters, anywhere,
     cityOptions, domainOptions, areaOptions, levelOptions, summary, pickDomain, toggleArea, reset, prefill,
   }
 })

@@ -5,6 +5,7 @@ import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { knownSkills } from '@/features/profile/skills'
 import type { JobCard } from '../api/jobs.schema'
 import { byCompany, companyOptions } from '../companies'
+import { byPosted } from '../posted'
 import { matchJob, personOf, type JobMatch } from '../match'
 import { useJobSearchStore } from '../stores/search'
 import { useJobsQuery } from './useJobs'
@@ -47,9 +48,10 @@ export function useDeck() {
       return true
     })
   })
-  // The company filter works on the jobs the other filters find, in the browser: the service never sees it.
-  const companies = computed(() => companyOptions(found.value, search.companies))
-  const deck = computed(() => byCompany(found.value, search.companies))
+  // The posted and company filters work on the jobs the other filters find, in the browser: the service never sees them.
+  const dated = computed(() => byPosted(found.value, search.postedFilter, new Date()))
+  const companies = computed(() => companyOptions(dated.value, search.companies))
+  const deck = computed(() => byCompany(dated.value, search.companies))
   /** The jobs the service sent and how many the filters find, when it sent only the newest of them. */
   const beyond = computed(() => {
     const answer = jobs.data.value

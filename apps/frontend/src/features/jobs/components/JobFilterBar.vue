@@ -9,6 +9,7 @@ import { useJobSearchStore } from '../stores/search'
 import type { CompanyOption } from '../companies'
 import CompanyFilter from './CompanyFilter.vue'
 import DomainFilter from './DomainFilter.vue'
+import PostedFilter from './PostedFilter.vue'
 
 defineProps<{ companies: CompanyOption[] }>()
 
@@ -25,6 +26,7 @@ const note = computed(() => (profile.data.value ? marketNote(profile.data.value)
       <UInput v-model="search.query" icon="i-lucide-search" :placeholder="t.jobs.search.whatPlaceholder" :aria-label="t.jobs.search.what" class="flex-1" />
       <UInput :model-value="location.draft.value" icon="i-lucide-map-pin" :placeholder="t.jobs.search.wherePlaceholder" :aria-label="t.jobs.search.where" class="md:w-56" @update:model-value="location.type" />
       <CompanyFilter :options="companies" class="w-full md:w-64" />
+      <PostedFilter class="w-full md:w-52" />
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <div role="group" :aria-label="t.jobs.search.city" class="flex flex-wrap gap-2">
