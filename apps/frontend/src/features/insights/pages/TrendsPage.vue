@@ -8,12 +8,15 @@ import { useJobSearchStore } from '@/features/jobs/stores/search'
 import type { Domain } from '@/features/profile/api/profile.schema'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { knownSkills } from '@/features/profile/skills'
+import { levelSegments, modeSegments } from '../breakdown'
 import ShareBar from '../components/ShareBar.vue'
+import StackBar from '../components/StackBar.vue'
 import TrendChart from '../components/TrendChart.vue'
 import { useInsightsQuery } from '../composables/useInsights'
 import { longDayLabel, percent, TREND_MIN_POINTS } from '../format'
 import { defaultArea, domainOf, fieldAreas, learnNext, withCounts } from '../positions'
 import { hasSkill, splitSkills } from '../practices'
+import { signed, skillTrends } from '../skillTrends'
 
 const TOP_TOOLS = 15
 
@@ -72,6 +75,10 @@ const families = computed(() => {
 })
 const titles = computed(() => (families.value.length ? (data.value?.titles ?? []).slice(0, 5) : data.value?.titles ?? []))
 const trend = computed(() => data.value?.trend ?? [])
+const movement = computed(() => skillTrends(data.value?.skills ?? []))
+const levels = computed(() => levelSegments(data.value?.levels ?? []))
+const modes = computed(() => modeSegments(data.value?.work_modes ?? []))
+const cities = computed(() => data.value?.cities ?? [])
 const firstDay = computed(() => trend.value[0]?.day ?? data.value?.as_of ?? '')
 
 const loading = computed(() => market.isPending.value || profile.isPending.value || (Boolean(area.value) && position.isPending.value))
@@ -160,13 +167,14 @@ function findJobs() {
               <li
                 v-for="skill in tools"
                 :key="skill.name"
-                class="grid list-none grid-cols-[minmax(0,1fr)_4.5rem_6.5rem] items-center gap-x-3 sm:grid-cols-[minmax(0,11rem)_1fr_7rem]"
+                class="grid list-none grid-cols-[minmax(0,1fr)_4.5rem_6.5rem] items-center gap-x-3 sm:grid-cols-[minmax(0,16rem)_1fr_7rem]"
                 :title="t.insights.askedIn(skill.open, data.open)"
                 data-test="skill"
               >
                 <span class="flex min-w-0 items-baseline gap-1.5">
-                  <span class="truncate text-sm font-bold">{{ skill.name }}</span>
-                  <span class="text-xs font-semibold text-muted tabular-nums">{{ percent(skill.share) }}%</span>
+                  <span class="max-w-full shrink-0 truncate text-sm font-bold">{{ skill.name }}</span>
+                  <span class="shrink-0 text-xs font-semibold text-muted tabular-nums">{{ percent(skill.share) }}%</span>
+                  <span v-if="skill.new_7d" class="min-w-0 truncate text-xs font-semibold whitespace-nowrap text-crashr-400 tabular-nums" data-test="new">+{{ number(skill.new_7d) }}<span class="hidden sm:inline">{{ ' ' + t.insights.thisWeek }}</span></span>
                 </span>
                 <ShareBar :skill="skill" />
                 <span v-if="skill.have" class="flex items-center justify-end gap-1 text-xs font-bold text-success" data-test="have">
@@ -177,6 +185,36 @@ function findJobs() {
                 </span>
               </li>
             </ul>
+          </section>
+
+          <section class="flex flex-col gap-3 rounded-[14px] border border-default bg-elevated p-4" data-test="skill-trends">
+            <h2 class="m-0 text-lg font-extrabold">{{ t.insights.skillTrends }}</h2>
+            <template v-if="movement.kind === 'changes'">
+              <p class="m-0 text-sm font-medium text-muted">{{ t.insights.overDays(movement.days) }}</p>
+              <div class="grid grid-cols-2 gap-4">
+                <div v-for="list in [{ id: 'rising', items: movement.rising, icon: 'i-lucide-trending-up' }, { id: 'falling', items: movement.falling, icon: 'i-lucide-trending-down' }]" :key="list.id" class="flex min-w-0 flex-col gap-1.5" :data-test="list.id">
+                  <SectionLabel as="h3" class="flex items-center gap-1.5"><UIcon :name="list.icon" class="size-4" />{{ t.insights[list.id as 'rising' | 'falling'] }}</SectionLabel>
+                  <ol v-if="list.items.length" class="m-0 flex flex-col gap-1 p-0">
+                    <li v-for="item in list.items" :key="item.name" class="flex list-none items-baseline justify-between gap-2 text-sm">
+                      <span class="min-w-0 truncate font-semibold">{{ item.name }}</span>
+                      <span class="font-bold tabular-nums" :class="item.change > 0 ? 'text-success' : 'text-toned'">{{ signed(item.change) }}</span>
+                    </li>
+                  </ol>
+                  <p v-else class="m-0 text-sm font-medium text-dimmed">{{ t.insights.noneYet }}</p>
+                </div>
+              </div>
+            </template>
+            <template v-else>
+              <SectionLabel as="h3">{{ t.insights.newestAsked }}</SectionLabel>
+              <ol v-if="movement.newest.length" class="m-0 flex flex-col gap-1 p-0" data-test="newest">
+                <li v-for="item in movement.newest" :key="item.name" class="flex list-none items-baseline justify-between gap-3 text-sm">
+                  <span class="min-w-0 truncate font-semibold">{{ item.name }}</span>
+                  <span class="text-xs font-bold text-crashr-400 tabular-nums">{{ t.insights.newJobs(item.new_7d) }}</span>
+                </li>
+              </ol>
+              <p v-else class="m-0 text-sm font-medium text-dimmed">{{ t.insights.noNewJobs }}</p>
+              <p class="m-0 text-xs font-medium text-muted" data-test="changes-soon">{{ t.insights.changesSoon(trend[0] ? longDayLabel(trend[0].day) : '') }}</p>
+            </template>
           </section>
 
           <section v-if="practices.length" class="flex flex-col gap-2.5 rounded-[14px] border border-default bg-elevated p-4" data-test="kinds-of-work">
@@ -192,6 +230,27 @@ function findJobs() {
                 />
               </li>
             </ul>
+          </section>
+
+          <section v-if="levels.length || modes.length || cities.length" class="flex flex-col gap-3.5 rounded-[14px] border border-default bg-elevated p-4" data-test="level-location">
+            <h2 class="m-0 text-lg font-extrabold">{{ t.insights.levelLocation }}</h2>
+            <div v-if="levels.length" class="flex flex-col gap-1.5" data-test="levels">
+              <SectionLabel as="h3">{{ t.insights.seniority }}</SectionLabel>
+              <StackBar :segments="levels" :label="t.insights.seniority" />
+            </div>
+            <div v-if="modes.length" class="flex flex-col gap-1.5" data-test="work-modes">
+              <SectionLabel as="h3">{{ t.insights.workMode }}</SectionLabel>
+              <StackBar :segments="modes" :label="t.insights.workMode" />
+            </div>
+            <div v-if="cities.length" class="flex flex-col gap-1.5" data-test="cities">
+              <SectionLabel as="h3">{{ t.insights.topCities }}</SectionLabel>
+              <ol class="m-0 grid grid-cols-1 gap-x-6 gap-y-1 p-0 sm:grid-cols-2">
+                <li v-for="city in cities" :key="city.name" class="flex list-none items-baseline justify-between gap-3 text-sm">
+                  <span class="min-w-0 truncate font-semibold">{{ city.name }}</span>
+                  <span class="font-bold text-toned tabular-nums">{{ number(city.open) }}</span>
+                </li>
+              </ol>
+            </div>
           </section>
         </div>
 

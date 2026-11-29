@@ -5,7 +5,10 @@ const count = z.number().int().nonnegative()
 /** The catalog's state in an area: its open jobs, and how many of them arrived in the last 7 days. */
 export const areaInsightSchema = z.object({ name: z.string(), open: count, new_7d: count })
 
-/** A skill the open jobs ask for; `change_30d` stays null until the service has 30 days of snapshots. */
+/**
+ * A skill the open jobs ask for. `new_7d` counts the open jobs posted in the last 7 days that ask for it; a change is
+ * the open jobs asking for it now minus in the snapshot that old, null until there is one.
+ */
 export const skillInsightSchema = z.object({
   name: z.string(),
   open: count,
@@ -13,6 +16,7 @@ export const skillInsightSchema = z.object({
   nice: count,
   share: z.number().min(0).max(1),
   new_7d: count,
+  change_7d: z.number().nullish().transform(value => value ?? null),
   change_30d: z.number().nullish().transform(value => value ?? null),
 })
 
@@ -35,6 +39,10 @@ export const insightsSchema = z.object({
   /** The role families of the one area asked, and the open jobs whose title is in none of them. */
   roles: z.array(titleInsightSchema).nullish().transform(value => value ?? []),
   roles_other: count.nullish().transform(value => value ?? 0),
+  /** The one area's open jobs by level (junior, mid, senior, lead, then '' for not stated), by work mode and in its top cities. */
+  levels: z.array(titleInsightSchema).nullish().transform(value => value ?? []),
+  work_modes: z.array(titleInsightSchema).nullish().transform(value => value ?? []),
+  cities: z.array(titleInsightSchema).nullish().transform(value => value ?? []),
   /** One point a day since the first snapshot. */
   trend: z.array(trendPointSchema),
 })

@@ -59,16 +59,18 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
   (ties by name), grouped case-insensitively under their most common spelling: `must` counts the open jobs with the
   skill in `must_have`, `nice` the ones with it only in `nice_to_have`, `open` is `must + nice`, `share` is `open`
   over the scope's open jobs, to 3 decimals (0 when there are none), and `new_7d` counts the open jobs with it posted
-  in the last 7 days. `change_30d` is `open` minus the skill's `open` in the latest snapshot at least 30 days old;
-  `null` with `area`, without such a snapshot, or when that snapshot has no row for the skill (fewer than 3 open
-  jobs then). `trend` is one point per snapshot day in the last `days` days (today included), oldest first: the
+  in the last 7 days. `change_7d` and `change_30d` are `open` minus the skill's `open` in the latest snapshot at least 7 and 30 days
+  old, from the skill rows of the one `area` asked or of every job without `area`; `null` with several areas, without
+  such a snapshot, or when that snapshot has no row for the skill (fewer than 3 open jobs then). `trend` is one point per snapshot day in the last `days` days (today included), oldest first: the
   `all` rows without `area`, else the areas' rows summed (a job in two areas asked counts twice). Lists are `[]` when
   empty, never `null`. `titles` are the 8 most common titles of the
   scope's open jobs, case-insensitively, without a leading seniority word ("Senior", "Lead", "Staff"), a trailing grade
   ("II") or what follows a dash, an `@`, a `|`, a comma or a bracket, most open first. With exactly one `area` that has role families
   (`extract.AreaRoles`: DevOps, Backend by language, Data, AI, QA, Security), `roles` counts its open jobs by family, the
   first family whose pattern matches the title, most open first, and `roles_other` the jobs in none; otherwise `[]`
-  and 0.
+  and 0. `levels` counts the scope's open jobs by level (junior, mid, senior, lead, then `""` for
+  the ones that do not say; only the levels present), `work_modes` by work mode (`""` the same) and `cities` by city,
+  the 8 with most open jobs (the canonical name, jobs without a city left out); both most open first.
 
 ## Shapes
 
@@ -86,9 +88,10 @@ BoardOf   { platform, board, company, imported }
 Board     { company, platform, board, followed_at }
 Insights  { as_of, open, new_7d, closed_7d,
             areas: [{ name, open, new_7d }],
-            skills: [{ name, open, must, nice, share, new_7d, change_30d }],
+            skills: [{ name, open, must, nice, share, new_7d, change_7d, change_30d }],
             titles: [{ name, open }],
             roles: [{ name, open }], roles_other,
+            levels: [{ name, open }], work_modes: [{ name, open }], cities: [{ name, open }],
             trend: [{ day, open, new, closed }] }
 ```
 
@@ -263,12 +266,14 @@ Migration `00111_job_snapshots.sql` creates `job_snapshots`, the daily counts be
 | --- | --- |
 | `day` | the UTC day (`date`) |
 | `kind` | `all`, `area` or `skill` |
+| `area` | `""`, or for a `skill` row the area its jobs are counted in |
 | `name` | `""` for `all`, else the area or the skill (its most common spelling that day) |
 | `open` | catalog jobs open when the row was written |
 | `new` | open catalog jobs posted that day (`posted_at`, else `created_at`) |
 | `closed` | catalog jobs closed (`closed_at`) that day |
 
-The primary key is `(day, kind, name)`. The importer writes the day's rows when it starts and after every run, with
+The primary key is `(day, kind, area, name)`; skill rows are written over every job (area `""`) and per area, each with
+at least 3 open jobs. The importer writes the day's rows when it starts and after every run, with
 one `INSERT ... SELECT ... ON CONFLICT DO UPDATE` that also removes the day's rows it no longer counts, so writing
 again the same day replaces them. A skill gets a row only with at least 3 open jobs that day; an area gets one when
 any of its counts is above 0. A failed write is logged and never fails the import. Past days are not backfilled:

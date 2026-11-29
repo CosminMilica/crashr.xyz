@@ -23,6 +23,7 @@ const (
 	// TopSkills and TopTitles cap the skills and titles GET /insights returns.
 	TopSkills = 40
 	TopTitles = 8
+	TopCities = 8
 	// RecentDays is the window of new_7d and closed_7d; ChangeDays the one of change_30d.
 	RecentDays = 7
 	ChangeDays = 30
@@ -63,8 +64,11 @@ func (s *InsightService) Insights(ctx context.Context, ident identity.IdentityCo
 	year, month, date := now.Date()
 	today := time.Date(year, month, date, 0, 0, 0, 0, time.UTC)
 	q := models.InsightQuery{Areas: areas, Since: now.AddDate(0, 0, -RecentDays), Limit: TopSkills, From: today.AddDate(0, 0, 1-days)}
-	if len(areas) == 0 {
-		q.Past = today.AddDate(0, 0, -ChangeDays)
+	if len(areas) <= 1 {
+		q.Past, q.Past7 = today.AddDate(0, 0, -ChangeDays), today.AddDate(0, 0, -RecentDays)
+		if len(areas) == 1 {
+			q.PastArea = areas[0]
+		}
 	}
 	counts, err := s.repo.Insights(ctx, ident, q)
 	if err != nil {
@@ -135,17 +139,83 @@ func Summarize(now time.Time, c *models.InsightCounts) *models.Insights {
 		if c.Open > 0 {
 			skill.Share = math.Round(float64(skill.Open)/float64(c.Open)*1000) / 1000
 		}
-		if past, ok := c.Past[strings.ToLower(skill.Name)]; ok {
-			change := skill.Open - past
-			skill.Change30d = &change
-		}
+		skill.Change30d, skill.Change7d = change(skill, c.Past), change(skill, c.Past7)
 		skills[i] = skill
 	}
 	return &models.Insights{
 		AsOf: now, Open: c.Open, New7d: c.New, Closed7d: c.Closed,
 		Areas: nonNilList(c.Areas), Skills: skills, Titles: CommonTitles(c.Titles, TopTitles), Roles: []models.TitleCount{},
+		Levels: LevelCounts(c.Levels), WorkModes: WorkModeCounts(c.WorkModes), Cities: CityCounts(c.Cities, TopCities),
 		Trend: nonNilList(c.Trend),
 	}
+}
+
+func change(skill models.SkillCount, past map[string]int) *int {
+	before, ok := past[strings.ToLower(skill.Name)]
+	if !ok {
+		return nil
+	}
+	change := skill.Open - before
+	return &change
+}
+
+// levelOrder is how LevelCounts lists the levels; "" is a job that does not say.
+var levelOrder = []string{"junior", "mid", "senior", "lead", ""}
+
+// LevelCounts counts the open jobs by level, in levelOrder, the levels present only.
+func LevelCounts(levels []string) []models.TitleCount {
+	counts := tally(levels)
+	out := []models.TitleCount{}
+	for _, level := range levelOrder {
+		if counts[level] > 0 {
+			out = append(out, models.TitleCount{Name: level, Open: counts[level]})
+		}
+	}
+	return out
+}
+
+// WorkModeCounts counts the open jobs by work mode, the most open first.
+func WorkModeCounts(modes []string) []models.TitleCount {
+	return ranked(tally(modes), len(modes))
+}
+
+// CityCounts counts the open jobs by city (its canonical name, else what precedes a dash), the most open first, at most
+// limit; jobs without a city are left out.
+func CityCounts(cities []string, limit int) []models.TitleCount {
+	named := make([]string, 0, len(cities))
+	for _, city := range cities {
+		city = strings.TrimSpace(titleSuffix.Split(city, 2)[0])
+		if canonical := extract.CityName(city); canonical != "" {
+			city = canonical
+		}
+		if city != "" {
+			named = append(named, city)
+		}
+	}
+	return ranked(tally(named), limit)
+}
+
+func tally(values []string) map[string]int {
+	counts := map[string]int{}
+	for _, value := range values {
+		counts[strings.TrimSpace(value)]++
+	}
+	return counts
+}
+
+// ranked is the counts, the most open first and then by name, at most limit.
+func ranked(counts map[string]int, limit int) []models.TitleCount {
+	out := make([]models.TitleCount, 0, len(counts))
+	for name, open := range counts {
+		out = append(out, models.TitleCount{Name: name, Open: open})
+	}
+	slices.SortFunc(out, func(a, b models.TitleCount) int {
+		if a.Open != b.Open {
+			return b.Open - a.Open
+		}
+		return strings.Compare(a.Name, b.Name)
+	})
+	return out[:min(limit, len(out))]
 }
 
 var (
