@@ -35,6 +35,15 @@ export const LINK_DRAFT = {
   url: 'https://careers.northwind.example/jobs/platform-engineer', source: 'link', read_from: 'json_ld', host: 'careers.northwind.example',
 }
 
+/** A simpler reading of the service's role families: the first whose pattern the title or the must-haves match. */
+const ROLE_FAMILIES: Record<string, [string, RegExp][]> = {
+  DevOps: [['MLOps', /mlops/i], ['SRE', /\bsre\b|site reliability/i], ['Platform', /platform/i], ['Cloud', /cloud/i], ['DevOps', /devops/i], ['Infrastructure', /infrastructure/i]],
+  Backend: [['Java', /\bjava\b/i], ['.NET', /\.net|c#/i], ['Node.js', /node/i], ['Python', /python/i], ['Go', /\bgo\b|golang/i]],
+}
+
+/** When the fake service sums up the catalog. */
+export const INSIGHTS_AS_OF = '2026-11-28T17:00:00Z'
+
 /** How many boards a person can follow. */
 export const BOARD_LIMIT = 20
 
@@ -48,10 +57,61 @@ export function createJobsBackend() {
   const find = (id: string) => jobs.find(job => job.id === id)
 
   const boards: { platform: string, board: string, company: string, followed_at: string }[] = []
+  /** The daily snapshots the insights' trend reads; none until a test adds them. */
+  const trend: { day: string, open: number, new: number, closed: number }[] = []
 
   return {
     jobs,
     boards,
+    trend,
+    /** The catalog summed up by docs/api/jobs.md: the areas ignore the area filter, the skills are the top 40 in it. */
+    insights(params: URLSearchParams): Answer {
+      const week = Date.parse(INSIGHTS_AS_OF) - 7 * 86_400_000
+      const catalog = jobs.filter(job => !job.added_by_me)
+      const picked = params.getAll('area')
+      const scope = catalog.filter(job => !picked.length || job.areas.some(area => picked.includes(area)))
+      const fresh = (job: Job) => Date.parse(job.created_at) >= week
+      const areas = [...new Set(catalog.flatMap(job => job.areas))].map((name) => {
+        const inArea = catalog.filter(job => job.areas.includes(name))
+        return { name, open: inArea.length, new_7d: inArea.filter(fresh).length }
+      })
+      const skills = new Map<string, { name: string, open: number, must: number, nice: number, share: number, new_7d: number, change_30d: null }>()
+      for (const job of scope) {
+        for (const [names, must] of [[job.must_have, true], [job.nice_to_have, false]] as const) {
+          for (const name of names) {
+            const skill = skills.get(name) ?? { name, open: 0, must: 0, nice: 0, share: 0, new_7d: 0, change_30d: null }
+            skills.set(name, skill)
+            skill.open++
+            if (must) skill.must++
+            else skill.nice++
+            if (fresh(job)) skill.new_7d++
+          }
+        }
+      }
+      const top = [...skills.values()].map(skill => ({ ...skill, share: skill.open / Math.max(1, scope.length) }))
+        .sort((a, b) => b.open - a.open || a.name.localeCompare(b.name)).slice(0, 40)
+      const titles = new Map<string, number>()
+      for (const job of scope) {
+        const name = job.title.replace(/\(.*?\)|\s[-–|].*$/g, '').replace(/\b(senior|junior|mid|lead|sr\.?|jr\.?)\b/gi, '').replace(/\s+/g, ' ').trim()
+        titles.set(name, (titles.get(name) ?? 0) + 1)
+      }
+      const common = [...titles].map(([name, open]) => ({ name, open })).sort((a, b) => b.open - a.open || a.name.localeCompare(b.name)).slice(0, 8)
+      const families = picked.length === 1 ? ROLE_FAMILIES[picked[0]!] ?? [] : []
+      const roles = new Map<string, number>()
+      let other = 0
+      for (const job of families.length ? scope : []) {
+        const family = families.find(([, pattern]) => pattern.test(`${job.title} ${job.must_have.join(' ')}`))
+        if (family) roles.set(family[0], (roles.get(family[0]) ?? 0) + 1)
+        else other++
+      }
+      return {
+        status: 200,
+        body: {
+          as_of: INSIGHTS_AS_OF, open: scope.length, new_7d: scope.filter(fresh).length, closed_7d: 0, areas, skills: top, titles: common, trend,
+          roles: [...roles].map(([name, open]) => ({ name, open })).sort((a, b) => b.open - a.open || a.name.localeCompare(b.name)), roles_other: other,
+        },
+      }
+    },
     list(params: URLSearchParams): Answer {
       const q = plain(params.get('q') ?? '')
       const city = plain(params.get('city') ?? '')
@@ -182,6 +242,7 @@ export function jobsServiceHandlers(backend: JobsBackend = createJobsBackend()) 
       http.get(`${BASE}/:id`, ({ params }) => reply(backend.get(String(params.id)))),
       http.post(BASE, async ({ request }) => reply(backend.create(await request.json() as never))),
       http.delete(`${BASE}/:id`, ({ params }) => reply(backend.remove(String(params.id)))),
+      http.get('*/api/jobs/v1/insights', ({ request }) => reply(backend.insights(new URL(request.url).searchParams))),
       http.get('*/api/jobs/v1/boards/of', ({ request }) => reply(backend.boardOf(new URL(request.url).searchParams.get('url') ?? ''))),
       http.post('*/api/jobs/v1/boards', async ({ request }) => reply(backend.follow(await request.json() as never))),
     ],

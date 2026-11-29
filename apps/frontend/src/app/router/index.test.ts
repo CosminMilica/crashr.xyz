@@ -19,7 +19,7 @@ describe('the application router', () => {
 
   it('composes crashr’s pages into the app layout, starting on the profile', async () => {
     profile(['it'])
-    expect(crashrRoutes.map(route => route.name)).toEqual(['crashr-profile', 'crashr-jobs', 'crashr-job-add', 'crashr-job', 'crashr-prep', 'crashr-cv', 'crashr-saved', 'crashr-applications', 'crashr-skills', 'crashr-preferences'])
+    expect(crashrRoutes.map(route => route.name)).toEqual(['crashr-profile', 'crashr-jobs', 'crashr-job-add', 'crashr-job', 'crashr-prep', 'crashr-cv', 'crashr-saved', 'crashr-applications', 'crashr-skills', 'crashr-trends', 'crashr-preferences'])
     expect(router.resolve({ name: 'crashr-prep', params: { id: '3' } }).path).toBe('/jobs/3/prepare')
     expect(router.resolve({ name: 'crashr-cv', params: { id: '3' } }).path).toBe('/jobs/3/cv')
     await router.push('/')
@@ -35,6 +35,9 @@ describe('the application router', () => {
     await router.push('/jobs/1/cv')
     expect(router.currentRoute.value.matched.at(-1)!.meta.menu).toBe('applications')
     expect(router.resolve({ name: 'crashr-skills' }).path).toBe('/skills')
+    const trends = router.resolve({ name: 'crashr-trends' })
+    expect(trends.path).toBe('/trends')
+    expect(trends.matched.at(-1)!.meta).toMatchObject({ menu: 'trends', title: 'Market trends' })
     for (const route of [...crashrRoutes, onboardingRoute]) {
       const component = (route as { component: () => Promise<unknown> }).component
       expect(await component()).toBeTruthy()

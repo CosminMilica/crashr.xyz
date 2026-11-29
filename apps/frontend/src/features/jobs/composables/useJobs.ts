@@ -32,10 +32,11 @@ export function useFollowBoard() {
   })
 }
 
-export function useJobsQuery(filters: MaybeRefOrGetter<JobFilters> = {}) {
+export function useJobsQuery(filters: MaybeRefOrGetter<JobFilters> = {}, { enabled = true }: { enabled?: MaybeRefOrGetter<boolean> } = {}) {
   return useQuery({
     queryKey: computed(() => jobKeys.list(toValue(filters))),
     queryFn: ({ signal }) => jobsApi.list(toValue(filters), { signal }),
+    enabled: computed(() => toValue(enabled)),
     placeholderData: keepPreviousData,
   })
 }

@@ -45,6 +45,12 @@ export const application: ApplicationConfig = {
                 "icon": "i-lucide-briefcase",
                 "to": "crashr-applications",
                 "badge": "applications"
+              },
+              {
+                "id": "trends",
+                "label": "Market trends",
+                "icon": "i-lucide-trending-up",
+                "to": "crashr-trends"
               }
             ]
           }

@@ -11,6 +11,7 @@ export const en = {
     saved: 'Saved jobs',
     applications: 'Applications',
     skills: 'Skill gaps',
+    trends: 'Market trends',
     preferences: 'Preferences',
   },
   /** The menus' items, by their id in the configuration (deploy/forge/stack.yaml). */
@@ -20,6 +21,7 @@ export const en = {
     'applications': 'Applications',
     'profile': 'Your profile',
     'skills': 'Skill gaps',
+    'trends': 'Market trends',
     'preferences': 'Preferences',
     'sign-out': 'Sign out',
   },
@@ -42,6 +44,7 @@ export const ro: typeof en = {
     saved: 'Joburi salvate',
     applications: 'Aplicări',
     skills: 'Competențe lipsă',
+    trends: 'Tendințe pe piață',
     preferences: 'Preferințe',
   },
   menu: {
@@ -50,6 +53,7 @@ export const ro: typeof en = {
     'applications': 'Aplicări',
     'profile': 'Profilul tău',
     'skills': 'Competențe lipsă',
+    'trends': 'Tendințe pe piață',
     'preferences': 'Preferințe',
     'sign-out': 'Ieși din cont',
   },

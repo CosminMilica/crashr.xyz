@@ -20,6 +20,7 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
 | DELETE | `/api/v1/jobs/{id}` | | 204 |
 | GET | `/api/v1/boards/of` | query: `url` | 200 `BoardOf`; 404 when the link is on no board crashr reads |
 | POST | `/api/v1/boards` | `{ url, company }` | 201 `Board`; 409 past 20 boards; 422 when the board's list does not read |
+| GET | `/api/v1/insights` | query: `area`, `days` | 200 `Insights` |
 
 - `GET /jobs` returns the catalog, the imported jobs still open and the caller's own jobs (`added_by_me: true`),
   newest first (by `posted_at`, else `created_at`), at most `limit` (1–2000, 2000 by default); other people's added jobs
@@ -50,6 +51,24 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
   `context.reason`, and nothing is kept. The board takes the company its jobs name (the board's own data), and the
   request's `company` only when they name none. A newly followed board is then imported in the background by one
   worker, a board at a time, under the importer's lock. Followed boards are shared, like the jobs imported from them.
+- `GET /insights` sums up the job market from the catalog and imported jobs; the jobs people add are never counted.
+  `area` may repeat and matches like `GET /jobs`'s (case- and diacritics-insensitive, any of them); `days` is the
+  trend window, 1–365, 90 by default (422 on `days` otherwise). `open`, `new_7d` (open jobs posted in the last 7 days:
+  `posted_at`, else `created_at`), `closed_7d`, `skills` and `trend` are over the jobs in the areas asked, or all of them; `areas` is always
+  every area of the open jobs, most open first, whatever the filter. `skills` are the 40 skills most open jobs ask for
+  (ties by name), grouped case-insensitively under their most common spelling: `must` counts the open jobs with the
+  skill in `must_have`, `nice` the ones with it only in `nice_to_have`, `open` is `must + nice`, `share` is `open`
+  over the scope's open jobs, to 3 decimals (0 when there are none), and `new_7d` counts the open jobs with it posted
+  in the last 7 days. `change_30d` is `open` minus the skill's `open` in the latest snapshot at least 30 days old;
+  `null` with `area`, without such a snapshot, or when that snapshot has no row for the skill (fewer than 3 open
+  jobs then). `trend` is one point per snapshot day in the last `days` days (today included), oldest first: the
+  `all` rows without `area`, else the areas' rows summed (a job in two areas asked counts twice). Lists are `[]` when
+  empty, never `null`. `titles` are the 8 most common titles of the
+  scope's open jobs, case-insensitively, without a leading seniority word ("Senior", "Lead", "Staff"), a trailing grade
+  ("II") or what follows a dash, an `@`, a `|`, a comma or a bracket, most open first. With exactly one `area` that has role families
+  (`extract.AreaRoles`: DevOps, Backend by language, Data, AI, QA, Security), `roles` counts its open jobs by family, the
+  first family whose pattern matches the title, most open first, and `roles_other` the jobs in none; otherwise `[]`
+  and 0.
 
 ## Shapes
 
@@ -65,6 +84,12 @@ JobInput  { title, company, city, country, work_mode, level, years_required, mus
 JobDraft  JobInput + { host }
 BoardOf   { platform, board, company, imported }
 Board     { company, platform, board, followed_at }
+Insights  { as_of, open, new_7d, closed_7d,
+            areas: [{ name, open, new_7d }],
+            skills: [{ name, open, must, nice, share, new_7d, change_30d }],
+            titles: [{ name, open }],
+            roles: [{ name, open }], roles_other,
+            trend: [{ day, open, new, closed }] }
 ```
 
 | Field | Values |
@@ -229,3 +254,22 @@ With `JOBS_IMPORT=on` (Docker Compose sets it), the service reads the boards lis
   listed or followed; a board followed while the run went on is kept.
 - A board that fails is logged and skipped; the others still run. Answers are capped at 32 MB and 30 s.
 
+## Snapshots
+
+Migration `00111_job_snapshots.sql` creates `job_snapshots`, the daily counts behind `trend` and `change_30d`. Like
+`followed_boards`, it is shared: no tenant column and no row-level security.
+
+| Column | Values |
+| --- | --- |
+| `day` | the UTC day (`date`) |
+| `kind` | `all`, `area` or `skill` |
+| `name` | `""` for `all`, else the area or the skill (its most common spelling that day) |
+| `open` | catalog jobs open when the row was written |
+| `new` | open catalog jobs posted that day (`posted_at`, else `created_at`) |
+| `closed` | catalog jobs closed (`closed_at`) that day |
+
+The primary key is `(day, kind, name)`. The importer writes the day's rows when it starts and after every run, with
+one `INSERT ... SELECT ... ON CONFLICT DO UPDATE` that also removes the day's rows it no longer counts, so writing
+again the same day replaces them. A skill gets a row only with at least 3 open jobs that day; an area gets one when
+any of its counts is above 0. A failed write is logged and never fails the import. Past days are not backfilled:
+the trend starts on the day the importer first ran with this migration.

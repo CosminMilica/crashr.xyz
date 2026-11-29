@@ -87,12 +87,14 @@ func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImp
 	items = items.WithScope(tenantScope(pool))
 	// FORGE:END multitenancy_rls_go:REPOSITORY_SCOPE
 	// FORGE:REPOSITORY_SCOPE
+	insights := repositories.NewPgInsightRepository(pool).WithScope(tenantScope(pool))
 	routes.Register(router, routes.Deps{
-		Pool:   pool,
-		DB:     pool,
-		Jobs:   services.NewJobService(items, fetch.New(fetch.Options{})),
-		Boards: services.NewBoardService(repositories.NewPgBoardRepository(pool), boards),
-		Info:   routes.Info{Title: cfg.App.Name, Version: cfg.App.Version, Description: Description},
+		Pool:     pool,
+		DB:       pool,
+		Jobs:     services.NewJobService(items, fetch.New(fetch.Options{})),
+		Boards:   services.NewBoardService(repositories.NewPgBoardRepository(pool), boards),
+		Insights: services.NewInsightService(insights),
+		Info:     routes.Info{Title: cfg.App.Name, Version: cfg.App.Version, Description: Description},
 	})
 	return router
 }

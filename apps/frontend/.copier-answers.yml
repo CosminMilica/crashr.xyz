@@ -23,18 +23,21 @@ application: "{\n  \"title\": \"crashr\",\n  \"auth\": true,\n  \"routing\": {\n
   \n              },\n              {\n                \"id\": \"applications\",\n\
   \                \"label\": \"Applications\",\n                \"icon\": \"i-lucide-briefcase\"\
   ,\n                \"to\": \"crashr-applications\",\n                \"badge\":\
-  \ \"applications\"\n              }\n            ]\n          }\n        ],\n  \
-  \      \"account\": [\n          {\n            \"items\": [\n              {\n\
-  \                \"id\": \"profile\",\n                \"label\": \"Your profile\"\
-  ,\n                \"icon\": \"i-lucide-user\",\n                \"to\": \"crashr-profile\"\
-  \n              },\n              {\n                \"id\": \"skills\",\n     \
-  \           \"label\": \"Skill gaps\",\n                \"icon\": \"i-lucide-target\"\
-  ,\n                \"to\": \"crashr-skills\"\n              }\n            ]\n \
-  \         },\n          {\n            \"items\": [\n              {\n         \
-  \       \"id\": \"sign-out\",\n                \"label\": \"Sign out\",\n      \
-  \          \"icon\": \"i-lucide-log-out\",\n                \"action\": \"sign-out\"\
-  \n              }\n            ]\n          }\n        ],\n        \"footer\": []\n\
-  \      }\n    }\n  },\n  \"extras\": []\n}"
+  \ \"applications\"\n              },\n              {\n                \"id\": \"\
+  trends\",\n                \"label\": \"Market trends\",\n                \"icon\"\
+  : \"i-lucide-trending-up\",\n                \"to\": \"crashr-trends\"\n       \
+  \       }\n            ]\n          }\n        ],\n        \"account\": [\n    \
+  \      {\n            \"items\": [\n              {\n                \"id\": \"\
+  profile\",\n                \"label\": \"Your profile\",\n                \"icon\"\
+  : \"i-lucide-user\",\n                \"to\": \"crashr-profile\"\n             \
+  \ },\n              {\n                \"id\": \"skills\",\n                \"label\"\
+  : \"Skill gaps\",\n                \"icon\": \"i-lucide-target\",\n            \
+  \    \"to\": \"crashr-skills\"\n              }\n            ]\n          },\n \
+  \         {\n            \"items\": [\n              {\n                \"id\":\
+  \ \"sign-out\",\n                \"label\": \"Sign out\",\n                \"icon\"\
+  : \"i-lucide-log-out\",\n                \"action\": \"sign-out\"\n            \
+  \  }\n            ]\n          }\n        ],\n        \"footer\": []\n      }\n\
+  \    }\n  },\n  \"extras\": []\n}"
 auth_runtime: forge
 author_name: Your Name
 backend_features: '{"profile": {"port": 5010, "features": ["profiles"]}, "jobs": {"port":
