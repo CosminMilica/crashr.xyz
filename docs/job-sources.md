@@ -104,6 +104,24 @@ through the usual title rules; BNR names a function and its directorate and serv
 Direcția audit intern, Serviciul Audit general 1") and goes through the public-sector rules. Requests to both go about
 3 s apart and stop for the run after two failures, like posturi.gov.ro.
 
+## 4e. Banks: imported (checked 2026-11-29)
+
+The banks in BNR's register whose careers sites can be read. ING (Workday) and Deutsche Bank (Workday) were already
+imported, tbi bank through Recruitee; Citi and Trade Republic have boards with no Romanian jobs today.
+
+| Bank | Platform | 2026-11-29 |
+| --- | --- | --- |
+| BRD, SG GSC, SG EBS | `sitemap`, `careers.societegenerale.com/en/job-offers/`: 617 jobs worldwide, a JobPosting JSON-LD on each page | 83 in Romania, 66 with titles in the domains |
+| BCR | `sitemap`, `erstegroup-careers.com/bcr/job/` (SAP SuccessFactors, microdata): 49 links, 28 jobs | 28 in Romania, 9 in the domains |
+| ING Bank, ING Hubs | `workday`, `ing.wd3.myworkdayjobs.com/ICSGBLCOR` | 69 in Romania, 45 in the domains |
+| Citi | `workday`, `citi.wd5.myworkdayjobs.com/2` | none in Romania |
+| Trade Republic | `greenhouse`, `traderepublicbank` | none in Romania |
+
+A sitemap board reads every job's page once while it is listed, since the sitemap names no place: Société Générale's
+first list after a start takes about 3 minutes, later ones only the new pages. Next: UniCredit (Avature), CEC (Mingle),
+Banca Transilvania, BNP Paribas and Libra. Raiffeisen's careers site disallows every path in robots.txt, so it is
+left out.
+
 ## 5. Not now
 
 | Source | Why |

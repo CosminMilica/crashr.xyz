@@ -8,22 +8,32 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	xhtml "golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 )
 
-// readPage reads the JobPosting JSON-LD of a page, else its main text.
+// readPage reads the JobPosting of a page, in JSON-LD or in microdata, else its main text. A JSON-LD description run
+// into one line (Société Générale's) gives way to the lines of the main text it spans.
 func readPage(body []byte, final *url.URL) (*Page, error) {
 	doc, err := xhtml.Parse(bytes.NewReader(body))
 	if err != nil {
 		return nil, fail(FetchFailed, err)
 	}
+	main := mainNode(doc)
 	if posting := findPosting(doc); posting != nil {
+		if !strings.Contains(posting.Text, "\n") {
+			if ad := adSpan(lines(main, true), posting.Text); ad != nil {
+				posting.Text = strings.Join(ad, "\n")
+			}
+		}
 		return posting, nil
 	}
-	main := mainNode(doc)
+	if posting := findMicrodata(doc); posting != nil {
+		return posting, nil
+	}
 	content := strings.Join(lines(main, true), "\n")
 	if loginPage(main, final) {
 		return nil, fail(LoginRequired, nil)
@@ -181,7 +191,102 @@ func fromPosting(p map[string]any) *Page {
 	}
 	description, _ := p["description"].(string)
 	page.Text = strings.Join(descriptionLines(description), "\n")
+	page.posted = postedDate(text(p["datePosted"]))
 	return page
+}
+
+// adSpan is the run of lines from the one a description starts with to the last one it ends with, whitespace aside;
+// nil when none starts it.
+func adSpan(lines []string, description string) []string {
+	squeeze := func(s string) string { return strings.Join(strings.Fields(strings.TrimPrefix(s, "- ")), "") }
+	ad := squeeze(description)
+	for start, line := range lines {
+		if first := squeeze(line); first == "" || !strings.HasPrefix(ad, first) {
+			continue
+		}
+		for end := len(lines) - 1; end >= start; end-- {
+			if last := squeeze(lines[end]); last != "" && strings.HasSuffix(ad, last) {
+				return lines[start : end+1]
+			}
+		}
+		return nil
+	}
+	return nil
+}
+
+// findMicrodata reads a schema.org JobPosting marked up in microdata (SAP SuccessFactors): its title, description,
+// date posted and address.
+func findMicrodata(doc *xhtml.Node) *Page {
+	var scope *xhtml.Node
+	walk(doc, func(n *xhtml.Node) bool {
+		if scope == nil && n.Type == xhtml.ElementNode && hasAttr(n, "itemscope") && hasType(attr(n, "itemtype"), "JobPosting") {
+			scope = n
+		}
+		return scope == nil
+	})
+	if scope == nil {
+		return nil
+	}
+	page := &Page{ReadFrom: "json_ld"}
+	walk(scope, func(n *xhtml.Node) bool {
+		if n.Type != xhtml.ElementNode {
+			return true
+		}
+		switch attr(n, "itemprop") {
+		case "title":
+			page.Title = extract.FirstOf(page.Title, itemValue(n))
+		case "description":
+			if page.Text == "" {
+				page.Text = strings.Join(lines(n, false), "\n")
+			}
+			return false
+		case "datePosted":
+			page.posted = postedDate(itemValue(n))
+		case "streetAddress":
+			page.Location = itemValue(n)
+		case "addressLocality":
+			page.City = itemValue(n)
+		case "addressCountry":
+			page.Country = itemValue(n)
+		}
+		return true
+	})
+	if page.Title == "" || page.Text == "" {
+		return nil
+	}
+	return page
+}
+
+func itemValue(n *xhtml.Node) string {
+	switch n.DataAtom {
+	case atom.Meta:
+		return strings.TrimSpace(attr(n, "content"))
+	case atom.Time:
+		return strings.TrimSpace(attr(n, "datetime"))
+	}
+	return strings.Join(lines(n, false), " ")
+}
+
+func hasAttr(n *xhtml.Node, name string) bool {
+	for _, a := range n.Attr {
+		if strings.EqualFold(a.Key, name) {
+			return true
+		}
+	}
+	return false
+}
+
+var postedLayouts = []string{time.RFC3339, "2006-01-02T15:04:05", "2006-01-02", "2006/01/02", time.UnixDate}
+
+// postedDate reads a JobPosting's datePosted ("2026-11-20", "2026/02/10", "Fri Nov 20 00:00:00 UTC 2026"), or nil.
+func postedDate(value string) *time.Time {
+	for _, layout := range postedLayouts {
+		if at, err := time.Parse(layout, value); err == nil {
+			at = at.UTC()
+			return &at
+		}
+	}
+	return nil
 }
 
 func firstAddress(location any) map[string]any {
