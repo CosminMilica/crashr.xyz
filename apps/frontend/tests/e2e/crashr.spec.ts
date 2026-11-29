@@ -275,7 +275,11 @@ test('a phone reads the market for its position and opens what to learn', async 
   expect(bar!.width).toBeGreaterThan(0);
   await page.getByRole('link', { name: 'What to learn and where' }).click();
   await expect(page).toHaveURL(/\/learn\?area=DevOps/);
-  await expect(page.getByText('Coming soon')).toBeVisible();
+  await expect(page.locator('[data-test="roadmap"]')).toBeVisible();
+  await page.locator('[data-test="roadmap-node"]').first().click();
+  await expect(page.locator('[data-test="roadmap-card"]')).toBeVisible();
+  await expect(page.locator('[data-test="roadmap-card"] a').first()).toHaveAttribute('href', /^https:\/\//);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('link', { name: 'Market trends' }).first().click();
   await expect(page.getByRole('heading', { name: 'Roles in DevOps' })).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);

@@ -1,0 +1,780 @@
+{
+  "Linux": [
+    {
+      "label": "The Linux Command Line (free book)",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "kind": "free"
+    },
+    {
+      "label": "MIT: The Missing Semester of Your CS Education",
+      "url": "https://missing.csail.mit.edu/",
+      "kind": "lectures"
+    },
+    {
+      "label": "Linux Foundation Certified System Administrator (LFCS)",
+      "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
+      "kind": "certification"
+    }
+  ],
+  "Bash": [
+    {
+      "label": "GNU Bash reference manual",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "kind": "official"
+    },
+    {
+      "label": "MIT Missing Semester: shell tools and scripting",
+      "url": "https://missing.csail.mit.edu/2020/shell-tools/",
+      "kind": "lectures"
+    }
+  ],
+  "systemd": [
+    {
+      "label": "systemd documentation",
+      "url": "https://systemd.io/",
+      "kind": "official"
+    },
+    {
+      "label": "systemd.service manual page",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html",
+      "kind": "official"
+    }
+  ],
+  "SSH": [
+    {
+      "label": "OpenSSH manual pages",
+      "url": "https://www.openssh.org/manual.html",
+      "kind": "official"
+    },
+    {
+      "label": "Arch Wiki: OpenSSH",
+      "url": "https://wiki.archlinux.org/title/OpenSSH",
+      "kind": "free"
+    }
+  ],
+  "File permissions": [
+    {
+      "label": "Arch Wiki: File permissions and attributes",
+      "url": "https://wiki.archlinux.org/title/File_permissions_and_attributes",
+      "kind": "free"
+    }
+  ],
+  "Networking": [
+    {
+      "label": "Computer Networks: A Systems Approach (free book)",
+      "url": "https://book.systemsapproach.org/",
+      "kind": "free"
+    },
+    {
+      "label": "Cloudflare Learning: What is the network layer?",
+      "url": "https://www.cloudflare.com/learning/network-layer/what-is-the-network-layer/",
+      "kind": "free"
+    }
+  ],
+  "TCP and UDP": [
+    {
+      "label": "Cloudflare Learning: What is TCP/IP?",
+      "url": "https://www.cloudflare.com/learning/ddos/glossary/tcp-ip/",
+      "kind": "free"
+    },
+    {
+      "label": "Computer Networks: A Systems Approach, Internetworking",
+      "url": "https://book.systemsapproach.org/internetworking.html",
+      "kind": "free"
+    }
+  ],
+  "Subnetting and CIDR": [
+    {
+      "label": "Cloudflare Learning: What is a subnet?",
+      "url": "https://www.cloudflare.com/learning/network-layer/what-is-a-subnet/",
+      "kind": "free"
+    },
+    {
+      "label": "RFC 4632: Classless Inter-domain Routing",
+      "url": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "kind": "official"
+    }
+  ],
+  "DNS": [
+    {
+      "label": "Cloudflare Learning: What is DNS?",
+      "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+      "kind": "free"
+    },
+    {
+      "label": "RFC 1034: Domain names, concepts and facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "kind": "official"
+    }
+  ],
+  "HTTP": [
+    {
+      "label": "MDN: An overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "kind": "free"
+    },
+    {
+      "label": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "kind": "official"
+    }
+  ],
+  "TLS": [
+    {
+      "label": "Cloudflare Learning: What is TLS?",
+      "url": "https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/",
+      "kind": "free"
+    },
+    {
+      "label": "The Illustrated TLS 1.3 Connection",
+      "url": "https://tls13.xargs.org/",
+      "kind": "free"
+    }
+  ],
+  "Firewalls": [
+    {
+      "label": "Cloudflare Learning: What is a firewall?",
+      "url": "https://www.cloudflare.com/learning/security/what-is-a-firewall/",
+      "kind": "free"
+    },
+    {
+      "label": "nftables wiki",
+      "url": "https://wiki.nftables.org/wiki-nftables/index.php/Main_Page",
+      "kind": "official"
+    }
+  ],
+  "VPN": [
+    {
+      "label": "Cloudflare Learning: What is a VPN?",
+      "url": "https://www.cloudflare.com/learning/access-management/what-is-a-vpn/",
+      "kind": "free"
+    },
+    {
+      "label": "WireGuard quick start",
+      "url": "https://www.wireguard.com/quickstart/",
+      "kind": "official"
+    }
+  ],
+  "Python": [
+    {
+      "label": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/",
+      "kind": "official"
+    }
+  ],
+  "Go": [
+    {
+      "label": "A Tour of Go",
+      "url": "https://go.dev/tour/",
+      "kind": "official"
+    },
+    {
+      "label": "Go: Get started tutorial",
+      "url": "https://go.dev/doc/tutorial/getting-started",
+      "kind": "official"
+    }
+  ],
+  "PowerShell": [
+    {
+      "label": "What is PowerShell?",
+      "url": "https://learn.microsoft.com/en-us/powershell/scripting/overview",
+      "kind": "official"
+    }
+  ],
+  "YAML": [
+    {
+      "label": "YAML 1.2.2 specification",
+      "url": "https://yaml.org/spec/1.2.2/",
+      "kind": "official"
+    }
+  ],
+  "jq": [
+    {
+      "label": "jq tutorial",
+      "url": "https://jqlang.org/tutorial/",
+      "kind": "official"
+    },
+    {
+      "label": "jq manual",
+      "url": "https://jqlang.org/manual/",
+      "kind": "official"
+    }
+  ],
+  "Git": [
+    {
+      "label": "Pro Git (free book)",
+      "url": "https://git-scm.com/book/en/v2",
+      "kind": "official"
+    }
+  ],
+  "Trunk-based development": [
+    {
+      "label": "Trunk Based Development",
+      "url": "https://trunkbaseddevelopment.com/",
+      "kind": "free"
+    },
+    {
+      "label": "Martin Fowler: Patterns for managing source code branches",
+      "url": "https://martinfowler.com/articles/branching-patterns.html",
+      "kind": "free"
+    }
+  ],
+  "Code review": [
+    {
+      "label": "Google engineering practices: code review",
+      "url": "https://google.github.io/eng-practices/review/",
+      "kind": "free"
+    }
+  ],
+  "Agile": [
+    {
+      "label": "Manifesto for Agile Software Development",
+      "url": "https://agilemanifesto.org/",
+      "kind": "official"
+    }
+  ],
+  "Containers": [
+    {
+      "label": "Kubernetes docs: Containers",
+      "url": "https://kubernetes.io/docs/concepts/containers/",
+      "kind": "official"
+    },
+    {
+      "label": "Open Container Initiative",
+      "url": "https://opencontainers.org/",
+      "kind": "official"
+    }
+  ],
+  "Docker": [
+    {
+      "label": "Docker: Get started",
+      "url": "https://docs.docker.com/learn/",
+      "kind": "official"
+    }
+  ],
+  "BuildKit": [
+    {
+      "label": "Docker docs: BuildKit",
+      "url": "https://docs.docker.com/build/buildkit/",
+      "kind": "official"
+    }
+  ],
+  "Podman": [
+    {
+      "label": "Podman: Get started",
+      "url": "https://podman.io/get-started",
+      "kind": "official"
+    }
+  ],
+  "containerd": [
+    {
+      "label": "containerd: Getting started",
+      "url": "https://github.com/containerd/containerd/blob/main/docs/getting-started.md",
+      "kind": "official"
+    }
+  ],
+  "Harbor": [
+    {
+      "label": "Harbor documentation",
+      "url": "https://goharbor.io/docs/",
+      "kind": "official"
+    }
+  ],
+  "AWS": [
+    {
+      "label": "Getting started with AWS",
+      "url": "https://aws.amazon.com/getting-started/",
+      "kind": "official"
+    },
+    {
+      "label": "AWS Certified Solutions Architect - Associate",
+      "url": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
+      "kind": "certification"
+    }
+  ],
+  "Azure": [
+    {
+      "label": "Microsoft Learn: Azure training",
+      "url": "https://learn.microsoft.com/en-us/training/azure/",
+      "kind": "official"
+    },
+    {
+      "label": "Microsoft Certified: Azure Administrator Associate",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/",
+      "kind": "certification"
+    }
+  ],
+  "GCP": [
+    {
+      "label": "Google Cloud: Get started",
+      "url": "https://docs.cloud.google.com/docs/get-started",
+      "kind": "official"
+    },
+    {
+      "label": "Google Cloud Associate Cloud Engineer",
+      "url": "https://cloud.google.com/learn/certification/cloud-engineer",
+      "kind": "certification"
+    }
+  ],
+  "IAM": [
+    {
+      "label": "AWS IAM user guide",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+      "kind": "official"
+    }
+  ],
+  "Amazon VPC": [
+    {
+      "label": "What is Amazon VPC?",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+      "kind": "official"
+    }
+  ],
+  "Amazon S3": [
+    {
+      "label": "What is Amazon S3?",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+      "kind": "official"
+    }
+  ],
+  "Serverless": [
+    {
+      "label": "What is AWS Lambda?",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+      "kind": "official"
+    },
+    {
+      "label": "Martin Fowler: Serverless Architectures",
+      "url": "https://martinfowler.com/articles/serverless.html",
+      "kind": "free"
+    }
+  ],
+  "FinOps": [
+    {
+      "label": "FinOps Foundation: What is FinOps?",
+      "url": "https://www.finops.org/introduction/what-is-finops/",
+      "kind": "official"
+    },
+    {
+      "label": "FinOps Framework",
+      "url": "https://www.finops.org/framework/",
+      "kind": "official"
+    }
+  ],
+  "Infrastructure as Code": [
+    {
+      "label": "Martin Fowler: Infrastructure as Code",
+      "url": "https://martinfowler.com/bliki/InfrastructureAsCode.html",
+      "kind": "free"
+    }
+  ],
+  "Terraform": [
+    {
+      "label": "Terraform tutorials",
+      "url": "https://developer.hashicorp.com/terraform/tutorials",
+      "kind": "official"
+    },
+    {
+      "label": "HashiCorp Certified: Terraform Associate (exam prep)",
+      "url": "https://developer.hashicorp.com/terraform/tutorials/certification-004",
+      "kind": "certification"
+    }
+  ],
+  "OpenTofu": [
+    {
+      "label": "OpenTofu: Introduction",
+      "url": "https://opentofu.org/docs/intro/",
+      "kind": "official"
+    }
+  ],
+  "Pulumi": [
+    {
+      "label": "Pulumi IaC documentation",
+      "url": "https://www.pulumi.com/docs/iac/",
+      "kind": "official"
+    }
+  ],
+  "CloudFormation": [
+    {
+      "label": "What is AWS CloudFormation?",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+      "kind": "official"
+    }
+  ],
+  "Ansible": [
+    {
+      "label": "Getting started with Ansible",
+      "url": "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html",
+      "kind": "official"
+    }
+  ],
+  "Packer": [
+    {
+      "label": "Packer tutorials",
+      "url": "https://developer.hashicorp.com/packer/tutorials",
+      "kind": "official"
+    }
+  ],
+  "CI/CD": [
+    {
+      "label": "Martin Fowler: Continuous Integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "kind": "free"
+    },
+    {
+      "label": "Continuous Delivery (Jez Humble)",
+      "url": "https://continuousdelivery.com/",
+      "kind": "free"
+    }
+  ],
+  "GitHub Actions": [
+    {
+      "label": "GitHub Actions quickstart",
+      "url": "https://docs.github.com/en/actions/get-started/quickstart",
+      "kind": "official"
+    }
+  ],
+  "GitLab CI": [
+    {
+      "label": "GitLab CI/CD: Tutorial: create your first pipeline",
+      "url": "https://docs.gitlab.com/ci/quick_start/",
+      "kind": "official"
+    }
+  ],
+  "Jenkins": [
+    {
+      "label": "Jenkins: Getting started with Pipeline",
+      "url": "https://www.jenkins.io/doc/pipeline/tour/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Azure DevOps": [
+    {
+      "label": "What is Azure Pipelines?",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines",
+      "kind": "official"
+    }
+  ],
+  "Artifactory": [
+    {
+      "label": "JFrog Artifactory: Getting started",
+      "url": "https://docs.jfrog.com/artifactory/docs/getting-started",
+      "kind": "official"
+    }
+  ],
+  "Kubernetes": [
+    {
+      "label": "Kubernetes basics tutorial",
+      "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+      "kind": "official"
+    },
+    {
+      "label": "Certified Kubernetes Administrator (CKA)",
+      "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+      "kind": "certification"
+    }
+  ],
+  "Helm": [
+    {
+      "label": "Helm quickstart guide",
+      "url": "https://helm.sh/docs/intro/quickstart/",
+      "kind": "official"
+    }
+  ],
+  "Kustomize": [
+    {
+      "label": "Declarative management of Kubernetes objects using Kustomize",
+      "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
+      "kind": "official"
+    }
+  ],
+  "RBAC": [
+    {
+      "label": "Kubernetes: Using RBAC authorization",
+      "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "kind": "official"
+    }
+  ],
+  "Kubernetes operators": [
+    {
+      "label": "Kubernetes: Operator pattern",
+      "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+      "kind": "official"
+    },
+    {
+      "label": "Kubebuilder book",
+      "url": "https://book.kubebuilder.io/",
+      "kind": "official"
+    }
+  ],
+  "Karpenter": [
+    {
+      "label": "Karpenter: Getting started",
+      "url": "https://karpenter.sh/docs/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "OpenShift": [
+    {
+      "label": "OKD (community OpenShift) documentation",
+      "url": "https://docs.okd.io/latest/welcome/index.html",
+      "kind": "official"
+    }
+  ],
+  "Load balancing": [
+    {
+      "label": "Cloudflare Learning: What is load balancing?",
+      "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/",
+      "kind": "free"
+    },
+    {
+      "label": "AWS: What is load balancing?",
+      "url": "https://aws.amazon.com/what-is/load-balancing/",
+      "kind": "free"
+    }
+  ],
+  "Nginx": [
+    {
+      "label": "NGINX beginner's guide",
+      "url": "https://nginx.org/en/docs/beginners_guide.html",
+      "kind": "official"
+    }
+  ],
+  "HAProxy": [
+    {
+      "label": "HAProxy documentation",
+      "url": "https://docs.haproxy.org/",
+      "kind": "official"
+    }
+  ],
+  "Traefik": [
+    {
+      "label": "Traefik quick start",
+      "url": "https://doc.traefik.io/traefik/getting-started/quick-start/",
+      "kind": "official"
+    }
+  ],
+  "Istio": [
+    {
+      "label": "Istio: Getting started",
+      "url": "https://istio.io/latest/docs/setup/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "GitOps": [
+    {
+      "label": "OpenGitOps principles",
+      "url": "https://opengitops.dev/",
+      "kind": "official"
+    }
+  ],
+  "Argo CD": [
+    {
+      "label": "Argo CD: Getting started",
+      "url": "https://argo-cd.readthedocs.io/en/stable/getting_started/",
+      "kind": "official"
+    }
+  ],
+  "Flux CD": [
+    {
+      "label": "Flux: Get started",
+      "url": "https://fluxcd.io/flux/get-started/",
+      "kind": "official"
+    }
+  ],
+  "Argo Rollouts": [
+    {
+      "label": "Argo Rollouts: Getting started",
+      "url": "https://argo-rollouts.readthedocs.io/en/stable/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Blue-green deployment": [
+    {
+      "label": "Martin Fowler: BlueGreenDeployment",
+      "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html",
+      "kind": "free"
+    }
+  ],
+  "Canary releases": [
+    {
+      "label": "Martin Fowler: CanaryRelease",
+      "url": "https://martinfowler.com/bliki/CanaryRelease.html",
+      "kind": "free"
+    }
+  ],
+  "Monitoring": [
+    {
+      "label": "Google SRE book: Monitoring distributed systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "free"
+    }
+  ],
+  "Prometheus": [
+    {
+      "label": "Prometheus: Getting started",
+      "url": "https://prometheus.io/docs/prometheus/latest/getting_started/",
+      "kind": "official"
+    },
+    {
+      "label": "Prometheus Certified Associate (PCA)",
+      "url": "https://training.linuxfoundation.org/certification/prometheus-certified-associate/",
+      "kind": "certification"
+    }
+  ],
+  "Grafana": [
+    {
+      "label": "Grafana: Get started",
+      "url": "https://grafana.com/docs/grafana/latest/fundamentals/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Loki": [
+    {
+      "label": "Grafana Loki: Get started",
+      "url": "https://grafana.com/docs/loki/latest/get-started/",
+      "kind": "official"
+    }
+  ],
+  "ELK": [
+    {
+      "label": "Elastic: Get started",
+      "url": "https://www.elastic.co/docs/get-started",
+      "kind": "official"
+    }
+  ],
+  "OpenTelemetry": [
+    {
+      "label": "OpenTelemetry: Getting started",
+      "url": "https://opentelemetry.io/docs/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Jaeger": [
+    {
+      "label": "Jaeger: Getting started",
+      "url": "https://www.jaegertracing.io/docs/latest/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Datadog": [
+    {
+      "label": "Getting started with Datadog",
+      "url": "https://docs.datadoghq.com/getting_started/",
+      "kind": "official"
+    }
+  ],
+  "HashiCorp Vault": [
+    {
+      "label": "Vault: Get started tutorials",
+      "url": "https://developer.hashicorp.com/vault/tutorials/get-started",
+      "kind": "official"
+    }
+  ],
+  "External Secrets Operator": [
+    {
+      "label": "External Secrets Operator: Getting started",
+      "url": "https://external-secrets.io/latest/introduction/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Trivy": [
+    {
+      "label": "Trivy documentation",
+      "url": "https://trivy.dev/docs/latest/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Sigstore": [
+    {
+      "label": "Sigstore documentation",
+      "url": "https://docs.sigstore.dev/",
+      "kind": "official"
+    }
+  ],
+  "SBOM": [
+    {
+      "label": "CISA: Software Bill of Materials",
+      "url": "https://www.cisa.gov/topics/information-communications-technology-supply-chain-security/sbom",
+      "kind": "free"
+    },
+    {
+      "label": "CycloneDX specification",
+      "url": "https://cyclonedx.org/",
+      "kind": "official"
+    }
+  ],
+  "Open Policy Agent": [
+    {
+      "label": "Open Policy Agent documentation",
+      "url": "https://www.openpolicyagent.org/docs",
+      "kind": "official"
+    }
+  ],
+  "CIS Benchmarks": [
+    {
+      "label": "CIS Benchmarks",
+      "url": "https://www.cisecurity.org/cis-benchmarks",
+      "kind": "official"
+    }
+  ],
+  "SRE": [
+    {
+      "label": "Google: Site Reliability Engineering book",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "kind": "free"
+    },
+    {
+      "label": "Google: The Site Reliability Workbook",
+      "url": "https://sre.google/workbook/table-of-contents/",
+      "kind": "free"
+    }
+  ],
+  "SLOs and error budgets": [
+    {
+      "label": "SRE Workbook: Implementing SLOs",
+      "url": "https://sre.google/workbook/implementing-slos/",
+      "kind": "free"
+    }
+  ],
+  "Incident management": [
+    {
+      "label": "SRE book: Managing incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "kind": "free"
+    }
+  ],
+  "Blameless postmortems": [
+    {
+      "label": "SRE book: Postmortem culture",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "free"
+    }
+  ],
+  "Backup": [
+    {
+      "label": "Velero documentation",
+      "url": "https://velero.io/docs/",
+      "kind": "official"
+    }
+  ],
+  "Disaster recovery": [
+    {
+      "label": "AWS whitepaper: Disaster recovery of workloads on AWS",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html",
+      "kind": "official"
+    }
+  ],
+  "Chaos engineering": [
+    {
+      "label": "Principles of Chaos Engineering",
+      "url": "https://principlesofchaos.org/",
+      "kind": "free"
+    },
+    {
+      "label": "LitmusChaos documentation",
+      "url": "https://docs.litmuschaos.io/",
+      "kind": "official"
+    }
+  ]
+}

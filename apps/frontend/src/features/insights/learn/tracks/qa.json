@@ -1,0 +1,391 @@
+{
+  "id": "qa",
+  "title": {
+    "en": "QA",
+    "ro": "QA"
+  },
+  "intro": {
+    "en": "QA engineers make sure software works as intended by designing tests, exploring the product, automating checks and reporting the risks they find.",
+    "ro": "Inginerii QA se asigură că software-ul funcționează cum trebuie: proiectează teste, explorează produsul, automatizează verificări și raportează riscurile găsite."
+  },
+  "areas": [
+    "QA"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "Testing fundamentals",
+        "ro": "Fundamentele testării"
+      },
+      "items": [
+        {
+          "name": "Testing"
+        },
+        {
+          "name": "Testing principles"
+        },
+        {
+          "name": "Test levels"
+        },
+        {
+          "name": "Functional and non-functional testing"
+        },
+        {
+          "name": "Static testing"
+        },
+        {
+          "name": "Regression testing"
+        },
+        {
+          "name": "ISTQB Foundation Level"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Test design techniques",
+        "ro": "Tehnici de proiectare a testelor"
+      },
+      "items": [
+        {
+          "name": "Equivalence partitioning"
+        },
+        {
+          "name": "Boundary value analysis"
+        },
+        {
+          "name": "Decision table testing"
+        },
+        {
+          "name": "State transition testing"
+        },
+        {
+          "name": "Pairwise testing"
+        },
+        {
+          "name": "Error guessing"
+        },
+        {
+          "name": "Statement and branch coverage"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Manual and exploratory testing",
+        "ro": "Testare manuală și exploratorie"
+      },
+      "items": [
+        {
+          "name": "Exploratory testing"
+        },
+        {
+          "name": "Session-based test management"
+        },
+        {
+          "name": "Testing heuristics"
+        },
+        {
+          "name": "Usability testing"
+        },
+        {
+          "name": "Defect life cycle"
+        },
+        {
+          "name": "Bug reporting",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Test management and process",
+        "ro": "Managementul testării și procesul"
+      },
+      "items": [
+        {
+          "name": "Test planning"
+        },
+        {
+          "name": "Risk-based testing"
+        },
+        {
+          "name": "Requirements traceability"
+        },
+        {
+          "name": "Jira"
+        },
+        {
+          "name": "Agile",
+          "habit": true
+        },
+        {
+          "name": "Scrum",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Programming for testers",
+        "ro": "Programare pentru testeri"
+      },
+      "items": [
+        {
+          "name": "Java"
+        },
+        {
+          "name": "Python"
+        },
+        {
+          "name": "JavaScript"
+        },
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "SQL"
+        },
+        {
+          "name": "Linux"
+        },
+        {
+          "name": "Git",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Unit and component testing",
+        "ro": "Testare unitară și de componente"
+      },
+      "items": [
+        {
+          "name": "Unit testing"
+        },
+        {
+          "name": "JUnit"
+        },
+        {
+          "name": "pytest"
+        },
+        {
+          "name": "Jest"
+        },
+        {
+          "name": "Test doubles"
+        },
+        {
+          "name": "TDD",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "API testing",
+        "ro": "Testarea API-urilor"
+      },
+      "items": [
+        {
+          "name": "REST APIs"
+        },
+        {
+          "name": "Postman"
+        },
+        {
+          "name": "REST Assured"
+        },
+        {
+          "name": "JSON Schema"
+        },
+        {
+          "name": "Pact"
+        },
+        {
+          "name": "WireMock"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Web UI automation",
+        "ro": "Automatizarea testelor UI web"
+      },
+      "items": [
+        {
+          "name": "Test automation"
+        },
+        {
+          "name": "Selenium"
+        },
+        {
+          "name": "Playwright"
+        },
+        {
+          "name": "Cypress"
+        },
+        {
+          "name": "Page Object Model"
+        },
+        {
+          "name": "Flaky tests"
+        },
+        {
+          "name": "Cucumber"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Mobile testing",
+        "ro": "Testare pe mobil"
+      },
+      "items": [
+        {
+          "name": "Appium"
+        },
+        {
+          "name": "Android"
+        },
+        {
+          "name": "iOS"
+        },
+        {
+          "name": "Espresso"
+        },
+        {
+          "name": "XCUITest"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Performance testing",
+        "ro": "Testare de performanță"
+      },
+      "items": [
+        {
+          "name": "Performance testing"
+        },
+        {
+          "name": "k6"
+        },
+        {
+          "name": "Apache JMeter"
+        },
+        {
+          "name": "Gatling"
+        },
+        {
+          "name": "Grafana"
+        },
+        {
+          "name": "Latency percentiles"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Security testing basics",
+        "ro": "Bazele testării de securitate"
+      },
+      "items": [
+        {
+          "name": "OWASP Top 10"
+        },
+        {
+          "name": "OWASP Web Security Testing Guide"
+        },
+        {
+          "name": "OWASP ZAP"
+        },
+        {
+          "name": "Burp Suite"
+        },
+        {
+          "name": "SQL injection"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "CI integration",
+        "ro": "Integrarea în CI"
+      },
+      "items": [
+        {
+          "name": "CI/CD"
+        },
+        {
+          "name": "Jenkins"
+        },
+        {
+          "name": "GitHub Actions"
+        },
+        {
+          "name": "GitLab CI"
+        },
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "Parallel test execution"
+        },
+        {
+          "name": "Allure Report"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Test data and environments",
+        "ro": "Date și medii de test"
+      },
+      "items": [
+        {
+          "name": "Test data management"
+        },
+        {
+          "name": "Faker"
+        },
+        {
+          "name": "Testcontainers"
+        },
+        {
+          "name": "Data masking"
+        },
+        {
+          "name": "Docker Compose"
+        },
+        {
+          "name": "Feature flags"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Quality metrics",
+        "ro": "Metrici de calitate"
+      },
+      "items": [
+        {
+          "name": "Test pyramid"
+        },
+        {
+          "name": "Code coverage"
+        },
+        {
+          "name": "Mutation testing"
+        },
+        {
+          "name": "DORA metrics"
+        },
+        {
+          "name": "SonarQube"
+        }
+      ]
+    }
+  ]
+}

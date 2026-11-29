@@ -1,0 +1,381 @@
+{
+  "id": "mlops",
+  "title": {
+    "en": "MLOps",
+    "ro": "MLOps"
+  },
+  "intro": {
+    "en": "An MLOps engineer takes machine learning models from notebooks to production and keeps them healthy there: reproducible training, versioned data and models, automated pipelines, serving and drift monitoring.",
+    "ro": "Un inginer MLOps duce modelele de machine learning din notebook în producție și le ține sănătoase acolo: antrenare reproductibilă, date și modele versionate, pipeline-uri automate, servire și monitorizarea derivei."
+  },
+  "areas": [
+    "DevOps",
+    "AI"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "Engineering foundations",
+        "ro": "Fundamente de inginerie"
+      },
+      "items": [
+        {
+          "name": "Python"
+        },
+        {
+          "name": "SQL"
+        },
+        {
+          "name": "Linux"
+        },
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "Git",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Machine learning for engineers",
+        "ro": "Machine learning pentru ingineri"
+      },
+      "items": [
+        {
+          "name": "Machine learning"
+        },
+        {
+          "name": "Deep learning"
+        },
+        {
+          "name": "NumPy"
+        },
+        {
+          "name": "Pandas"
+        },
+        {
+          "name": "scikit-learn"
+        },
+        {
+          "name": "PyTorch"
+        },
+        {
+          "name": "TensorFlow"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Data versioning and quality",
+        "ro": "Versionarea și calitatea datelor"
+      },
+      "items": [
+        {
+          "name": "DVC"
+        },
+        {
+          "name": "lakeFS"
+        },
+        {
+          "name": "Apache Parquet"
+        },
+        {
+          "name": "Delta Lake"
+        },
+        {
+          "name": "Spark"
+        },
+        {
+          "name": "Great Expectations"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Experiment tracking and model registry",
+        "ro": "Urmărirea experimentelor și registrul de modele"
+      },
+      "items": [
+        {
+          "name": "Jupyter"
+        },
+        {
+          "name": "MLflow"
+        },
+        {
+          "name": "Weights & Biases"
+        },
+        {
+          "name": "Optuna"
+        },
+        {
+          "name": "Model registry"
+        },
+        {
+          "name": "Experiment reproducibility",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Feature stores",
+        "ro": "Feature store-uri"
+      },
+      "items": [
+        {
+          "name": "Feast"
+        },
+        {
+          "name": "Point-in-time joins"
+        },
+        {
+          "name": "Training-serving skew"
+        },
+        {
+          "name": "Redis"
+        },
+        {
+          "name": "Kafka"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Training pipelines and orchestration",
+        "ro": "Pipeline-uri de antrenare și orchestrare"
+      },
+      "items": [
+        {
+          "name": "Airflow"
+        },
+        {
+          "name": "Kubeflow Pipelines"
+        },
+        {
+          "name": "Argo Workflows"
+        },
+        {
+          "name": "Dagster"
+        },
+        {
+          "name": "Prefect"
+        },
+        {
+          "name": "Metaflow"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "CI/CD for machine learning",
+        "ro": "CI/CD pentru machine learning"
+      },
+      "items": [
+        {
+          "name": "CI/CD"
+        },
+        {
+          "name": "GitHub Actions"
+        },
+        {
+          "name": "pytest"
+        },
+        {
+          "name": "CML"
+        },
+        {
+          "name": "Continuous training"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Model packaging and serving",
+        "ro": "Împachetarea și servirea modelelor"
+      },
+      "items": [
+        {
+          "name": "ONNX"
+        },
+        {
+          "name": "FastAPI"
+        },
+        {
+          "name": "gRPC"
+        },
+        {
+          "name": "BentoML"
+        },
+        {
+          "name": "KServe"
+        },
+        {
+          "name": "NVIDIA Triton Inference Server"
+        },
+        {
+          "name": "Ray Serve"
+        },
+        {
+          "name": "Batch inference"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "ML on Kubernetes",
+        "ro": "ML pe Kubernetes"
+      },
+      "items": [
+        {
+          "name": "Kubernetes"
+        },
+        {
+          "name": "Helm"
+        },
+        {
+          "name": "Kubeflow"
+        },
+        {
+          "name": "Ray"
+        },
+        {
+          "name": "Kueue"
+        },
+        {
+          "name": "KEDA"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "GPUs and training at scale",
+        "ro": "GPU-uri și antrenare la scară"
+      },
+      "items": [
+        {
+          "name": "CUDA"
+        },
+        {
+          "name": "NVIDIA GPU Operator"
+        },
+        {
+          "name": "Multi-Instance GPU"
+        },
+        {
+          "name": "PyTorch Distributed"
+        },
+        {
+          "name": "Mixed-precision training"
+        },
+        {
+          "name": "Quantization"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Running LLMs in production",
+        "ro": "LLM-uri în producție"
+      },
+      "items": [
+        {
+          "name": "LLMs"
+        },
+        {
+          "name": "Hugging Face Hub"
+        },
+        {
+          "name": "vLLM"
+        },
+        {
+          "name": "RAG"
+        },
+        {
+          "name": "LLM evaluation"
+        },
+        {
+          "name": "Langfuse"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Model monitoring",
+        "ro": "Monitorizarea modelelor"
+      },
+      "items": [
+        {
+          "name": "Data drift"
+        },
+        {
+          "name": "Concept drift"
+        },
+        {
+          "name": "Evidently"
+        },
+        {
+          "name": "Prometheus"
+        },
+        {
+          "name": "Grafana"
+        },
+        {
+          "name": "Shadow deployment"
+        },
+        {
+          "name": "A/B testing"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Managed ML platforms",
+        "ro": "Platforme ML gestionate"
+      },
+      "items": [
+        {
+          "name": "Amazon SageMaker"
+        },
+        {
+          "name": "Azure Machine Learning"
+        },
+        {
+          "name": "Vertex AI"
+        },
+        {
+          "name": "Databricks"
+        },
+        {
+          "name": "Terraform"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Governance and responsible ML",
+        "ro": "Guvernanță și ML responsabil"
+      },
+      "items": [
+        {
+          "name": "Model cards",
+          "habit": true
+        },
+        {
+          "name": "SHAP"
+        },
+        {
+          "name": "Fairlearn"
+        },
+        {
+          "name": "EU AI Act"
+        },
+        {
+          "name": "GDPR"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,786 @@
+{
+  "Java": [
+    {
+      "label": "Learn Java (dev.java)",
+      "url": "https://dev.java/learn/",
+      "kind": "official"
+    }
+  ],
+  "Go": [
+    {
+      "label": "A Tour of Go",
+      "url": "https://go.dev/tour/",
+      "kind": "official"
+    },
+    {
+      "label": "Go: Get started tutorial",
+      "url": "https://go.dev/doc/tutorial/getting-started",
+      "kind": "official"
+    }
+  ],
+  "Python": [
+    {
+      "label": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/",
+      "kind": "official"
+    }
+  ],
+  "C#": [
+    {
+      "label": "A tour of the C# language",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
+      "kind": "official"
+    }
+  ],
+  "TypeScript": [
+    {
+      "label": "The TypeScript Handbook",
+      "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+      "kind": "official"
+    }
+  ],
+  "Node.js": [
+    {
+      "label": "Introduction to Node.js",
+      "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
+      "kind": "official"
+    }
+  ],
+  "Data structures": [
+    {
+      "label": "MIT 6.006 Introduction to Algorithms (OCW)",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "kind": "lectures"
+    },
+    {
+      "label": "Open Data Structures (free book)",
+      "url": "https://opendatastructures.org/",
+      "kind": "free"
+    }
+  ],
+  "Algorithms": [
+    {
+      "label": "MIT 6.006 Introduction to Algorithms (OCW)",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "kind": "lectures"
+    },
+    {
+      "label": "Jeff Erickson: Algorithms (free book)",
+      "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/",
+      "kind": "free"
+    }
+  ],
+  "OOP": [
+    {
+      "label": "dev.java: Object-oriented programming concepts",
+      "url": "https://dev.java/learn/oop/",
+      "kind": "official"
+    },
+    {
+      "label": "Python tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html",
+      "kind": "official"
+    }
+  ],
+  "SOLID": [
+    {
+      "label": "Robert C. Martin: Solid Relevance",
+      "url": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html",
+      "kind": "free"
+    }
+  ],
+  "Design patterns": [
+    {
+      "label": "Refactoring.Guru: Design patterns",
+      "url": "https://refactoring.guru/design-patterns",
+      "kind": "free"
+    }
+  ],
+  "Concurrency": [
+    {
+      "label": "The Java Tutorials: Concurrency",
+      "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/",
+      "kind": "official"
+    },
+    {
+      "label": "The Little Book of Semaphores (free book)",
+      "url": "https://greenteapress.com/wp/semaphores/",
+      "kind": "free"
+    }
+  ],
+  "Git": [
+    {
+      "label": "Pro Git (free book)",
+      "url": "https://git-scm.com/book/en/v2",
+      "kind": "official"
+    }
+  ],
+  "Code review": [
+    {
+      "label": "Google engineering practices: code review",
+      "url": "https://google.github.io/eng-practices/review/",
+      "kind": "free"
+    }
+  ],
+  "Agile": [
+    {
+      "label": "Manifesto for Agile Software Development",
+      "url": "https://agilemanifesto.org/",
+      "kind": "official"
+    }
+  ],
+  "Scrum": [
+    {
+      "label": "The Scrum Guide",
+      "url": "https://scrumguides.org/scrum-guide.html",
+      "kind": "official"
+    },
+    {
+      "label": "Professional Scrum Master I (PSM I)",
+      "url": "https://www.scrum.org/assessments/professional-scrum-master-i-certification",
+      "kind": "certification"
+    }
+  ],
+  "Linux": [
+    {
+      "label": "The Linux Command Line (free book)",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "kind": "free"
+    },
+    {
+      "label": "MIT: The Missing Semester of Your CS Education",
+      "url": "https://missing.csail.mit.edu/",
+      "kind": "lectures"
+    },
+    {
+      "label": "Linux Foundation Certified System Administrator (LFCS)",
+      "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
+      "kind": "certification"
+    }
+  ],
+  "DNS": [
+    {
+      "label": "Cloudflare Learning: What is DNS?",
+      "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+      "kind": "free"
+    },
+    {
+      "label": "RFC 1034: Domain names, concepts and facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "kind": "official"
+    }
+  ],
+  "HTTP": [
+    {
+      "label": "MDN: An overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "kind": "free"
+    },
+    {
+      "label": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "kind": "official"
+    }
+  ],
+  "TLS": [
+    {
+      "label": "Cloudflare Learning: What is TLS?",
+      "url": "https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/",
+      "kind": "free"
+    },
+    {
+      "label": "The Illustrated TLS 1.3 Connection",
+      "url": "https://tls13.xargs.org/",
+      "kind": "free"
+    }
+  ],
+  "WebSockets": [
+    {
+      "label": "MDN: The WebSocket API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+      "kind": "free"
+    },
+    {
+      "label": "RFC 6455: The WebSocket Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc6455.html",
+      "kind": "official"
+    }
+  ],
+  "Spring Boot": [
+    {
+      "label": "Spring guide: Building an application with Spring Boot",
+      "url": "https://spring.io/guides/gs/spring-boot/",
+      "kind": "official"
+    }
+  ],
+  ".NET": [
+    {
+      "label": "Tutorial: Create a web API with ASP.NET Core",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api",
+      "kind": "official"
+    }
+  ],
+  "Django": [
+    {
+      "label": "Writing your first Django app",
+      "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+      "kind": "official"
+    }
+  ],
+  "FastAPI": [
+    {
+      "label": "FastAPI tutorial",
+      "url": "https://fastapi.tiangolo.com/tutorial/",
+      "kind": "official"
+    }
+  ],
+  "NestJS": [
+    {
+      "label": "NestJS: First steps",
+      "url": "https://docs.nestjs.com/first-steps",
+      "kind": "official"
+    }
+  ],
+  "Express.js": [
+    {
+      "label": "Express: Getting started",
+      "url": "https://expressjs.com/en/starter/installing/",
+      "kind": "official"
+    }
+  ],
+  "REST APIs": [
+    {
+      "label": "Roy Fielding: REST architectural style (dissertation, ch. 5)",
+      "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm",
+      "kind": "free"
+    },
+    {
+      "label": "Azure Architecture Center: RESTful web API design",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
+      "kind": "free"
+    }
+  ],
+  "OpenAPI": [
+    {
+      "label": "OpenAPI documentation",
+      "url": "https://learn.openapis.org/",
+      "kind": "official"
+    }
+  ],
+  "GraphQL": [
+    {
+      "label": "Learn GraphQL",
+      "url": "https://graphql.org/learn/",
+      "kind": "official"
+    }
+  ],
+  "gRPC": [
+    {
+      "label": "Introduction to gRPC",
+      "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+      "kind": "official"
+    }
+  ],
+  "Protocol Buffers": [
+    {
+      "label": "Protocol Buffers overview",
+      "url": "https://protobuf.dev/overview/",
+      "kind": "official"
+    }
+  ],
+  "API versioning": [
+    {
+      "label": "Google AIP-185: API versioning",
+      "url": "https://google.aip.dev/185",
+      "kind": "free"
+    }
+  ],
+  "Idempotency": [
+    {
+      "label": "Stripe API: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests",
+      "kind": "free"
+    },
+    {
+      "label": "IETF draft: The Idempotency-Key HTTP header",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/",
+      "kind": "official"
+    }
+  ],
+  "Rate limiting": [
+    {
+      "label": "Cloudflare Learning: What is rate limiting?",
+      "url": "https://www.cloudflare.com/learning/bots/what-is-rate-limiting/",
+      "kind": "free"
+    },
+    {
+      "label": "IETF draft: RateLimit header fields for HTTP",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
+      "kind": "official"
+    }
+  ],
+  "SQL": [
+    {
+      "label": "PostgreSQL tutorial: the SQL language",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+      "kind": "official"
+    },
+    {
+      "label": "SQLBolt interactive lessons",
+      "url": "https://sqlbolt.com/",
+      "kind": "free"
+    }
+  ],
+  "PostgreSQL": [
+    {
+      "label": "PostgreSQL tutorial",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html",
+      "kind": "official"
+    }
+  ],
+  "MySQL": [
+    {
+      "label": "MySQL 8.4 tutorial",
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html",
+      "kind": "official"
+    }
+  ],
+  "SQL Server": [
+    {
+      "label": "Tutorial: Write Transact-SQL statements",
+      "url": "https://learn.microsoft.com/en-us/sql/t-sql/tutorial-writing-transact-sql-statements",
+      "kind": "official"
+    }
+  ],
+  "Data modeling": [
+    {
+      "label": "PostgreSQL docs: Data definition",
+      "url": "https://www.postgresql.org/docs/current/ddl.html",
+      "kind": "official"
+    },
+    {
+      "label": "CMU 15-445/645: Database Systems",
+      "url": "https://15445.courses.cs.cmu.edu/",
+      "kind": "lectures"
+    }
+  ],
+  "Database indexing": [
+    {
+      "label": "Use The Index, Luke!",
+      "url": "https://use-the-index-luke.com/",
+      "kind": "free"
+    }
+  ],
+  "Transactions and isolation levels": [
+    {
+      "label": "PostgreSQL docs: Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "kind": "official"
+    },
+    {
+      "label": "Jepsen: Consistency models",
+      "url": "https://jepsen.io/consistency",
+      "kind": "free"
+    }
+  ],
+  "Hibernate": [
+    {
+      "label": "Hibernate ORM documentation",
+      "url": "https://hibernate.org/orm/documentation/",
+      "kind": "official"
+    }
+  ],
+  "Redis": [
+    {
+      "label": "Redis: Get started",
+      "url": "https://redis.io/docs/latest/get-started/",
+      "kind": "official"
+    }
+  ],
+  "Caching strategies": [
+    {
+      "label": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/",
+      "kind": "free"
+    }
+  ],
+  "MongoDB": [
+    {
+      "label": "MongoDB manual",
+      "url": "https://www.mongodb.com/docs/manual/",
+      "kind": "official"
+    },
+    {
+      "label": "MongoDB University (free courses)",
+      "url": "https://learn.mongodb.com/",
+      "kind": "official"
+    }
+  ],
+  "Elasticsearch": [
+    {
+      "label": "Elasticsearch quickstarts",
+      "url": "https://www.elastic.co/docs/solutions/search/get-started/quickstarts",
+      "kind": "official"
+    }
+  ],
+  "DynamoDB": [
+    {
+      "label": "What is Amazon DynamoDB?",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html",
+      "kind": "official"
+    }
+  ],
+  "Kafka": [
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/intro/",
+      "kind": "official"
+    },
+    {
+      "label": "Apache Kafka quickstart",
+      "url": "https://kafka.apache.org/quickstart/",
+      "kind": "official"
+    }
+  ],
+  "RabbitMQ": [
+    {
+      "label": "RabbitMQ tutorials",
+      "url": "https://www.rabbitmq.com/tutorials",
+      "kind": "official"
+    }
+  ],
+  "NATS": [
+    {
+      "label": "NATS documentation",
+      "url": "https://docs.nats.io/",
+      "kind": "official"
+    }
+  ],
+  "Event-driven architecture": [
+    {
+      "label": "Martin Fowler: What do you mean by Event-Driven?",
+      "url": "https://martinfowler.com/articles/201701-event-driven.html",
+      "kind": "free"
+    }
+  ],
+  "Transactional outbox": [
+    {
+      "label": "microservices.io: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "kind": "free"
+    }
+  ],
+  "Change data capture": [
+    {
+      "label": "Debezium tutorial",
+      "url": "https://debezium.io/documentation/reference/stable/tutorial.html",
+      "kind": "official"
+    }
+  ],
+  "Testing": [
+    {
+      "label": "Martin Fowler: The Practical Test Pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "kind": "free"
+    }
+  ],
+  "Unit testing": [
+    {
+      "label": "Martin Fowler: UnitTest",
+      "url": "https://martinfowler.com/bliki/UnitTest.html",
+      "kind": "free"
+    }
+  ],
+  "TDD": [
+    {
+      "label": "Martin Fowler: TestDrivenDevelopment",
+      "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
+      "kind": "free"
+    }
+  ],
+  "JUnit": [
+    {
+      "label": "JUnit user guide",
+      "url": "https://docs.junit.org/current/user-guide/",
+      "kind": "official"
+    }
+  ],
+  "pytest": [
+    {
+      "label": "pytest: Get started",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html",
+      "kind": "official"
+    }
+  ],
+  "Testcontainers": [
+    {
+      "label": "Testcontainers: Getting started",
+      "url": "https://testcontainers.com/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Contract testing": [
+    {
+      "label": "Pact documentation",
+      "url": "https://docs.pact.io/",
+      "kind": "official"
+    },
+    {
+      "label": "Martin Fowler: ContractTest",
+      "url": "https://martinfowler.com/bliki/ContractTest.html",
+      "kind": "free"
+    }
+  ],
+  "k6": [
+    {
+      "label": "Grafana k6: Get started",
+      "url": "https://grafana.com/docs/k6/latest/get-started/",
+      "kind": "official"
+    }
+  ],
+  "OWASP Top 10": [
+    {
+      "label": "OWASP Top Ten",
+      "url": "https://owasp.org/projects/top-ten",
+      "kind": "official"
+    },
+    {
+      "label": "OWASP API Security Top 10",
+      "url": "https://api-security.owasp.org/",
+      "kind": "official"
+    }
+  ],
+  "OAuth": [
+    {
+      "label": "OAuth 2.0",
+      "url": "https://oauth.net/2/",
+      "kind": "official"
+    },
+    {
+      "label": "RFC 6749: The OAuth 2.0 Authorization Framework",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749.html",
+      "kind": "official"
+    },
+    {
+      "label": "OpenID Foundation: How OpenID Connect works",
+      "url": "https://openid.net/developers/how-connect-works/",
+      "kind": "official"
+    }
+  ],
+  "JWT": [
+    {
+      "label": "Introduction to JSON Web Tokens",
+      "url": "https://www.jwt.io/introduction",
+      "kind": "free"
+    },
+    {
+      "label": "RFC 7519: JSON Web Token",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.html",
+      "kind": "official"
+    }
+  ],
+  "Keycloak": [
+    {
+      "label": "Keycloak: Get started with Docker",
+      "url": "https://www.keycloak.org/getting-started/getting-started-docker",
+      "kind": "official"
+    }
+  ],
+  "HashiCorp Vault": [
+    {
+      "label": "Vault: Get started tutorials",
+      "url": "https://developer.hashicorp.com/vault/tutorials/get-started",
+      "kind": "official"
+    }
+  ],
+  "Microservices": [
+    {
+      "label": "Martin Fowler & James Lewis: Microservices",
+      "url": "https://martinfowler.com/articles/microservices.html",
+      "kind": "free"
+    },
+    {
+      "label": "microservices.io patterns",
+      "url": "https://microservices.io/patterns/",
+      "kind": "free"
+    }
+  ],
+  "Distributed systems": [
+    {
+      "label": "MIT 6.5840: Distributed Systems",
+      "url": "https://pdos.csail.mit.edu/6.824/",
+      "kind": "lectures"
+    },
+    {
+      "label": "Martin Kleppmann: Distributed systems lecture notes (Cambridge)",
+      "url": "https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf",
+      "kind": "lectures"
+    }
+  ],
+  "Domain-driven design": [
+    {
+      "label": "Martin Fowler: DomainDrivenDesign",
+      "url": "https://martinfowler.com/bliki/DomainDrivenDesign.html",
+      "kind": "free"
+    }
+  ],
+  "CAP theorem": [
+    {
+      "label": "Eric Brewer: CAP twelve years later",
+      "url": "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/",
+      "kind": "free"
+    }
+  ],
+  "Saga pattern": [
+    {
+      "label": "microservices.io: Saga",
+      "url": "https://microservices.io/patterns/data/saga.html",
+      "kind": "free"
+    }
+  ],
+  "CQRS": [
+    {
+      "label": "Martin Fowler: CQRS",
+      "url": "https://martinfowler.com/bliki/CQRS.html",
+      "kind": "free"
+    }
+  ],
+  "Circuit breaker": [
+    {
+      "label": "Martin Fowler: CircuitBreaker",
+      "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
+      "kind": "free"
+    }
+  ],
+  "Docker": [
+    {
+      "label": "Docker: Get started",
+      "url": "https://docs.docker.com/learn/",
+      "kind": "official"
+    }
+  ],
+  "Kubernetes": [
+    {
+      "label": "Kubernetes basics tutorial",
+      "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+      "kind": "official"
+    },
+    {
+      "label": "Certified Kubernetes Administrator (CKA)",
+      "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+      "kind": "certification"
+    }
+  ],
+  "CI/CD": [
+    {
+      "label": "Martin Fowler: Continuous Integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "kind": "free"
+    },
+    {
+      "label": "Continuous Delivery (Jez Humble)",
+      "url": "https://continuousdelivery.com/",
+      "kind": "free"
+    }
+  ],
+  "GitHub Actions": [
+    {
+      "label": "GitHub Actions quickstart",
+      "url": "https://docs.github.com/en/actions/get-started/quickstart",
+      "kind": "official"
+    }
+  ],
+  "AWS": [
+    {
+      "label": "Getting started with AWS",
+      "url": "https://aws.amazon.com/getting-started/",
+      "kind": "official"
+    },
+    {
+      "label": "AWS Certified Solutions Architect - Associate",
+      "url": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
+      "kind": "certification"
+    }
+  ],
+  "Serverless": [
+    {
+      "label": "What is AWS Lambda?",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+      "kind": "official"
+    },
+    {
+      "label": "Martin Fowler: Serverless Architectures",
+      "url": "https://martinfowler.com/articles/serverless.html",
+      "kind": "free"
+    }
+  ],
+  "Terraform": [
+    {
+      "label": "Terraform tutorials",
+      "url": "https://developer.hashicorp.com/terraform/tutorials",
+      "kind": "official"
+    },
+    {
+      "label": "HashiCorp Certified: Terraform Associate (exam prep)",
+      "url": "https://developer.hashicorp.com/terraform/tutorials/certification-004",
+      "kind": "certification"
+    }
+  ],
+  "Monitoring": [
+    {
+      "label": "Google SRE book: Monitoring distributed systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "free"
+    }
+  ],
+  "Structured logging": [
+    {
+      "label": "The Twelve-Factor App: Logs",
+      "url": "https://12factor.net/logs",
+      "kind": "free"
+    },
+    {
+      "label": "Go blog: Structured logging with slog",
+      "url": "https://go.dev/blog/slog",
+      "kind": "official"
+    }
+  ],
+  "OpenTelemetry": [
+    {
+      "label": "OpenTelemetry: Getting started",
+      "url": "https://opentelemetry.io/docs/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Prometheus": [
+    {
+      "label": "Prometheus: Getting started",
+      "url": "https://prometheus.io/docs/prometheus/latest/getting_started/",
+      "kind": "official"
+    },
+    {
+      "label": "Prometheus Certified Associate (PCA)",
+      "url": "https://training.linuxfoundation.org/certification/prometheus-certified-associate/",
+      "kind": "certification"
+    }
+  ],
+  "Grafana": [
+    {
+      "label": "Grafana: Get started",
+      "url": "https://grafana.com/docs/grafana/latest/fundamentals/getting-started/",
+      "kind": "official"
+    }
+  ],
+  "Profiling": [
+    {
+      "label": "Brendan Gregg: Flame graphs",
+      "url": "https://www.brendangregg.com/flamegraphs.html",
+      "kind": "free"
+    },
+    {
+      "label": "Go: Diagnostics",
+      "url": "https://go.dev/doc/diagnostics",
+      "kind": "official"
+    }
+  ]
+}

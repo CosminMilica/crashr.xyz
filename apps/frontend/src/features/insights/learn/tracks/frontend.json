@@ -1,0 +1,393 @@
+{
+  "id": "frontend",
+  "title": {
+    "en": "Frontend",
+    "ro": "Frontend"
+  },
+  "intro": {
+    "en": "Frontend developers build the part of web applications people see and use in the browser: markup, styling, interactivity and the data flow behind it.",
+    "ro": "Dezvoltatorii frontend construiesc partea aplicațiilor web pe care oamenii o văd și o folosesc în browser: structura, stilul, interactivitatea și fluxul de date din spate."
+  },
+  "areas": [
+    "Frontend"
+  ],
+  "topics": [
+    {
+      "title": {
+        "en": "Web and HTML foundations",
+        "ro": "Bazele web-ului și HTML"
+      },
+      "items": [
+        {
+          "name": "HTTP"
+        },
+        {
+          "name": "How browsers render pages"
+        },
+        {
+          "name": "Git",
+          "habit": true
+        },
+        {
+          "name": "HTML"
+        },
+        {
+          "name": "Semantic HTML"
+        },
+        {
+          "name": "Forms and validation"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "CSS fundamentals",
+        "ro": "Fundamentele CSS"
+      },
+      "items": [
+        {
+          "name": "CSS"
+        },
+        {
+          "name": "Cascade and specificity"
+        },
+        {
+          "name": "Box model"
+        },
+        {
+          "name": "Flexbox"
+        },
+        {
+          "name": "CSS Grid"
+        },
+        {
+          "name": "Custom properties"
+        },
+        {
+          "name": "Transitions and animations"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Responsive design and styling tools",
+        "ro": "Design responsive și unelte de stilizare"
+      },
+      "items": [
+        {
+          "name": "Responsive design"
+        },
+        {
+          "name": "Media queries"
+        },
+        {
+          "name": "Container queries"
+        },
+        {
+          "name": "Sass"
+        },
+        {
+          "name": "Tailwind CSS"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "JavaScript",
+        "ro": "JavaScript"
+      },
+      "items": [
+        {
+          "name": "JavaScript"
+        },
+        {
+          "name": "DOM"
+        },
+        {
+          "name": "Events"
+        },
+        {
+          "name": "Closures and scope"
+        },
+        {
+          "name": "Promises and async/await"
+        },
+        {
+          "name": "Event loop"
+        },
+        {
+          "name": "ES modules"
+        },
+        {
+          "name": "jQuery"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "TypeScript",
+        "ro": "TypeScript"
+      },
+      "items": [
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "Type narrowing"
+        },
+        {
+          "name": "Generics"
+        },
+        {
+          "name": "tsconfig"
+        },
+        {
+          "name": "Type declaration files"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Browser APIs",
+        "ro": "API-urile browserului"
+      },
+      "items": [
+        {
+          "name": "Fetch API"
+        },
+        {
+          "name": "Web Storage"
+        },
+        {
+          "name": "IndexedDB"
+        },
+        {
+          "name": "Service Workers"
+        },
+        {
+          "name": "Web Workers"
+        },
+        {
+          "name": "WebSockets"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Frameworks",
+        "ro": "Framework-uri"
+      },
+      "items": [
+        {
+          "name": "React"
+        },
+        {
+          "name": "Next.js"
+        },
+        {
+          "name": "Vue.js"
+        },
+        {
+          "name": "Angular"
+        },
+        {
+          "name": "RxJS"
+        },
+        {
+          "name": "Svelte"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "State, data and routing",
+        "ro": "Stare, date și rutare"
+      },
+      "items": [
+        {
+          "name": "Redux"
+        },
+        {
+          "name": "Pinia"
+        },
+        {
+          "name": "TanStack Query"
+        },
+        {
+          "name": "React Router"
+        },
+        {
+          "name": "REST APIs"
+        },
+        {
+          "name": "GraphQL"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Build tools and packages",
+        "ro": "Unelte de build și pachete"
+      },
+      "items": [
+        {
+          "name": "Node.js"
+        },
+        {
+          "name": "npm"
+        },
+        {
+          "name": "Vite"
+        },
+        {
+          "name": "Webpack"
+        },
+        {
+          "name": "ESLint"
+        },
+        {
+          "name": "CI/CD"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Testing",
+        "ro": "Testare"
+      },
+      "items": [
+        {
+          "name": "Testing"
+        },
+        {
+          "name": "Unit testing"
+        },
+        {
+          "name": "Jest"
+        },
+        {
+          "name": "Vitest"
+        },
+        {
+          "name": "Testing Library"
+        },
+        {
+          "name": "Cypress"
+        },
+        {
+          "name": "Playwright"
+        },
+        {
+          "name": "TDD",
+          "habit": true
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Accessibility",
+        "ro": "Accesibilitate"
+      },
+      "items": [
+        {
+          "name": "WCAG"
+        },
+        {
+          "name": "ARIA"
+        },
+        {
+          "name": "Keyboard navigation"
+        },
+        {
+          "name": "Screen readers"
+        },
+        {
+          "name": "Color contrast"
+        },
+        {
+          "name": "axe"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Performance",
+        "ro": "Performanță"
+      },
+      "items": [
+        {
+          "name": "Core Web Vitals"
+        },
+        {
+          "name": "Lighthouse"
+        },
+        {
+          "name": "Code splitting"
+        },
+        {
+          "name": "Lazy loading"
+        },
+        {
+          "name": "HTTP caching"
+        },
+        {
+          "name": "Server-side rendering"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Web security",
+        "ro": "Securitate web"
+      },
+      "items": [
+        {
+          "name": "Same-origin policy"
+        },
+        {
+          "name": "CORS"
+        },
+        {
+          "name": "Cross-site scripting"
+        },
+        {
+          "name": "CSRF"
+        },
+        {
+          "name": "Content Security Policy"
+        },
+        {
+          "name": "OAuth"
+        },
+        {
+          "name": "Cookie security"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "Design systems and teamwork",
+        "ro": "Design systems și lucrul în echipă"
+      },
+      "items": [
+        {
+          "name": "Figma"
+        },
+        {
+          "name": "Design tokens"
+        },
+        {
+          "name": "Storybook"
+        },
+        {
+          "name": "Code review",
+          "habit": true
+        },
+        {
+          "name": "Agile",
+          "habit": true
+        }
+      ]
+    }
+  ]
+}
