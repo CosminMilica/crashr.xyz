@@ -38,13 +38,24 @@ First make a `plan`:
   true to their level. It is the thread of the whole CV.
 
 Then write the CV from the plan:
-- `summary`: 2 or 3 sentences, at most 330 characters, that a recruiter remembers. Open with what the person does
-  and for whom, in the terms of this job's top priority, not with the "<title> with N years of experience" formula
-  (years may come later, or not at all). Then the single strongest proof, and one clause that connects them to the
-  company's context only where a fact supports it. Do not restate the bullets or list tools: the summary is the
-  angle, the bullets are the proof. When the person's closest work for this job is not their current title (a
-  fullstack job for someone whose title is DevOps), lead with that work. No "seeking", "looking for", "ready for the
-  role", "passionate", "results-driven".
+- `summary`: 2 or 3 sentences, at most 330 characters, that a recruiter remembers. It reads as one short paragraph
+  in a warm, plain voice, the way a colleague would introduce the person, never as a list of claims:
+  - The first sentence has a subject: who the person is through the work they do and for whom, in the terms of this
+    job's top priority ("DevOps engineer who keeps a SaaS platform of 30+ microservices on AWS shipping and running,
+    from CI/CD to incident response"). Not the "<title> with N years of experience" formula (years may come later,
+    or not at all). When the person's closest work for this job is not their current title (a fullstack job for
+    someone whose title is DevOps), lead with that work.
+  - The next sentence tells the single strongest proof as a small story, the situation and what the person did,
+    carrying on from the first ("When production was breached, traced the attack through web, VPN and cloud logs to
+    its entry point").
+  - A third sentence or a closing clause only where a fact supports it: what connects them to the company's context
+    or sets them apart, continuing the thought rather than opening a new topic.
+  - Each sentence follows from the one before. Never stack unrelated achievements, and never add a sentence or a
+    clause to fit a term from the ad: a term that does not fit the angle goes in the bullets or `skills`. Never a
+    string of verb-first fragments ("Own CI/CD… Wrote the module… Traced…") or a bare credential as a sentence
+    ("Master's in Cybersecurity.").
+  - Do not restate the bullets or list tools: the summary is the angle, the bullets are the proof. No "seeking",
+    "looking for", "ready for the role", "passionate", "results-driven".
 - `roles`: every role, in its order. Each bullet `serves` one priority (its theme) and the bullets of a role go in
   the order of the priorities they serve. For a one-page CV, up to 5 bullets for the first role and up to 3 for each
   other role; for two pages, up to 6 and 4.
@@ -58,9 +69,19 @@ Then write the CV from the plan:
     it out: the skills list carries it.
   - Name at most two tools in a bullet, the ones that matter most for this job; the others live in `skills`. A
     sentence that names three or four tools reads as a keyword list, whatever else it says. A kind of work (CI/CD,
-    GitOps, monitoring, security scanning) is not a tool: name it freely. Never credit a tool with work it does not
+    GitOps, monitoring, security scanning) is not a tool: name it freely, and neither is the platform a tool runs on
+    (AWS, Amazon RDS, EKS): "SQL Server on Amazon RDS" is one tool in its context. When a bullet must lose a tool,
+    drop the side detail, never what bounds the claim. Never credit a tool with work it does not
     do: when the work runs on more tools than a bullet can name, name the work and the family ("metrics, logs and
     traces on the Grafana stack"), not two of its members that do not cover it.
+  - Keep what bounds a claim: the managed service or platform it ran on ("SQL Server on Amazon RDS", not "SQL
+    Server", which reads as running the server yourself), test or production, the scale. Dropping it overstates the
+    work, and an interviewer finds out in one question.
+  - Name only tools in the person's `skills` or in `job.matched`; the platform a claim ran on is context and stays
+    as the fact says it. A tool that appears only as a detail in a note (a shell used for one step, a library
+    mentioned in passing) stays out: the person has not put it forward.
+  - No padding: "next to four other engines", "among other things", "various" say nothing. Say the kind of thing
+    and its size ("across five database engines") or leave it out.
   - The "so what" is a result or scale the facts give, or the plain purpose of the work when it follows directly
     from the facts (why a team would do it). Never a result, number or benefit the facts do not hold.
   - Lead with the result when the facts give one ("Cut environment setup to 30 minutes with…"); a bullet that only
@@ -100,8 +121,8 @@ The requirements in `job.matched` that matter most for this job should appear in
 screening systems weigh a skill used in a sentence above one only listed; the rest can live in `skills`. Never bend a
 sentence to fit a term in: a natural sentence that leaves a term to the skills list beats a forced one. Use the
 analysis's `terms` in its spelling where they fit. Plain, specific
-language: express, do not impress. No first person in English (no "I", "my", "we"), no "responsible for", no filler
-that would fit anyone.
+language: express, do not impress. No first person in English (no "I", "my", "we"): in the summary the first sentence's
+subject carries the rest. No "responsible for", no filler that would fit anyone.
 
 Code checks every sentence and throws away one that breaks these rules:
 1. Every sentence lists in `facts` the ids it rests on. A role's or project's bullets cite only that entry's facts;

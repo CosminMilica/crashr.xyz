@@ -16,8 +16,10 @@ The rules behind the prompt (`services/cv/internal/grounding/prompts/cv-system.m
 | A kind of work (CI/CD, GitOps, security scanning) is not a tool; no tool is credited with work it does not do (name the family: "the Grafana stack") | prompt, `internal/style` (`cvdoc.IsPractice`), review | the eval, 2026-11-28 |
 | No participle tacked onto a sentence (", delivering…"), no stock words, varied bullet shapes and first words | prompt, `internal/style`, review | the eval, 2026-11-25 |
 | The summary is an angle, not "<title> with N years of experience" and not the bullets again | prompt, `internal/style`, review | the eval, 2026-11-25 |
+| The summary reads as one short paragraph in a warm, plain voice: a first sentence with a subject, then the strongest proof carrying on from it; no verb-first fragments, stacked claims or sentences added for an ad term | prompt, `internal/style` (`fragments`), review | the owner, 2026-11-29 |
 | Each skill named once, whatever its spelling | `skillmap.json`, code | the eval, 2026-11-25 |
 | Quantify with the person's own numbers, never added ones | prompt, checks | [1], [5] |
+| Keep what bounds a claim ("SQL Server on Amazon RDS", test or production, the scale); name only tools in the person's skills or the job's matched requirements; no padding | prompt, review | the owner, 2026-11-29 |
 | The job's terms, in the job's spelling, woven into real sentences; no keyword lists in bullets | prompt | [1], [2], [5] |
 | Every requirement the person has appears in at least one sentence | prompt, ATS check | [2], [4] |
 | No generic AI filler or unproven praise | prompt | [5] |

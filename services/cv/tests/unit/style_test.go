@@ -85,3 +85,26 @@ func TestStyleCountsToolsNotKindsOfWork(t *testing.T) {
 	equal(t, cvdoc.IsPractice("Incident management"), true)
 	equal(t, cvdoc.IsPractice("Kubernetes"), false)
 }
+
+func TestStyleFindsASummaryOfVerbFirstFragments(t *testing.T) {
+	stacked := models.CvDocument{Summary: "Own CI/CD, deployments and incident response for a SaaS product on AWS. Wrote the infrastructure-as-code " +
+		"module that provisions SQL Server. Traced a production intrusion through web, VPN and cloud audit logs. Master's in Cybersecurity."}
+	report := style.Lint(stacked, nil)
+	equal(t, report.ByRule[style.Fragments], 1)
+	equal(t, report.Findings[len(report.Findings)-1].Text, "3 sentences start with a bare verb: Own, Wrote, Traced")
+
+	prose := models.CvDocument{Summary: "DevOps engineer who keeps a SaaS platform on AWS shipping and running, from CI/CD to incident response. " +
+		"When production was breached, traced the attack through web, VPN and cloud logs to its entry point."}
+	equal(t, style.Lint(prose, nil).ByRule[style.Fragments], 0)
+	romanian := models.CvDocument{Summary: "Am construit platforma CI/CD. Am investigat o intruziune în producție."}
+	equal(t, style.Lint(romanian, nil).ByRule[style.Fragments], 0)
+}
+
+func TestStyleCountsWhereAToolRunsAsItsContextNotAsATool(t *testing.T) {
+	bounded := models.CvDocument{Experience: []models.RoleSection{{Role: "DevOps Engineer", Bullets: []string{
+		"Wrote the OpenTofu module that provisions SQL Server on Amazon RDS for AWS accounts."}}}}
+	equal(t, style.Lint(bounded, []string{"OpenTofu", "SQL Server", "Amazon RDS", "AWS"}).ByRule[style.Tools], 0)
+	listed := models.CvDocument{Experience: []models.RoleSection{{Role: "DevOps Engineer", Bullets: []string{
+		"Wrote modules with OpenTofu, Terragrunt and Helm for SQL Server on Amazon RDS."}}}}
+	equal(t, style.Lint(listed, []string{"OpenTofu", "Terragrunt", "Helm", "SQL Server", "Amazon RDS"}).ByRule[style.Tools], 1)
+}
