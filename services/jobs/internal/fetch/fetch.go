@@ -90,7 +90,8 @@ type Options struct {
 	Hosts map[string]string
 	// PagePause is the wait between the pages of a board's list.
 	PagePause time.Duration
-	// PosturiPause is the wait between two requests to posturi.gov.ro, which blocks a faster reader; 3 s by default.
+	// PosturiPause is the wait between two requests to posturi.gov.ro, which blocks a faster reader, and to the other
+	// public institutions' sites (Poșta Română, BNR); 3 s by default.
 	PosturiPause time.Duration
 	// Sleep and Now stand in for the timer and the clock of a guarded site's pacing in tests.
 	Sleep func(ctx context.Context, d time.Duration) error
@@ -112,6 +113,8 @@ type Reader struct {
 	client  *http.Client
 	opts    Options
 	posturi guard
+	posta   guard
+	bnr     guard
 }
 
 func New(opts Options) *Reader {
@@ -290,51 +293,68 @@ func (r *Reader) get(ctx context.Context, target *url.URL, media string, limit i
 // response body when it is a 2xx of one of the media types, of at most limit
 // bytes.
 func (r *Reader) send(ctx context.Context, method string, target *url.URL, body []byte, limit int64, media ...string) ([]byte, *url.URL, error) {
-	address := target.String()
-	if base, ok := r.opts.Hosts[target.Host]; ok {
-		rewritten := *target
+	answer, final, _, err := r.exchange(ctx, request{method: method, target: target, body: body, kind: "application/json", limit: limit, media: media})
+	return answer, final, err
+}
+
+// request is one request a Reader makes: a body of type kind when body is not nil, an answer of one of the media types
+// and of at most limit bytes.
+type request struct {
+	method string
+	target *url.URL
+	body   []byte
+	kind   string
+	limit  int64
+	media  []string
+}
+
+// exchange makes a request and returns the response body, final address and headers.
+func (r *Reader) exchange(ctx context.Context, call request) ([]byte, *url.URL, http.Header, error) {
+	address := call.target.String()
+	if base, ok := r.opts.Hosts[call.target.Host]; ok {
+		rewritten := *call.target
 		if b, err := url.Parse(base); err == nil {
 			rewritten.Scheme, rewritten.Host = b.Scheme, b.Host
 		}
 		address = rewritten.String()
 	}
 	var payload io.Reader
-	if body != nil {
-		payload = bytes.NewReader(body)
+	if call.body != nil {
+		payload = bytes.NewReader(call.body)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, address, payload)
+	req, err := http.NewRequestWithContext(ctx, call.method, address, payload)
 	if err != nil {
-		return nil, nil, fail(FetchFailed, err)
+		return nil, nil, nil, fail(FetchFailed, err)
 	}
 	req.Header.Set("User-Agent", r.opts.UserAgent)
-	req.Header.Set("Accept", strings.Join(media, ", "))
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", strings.Join(call.media, ", "))
+	if call.body != nil {
+		req.Header.Set("Content-Type", call.kind)
 	}
 	resp, err := r.client.Do(req)
 	if err != nil {
 		var unreadable *Error
 		if errors.As(err, &unreadable) {
-			return nil, nil, unreadable
+			return nil, nil, nil, unreadable
 		}
-		return nil, nil, fail(FetchFailed, err)
+		return nil, nil, nil, fail(FetchFailed, err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return nil, nil, fail(FetchFailed, &statusError{code: resp.StatusCode, retryAfter: resp.Header.Get("Retry-After")})
+		return nil, nil, nil, fail(FetchFailed, &statusError{code: resp.StatusCode, retryAfter: resp.Header.Get("Retry-After")})
 	}
-	if got, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type")); err != nil || !slices.Contains(media, got) {
-		return nil, nil, fail(FetchFailed, fmt.Errorf("content type %q is not %s", resp.Header.Get("Content-Type"), strings.Join(media, " or ")))
+	if got, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type")); err != nil || !slices.Contains(call.media, got) {
+		return nil, nil, nil, fail(FetchFailed, fmt.Errorf("content type %q is not %s", resp.Header.Get("Content-Type"), strings.Join(call.media, " or ")))
 	}
-	if resp.ContentLength > limit {
-		return nil, nil, fail(TooLarge, nil)
+	if resp.ContentLength > call.limit {
+		return nil, nil, nil, fail(TooLarge, nil)
 	}
 	var answer bytes.Buffer
-	if _, err := io.Copy(&answer, io.LimitReader(resp.Body, limit+1)); err != nil {
-		return nil, nil, fail(FetchFailed, err)
+	if _, err := io.Copy(&answer, io.LimitReader(resp.Body, call.limit+1)); err != nil {
+		return nil, nil, nil, fail(FetchFailed, err)
 	}
-	if int64(answer.Len()) > limit {
-		return nil, nil, fail(TooLarge, nil)
+	if int64(answer.Len()) > call.limit {
+		return nil, nil, nil, fail(TooLarge, nil)
 	}
-	return answer.Bytes(), resp.Request.URL, nil
+	return answer.Bytes(), resp.Request.URL, resp.Header, nil
 }

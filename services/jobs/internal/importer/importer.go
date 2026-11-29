@@ -556,8 +556,8 @@ func keys(b Board, p fetch.Posting) []string {
 	return []string{p.ID}
 }
 
-// public are the platforms whose titles are public-sector posts (extract.Public).
-var public = map[string]bool{"posturi-gov": true}
+// public are the platforms whose titles are public-sector posts (extract.Public): a function and its department.
+var public = map[string]bool{"posturi-gov": true, "bnr": true}
 
 // wanted reports whether a listed job may be kept, before its description is
 // read: its title names a domain, or it is a public-sector maybe whose

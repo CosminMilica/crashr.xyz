@@ -50,48 +50,55 @@ func wait(ctx context.Context, d time.Duration) error {
 
 // NewRun starts an import run: a site paused in the last run is called again, unless its Retry-After has not passed.
 func (r *Reader) NewRun() {
-	g := &r.posturi
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	g.failures = 0
-	if g.until.IsZero() || !r.opts.Now().Before(g.until) {
-		g.paused, g.until = false, time.Time{}
+	for _, g := range []*guard{&r.posturi, &r.posta, &r.bnr} {
+		g.mu.Lock()
+		g.failures = 0
+		if g.until.IsZero() || !r.opts.Now().Before(g.until) {
+			g.paused, g.until = false, time.Time{}
+		}
+		g.mu.Unlock()
 	}
 }
 
-// polite gets target from a guarded site, a page unless media names other types: pause after its last request, plus up
-// to a tenth more, and ErrPaused while the site is paused.
+// polite gets target from a guarded site, a page unless media names other types (guarded).
 func (r *Reader) polite(ctx context.Context, g *guard, pause time.Duration, target *url.URL, limit int64, media ...string) ([]byte, error) {
+	if len(media) == 0 {
+		media = []string{"text/html"}
+	}
+	body, _, err := r.guarded(ctx, g, pause, request{method: http.MethodGet, target: target, limit: limit, media: media})
+	return body, err
+}
+
+// guarded makes a request to a guarded site: pause after its last request, plus up to a tenth more, and ErrPaused
+// while the site is paused.
+func (r *Reader) guarded(ctx context.Context, g *guard, pause time.Duration, call request) ([]byte, http.Header, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	now := r.opts.Now()
 	if g.paused && (g.until.IsZero() || now.Before(g.until)) {
-		return nil, fail(FetchFailed, ErrPaused)
+		return nil, nil, fail(FetchFailed, ErrPaused)
 	}
 	g.paused, g.until = false, time.Time{}
 	if !g.last.IsZero() {
 		if d := pause + rand.N(pause/10+1) - now.Sub(g.last); d > 0 {
 			if err := r.opts.Sleep(ctx, d); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
 	}
-	if len(media) == 0 {
-		media = []string{"text/html"}
-	}
-	body, _, err := r.send(ctx, http.MethodGet, target, nil, limit, media...)
+	body, _, header, err := r.exchange(ctx, call)
 	g.last = r.opts.Now()
 	if err == nil || !siteFailed(ctx, err) {
 		g.failures = 0
-		return body, err
+		return body, header, err
 	}
 	g.failures++
 	until := retryAfter(err, g.last)
 	if until.IsZero() && g.failures < guardFailures {
-		return nil, err
+		return nil, nil, err
 	}
 	g.paused, g.until = true, until
-	return nil, fail(FetchFailed, fmt.Errorf("%w: %w", ErrPaused, err))
+	return nil, nil, fail(FetchFailed, fmt.Errorf("%w: %w", ErrPaused, err))
 }
 
 // siteFailed reports a failure of the site rather than of the request: no answer in time, no connection, or a 403,

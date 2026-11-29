@@ -43,6 +43,10 @@ var platforms = []platform{
 		list: (*Reader).anofmList},
 	{name: "posturi-gov", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: posturiCheck,
 		list: (*Reader).posturiList},
+	{name: "posta-romana", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: postaCheck,
+		list: (*Reader).postaList},
+	{name: "bnr", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: bnrCheck,
+		list: (*Reader).bnrList},
 }
 
 func leverPlatform(name, host string) platform {
@@ -100,7 +104,8 @@ type Posting struct {
 	PostedAt  *time.Time
 	Places    []string
 	InCountry bool
-	// Employer is the job's own employer on a board that lists many (ANOFM, posturi.gov.ro); "" means the board's company.
+	// Employer is the job's own employer on a board that lists many (ANOFM, posturi.gov.ro), or the institution of a
+	// public employer's board (Poșta Română, BNR); "" means the board's company.
 	Employer string
 	// Closed is a job the list shows as cancelled or suspended: the importer closes it.
 	Closed bool
