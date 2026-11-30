@@ -1,0 +1,46 @@
+{
+ "output": {
+  "summary": [
+   {
+    "text": "DevOps Engineer with 6 years of experience in CI/CD, Git and Python.",
+    "facts": [
+     "S1",
+     "Y"
+    ]
+   },
+   {
+    "text": "Looking to join Capgemini Romania as a Snowflake Administrator.",
+    "facts": [
+     "S1"
+    ]
+   }
+  ],
+  "roles": [
+   {
+    "id": "E1",
+    "bullets": [
+     {
+      "text": "Developed and maintained CI/CD pipelines for internal services with Git.",
+      "facts": [
+       "E1.B1"
+      ]
+     },
+     {
+      "text": "Administered Snowflake warehouses for 40 analysts.",
+      "facts": [
+       "E1.B4"
+      ]
+     }
+    ]
+   }
+  ],
+  "projects": [],
+  "skills": [
+   "SQL",
+   "Python",
+   "Kubernetes",
+   "Git"
+  ]
+ },
+ "model": "claude-sonnet-5-5"
+}

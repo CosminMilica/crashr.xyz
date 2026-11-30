@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
-# Runs the CV writer's evaluation (services/cv/eval/README.md) on this machine, with the Claude Code CLI version the
-# cv image pins, installed once in ${XDG_CACHE_HOME:-~/.cache}/hoply/claude-code-<version>, and the local token.
+# Runs the CV writer's evaluation (services/cv/eval/README.md) on this machine. Claude runs in the local stack's agents
+# service (docker compose up agents), called on its loopback port as cv's dev service client
+# (deploy/infra/gatekeeper/secrets/service_registry.yaml lists the dev secrets).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-version="$(sed -n 's/^ARG CLAUDE_CODE_VERSION=//p' "$root/services/cv/Dockerfile")"
-cli="${XDG_CACHE_HOME:-$HOME/.cache}/hoply/claude-code-$version"
 
-if [[ ! -x "$cli/node_modules/.bin/claude" ]]; then
-  command -v npm >/dev/null || { echo "cv-eval.sh: npm is required" >&2; exit 1; }
-  npm install --silent --no-fund --no-audit --prefix "$cli" "@anthropic-ai/claude-code@$version"
-fi
-
-export CLAUDE_BIN="$cli/node_modules/.bin/claude"
-export CLAUDE_TOKEN_FILE="${CLAUDE_TOKEN_FILE:-$root/deploy/compose/secrets/claude_oauth_token}"
+export AGENTS_SERVICE_URL="${AGENTS_SERVICE_URL:-http://localhost:5060}"
+export GATEKEEPER_TOKEN_ENDPOINT="${GATEKEEPER_TOKEN_ENDPOINT:-http://localhost:15000/auth/token}"
+export GATEKEEPER_CLIENT_ID="${GATEKEEPER_CLIENT_ID:-svc-cv}"
+export GATEKEEPER_CLIENT_SECRET="${GATEKEEPER_CLIENT_SECRET:-e7962cdae244ce9d1f5b5166605dc02e}"
 export PROFILE_SERVICE_URL="${PROFILE_SERVICE_URL:-http://localhost:5010}"
 export JOBS_SERVICE_URL="${JOBS_SERVICE_URL:-http://localhost:5020}"
 cd "$root/services/cv"

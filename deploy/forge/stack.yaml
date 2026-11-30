@@ -12,7 +12,9 @@ backends:
   # applications tracks what a person does with each job: saved, CV ready, applied, and the jobs they skipped
   - { name: applications, language: go, go_version: "1.27", app_template: crud-service, features: [applications], server_port: 5030 }
   # cv prepares the questions for a job and writes a CV tailored to it from a snapshot of the profile
-  - { name: cv, language: go, go_version: "1.27", app_template: crud-service, features: [cvs], depends_on: [profile, jobs], server_port: 5040 }
+  - { name: cv, language: go, go_version: "1.27", app_template: crud-service, features: [cvs], depends_on: [profile, jobs, agents], server_port: 5040 }
+  # agents runs every call to Claude for the other services and keeps a record of each run
+  - { name: agents, language: go, go_version: "1.27", app_template: crud-service, features: [runs], server_port: 5060 }
 # The web app on forge's app-shell template: no generated page of its own; crashr's pages are composed into the
 # router factory. Every part of the app talks to its own service; MSW is kept for services still being built.
 frontend:

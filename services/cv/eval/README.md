@@ -23,7 +23,8 @@ eval/
 
 The judge is Opus (`EVAL_JUDGE_MODEL`), so the writer (Sonnet) does not grade itself.
 
-From the repository root, with the local stack up for `export`:
+From the repository root, with the local stack up: Claude runs in its agents service, and `export` reads the profile
+and jobs services:
 
 ```bash
 scripts/cv-eval.sh export -ids <job id>,<job id>              # your profile and saved jobs, from the local stack

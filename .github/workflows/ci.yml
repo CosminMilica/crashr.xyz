@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"name": "profile", "path": "services/profile", "language": "go", "runtime": "1.27"}, {"name": "jobs", "path": "services/jobs", "language": "go", "runtime": "1.27"}, {"name": "applications", "path": "services/applications", "language": "go", "runtime": "1.27"}, {"name": "cv", "path": "services/cv", "language": "go", "runtime": "1.27"}]
+        include: [{"name": "profile", "path": "services/profile", "language": "go", "runtime": "1.27"}, {"name": "jobs", "path": "services/jobs", "language": "go", "runtime": "1.27"}, {"name": "applications", "path": "services/applications", "language": "go", "runtime": "1.27"}, {"name": "cv", "path": "services/cv", "language": "go", "runtime": "1.27"}, {"name": "agents", "path": "services/agents", "language": "go", "runtime": "1.27"}]
     defaults:
       run:
         working-directory: ${{ matrix.path }}
@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"name": "profile", "path": "services/profile", "runtime": "", "db_name": "profile", "app_role": "profile_app"}, {"name": "jobs", "path": "services/jobs", "runtime": "", "db_name": "jobs", "app_role": "jobs_app"}, {"name": "applications", "path": "services/applications", "runtime": "", "db_name": "applications", "app_role": "applications_app"}, {"name": "cv", "path": "services/cv", "runtime": "", "db_name": "cv", "app_role": "cv_app"}]
+        include: [{"name": "profile", "path": "services/profile", "runtime": "", "db_name": "profile", "app_role": "profile_app"}, {"name": "jobs", "path": "services/jobs", "runtime": "", "db_name": "jobs", "app_role": "jobs_app"}, {"name": "applications", "path": "services/applications", "runtime": "", "db_name": "applications", "app_role": "applications_app"}, {"name": "cv", "path": "services/cv", "runtime": "", "db_name": "cv", "app_role": "cv_app"}, {"name": "agents", "path": "services/agents", "runtime": "", "db_name": "agents", "app_role": "agents_app"}]
     services:
       postgres:
         image: pgvector/pgvector:pg16

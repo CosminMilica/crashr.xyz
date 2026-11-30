@@ -67,9 +67,10 @@ flowchart LR
     traefik --> cv[cv]
     cv --> profile
     cv --> jobs
-    cv --> claude[Claude Code CLI]
+    cv --> agents[agents]
+    agents --> claude[Claude Code CLI]
     cv --> gotenberg[Gotenberg<br/>PDF]
-    profile & jobs & applications & cv --> pg[(PostgreSQL)]
+    profile & jobs & applications & cv & agents --> pg[(PostgreSQL)]
 ```
 
 | Service | Owns | Contract |
@@ -78,6 +79,7 @@ flowchart LR
 | `jobs` | the jobs a person adds, and reading ads from links and text | [docs/api/jobs.md](docs/api/jobs.md) |
 | `applications` | saved, CV ready, applied, skipped | [docs/api/applications.md](docs/api/applications.md) |
 | `cv` | questions, job analyses, CVs written asynchronously, PDF and DOCX | [docs/api/cv.md](docs/api/cv.md) |
+| `agents` | every call to Claude, for the other services, and the record of each run | [docs/api/agents.md](docs/api/agents.md) |
 
 The services are Go 1.27 with chi, pgx and goose migrations. The web app is Vue 3 with Vite, Nuxt UI, TanStack Query
 and zod. The project is generated and kept up to date with [forge](https://github.com/cchifor/forge)
@@ -154,6 +156,7 @@ services/profile/     Go service: the profile
 services/jobs/        Go service: jobs and reading ads
 services/applications/ Go service: what you did with each job
 services/cv/          Go service: questions, analysis, writing, checks, export
+services/agents/      Go service: runs Claude for the other services
   internal/grounding/prompts/   the prompts and the answer schemas
 deploy/               compose, the forge stack, secrets (gitignored)
 docs/                 contracts, plans, design, CV writing rules
@@ -170,7 +173,7 @@ scripts/forge.sh --quality coverage --project-path . --base-ref origin/main
 ```
 
 Tests never call Claude: a fake CLI returns recorded answers, including the real envelopes of the pinned CLI
-version in `services/cv/tests/testdata/claude/`.
+version in `services/agents/tests/testdata/claude/`.
 
 ## Status
 

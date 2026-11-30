@@ -1,6 +1,7 @@
 package e2e_test
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,10 +13,22 @@ import (
 	"github.com/google/uuid"
 )
 
-// evalRun runs the eval binary without Claude: the writer falls back to the rules and the judge answers nothing.
+// evalRun runs the eval binary against an agents service with no token: the writer falls back to the rules and the
+// judge answers nothing.
 func evalRun(t *testing.T, env []string, args ...string) (string, int) {
 	t.Helper()
-	cmd := command(t, "eval", append([]string{"CLAUDE_TOKEN_FILE=", "CLAUDE_BIN=/nonexistent/claude"}, env...)...)
+	agents := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodGet {
+			_, _ = io.WriteString(w, `{"has_token":false,"model":"claude-sonnet-5-5"}`)
+			return
+		}
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = io.WriteString(w, `{"error":"no_token"}`)
+	}))
+	t.Cleanup(agents.Close)
+	cmd := command(t, "eval", append([]string{"AGENTS_SERVICE_URL=" + agents.URL, "GATEKEEPER_CLIENT_ID=", "GATEKEEPER_CLIENT_SECRET=",
+		"GATEKEEPER_TOKEN_ENDPOINT="}, env...)...)
 	cmd.Args = append(cmd.Args, args...)
 	out, err := cmd.CombinedOutput()
 	if exit, ok := err.(*exec.ExitError); ok {

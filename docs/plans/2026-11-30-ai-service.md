@@ -1,11 +1,11 @@
-# Plan: an AI service with an agent
+# Plan: an agents service
 
-Status: proposed, 2026-11-30.
+Status: phases 0 and 1 on feat/agents-service, 2026-11-30: cv writes every CV through `services/agents`.
 
-Only the cv service talks to Claude. Any other service that needs AI would have to copy its Claude client, token and
-usage-limit handling, and Claude has no tools: every call is one prompt filled with data cv gathered first.
+Only the cv service talked to Claude. Any other service that needed AI would have had to copy its Claude client, token
+and usage-limit handling, and Claude has no tools: every call is one prompt filled with data cv gathered first.
 
-## Today
+## Before
 
 | Claude call | Where | Result |
 | --- | --- | --- |
@@ -15,25 +15,24 @@ usage-limit handling, and Claude has no tools: every call is one prompt filled w
 | letter | `cv/internal/writer` | the cover letter |
 | judge, audit, compare | `cv/internal/eval` | the eval only, never at runtime |
 
-The client is in `cv/internal/claude`: the Claude Code CLI with the owner's subscription token, no tools. The writer
-remembers usage limits and dead logins for cv only. Jobs, profile and applications use rules, not AI.
+The client was in `cv/internal/claude`: the Claude Code CLI with the owner's subscription token, no tools.
 
 ## Target
 
 ```text
-services/ai/
-├── internal/model/    the one Claude client: model, effort, deadline, usage limit, login state
-├── internal/runs/     POST /api/v1/runs: {task, system, schema, prompt} → JSON (what cv calls today)
-├── internal/agent/    the agent loop: Claude with tools, one conversation per person
-├── internal/tools/    one tool per service call (jobs, profile, cv, applications)
-└── internal/routes/   runs, conversations, messages (streamed)
+services/agents/
+├── internal/claude/   the Claude Code CLI runner: token, model, effort, deadline, failures
+├── internal/services/ runs, and their record per tenant (table runs)
+├── internal/routes/   POST /api/v1/runs, GET /api/v1/runs, GET /api/v1/runs/claude (docs/api/agents.md)
+├── internal/agent/    phase 2: the agent loop, Claude with tools, one conversation per person
+└── internal/tools/    phase 2: one tool per service call (jobs, profile, cv, applications)
 ```
 
 | Caller | Calls | For |
 | --- | --- | --- |
-| cv | ai `POST /runs` | every Claude step it runs today; cv keeps the pipeline, prompts, grounding check, rules fallback and PDF |
-| frontend | ai `/conversations` | the assistant chat |
-| ai agent | jobs, profile, cv, applications APIs | as the person: a tenant-scoped gatekeeper token, the way `cv/internal/upstream` calls today |
+| cv | agents `POST /runs` | every Claude step it runs; cv keeps the pipeline, prompts, grounding check, rules fallback and PDF |
+| frontend | agents `/conversations` (phase 2) | the assistant chat |
+| agent (phase 2) | jobs, profile, cv, applications APIs | as the person: a tenant-scoped gatekeeper token, the way `cv/internal/upstream` calls today |
 
 Services talk over HTTP only; Forge has no event bus here (`events.bus = "none"`).
 
@@ -41,9 +40,9 @@ Services talk over HTTP only; Forge has no event bus here (`events.bus = "none"`
 
 | Phase | Work | Done when |
 | --- | --- | --- |
-| 0 | generate `services/ai` with Forge; health, gatekeeper client, compose and deploy entries | the service runs next to the others |
-| 1 | move `cv/internal/claude` to ai; cv gets an HTTP client that implements the writer's `Claude` interface | cv's writer, pipeline and tests are unchanged, CVs are written through ai |
-| 2 | agent with read-only tools: search jobs, read a job and its match, read the profile, list applications and CVs; chat page | "which jobs fit me and what am I missing" is answered from real data |
+| 0 | generate `services/agents` with Forge; gatekeeper client `svc-agents`, compose, CI | done |
+| 1 | the CLI runner moves to agents; `cv/internal/claude` is an HTTP client with the same API, so the writer and pipeline are unchanged | done |
+| 2 | agent with read-only tools: search jobs, read a job and its match, read the profile, list applications and CVs; chat page and its Traefik route | "which jobs fit me and what am I missing" is answered from real data |
 | 3 | write tools, each confirmed by the person in the chat: write a CV, save an application, add a profile note | nothing changes without a click |
 
 ## Decisions
@@ -51,6 +50,7 @@ Services talk over HTTP only; Forge has no event bus here (`events.bus = "none"`
 1. **API key.** The subscription token is for the owner only (`docs/claude-setup.md`). An agent other people use
    needs an API key; the CLI stays as the owner's fallback. The agent loop needs tool use, which the CLI with no tools
    cannot do.
-2. **Prompts stay with their owner.** cv keeps its prompts and checks; ai runs them. The agent's own prompts and tools
-   live in ai.
-3. **Long runs.** A CV step can take up to 180 s, so cv's call to ai uses the same deadline; the conversation streams.
+2. **Prompts stay with their owner.** cv keeps its prompts and checks and names the model and effort; agents runs them.
+3. **Services only.** Until the chat, agents has no Traefik route: a signed-in person cannot spend the subscription
+   directly. A run needs a caller's own service token (`Callers`, `agents:write`).
+4. **Long runs.** A CV step can take up to 180 s; cv waits for the deadline plus 10 s.

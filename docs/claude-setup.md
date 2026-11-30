@@ -1,8 +1,8 @@
 # Connecting Claude
 
-The cv service writes CVs with Claude through the Claude Code CLI and the owner's Claude subscription, as
-`work/reviewer` does. There is no API key. Without a token, the rules engine writes every CV, and the CV page says
-so.
+The agents service runs Claude for the other services through the Claude Code CLI and the owner's Claude
+subscription, as `work/reviewer` does; cv asks it for every step of a CV (docs/api/agents.md). There is no API key.
+Without a token, the rules engine writes every CV, and the CV page says so.
 
 The subscription token is for the owner's own use only. Before anyone else uses crashr, the service must move to an
 API key (`docs/plans/2026-11-25-cv-service.md`, §1 and §5.4).
@@ -41,19 +41,30 @@ API key (`docs/plans/2026-11-25-cv-service.md`, §1 and §5.4).
 | `no_token` | no token file | install it (above) |
 | `login_needed` | the token was refused: expired or revoked | run step 1 again and replace the file |
 | `usage_limit` | the subscription's limit was reached; `limit_until` says until when | wait; the rules write CVs meanwhile |
-| `off` | `CV_WRITER` is not `claude-cli` | set it in `docker-compose.yml` |
+| `off` | `CV_WRITER` is not `claude` | set it in `docker-compose.yml` |
 
-## Settings (`docker-compose.yml`, service `cv`)
+## Settings (`docker-compose.yml`)
+
+Service `agents`:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `CV_WRITER` | rules | `claude-cli` to write with Claude |
 | `CLAUDE_TOKEN_FILE` | | the token file inside the container |
-| `CV_MODEL` | `claude-sonnet-5-5` | the model |
-| `CV_EFFORT` | `high` | the CLI's `--effort` |
-| `CV_PIPELINE` | `v1` | `v2` writes in small steps (`services/cv/internal/pipeline`, docs/plans/2026-11-29-cv-pipeline-v2.md) and keeps each CV's trace in `cvs.trace` |
+| `CLAUDE_MODEL` | `claude-sonnet-5-5` | the model of a run that names none |
+| `CLAUDE_EFFORT` | `high` | the CLI's `--effort` for a run that names none |
 | `CLAUDE_DEADLINE` | `180s` | the longest one run may take |
 | `CLAUDE_BIN` | `claude` | the CLI binary |
 
-The CLI version is the `CLAUDE_CODE_VERSION` build argument in `services/cv/Dockerfile`. Bump it on purpose: the
-service depends on its flags and result format, which `services/cv/tests/testdata/claude/` records.
+Service `cv`:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `CV_WRITER` | rules | `claude` to write with Claude |
+| `AGENTS_SERVICE_URL` | `http://localhost:5060` | the agents service |
+| `CV_MODEL` | `claude-sonnet-5-5` | the model each run asks for |
+| `CV_EFFORT` | `high` | the effort each run asks for |
+| `CV_PIPELINE` | `v1` | `v2` writes in small steps (`services/cv/internal/pipeline`, docs/plans/2026-11-29-cv-pipeline-v2.md) and keeps each CV's trace in `cvs.trace` |
+| `CLAUDE_DEADLINE` | `180s` | how long cv waits for one run, plus 10 s |
+
+The CLI version is the `CLAUDE_CODE_VERSION` build argument in `services/agents/Dockerfile`. Bump it on purpose: the
+service depends on its flags and result format, which `services/agents/tests/testdata/claude/` records.

@@ -1,10 +1,5 @@
-// Package claude runs the Claude Code CLI in print mode with a subscription
-// token (the way work/reviewer does) and returns its structured output.
-//
-// The model gets no tools, no MCP servers, no session and no settings: each run
-// has an empty working directory and an empty HOME, and an environment holding
-// only PATH, HOME, TMPDIR, the token and DISABLE_AUTOUPDATER. The token is read
-// from its file at the point of use and never logged.
+// Package claude asks the agents service to run Claude (docs/api/agents.md) and returns its structured output. The
+// service holds the token and the CLI; this client names the model and effort cv wants.
 package claude
 
 import (
@@ -13,48 +8,66 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
-	"os/exec"
-	"path/filepath"
 	"strings"
-	"syscall"
 	"time"
+
+	platformauth "forge.local/platform-auth-go"
+
+	"cv/internal/identity"
 )
 
-// Defaults of the configuration (docs/claude-setup.md).
+// Defaults of the configuration.
 const (
+	DefaultURL      = "http://localhost:5060"
 	DefaultModel    = "claude-sonnet-5-5"
 	DefaultEffort   = "high"
 	DefaultDeadline = 180 * time.Second
-	maxPrompt       = 1 << 20
-	maxOutput       = 4 << 20
+	statusDeadline  = 5 * time.Second
+	maxAnswer       = 4 << 20
 )
 
-// Config says how to run the CLI.
-type Config struct {
-	Binary    string
-	TokenFile string
-	Model     string
-	Effort    string
-	Deadline  time.Duration
+// Minter mints a service token; *platformauth.S2SClient is one.
+type Minter interface {
+	Token(ctx context.Context, options platformauth.S2SRequestOptions) (string, error)
 }
 
-// ConfigFromEnv reads CLAUDE_BIN, CLAUDE_TOKEN_FILE, CV_MODEL, CV_EFFORT and
-// CLAUDE_DEADLINE (a Go duration).
-func ConfigFromEnv() Config {
+// Config says where the agents service is and what to ask it for.
+type Config struct {
+	URL      string
+	Model    string
+	Effort   string
+	Deadline time.Duration
+	Tokens   Minter
+}
+
+// ConfigFromEnv reads AGENTS_SERVICE_URL, CV_MODEL, CV_EFFORT and CLAUDE_DEADLINE (a Go duration). With
+// GATEKEEPER_CLIENT_ID, GATEKEEPER_CLIENT_SECRET and GATEKEEPER_TOKEN_ENDPOINT it calls the service with the
+// gatekeeper's service tokens.
+func ConfigFromEnv() (Config, error) {
 	cfg := Config{
-		Binary:    envOr("CLAUDE_BIN", "claude"),
-		TokenFile: strings.TrimSpace(os.Getenv("CLAUDE_TOKEN_FILE")),
-		Model:     envOr("CV_MODEL", DefaultModel),
-		Effort:    envOr("CV_EFFORT", DefaultEffort),
-		Deadline:  DefaultDeadline,
+		URL:      strings.TrimRight(envOr("AGENTS_SERVICE_URL", DefaultURL), "/"),
+		Model:    envOr("CV_MODEL", DefaultModel),
+		Effort:   envOr("CV_EFFORT", DefaultEffort),
+		Deadline: DefaultDeadline,
 	}
 	if raw := strings.TrimSpace(os.Getenv("CLAUDE_DEADLINE")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 {
 			cfg.Deadline = parsed
 		}
 	}
-	return cfg
+	id, secret, endpoint := os.Getenv("GATEKEEPER_CLIENT_ID"), os.Getenv("GATEKEEPER_CLIENT_SECRET"), os.Getenv("GATEKEEPER_TOKEN_ENDPOINT")
+	if id == "" && secret == "" && endpoint == "" {
+		return cfg, nil
+	}
+	tokens, err := platformauth.NewS2SClient(platformauth.S2SClientConfig{Audience: "svc-agents", TokenEndpoint: endpoint, ClientID: id, ClientSecret: secret})
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.Tokens = tokens
+	return cfg, nil
 }
 
 func envOr(name, fallback string) string {
@@ -66,11 +79,11 @@ func envOr(name, fallback string) string {
 
 // Failures of a run.
 var (
-	// ErrNoToken: no token file, or an empty one.
+	// ErrNoToken: the agents service has no token installed.
 	ErrNoToken = errors.New("claude: no token installed")
 	// ErrLoginNeeded: the token is invalid, expired or revoked.
 	ErrLoginNeeded = errors.New("claude: login needed")
-	// ErrFailed: anything else (crash, deadline, unusable answer, model error); worth one retry.
+	// ErrFailed: anything else (the service unreachable, a crash, the deadline, an unusable answer); worth one retry.
 	ErrFailed = errors.New("claude: run failed")
 )
 
@@ -83,169 +96,116 @@ func (e *LimitError) Error() string {
 	return "claude: usage limit until " + e.Until.UTC().Format(time.RFC3339)
 }
 
-// Request is one run: the system prompt, the prompt sent on stdin and the JSON
-// schema of the answer.
+// Request is one run: what it is for, the system prompt, the prompt and the JSON schema of the answer.
 type Request struct {
+	Task   string
 	System string
 	Prompt string
 	Schema string
 }
 
-// Client runs the CLI.
+// Client calls the agents service.
 type Client struct {
-	cfg Config
-	now func() time.Time
+	cfg  Config
+	http *http.Client
 }
 
 func New(cfg Config) *Client {
 	if cfg.Deadline <= 0 {
 		cfg.Deadline = DefaultDeadline
 	}
-	return &Client{cfg: cfg, now: time.Now}
+	if cfg.URL == "" {
+		cfg.URL = DefaultURL
+	}
+	return &Client{cfg: cfg, http: &http.Client{}}
 }
 
 // Model is the model the client asks for.
 func (c *Client) Model() string { return c.cfg.Model }
 
-// HasToken reports whether a token is installed.
+// HasToken reports whether the agents service has a token installed; a service that does not answer is taken to
+// have one, so its runs fail and are retried instead of being reported as a missing token.
 func (c *Client) HasToken() bool {
-	_, err := c.token()
-	return err == nil
+	ctx, cancel := context.WithTimeout(context.Background(), statusDeadline)
+	defer cancel()
+	var status struct {
+		HasToken bool `json:"has_token"`
+	}
+	if code, body, err := c.call(ctx, http.MethodGet, "/api/v1/runs/claude", nil); err != nil || code != http.StatusOK || json.Unmarshal(body, &status) != nil {
+		return true
+	}
+	return status.HasToken
 }
 
-func (c *Client) token() (string, error) {
-	if c.cfg.TokenFile == "" {
-		return "", ErrNoToken
-	}
-	raw, err := os.ReadFile(c.cfg.TokenFile)
-	if err != nil {
-		return "", ErrNoToken
-	}
-	token := strings.TrimSpace(string(raw))
-	if token == "" {
-		return "", ErrNoToken
-	}
-	return token, nil
-}
-
-// envelope is the part of the CLI's --output-format json result the client reads.
-type envelope struct {
-	IsError          bool            `json:"is_error"`
-	Result           string          `json:"result"`
-	StructuredOutput json.RawMessage `json:"structured_output"`
-	APIErrorStatus   *int            `json:"api_error_status"`
-}
-
-// Run sends the request and returns the structured output, an object that
-// matches the schema.
+// Run sends the request and returns the structured output, an object that matches the schema.
 func (c *Client) Run(ctx context.Context, req Request) (json.RawMessage, error) {
-	token, err := c.token()
-	if err != nil {
-		return nil, err
-	}
-	if len(req.Prompt) > maxPrompt {
-		return nil, fmt.Errorf("%w: prompt of %d bytes", ErrFailed, len(req.Prompt))
-	}
-	scratch, err := os.MkdirTemp("", "cv-claude-")
+	payload, err := json.Marshal(map[string]string{"task": req.Task, "system": req.System, "prompt": req.Prompt, "schema": req.Schema,
+		"model": c.cfg.Model, "effort": c.cfg.Effort})
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrFailed, err)
 	}
-	defer os.RemoveAll(scratch)
-	home, work := filepath.Join(scratch, "home"), filepath.Join(scratch, "work")
-	for _, dir := range []string{home, work} {
-		if err := os.Mkdir(dir, 0o700); err != nil {
-			return nil, fmt.Errorf("%w: %v", ErrFailed, err)
-		}
-	}
-
-	ctx, cancel := context.WithTimeout(ctx, c.cfg.Deadline)
+	ctx, cancel := context.WithTimeout(ctx, c.cfg.Deadline+10*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, c.cfg.Binary, c.argv(req)...)
-	cmd.Dir = work
-	cmd.Env = []string{
-		"PATH=" + os.Getenv("PATH"),
-		"HOME=" + home,
-		"TMPDIR=" + scratch,
-		"DISABLE_AUTOUPDATER=1",
-		"CLAUDE_CODE_OAUTH_TOKEN=" + token,
+	code, body, err := c.call(ctx, http.MethodPost, "/api/v1/runs", payload)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrFailed, err)
 	}
-	cmd.Stdin = strings.NewReader(req.Prompt)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &limited{buffer: &stdout, max: maxOutput}
-	cmd.Stderr = &limited{buffer: &stderr, max: 64 << 10}
-	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }
-	cmd.WaitDelay = 5 * time.Second
-	runErr := cmd.Run()
-	if ctx.Err() != nil {
-		return nil, fmt.Errorf("%w: deadline of %s passed", ErrFailed, c.cfg.Deadline)
-	}
-
-	var answer envelope
-	parseErr := json.Unmarshal(stdout.Bytes(), &answer)
-	if runErr != nil || answer.IsError || parseErr != nil {
-		return nil, c.classify(answer, stderr.String(), runErr, parseErr)
-	}
-	output := bytes.TrimSpace(answer.StructuredOutput)
-	if len(output) == 0 || output[0] != '{' {
+	if code == http.StatusOK {
+		var answer struct {
+			Output json.RawMessage `json:"output"`
+		}
+		_ = json.Unmarshal(body, &answer)
+		if output := bytes.TrimSpace(answer.Output); len(output) > 0 && output[0] == '{' {
+			return output, nil
+		}
 		return nil, fmt.Errorf("%w: no structured output", ErrFailed)
 	}
-	return output, nil
-}
-
-func (c *Client) argv(req Request) []string {
-	args := []string{
-		"-p", "--output-format", "json",
-		"--json-schema", req.Schema,
-		// No built-in tools. --json-schema answers through the CLI's own StructuredOutput tool, so a
-		// --disallowedTools "*" would block the answer itself (seen on 2.1.322).
-		"--tools", "",
-		"--strict-mcp-config",
-		"--no-session-persistence",
-		"--system-prompt", req.System,
+	var failure struct {
+		Error string     `json:"error"`
+		Until *time.Time `json:"until"`
 	}
-	if c.cfg.Model != "" {
-		args = append(args, "--model", c.cfg.Model)
-	}
-	if c.cfg.Effort != "" {
-		args = append(args, "--effort", c.cfg.Effort)
-	}
-	return args
-}
-
-// classify names a failed run from the CLI's own diagnostics: its result text
-// and stderr, never the model's answer.
-func (c *Client) classify(answer envelope, stderr string, runErr, parseErr error) error {
-	detail := tail(answer.Result, 400) + " " + tail(stderr, 200)
+	_ = json.Unmarshal(body, &failure)
 	switch {
-	case (answer.APIErrorStatus != nil && *answer.APIErrorStatus == 401) || loginDead.MatchString(detail):
-		return ErrLoginNeeded
-	case usageLimit.MatchString(detail):
-		return &LimitError{Until: ClampReset(ParseReset(detail, c.now()), c.now())}
-	case runErr != nil:
-		return fmt.Errorf("%w: %v: %s", ErrFailed, runErr, strings.TrimSpace(detail))
-	case parseErr != nil:
-		return fmt.Errorf("%w: unreadable result: %v", ErrFailed, parseErr)
+	case failure.Error == "no_token":
+		return nil, ErrNoToken
+	case failure.Error == "login_needed":
+		return nil, ErrLoginNeeded
+	case failure.Error == "usage_limit" && failure.Until != nil:
+		return nil, &LimitError{Until: *failure.Until}
 	default:
-		return fmt.Errorf("%w: %s", ErrFailed, strings.TrimSpace(detail))
+		return nil, fmt.Errorf("%w: the agents service answered %d %s", ErrFailed, code, strings.TrimSpace(string(body[:min(len(body), 300)])))
 	}
 }
 
-func tail(text string, n int) string {
-	if len(text) <= n {
-		return text
+func (c *Client) call(ctx context.Context, method, path string, payload []byte) (int, []byte, error) {
+	var body io.Reader
+	if payload != nil {
+		body = bytes.NewReader(payload)
 	}
-	return text[len(text)-n:]
-}
-
-// limited keeps at most max bytes of what is written to it.
-type limited struct {
-	buffer *bytes.Buffer
-	max    int
-}
-
-func (l *limited) Write(p []byte) (int, error) {
-	if room := l.max - l.buffer.Len(); room > 0 {
-		l.buffer.Write(p[:min(room, len(p))])
+	req, err := http.NewRequestWithContext(ctx, method, c.cfg.URL+path, body)
+	if err != nil {
+		return 0, nil, err
 	}
-	return len(p), nil
+	req.Header.Set("Accept", "application/json")
+	if payload != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if c.cfg.Tokens != nil {
+		options := platformauth.S2SRequestOptions{}
+		if ident, ok := identity.FromContext(ctx); ok {
+			options.TenantID = ident.TenantID.String()
+		}
+		token, err := c.cfg.Tokens.Token(ctx, options)
+		if err != nil {
+			return 0, nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return 0, nil, err
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxAnswer))
+	return resp.StatusCode, raw, err
 }

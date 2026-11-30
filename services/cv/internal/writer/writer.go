@@ -90,13 +90,17 @@ func New(claude Claude) *Writer {
 	return &Writer{claude: claude, now: time.Now}
 }
 
-// FromEnv writes with Claude when CV_WRITER is "claude-cli" (see
-// claude.ConfigFromEnv), else with the rules.
-func FromEnv() *Writer {
-	if strings.TrimSpace(os.Getenv("CV_WRITER")) == "claude-cli" {
-		return New(claude.New(claude.ConfigFromEnv())).UsePipeline(os.Getenv("CV_PIPELINE"))
+// FromEnv writes with Claude, through the agents service, when CV_WRITER is "claude" (see claude.ConfigFromEnv), else
+// with the rules.
+func FromEnv() (*Writer, error) {
+	if strings.TrimSpace(os.Getenv("CV_WRITER")) != "claude" {
+		return New(nil), nil
 	}
-	return New(nil)
+	cfg, err := claude.ConfigFromEnv()
+	if err != nil {
+		return nil, err
+	}
+	return New(claude.New(cfg)).UsePipeline(os.Getenv("CV_PIPELINE")), nil
 }
 
 // Write writes the CV of task in three steps: what the job needs (read once per
@@ -212,6 +216,7 @@ type stop struct {
 // run asks Claude once. It returns the output; nil and no stop for a failure
 // worth retrying; or a stop when Claude cannot write now.
 func (w *Writer) run(ctx context.Context, logID, step string, request claude.Request) (json.RawMessage, *stop) {
+	request.Task = step
 	raw, err := w.claude.Run(ctx, request)
 	var limit *claude.LimitError
 	switch {

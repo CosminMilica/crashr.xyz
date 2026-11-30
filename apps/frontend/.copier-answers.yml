@@ -44,7 +44,8 @@ auth_runtime: forge
 author_name: Your Name
 backend_features: '{"profile": {"port": 5010, "features": ["profiles"]}, "jobs": {"port":
   5020, "features": ["jobs"]}, "applications": {"port": 5030, "features": ["applications"]},
-  "cv": {"port": 5040, "features": ["cvs"]}}'
+  "cv": {"port": 5040, "features": ["cvs"]}, "agents": {"port": 5060, "features":
+  ["runs"]}}'
 builtin_pages: sign_in,not_found,auth_stuck,forbidden
 default_color_scheme: blue
 description: 'crashr: job search with a CV tailored to each job'
@@ -68,7 +69,8 @@ package_manager: npm
 project_name: crashr
 project_slug: frontend
 proxy_targets: '[{"name": "profile", "port": 5010}, {"name": "jobs", "port": 5020},
-  {"name": "applications", "port": 5030}, {"name": "cv", "port": 5040}]'
+  {"name": "applications", "port": 5030}, {"name": "cv", "port": 5040}, {"name": "agents",
+  "port": 5060}]'
 security_csp: true
 server_port: 5173
 session_dialog: project
@@ -82,4 +84,7 @@ vite_proxy_config: "      '/api/profile': {\n        target: 'http://localhost:5
   \ 'http://localhost:5030',\n        changeOrigin: true,\n        rewrite: (path:\
   \ string) => path.replace(/^\\/api\\/applications/, '/api'),\n      },\n      '/api/cv':\
   \ {\n        target: 'http://localhost:5040',\n        changeOrigin: true,\n   \
-  \     rewrite: (path: string) => path.replace(/^\\/api\\/cv/, '/api'),\n      },"
+  \     rewrite: (path: string) => path.replace(/^\\/api\\/cv/, '/api'),\n      },\n\
+  \      '/api/agents': {\n        target: 'http://localhost:5060',\n        changeOrigin:\
+  \ true,\n        rewrite: (path: string) => path.replace(/^\\/api\\/agents/, '/api'),\n\
+  \      },"

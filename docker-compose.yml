@@ -418,21 +418,19 @@ services:
       GATEKEEPER_CLIENT_ID: "svc-cv"
       GATEKEEPER_CLIENT_SECRET: "e7962cdae244ce9d1f5b5166605dc02e"
       GATEKEEPER_TOKEN_ENDPOINT: "http://gatekeeper:5000/auth/token"
+      INTERNAL_SERVICE_URL_AGENTS: "http://agents:5060"
       INTERNAL_SERVICE_URL_JOBS: "http://jobs:5020"
       INTERNAL_SERVICE_URL_PROFILE: "http://profile:5010"
       PROFILE_SERVICE_URL: "http://profile:5010"
       JOBS_SERVICE_URL: "http://jobs:5020"
-      # Claude through the owner's subscription token (docs/claude-setup.md). Without the token file the
-      # rules engine writes every CV.
-      CV_WRITER: "claude-cli"
-      CLAUDE_TOKEN_FILE: "/run/secrets/hoply/claude_oauth_token"
+      # Claude runs in the agents service; when it cannot answer, the rules engine writes the CV.
+      CV_WRITER: "claude"
+      AGENTS_SERVICE_URL: "http://agents:5060"
       CV_MODEL: "claude-sonnet-5-5"
       CV_EFFORT: "high"
       # v2 writes in small steps (services/cv/internal/pipeline); v1 is the one-call writer.
       CV_PIPELINE: "${CV_PIPELINE:-v1}"
       GOTENBERG_URL: "http://gotenberg:3000"
-    volumes:
-      - ./deploy/compose/secrets:/run/secrets/hoply:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cv.rule=Host(`app.localhost`) && PathPrefix(`/api/cv`)"
@@ -443,6 +441,111 @@ services:
       - "traefik.http.services.cv.loadbalancer.server.port=5040"
     depends_on:
       cv-db-role:
+        condition: service_completed_successfully
+      agents:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # ── Migrations for agents ──
+  agents-migrate:
+    build:
+      context: ./services/agents
+      dockerfile: Dockerfile
+      # Multi-stage Dockerfiles reference the platform's weld-* SDK
+      # source tree via ``COPY --from=packages`` and the workspace root
+      # (workspace package.json + lockfile) via ``COPY --from=project_root``.
+      # ``additional_contexts`` binds those build-context names to the
+      # on-disk ``./packages/`` directory and the project root (sibling /
+      # parent of the compose file). The ``packages`` context is only declared
+      # when a project-root ``packages/`` tree actually ships (the platform-auth
+      # SDK fragments) — BuildKit FAILS the build on a declared-but-missing
+      # context dir, and forge-core comes from the main context, not here.
+      additional_contexts:
+        packages: ./packages
+        project_root: .
+    environment:
+      ENV: development
+      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/agents"
+    command: ["/app/migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # ── Runtime role for agents (database.rls_app_role) ──
+  # Postgres skips RLS for the superuser that owns the tables, so the service
+  # connects as agents_app (NOSUPERUSER NOBYPASSRLS, no tables owned).
+  # Re-run after every migration so new tables are granted.
+  agents-db-role:
+    image: pgvector/pgvector:pg16
+    entrypoint: ["sh", "/db-app-role.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: agents
+      APP_DB_ROLE: agents_app
+      APP_DB_PASSWORD: agents_app_dev
+    volumes:
+      - ./deploy/compose/db-app-role.sh:/db-app-role.sh:ro
+    depends_on:
+      agents-migrate:
+        condition: service_completed_successfully
+    networks:
+      - app-network
+
+  # ── agents ──
+  agents:
+    build:
+      context: ./services/agents
+      dockerfile: Dockerfile
+      # See the agents-migrate build above — same rationale (the
+      # ``packages`` context is only declared when a project-root packages/ ships).
+      additional_contexts:
+        packages: ./packages
+        project_root: .
+    # Direct host:container port so the matrix-nightly lane-C smoke
+    # contract — and any local ``curl http://localhost:5060`` —
+    # can reach the backend without going through Traefik. The Traefik
+    # entry above remains for the production-shape ``app.localhost``
+    # route; this is the dev/test stack so exposing both is fine.
+    ports:
+      - "127.0.0.1:5060:5060"
+    environment:
+      ENV: development
+      PORT: "5060"
+      DATABASE_URL: "postgresql://agents_app:agents_app_dev@postgres:5432/agents"
+      APP__SECURITY__AUTH__ENABLED: "true"
+      # In the gatekeeper sole-issuer model the backend validates the internal
+      # ES256 JWT that gatekeeper mints (iss=gatekeeper, JWKS at
+      # <server_url>/auth/jwks). So server_url + audience must point at
+      # gatekeeper, not Keycloak (Keycloak is gatekeeper's upstream IdP).
+      APP__SECURITY__AUTH__SERVER_URL: "http://gatekeeper:5000"
+      APP__SECURITY__AUTH__AUDIENCE: "forge-services"
+      # forge_core's auth setup derives the JWKS URI from server_url + realm as
+      # the Keycloak-style ``/realms/<realm>/protocol/openid-connect/certs`` path
+      # unless JWKS_URI is set. Gatekeeper does NOT serve that path — it exposes
+      # JWKS at /auth/jwks — so this pin is REQUIRED or the backend 404s on every
+      # verification and rejects all gatekeeper tokens.
+      APP__SECURITY__AUTH__JWKS_URI: "http://gatekeeper:5000/auth/jwks"
+      APP__SECURITY__AUTH__REALM: "hoply"
+      APP__SECURITY__AUTH__CLIENT_ID: "hoply-web"
+      GATEKEEPER_ISSUER: "http://gatekeeper:5000"
+      SERVICE_AUDIENCE: "forge-services"
+      GATEKEEPER_CLIENT_ID: "svc-agents"
+      GATEKEEPER_CLIENT_SECRET: "79099d6c1c484ffce9133a982c7384b6"
+      GATEKEEPER_TOKEN_ENDPOINT: "http://gatekeeper:5000/auth/token"
+      # Claude through the owner's subscription token (docs/claude-setup.md). Without the token file every run
+      # fails with no_token and cv writes with its rules engine.
+      CLAUDE_TOKEN_FILE: "/run/secrets/hoply/claude_oauth_token"
+    volumes:
+      - ./deploy/compose/secrets:/run/secrets/hoply:ro
+    depends_on:
+      agents-db-role:
         condition: service_completed_successfully
       keycloak:
         condition: service_healthy

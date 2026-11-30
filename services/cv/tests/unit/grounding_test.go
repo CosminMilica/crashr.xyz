@@ -28,14 +28,14 @@ func richProfile(t *testing.T) models.Profile {
 	return profile
 }
 
-// syntheticAnswer is the structured output of tests/testdata/claude/success.synthetic.json.
+// syntheticAnswer is the output of tests/testdata/agents/run.synthetic.json.
 func syntheticAnswer(t *testing.T) grounding.Answer {
 	t.Helper()
 	var envelope struct {
-		StructuredOutput json.RawMessage `json:"structured_output"`
+		Output json.RawMessage `json:"output"`
 	}
-	readJSON(t, "../testdata/claude/success.synthetic.json", &envelope)
-	answer, err := grounding.ParseAnswer(envelope.StructuredOutput)
+	readJSON(t, "../testdata/agents/run.synthetic.json", &envelope)
+	answer, err := grounding.ParseAnswer(envelope.Output)
 	if err != nil {
 		t.Fatal(err)
 	}

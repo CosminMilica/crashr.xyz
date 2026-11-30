@@ -1,0 +1,15 @@
+# Changes here will be overwritten by forge / Copier on regenerate.
+# To re-render this subtree, run `copier update` from its directory
+# or `forge update` from the project root.
+_src_path: /Users/milicacosmin-sergiu/.cache/hoply/forge-b806466a801b0067/lib/python3.13/site-packages/forge/templates/services/go-service-template
+db_app_role: agents_app
+db_name: agents
+entity_plural: runs
+go_version: '1.27'
+include_error_envelope: true
+include_platform_auth: true
+project_description: 'crashr: job search with a CV tailored to each job'
+project_name: agents
+project_slug: agents
+project_title: Agents
+server_port: 5060
