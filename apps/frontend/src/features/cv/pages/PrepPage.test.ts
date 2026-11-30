@@ -119,7 +119,7 @@ describe('PrepPage', () => {
     expect(button('Python').getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('writes the CV in the ad’s language unless the person picks the other one', async () => {
+  it('writes the CV in the app’s language unless the person picks the other one', async () => {
     const { applications } = useServices()
     applications.track(seedId(1), 'saved')
     const sent: unknown[] = []
@@ -279,6 +279,28 @@ describe('PrepPage', () => {
     setLocale('en')
     await settle()
     expect(text()).toContain('Prepare your CV')
+  })
+
+  it('writes in the app’s language for an ad in Romanian, and offers Romanian', async () => {
+    const { jobs, applications } = useServices()
+    applications.track(seedId(1), 'saved')
+    Object.assign(jobs.jobs[0]!, { title: 'Inginer DevOps', about: 'Căutăm un coleg pentru echipa de infrastructură, care să lucreze cu noi la automatizarea și monitorizarea serviciilor.',
+      responsibilities: ['Administrezi clusterele Kubernetes și pipeline-urile de livrare.'] })
+    const sent: unknown[] = []
+    const record = ({ request }: { request: Request }) => {
+      if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/api/cv/v1/cvs')) void request.clone().json().then(body => sent.push(body))
+    }
+    server.events.on('request:start', record)
+    await mountPage(PrepPage, { at: `/jobs/${seedId(1)}/prepare`, props: { id: seedId(1) } })
+    expect(button('English').getAttribute('aria-pressed')).toBe('true')
+    expect(document.querySelector('[data-test="ad-in-romanian"]')!.textContent).toContain('This ad is in Romanian.')
+    await click(button('Write the CV in Romanian'))
+    expect(button('Română').getAttribute('aria-pressed')).toBe('true')
+    expect(document.querySelector('[data-test="ad-in-romanian"]')).toBeNull()
+    await click(button(/^Generate CV/))
+    await vi.waitFor(() => expect(sent).toHaveLength(1))
+    server.events.removeListener('request:start', record)
+    expect(sent[0]).toMatchObject({ job_id: seedId(1), language: 'ro' })
   })
 
   it('writes a new CV in the app’s language when the ad does not tell', async () => {

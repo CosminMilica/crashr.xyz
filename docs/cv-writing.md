@@ -38,8 +38,8 @@ mirroring no longer works. crashr uses the job's terms only where the person's f
 
 ## Romanian CVs
 
-A CV is written in English or in Romanian, picked on Prepare your CV (Romanian by default for an ad written in
-Romanian). Claude gets the language with the job and writes every sentence in it: Romanian with its diacritics, in the
+A CV is written in English or in Romanian, picked on Prepare your CV: by default the language the person uses the app
+in, whatever the ad's; for an ad in Romanian a CV in English offers a one-click switch to Romanian. Claude gets the language with the job and writes every sentence in it: Romanian with its diacritics, in the
 plain, formal register of a Romanian CV, past tense for finished work, keeping the names of tools, products, companies,
 certifications and job titles as the facts write them. The headings follow the language (Profil, Competențe, Experiență
 profesională, Educație …), the style check knows Romanian stock words, clichés and the "<titlu> cu N ani de experiență"

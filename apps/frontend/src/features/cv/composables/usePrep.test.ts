@@ -160,12 +160,13 @@ describe('usePrep', () => {
     expect(prep.toRequest(seedId(1)).language).toBe('ro')
   })
 
-  it('writes the CV in the person’s pick, else the ad’s language, else the app’s', async () => {
+  it('writes the CV in the person’s pick, else the app’s language, whatever the ad’s', async () => {
     setLocale('ro')
     const english = await setup()
-    expect(english.prep.language.value).toBe('en')
-    english.prep.state.language = 'ro'
-    expect(english.prep.toRequest(seedId(1)).language).toBe('ro')
+    expect(english.prep.adIn.value).toBe('en')
+    expect(english.prep.language.value).toBe('ro')
+    english.prep.state.language = 'en'
+    expect(english.prep.toRequest(seedId(1)).language).toBe('en')
 
     const neutral = await setup(sampleProfile(), { ...job, title: 'DevOps Engineer', about: '', responsibilities: [], must_have: ['Kubernetes', 'Terraform'] })
     expect(neutral.prep.language.value).toBe('ro')
