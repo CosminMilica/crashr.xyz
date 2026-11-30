@@ -180,6 +180,19 @@ type Cv struct {
 	Refused     int        `json:"refused"`
 	RulesReason string     `json:"rules_reason"`
 	LimitUntil  *time.Time `json:"limit_until"`
+	// EditedAt is when the person last edited the tailored CV by hand; nil for a CV as it was written.
+	EditedAt *time.Time `json:"edited_at"`
+}
+
+// TailoredEdit is the person's own version of a tailored CV's text: the bullets of each role and project in their
+// order, the rest as it reads. Names, contact, roles, dates and education stay as written.
+type TailoredEdit struct {
+	Headline   string     `json:"headline"`
+	Summary    string     `json:"summary"`
+	Skills     []string   `json:"skills"`
+	Experience [][]string `json:"experience"`
+	Projects   [][]string `json:"projects"`
+	Additional []string   `json:"additional"`
 }
 
 type CvList struct {

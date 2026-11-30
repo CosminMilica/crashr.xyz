@@ -85,6 +85,21 @@ func registerCvs(router chi.Router, cvs *services.CvService) {
 		}
 		return writeJSON(w, http.StatusOK, cv)
 	}))
+	router.Put("/{id}/tailored", handle(func(w http.ResponseWriter, r *http.Request) error {
+		id, err := pathUUID(r, "id")
+		if err != nil {
+			return err
+		}
+		var body models.TailoredEdit
+		if err := decode(r, &body); err != nil {
+			return err
+		}
+		cv, err := cvs.EditTailored(r.Context(), requestIdentity(r), id, body)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, cv)
+	}))
 	router.Get("/{id}/letter", handle(func(w http.ResponseWriter, r *http.Request) error {
 		id, err := pathUUID(r, "id")
 		if err != nil {

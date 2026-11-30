@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
 import { cvApi } from '../api/cvApi'
-import { button, click, mountPage, useServices } from '@/test/crashr'
+import { button, click, input, mountPage, settle, type, useServices } from '@/test/crashr'
 import { sampleProfile } from '@/test/profile-service'
 import CvPage from './CvPage.vue'
 import { seedId } from '@/test/jobs-seed'
@@ -44,6 +44,52 @@ describe('CvPage', () => {
     await click(button('Tailored'))
     await click(button('Improve this CV'))
     expect(router.currentRoute.value.name).toBe('crashr-prep')
+  })
+
+  it('lets the person reword the tailored CV, keeps it and says so', async () => {
+    const { cvs } = useServices()
+    await cvApi.generate(request)
+    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
+    const sent: unknown[] = []
+    const record = ({ request: call }: { request: Request }) => {
+      if (call.method === 'PUT') void call.clone().json().then(body => sent.push(body))
+    }
+    server.events.on('request:start', record)
+    await click(button('Edit the text'))
+    const editor = document.querySelector<HTMLElement>('[data-test="cv-editor"]')!
+    const fields = editor.querySelectorAll<HTMLTextAreaElement>('textarea')
+    await type(fields[0]!, 'DevOps engineer who keeps releases moving for a data team.')
+    const firstRole = cvs.cvs[0]!.cv.tailored!.experience[0]!
+    await type(input(`Bullet 1 of ${firstRole.role}`), 'Wrote the CI pipelines every service ships through.')
+    await click(button(`Remove bullet 2 of ${firstRole.role}`))
+    await click(button('Save'))
+    await settle()
+    server.events.removeListener('request:start', record)
+
+    expect(document.querySelector('[data-test="cv-editor"]')).toBeNull()
+    const paper = document.querySelector('[data-print-root]')!.textContent!
+    expect(paper).toContain('DevOps engineer who keeps releases moving for a data team.')
+    expect(paper).toContain('Wrote the CI pipelines every service ships through.')
+    expect(document.querySelector('[data-test="written-by"]')!.textContent).toContain('You edited it since.')
+    const edit = sent[0] as { summary: string, experience: string[][] }
+    expect(edit.summary).toBe('DevOps engineer who keeps releases moving for a data team.')
+    expect(edit.experience[0]).toHaveLength(firstRole.bullets.length - 1)
+
+    await click(button('Edit the text'))
+    await click(button('Cancel'))
+    expect(document.querySelector('[data-test="cv-editor"]')).toBeNull()
+  })
+
+  it('says so when an edit cannot be saved', async () => {
+    useServices()
+    await cvApi.generate(request)
+    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
+    server.use(http.put('*/api/cv/v1/cvs/:id/tailored', () => HttpResponse.json({ message: 'down' }, { status: 503 })))
+    await click(button('Edit the text'))
+    await click(button('Save'))
+    await settle()
+    expect(text()).toContain('We could not save your changes. Try again.')
+    expect(document.querySelector('[data-test="cv-editor"]')).not.toBeNull()
   })
 
   it('downloads the version on screen as a PDF or a DOCX from the service', async () => {

@@ -23,6 +23,7 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | GET | `/api/v1/cvs` | query `job_id` (optional) | 200 `{ items: [Cv] }`, newest first |
 | GET | `/api/v1/cvs/{id}` | | 200 `Cv`; 404 |
 | GET | `/api/v1/cvs/{id}/file` | query `format` (`pdf` or `docx`), `version` (`tailored`, the default, or `profile`), `template` (`classic`, the default, `modern` or `elegant`) | 200 the file as an attachment named `file_name` (`.docx` for DOCX); 409 not ready; 422 bad `format`, `version` or `template`; 503 PDF printer unavailable |
+| PUT | `/api/v1/cvs/{id}/tailored` | `TailoredEdit` | 200 `Cv` with the person's text, a new `ats` and `edited_at`; 404; 409 not ready; 422 a role or project added or left out, or a field over its limit |
 | GET | `/api/v1/cvs/{id}/letter` | | 200 `Letter`; 404 |
 | POST | `/api/v1/cvs/{id}/letter` | `{ recruiter? }` (at most 80 characters) | 202 `Letter` with `status: writing`, or `failed` without Claude; 404; 409 not ready; 422 bad `recruiter` |
 | POST | `/api/v1/cvs/{id}/letter/file` | `{ text }` (1–8000 characters), query `format` (`pdf` or `docx`), `template` | 200 the cover letter as an attachment named like `file_name` with `Cover_Letter` for `CV`; 404; 409 not ready; 422 bad `format`, `template` or `text`; 503 PDF printer unavailable |
@@ -248,4 +249,14 @@ LetterTexts { cover_letter, connection_note, message: { subject, body }, follow_
   letter: a rules letter would read as a template.
 - The person can edit every text on the page; the edits are not saved. `POST /cvs/{id}/letter/file` prints the
   letter they send with the CV's header, the date and the CV's template.
+
+## Editing a tailored CV
+
+`TailoredEdit` is `{ headline, summary, skills: [string], experience: [[string]], projects: [[string]], additional:
+[string] }`: the person's own wording, the bullets of each role and project in the CV's order (one list per role and
+project, none added or left out). Names, contact, roles, dates and education stay as written. Text is trimmed and empty
+entries dropped; the limits are 160 characters for the headline, 1200 for the summary, 40 skills of 60, 12 bullets of
+400 per role or project and 10 additional lines of 300. The ATS check runs again on the new text, except
+`responsibilities`, which rests on the facts each written sentence cited and keeps its result. Files use the edited
+text. `Cv.edited_at` is when it was last edited, `null` for a CV as written.
 

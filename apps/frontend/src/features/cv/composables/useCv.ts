@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { cvApi } from '../api/cvApi'
-import { isReady, type Cv } from '../api/cv.schema'
+import { isReady, type Cv, type TailoredEdit } from '../api/cv.schema'
 
 export const cvKeys = {
   questions: (jobId: string) => ['cv', 'questions', jobId] as const,
@@ -23,6 +23,18 @@ export function useLetterQuery(cvId: MaybeRefOrGetter<string>) {
     queryFn: () => cvApi.letter(toValue(cvId)),
     enabled: computed(() => Boolean(toValue(cvId))),
     refetchInterval: current => (current.state.data?.status === 'writing' ? LETTER_POLL_MS : false),
+  })
+}
+
+/** Keeps the person's own wording of a job's CV, and puts the saved CV in the job's list so the page shows it. */
+export function useEditTailored(jobId: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ cvId, edit }: { cvId: string, edit: TailoredEdit }) => cvApi.editTailored(cvId, edit),
+    onSuccess: (saved: Cv) => {
+      client.setQueryData(cvKeys.forJob(toValue(jobId)), (items: Cv[] | undefined) => items?.map(item => (item.id === saved.id ? saved : item)))
+      client.setQueryData(cvKeys.one(saved.id), saved)
+    },
   })
 }
 

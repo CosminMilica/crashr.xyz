@@ -84,9 +84,21 @@ export const cvSchema = z.object({
   refused: z.number().int(),
   rules_reason: z.enum(['', 'off', 'no_token', 'login_needed', 'usage_limit', 'claude_failed']),
   limit_until: z.string().nullable(),
+  /** When the person last edited the tailored version by hand; null for a CV as it was written. */
+  edited_at: z.string().nullish().transform(value => value ?? null),
 })
 
 export type Cv = z.infer<typeof cvSchema>
+
+/** The person's own wording of a tailored CV: the bullets of each role and project in their order, the rest as it reads. */
+export interface TailoredEdit {
+  headline: string
+  summary: string
+  skills: string[]
+  experience: string[][]
+  projects: string[][]
+  additional: string[]
+}
 
 /** A CV whose writing has finished. */
 export type ReadyCv = Cv & { status: 'ready', highlights: string[], profile: CvDocument, tailored: CvDocument, ats: NonNullable<Cv['ats']> }
