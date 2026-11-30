@@ -3,8 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
 import { cvApi } from '../api/cvApi'
-import { profileApi } from '@/features/profile/api/profileApi'
-import { button, click, input, mountPage, settle, type, useServices } from '@/test/crashr'
+import { button, click, mountPage, settle, useServices } from '@/test/crashr'
 import { sampleProfile } from '@/test/profile-service'
 import CvPage from './CvPage.vue'
 import { seedId } from '@/test/jobs-seed'
@@ -47,115 +46,13 @@ describe('CvPage', () => {
     expect(router.currentRoute.value.name).toBe('crashr-prep')
   })
 
-  it('lets the person reword the tailored CV, keeps it and says so', async () => {
-    const { cvs } = useServices()
-    await cvApi.generate(request)
-    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
-    const sent: unknown[] = []
-    const record = ({ request: call }: { request: Request }) => {
-      if (call.method === 'PUT') void call.clone().json().then(body => sent.push(body))
-    }
-    server.events.on('request:start', record)
-    await click(button('Edit the text'))
-    const editor = document.querySelector<HTMLElement>('[data-test="cv-editor"]')!
-    const fields = editor.querySelectorAll<HTMLTextAreaElement>('textarea')
-    await type(fields[0]!, 'DevOps engineer who keeps releases moving for a data team.')
-    const firstRole = cvs.cvs[0]!.cv.tailored!.experience[0]!
-    await type(input(`Bullet 1 of ${firstRole.role}`), 'Wrote the CI pipelines every service ships through.')
-    await click(button(`Remove bullet 2 of ${firstRole.role}`))
-    await click(button('Save'))
-    await settle()
-    server.events.removeListener('request:start', record)
-
-    expect(document.querySelector('[data-test="cv-editor"]')).toBeNull()
-    const paper = document.querySelector('[data-print-root]')!.textContent!
-    expect(paper).toContain('DevOps engineer who keeps releases moving for a data team.')
-    expect(paper).toContain('Wrote the CI pipelines every service ships through.')
-    expect(document.querySelector('[data-test="written-by"]')!.textContent).toContain('You edited it since.')
-    const edit = sent[0] as { summary: string, experience: string[][] }
-    expect(edit.summary).toBe('DevOps engineer who keeps releases moving for a data team.')
-    expect(edit.experience[0]).toHaveLength(firstRole.bullets.length - 1)
-
-    await click(button('Edit the text'))
-    await click(button('Cancel'))
-    expect(document.querySelector('[data-test="cv-editor"]')).toBeNull()
-  })
-
-  it('moves sections, roles and bullets, and the preview follows', async () => {
-    const { cvs } = useServices()
-    await cvApi.generate(request)
-    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
-    const sent: unknown[] = []
-    const record = ({ request: call }: { request: Request }) => {
-      if (call.method === 'PUT') void call.clone().json().then(body => sent.push(body))
-    }
-    server.events.on('request:start', record)
-    const tailored = cvs.cvs[0]!.cv.tailored!
-    const [firstRole, secondRole] = tailored.experience
-    await click(button('Edit the text'))
-    const sections = document.querySelector('[data-test="sections"]')!
-    const cards = [...sections.children].filter(card => card.matches('[data-sortable-item]'))
-    expect(cards.map(card => card.querySelector('h3')!.textContent)).toEqual(['Summary', 'Skills', 'Experience', 'Education', 'Languages', 'Additional information'])
-    expect(cards.every(card => card.lastElementChild!.matches('[data-drag-handle]'))).toBe(true)
-    const up = async (label: string) => {
-      button(label).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
-      await settle()
-    }
-    await up('Move Experience')
-    await up('Move Experience')
-    await up('Move Experience')
-    if (secondRole) await up(`Move ${secondRole.role}`)
-    await up(`Move Bullet 2 of ${firstRole!.role}`)
-    await click(button('Save'))
-    await settle()
-    server.events.removeListener('request:start', record)
-
-    const edit = sent[0] as { sections: string[], experience_order: number[], experience: string[][] }
-    expect(edit.sections.slice(0, 2)).toEqual(['experience', 'summary'])
-    expect(edit.sections).toHaveLength(8)
-    if (secondRole) expect(edit.experience_order.slice(0, 2)).toEqual([1, 0])
-    expect(edit.experience[0]!.slice(0, 2)).toEqual([firstRole!.bullets[1], firstRole!.bullets[0]])
-    const headings = [...document.querySelectorAll('[data-print-root] h2')].map(heading => heading.textContent)
-    expect(headings.slice(0, 2)).toEqual(['Experience', 'Summary'])
-    const roles = [...document.querySelectorAll('[data-print-root] h3')].map(heading => heading.textContent)
-    if (secondRole) expect(roles.slice(0, 2)).toEqual([secondRole.role, firstRole!.role])
-  })
-
-  it('includes the profile photo only when the person turns it on', async () => {
-    URL.createObjectURL = vi.fn(() => 'blob:photo')
-    URL.revokeObjectURL = vi.fn()
+  it('opens the editor on its own page from the tailored CV', async () => {
     useServices()
     await cvApi.generate(request)
-    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
+    const { router } = await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
     await click(button('Edit the text'))
-    const toggle = () => document.querySelector<HTMLButtonElement>('[data-test="photo-toggle"] [role="switch"]')!
-    expect(toggle().disabled).toBe(true)
-    expect(text()).toContain('Add a photo in your profile')
-    await click(button('Cancel'))
-    document.body.innerHTML = ''
-
-    await profileApi.putPhoto(new Blob(['me'], { type: 'image/jpeg' }))
-    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
-    expect(document.querySelector('[data-test="cv-photo"]')).toBeNull()
-    await click(button('Edit the text'))
-    expect(toggle().disabled).toBe(false)
-    expect(text()).toContain('Many UK and US recruiters')
-    await click(toggle())
-    await click(button('Save'))
     await settle()
-    expect(document.querySelector<HTMLImageElement>('[data-test="cv-photo"]')!.src).toBe('blob:photo')
-  })
-
-  it('says so when an edit cannot be saved', async () => {
-    useServices()
-    await cvApi.generate(request)
-    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
-    server.use(http.put('*/api/cv/v1/cvs/:id/tailored', () => HttpResponse.json({ message: 'down' }, { status: 503 })))
-    await click(button('Edit the text'))
-    await click(button('Save'))
-    await settle()
-    expect(text()).toContain('We could not save your changes. Try again.')
-    expect(document.querySelector('[data-test="cv-editor"]')).not.toBeNull()
+    expect(router.currentRoute.value).toMatchObject({ name: 'crashr-cv-edit', params: { id: seedId(1) } })
   })
 
   it('downloads the version on screen as a PDF or a DOCX from the service', async () => {

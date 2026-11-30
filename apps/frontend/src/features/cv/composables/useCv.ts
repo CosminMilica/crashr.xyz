@@ -1,7 +1,8 @@
 import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useLocalStorage } from '@vueuse/core'
 import { cvApi } from '../api/cvApi'
-import { isReady, type Cv, type TailoredEdit } from '../api/cv.schema'
+import { CV_TEMPLATES, isReady, type Cv, type CvTemplate, type TailoredEdit } from '../api/cv.schema'
 
 export const cvKeys = {
   questions: (jobId: string) => ['cv', 'questions', jobId] as const,
@@ -23,6 +24,15 @@ export function useLetterQuery(cvId: MaybeRefOrGetter<string>) {
     queryFn: () => cvApi.letter(toValue(cvId)),
     enabled: computed(() => Boolean(toValue(cvId))),
     refetchInterval: current => (current.state.data?.status === 'writing' ? LETTER_POLL_MS : false),
+  })
+}
+
+/** The template the person last chose, kept in the browser; one the app no longer has is classic. */
+export function useCvTemplate() {
+  const stored = useLocalStorage<string>('hoply.cv.template', 'classic')
+  return computed<CvTemplate>({
+    get: () => (Object.hasOwn(CV_TEMPLATES, stored.value) ? stored.value as CvTemplate : 'classic'),
+    set: (value) => { stored.value = value },
   })
 }
 
