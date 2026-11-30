@@ -1,6 +1,6 @@
 # Plan: a CV writer built from small steps
 
-Status: phases 0 and 1 merged (#64, #65); phase 2 built on feat/cv-pipeline-v2-phase2 (results below: more honest and cleaner than v1, still behind in the blind compare), 2026-11-29.
+Status: phases 0 to 2 merged (#64, #65, #67): v2 is more honest and cleaner than v1 and behind on relevance; the fact-aware compare is on feat/cv-eval-fact-compare, 2026-11-30.
 
 The CV writer fails in ways a prompt rule cannot fix: "SQL Server" without the Amazon RDS it ran on, a summary of
 verb-first fragments, an AI cost governance job answered with "finds where the money goes" and a dollar figure. Each
@@ -136,8 +136,10 @@ sentences is flagged (`long-summary`). That brought the judge level with v1 and 
 The two CV sets are built alike (78 and 79 bullets, 46 and 49 with numbers, five bullets in the first role). v2 keeps
 the qualifiers the facts give ("application excluded", "once its health check was corrected") and drops what they
 do not ("the Cloudflare rules that blocked it"); v1's bolder lines win a comparison whose judge never sees the facts.
-Next: a compare that also reads the person's facts and counts a claim beyond them against the CV, next to the blind
-one, before phase 3.
+`compare -facts` gives the judge the person's facts and counts a claim beyond them against the CV. On the same runs
+it moves v1 7, v2 0, tie 1 to v1 3, v2 0, tie 5: about half of v1's lead was its stretches. What is left is relevance
+(v1 5, tie 3): the one-call writer arranges the whole CV around the job's first priorities, and v2's entries, each
+written alone, do not.
 
 ## Targets for v2 against v1
 

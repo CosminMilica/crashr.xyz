@@ -17,6 +17,7 @@ eval/
 | Audit | the judge's 1–5 marks against the person's own facts: `honest` (no claim beyond the facts, nothing stretched into the job's claim) and `angle` (the summary leads with the person's closest real work), with the stretched phrases quoted | higher |
 | Summary figures | numbers in the summary (`style` rule `figures`) | 0 |
 | Compare | the judge picks between two runs' CVs, asked in both orders; a pick that flips with the order is a tie | more wins |
+| Compare with facts | `compare -facts`: the same, but the judge also reads the person's facts and counts a claim beyond them against the CV, so a bolder CV does not win on what it invents | more wins |
 | ATS, lines, refused, seconds | as the service reports them | |
 | Letters | `eval letters` writes the cover letter and messages from each CV of a run; the same lint (`style.LintLetter`), judge and blind comparison (`compare -letters`) apply | |
 
