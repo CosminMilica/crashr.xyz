@@ -56,6 +56,10 @@ var platforms = []platform{
 		list: (*Reader).btList},
 	{name: "libra", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: libraCheck,
 		list: (*Reader).libraList},
+	{name: "dedeman", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: dedemanCheck,
+		list: (*Reader).dedemanList},
+	{name: "digi", boardOf: func(string, []string, url.Values) (string, bool) { return "", false }, check: digiCheck,
+		list: (*Reader).digiList},
 }
 
 func leverPlatform(name, host string) platform {

@@ -116,6 +116,8 @@ type Reader struct {
 	posturi guard
 	posta   guard
 	bnr     guard
+	dedeman guard
+	digi    guard
 	// sitemaps keeps the pages of the sitemap boards between lists.
 	sitemaps sitemapPages
 }
