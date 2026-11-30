@@ -193,3 +193,41 @@ boards:
   - {company: Libra Internet Bank, platform: libra, board: libra}
   - {company: Dedeman, platform: dedeman, board: dedeman}
   - {company: Digi, platform: digi, board: digi}
+  - {company: Medicover, platform: smartrecruiters, board: Medicover}
+  - {company: Nagarro, platform: smartrecruiters, board: Nagarro1}
+  - {company: Gameloft, platform: smartrecruiters, board: Gameloft}
+  - {company: Sopra Steria, platform: smartrecruiters, board: SopraSteria1}
+  - {company: Brainient, platform: smartrecruiters, board: brainient}
+  - {company: Assist Software, platform: smartrecruiters, board: assistsoftware}
+  - {company: Delivery Hero, platform: smartrecruiters, board: deliveryhero}
+  - {company: Evolution, platform: smartrecruiters, board: evolution}
+  - {company: Procter & Gamble, platform: workday, board: pg.wd5.myworkdayjobs.com/1000}
+  - {company: Zentiva, platform: workday, board: zentiva.wd3.myworkdayjobs.com/Zentiva}
+  - {company: Cisco, platform: workday, board: cisco.wd5.myworkdayjobs.com/Cisco_Careers}
+  - {company: HP Inc, platform: workday, board: hp.wd5.myworkdayjobs.com/ExternalCareerSite}
+  - {company: DXC Technology, platform: workday, board: dxctechnology.wd1.myworkdayjobs.com/DXCJobs}
+  - {company: Microchip, platform: workday, board: microchiphr.wd5.myworkdayjobs.com/External}
+  - {company: Analog Devices, platform: workday, board: analogdevices.wd1.myworkdayjobs.com/External}
+  - {company: Selgros, platform: mingle, board: selgros}
+  - {company: Partyhat, platform: ashby, board: partyhat}
+  - {company: Voodoo, platform: ashby, board: voodoo}
+  - {company: Paymentology, platform: ashby, board: paymentology}
+  - {company: Trading 212, platform: ashby, board: trading212}
+  - {company: Cyberhaven, platform: ashby, board: cyberhaven}
+  - {company: Hostinger, platform: ashby, board: hostinger}
+  - {company: Tether, platform: recruitee, board: tether}
+  - {company: Yopeso, platform: recruitee, board: yopeso}
+  - {company: Ding, platform: bamboohr, board: ding}
+  - {company: Paradine, platform: bamboohr, board: paradine}
+  - {company: MetaWealth, platform: lever, board: metawealth}
+  - {company: PayU, platform: lever, board: payugpo}
+  - {company: Wolt, platform: greenhouse, board: wolt}
+  - {company: Braze, platform: greenhouse, board: braze}
+  - {company: Verifone, platform: greenhouse, board: verifone}
+  - {company: Ebury, platform: greenhouse, board: ebury}
+  - {company: BMW TechWorks Romania, platform: sitemap, board: careers.bmwtechworks.ro/jobs/}
+  - {company: METRO.digital, platform: sitemap, board: careers.metro.digital/job/}
+  - {company: OMV Petrom, platform: sitemap, board: careers.omv.com/Petrom/job/}
+  - {company: Rompetrol, platform: sitemap, board: careers.rompetrol.com/job/}
+  - {company: Schaeffler, platform: sitemap, board: jobs.schaeffler.com/job/}
+  - {company: Atos, platform: sitemap, board: jobs.atos.net/job/}
