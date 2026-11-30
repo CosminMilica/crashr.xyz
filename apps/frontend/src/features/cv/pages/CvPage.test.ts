@@ -93,12 +93,19 @@ describe('CvPage', () => {
     const tailored = cvs.cvs[0]!.cv.tailored!
     const [firstRole, secondRole] = tailored.experience
     await click(button('Edit the text'))
-    await click(button('Move Experience up'))
-    await click(button('Move Experience up'))
-    await click(button('Move Experience up'))
-    expect(button('Move Experience up').disabled).toBe(true)
-    if (secondRole) await click(button(`Move ${secondRole.role} up`))
-    await click(button(`Move Bullet 2 of ${firstRole!.role} up`))
+    const sections = document.querySelector('[data-test="sections"]')!
+    const cards = [...sections.children].filter(card => card.matches('[data-sortable-item]'))
+    expect(cards.map(card => card.querySelector('h3')!.textContent)).toEqual(['Summary', 'Skills', 'Experience', 'Education', 'Languages', 'Additional information'])
+    expect(cards.every(card => card.lastElementChild!.matches('[data-drag-handle]'))).toBe(true)
+    const up = async (label: string) => {
+      button(label).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+      await settle()
+    }
+    await up('Move Experience')
+    await up('Move Experience')
+    await up('Move Experience')
+    if (secondRole) await up(`Move ${secondRole.role}`)
+    await up(`Move Bullet 2 of ${firstRole!.role}`)
     await click(button('Save'))
     await settle()
     server.events.removeListener('request:start', record)
