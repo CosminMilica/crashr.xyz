@@ -113,6 +113,8 @@ export function buildDocument(profile: Profile, job: Job, request: CvRequest, ta
       languages: profile.languages.map(language => `${language.name} (${language.level})`).join(', '),
       additional: profile.additional_info.map(line => cleanFact(line, null)).filter(Boolean),
       language: request.language ?? 'en',
+      sections: [],
+      photo: false,
     },
   }
 }

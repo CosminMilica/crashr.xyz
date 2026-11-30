@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adLanguage, HEADINGS } from './language'
+import { adLanguage, HEADINGS, SECTIONS, sectionOrder } from './language'
 
 describe('the CV language', () => {
   it('reads an ad as Romanian when its words are, and as English otherwise', () => {
@@ -17,5 +17,13 @@ describe('the CV language', () => {
   it('names the sections the way each language does', () => {
     expect(HEADINGS.ro.experience).toBe('Experiență profesională')
     expect(HEADINGS.en.experience).toBe('Experience')
+  })
+})
+
+describe('sectionOrder', () => {
+  it('keeps the person\'s order of known sections once each, then the rest in their usual place', () => {
+    expect(sectionOrder(['experience', 'summary', 'experience', 'photos'])).toEqual(
+      ['experience', 'summary', 'skills', 'projects', 'education', 'certifications', 'languages', 'additional'])
+    expect(sectionOrder([])).toEqual([...SECTIONS])
   })
 })

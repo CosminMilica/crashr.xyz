@@ -12,6 +12,7 @@ import LetterCard from '../components/LetterCard.vue'
 import TailoringCard from '../components/TailoringCard.vue'
 import { authorshipLine } from '../authorship'
 import { useEditTailored, useLatestCvQuery } from '../composables/useCv'
+import { useProfilePhoto, useProfileQuery } from '@/features/profile/composables/useProfile'
 import { CV_TEMPLATES, type CvTemplate, type TailoredEdit } from '../api/cv.schema'
 import { cvApi } from '../api/cvApi'
 
@@ -31,6 +32,9 @@ const templates = Object.keys(CV_TEMPLATES) as CvTemplate[]
 const applied = computed(() => statuses.value.get(props.id) === 'applied')
 const document = computed(() => (cv.value ? cv.value[mode.value] : null))
 
+const { data: profile } = useProfileQuery()
+const hasPhoto = computed(() => profile.value?.has_photo ?? false)
+const photo = useProfilePhoto(hasPhoto)
 const editing = ref(false)
 const saveFailed = ref(false)
 const editTailored = useEditTailored(() => props.id)
@@ -145,12 +149,13 @@ async function download(format: 'pdf' | 'docx') {
           v-if="mode === 'tailored' && editing && cv.tailored"
           class="order-4"
           :document="cv.tailored"
+          :has-photo="hasPhoto"
           :saving="editTailored.isPending.value"
           :error="saveFailed ? t.cv.editor.saveFailed : ''"
           @save="saveEdit"
           @cancel="editing = false"
         />
-        <CvPaper v-else class="order-4" :document="document" :template="template" :highlights="mode === 'tailored' ? cv.highlights : []" />
+        <CvPaper v-else class="order-4" :document="document" :template="template" :photo="photo" :highlights="mode === 'tailored' ? cv.highlights : []" />
         <p v-if="mode === 'tailored'" class="order-5 m-0 text-[13px] leading-normal font-medium text-muted">
           <mark class="rounded-md bg-crashr-200 px-1.5 py-px font-extrabold text-crashr-950">{{ t.cv.cvPage.highlighted }}</mark>
           {{ t.cv.cvPage.highlightNote }}

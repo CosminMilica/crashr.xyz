@@ -39,6 +39,9 @@ type Profile struct {
 	// AskProfileQuestions is whether the profile page asks Claude for questions that make every CV stronger.
 	AskProfileQuestions bool `json:"ask_profile_questions"`
 
+	// HasPhoto is whether the person uploaded a photo (GET /profiles/me/photo serves it).
+	HasPhoto bool `json:"has_photo"`
+
 	AdditionalInfo []string        `json:"additional_info"`
 	Notes          []Note          `json:"notes"`
 	Skills         []string        `json:"skills"`

@@ -26,6 +26,8 @@ import (
 type Sources interface {
 	Profile(ctx context.Context) (models.Profile, json.RawMessage, error)
 	Job(ctx context.Context, id uuid.UUID) (models.Job, json.RawMessage, error)
+	// Photo is the person's photo and its type; nil when they have none.
+	Photo(ctx context.Context) ([]byte, string, error)
 }
 
 // Printer prints a page of HTML to PDF; *render.Gotenberg is one.
@@ -321,6 +323,11 @@ func (s *CvService) File(ctx context.Context, ident identity.IdentityContext, id
 	document := *cv.Tailored
 	if version == "profile" {
 		document = *cv.Profile
+	}
+	if document.Photo {
+		if document.PhotoData, document.PhotoType, err = s.sources.Photo(ctx); err != nil {
+			return nil, err
+		}
 	}
 	name := strings.TrimSuffix(cv.FileName, ".pdf")
 	if format == "docx" {

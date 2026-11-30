@@ -178,7 +178,8 @@ export function createCvBackend(sources: CvSources, {
       const entry = cvs.find(item => item.cv.id === id)
       if (!entry) return problem(404, 'NOT_FOUND', 'CV not found')
       const tailored = entry.cv.tailored
-      const edit = body as { headline: string, summary: string, skills: string[], experience: string[][], projects: string[][], additional: string[] } | null
+      const edit = body as { headline: string, summary: string, skills: string[], experience: string[][], projects: string[][], additional: string[],
+        sections?: string[], experience_order?: number[], projects_order?: number[], photo?: boolean } | null
       if (entry.pending > 0 || !tailored || !edit) return problem(409, 'CONSTRAINT_VIOLATION', 'the CV is not ready yet')
       if (edit.experience.length !== tailored.experience.length || edit.projects.length !== tailored.projects.length) {
         return problem(422, 'VALIDATION_FAILED', 'an edit keeps every role and project of the CV, in its order')
@@ -186,8 +187,9 @@ export function createCvBackend(sources: CvSources, {
       const clean = (lines: string[]) => lines.map(line => line.trim()).filter(Boolean)
       entry.cv = { ...entry.cv, edited_at: now().toISOString(), tailored: { ...tailored, headline: edit.headline.trim(), summary: edit.summary.trim(),
         skills: clean(edit.skills), additional: clean(edit.additional),
-        experience: tailored.experience.map((role, index) => ({ ...role, bullets: clean(edit.experience[index]!) })),
-        projects: tailored.projects.map((project, index) => ({ ...project, bullets: clean(edit.projects[index]!) })) } }
+        experience: (edit.experience_order ?? tailored.experience.map((_, index) => index)).map(index => ({ ...tailored.experience[index]!, bullets: clean(edit.experience[index]!) })),
+        projects: (edit.projects_order ?? tailored.projects.map((_, index) => index)).map(index => ({ ...tailored.projects[index]!, bullets: clean(edit.projects[index]!) })),
+        sections: edit.sections ?? tailored.sections, photo: edit.photo ?? tailored.photo } }
       return { status: 200, body: entry.cv }
     },
     remove(id: string): Answer {

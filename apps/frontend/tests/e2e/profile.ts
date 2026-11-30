@@ -18,6 +18,7 @@ export function sampleProfile() {
     work_modes: ['hybrid'] as string[],
     app_language: 'en',
     ask_profile_questions: true,
+    has_photo: false,
     domains: ['it'] as string[],
     open_to_relocation: false,
     work_authorization: 'citizen',

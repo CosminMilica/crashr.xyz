@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/mail"
 	"slices"
 	"strconv"
@@ -78,6 +79,47 @@ func (s *ProfileService) SetSkills(ctx context.Context, ident identity.IdentityC
 		return nil, err
 	}
 	return s.repo.SetSkills(ctx, ident, skills)
+}
+
+// MaxPhoto is the largest photo the service keeps; the web app resizes one to 400 by 400 first.
+const MaxPhoto = 512 << 10
+
+// SetPhoto keeps the person's photo: a JPEG or PNG, read from its bytes rather than its name, at most MaxPhoto.
+func (s *ProfileService) SetPhoto(ctx context.Context, ident identity.IdentityContext, photo []byte) (*models.Profile, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	if len(photo) == 0 || len(photo) > MaxPhoto {
+		return nil, invalid("photo", fmt.Sprintf("'photo' must be an image of at most %d KB", MaxPhoto>>10))
+	}
+	contentType := http.DetectContentType(photo)
+	if contentType != "image/jpeg" && contentType != "image/png" {
+		return nil, invalid("photo", "'photo' must be a JPEG or PNG image")
+	}
+	return s.repo.SetPhoto(ctx, ident, photo, contentType)
+}
+
+// DeletePhoto removes the person's photo.
+func (s *ProfileService) DeletePhoto(ctx context.Context, ident identity.IdentityContext) (*models.Profile, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	return s.repo.SetPhoto(ctx, ident, nil, "")
+}
+
+// Photo is the person's photo and its type; NotFound when there is none.
+func (s *ProfileService) Photo(ctx context.Context, ident identity.IdentityContext) ([]byte, string, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, "", err
+	}
+	photo, contentType, err := s.repo.Photo(ctx, ident)
+	if err != nil {
+		return nil, "", err
+	}
+	if photo == nil {
+		return nil, "", apperrors.NewNotFound("Photo", "me")
+	}
+	return photo, contentType, nil
 }
 
 func (s *ProfileService) AddExperience(ctx context.Context, ident identity.IdentityContext, data models.ExperienceInput) (*models.Experience, error) {

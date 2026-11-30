@@ -45,6 +45,8 @@ func newSeedSources(t *testing.T) seedSources {
 	return seedSources{profile: testdata(t, "profile.json"), job: jobs[0]}
 }
 
+func (s seedSources) Photo(context.Context) ([]byte, string, error) { return nil, "", nil }
+
 func (s seedSources) Profile(context.Context) (models.Profile, json.RawMessage, error) {
 	var profile models.Profile
 	err := json.Unmarshal(s.profile, &profile)

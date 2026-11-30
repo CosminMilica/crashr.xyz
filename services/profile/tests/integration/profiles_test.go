@@ -33,6 +33,22 @@ func TestProfilePatchAgainstPostgres(t *testing.T) {
 		created.Languages == nil {
 		t.Fatalf("empty profile: %+v %v", created, err)
 	}
+	if photo, kind, err := repo.Photo(ctx, owner); err != nil || photo != nil || kind != "" {
+		t.Fatalf("no photo yet: %v %q %v", photo, kind, err)
+	}
+	withPhoto, err := repo.SetPhoto(ctx, owner, []byte{0xFF, 0xD8, 0xFF, 0x01}, "image/jpeg")
+	if err != nil || !withPhoto.HasPhoto {
+		t.Fatalf("photo: %+v %v", withPhoto, err)
+	}
+	if photo, kind, err := repo.Photo(ctx, owner); err != nil || len(photo) != 4 || kind != "image/jpeg" {
+		t.Fatalf("read photo: %v %q %v", photo, kind, err)
+	}
+	if photo, _, err := repo.Photo(ctx, identity.New(uuid.New(), uuid.NewString())); err != nil || photo != nil {
+		t.Fatalf("another person sees no photo: %v %v", photo, err)
+	}
+	if removed, err := repo.SetPhoto(ctx, owner, nil, ""); err != nil || removed.HasPhoto {
+		t.Fatalf("remove photo: %+v %v", removed, err)
+	}
 	if again, err := repo.Ensure(ctx, owner); err != nil || again.ID != created.ID {
 		t.Fatalf("ensure is idempotent: %v %v", again, err)
 	}

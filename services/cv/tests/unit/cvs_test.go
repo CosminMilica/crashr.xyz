@@ -148,6 +148,7 @@ type fakeSources struct {
 	jobs       map[uuid.UUID]models.Job
 	profileErr error
 	jobErr     error
+	photo      []byte
 }
 
 func newFakeSources(t *testing.T) *fakeSources {
@@ -161,6 +162,16 @@ func (f *fakeSources) Profile(context.Context) (models.Profile, json.RawMessage,
 	}
 	raw, _ := json.Marshal(f.profile)
 	return f.profile, raw, nil
+}
+
+func (f *fakeSources) Photo(context.Context) ([]byte, string, error) {
+	if f.profileErr != nil {
+		return nil, "", f.profileErr
+	}
+	if f.photo == nil {
+		return nil, "", nil
+	}
+	return f.photo, "image/png", nil
 }
 
 func (f *fakeSources) Job(_ context.Context, id uuid.UUID) (models.Job, json.RawMessage, error) {
@@ -739,4 +750,99 @@ func TestEditingATailoredCvThroughRoutes(t *testing.T) {
 	if status, _ := testutil.Do(t, h.handler(&other), http.MethodPut, tailored, edit); status != http.StatusNotFound {
 		t.Fatalf("another person cannot edit it: %d", status)
 	}
+
+	order := []int{}
+	for i := roles - 1; i >= 0; i-- {
+		order = append(order, i)
+	}
+	edit["sections"], edit["experience_order"] = []string{"experience", "summary"}, order
+	status, moved := testutil.Do(t, handler, http.MethodPut, tailored, edit)
+	if status != http.StatusOK {
+		t.Fatalf("reorder: %d %v", status, moved)
+	}
+	sections := moved["tailored"].(map[string]any)["sections"].([]any)
+	if fmt.Sprint(sections[:3]) != "[experience summary skills]" || len(sections) != 8 {
+		t.Fatalf("sections: %v", sections)
+	}
+	movedRoles := moved["tailored"].(map[string]any)["experience"].([]any)
+	if roles > 1 && fmt.Sprint(movedRoles[roles-1].(map[string]any)["bullets"]) != "[Wrote the Terraform modules every team uses.]" {
+		t.Fatalf("the first role moved last: %v", movedRoles)
+	}
+	res = httptest.NewRecorder()
+	handler.ServeHTTP(res, httptest.NewRequest(http.MethodGet, cvsPath+"/"+id+"/file?format=pdf", nil))
+	if res.Code != http.StatusOK || strings.Index(h.printer.page, "<h2>Experience</h2>") > strings.Index(h.printer.page, "<h2>Summary</h2>") {
+		t.Fatalf("the file follows the order: %d", res.Code)
+	}
+	res = httptest.NewRecorder()
+	handler.ServeHTTP(res, httptest.NewRequest(http.MethodGet, cvsPath+"/"+id+"/file?format=docx", nil))
+	if res.Code != http.StatusOK {
+		t.Fatalf("docx: %d", res.Code)
+	}
+	for _, tc := range []struct {
+		key   string
+		value any
+	}{{"sections", []string{"summary", "summary"}}, {"sections", []string{"photos"}}, {"experience_order", []int{0, 0, 5}}} {
+		bad := map[string]any{}
+		for k, v := range edit {
+			bad[k] = v
+		}
+		bad[tc.key] = tc.value
+		if status, body := testutil.Do(t, handler, http.MethodPut, tailored, bad); status != http.StatusUnprocessableEntity || errorField(body) != tc.key {
+			t.Fatalf("%s %v: %d %v", tc.key, tc.value, status, body)
+		}
+	}
+}
+
+func TestACvShowsThePhotoOnlyWhenThePersonTurnsItOn(t *testing.T) {
+	h, handler := newCvHarness(t)
+	_, cv := testutil.Do(t, handler, http.MethodPost, cvsPath, map[string]any{"job_id": jobID})
+	id := cv["id"].(string)
+	h.repo.ready(t, id)
+	h.sources.photo = []byte("\x89PNG\r\n\x1a\nphoto")
+	file := func(format string) *httptest.ResponseRecorder {
+		res := httptest.NewRecorder()
+		handler.ServeHTTP(res, httptest.NewRequest(http.MethodGet, cvsPath+"/"+id+"/file?format="+format, nil))
+		return res
+	}
+	if res := file("pdf"); res.Code != http.StatusOK || strings.Contains(h.printer.page, "data:image/png") {
+		t.Fatalf("no photo until it is turned on: %d", res.Code)
+	}
+	_, before := testutil.Do(t, handler, http.MethodGet, cvsPath+"/"+id, nil)
+	document := before["tailored"].(map[string]any)
+	edit := map[string]any{"headline": document["headline"], "summary": document["summary"], "skills": document["skills"], "additional": []string{},
+		"experience": bulletsOf(document["experience"]), "projects": bulletsOf(document["projects"]), "photo": true}
+	if status, saved := testutil.Do(t, handler, http.MethodPut, cvsPath+"/"+id+"/tailored", edit); status != http.StatusOK || saved["tailored"].(map[string]any)["photo"] != true {
+		t.Fatalf("turn the photo on: %d %v", status, saved)
+	}
+	if res := file("pdf"); res.Code != http.StatusOK || !strings.Contains(h.printer.page, `class="with-photo"`) ||
+		!strings.Contains(h.printer.page, "data:image/png;base64,") {
+		t.Fatalf("the PDF shows the photo: %d", res.Code)
+	}
+	res := file("docx")
+	if res.Code != http.StatusOK || !strings.Contains(docxPart(t, res.Body.Bytes(), "word/document.xml"), `r:embed="rIdPhoto"`) ||
+		docxPart(t, res.Body.Bytes(), "word/media/photo.png") != "\x89PNG\r\n\x1a\nphoto" ||
+		!strings.Contains(docxPart(t, res.Body.Bytes(), "word/_rels/document.xml.rels"), `Target="media/photo.png"`) {
+		t.Fatalf("the DOCX carries the photo: %d", res.Code)
+	}
+	h.sources.photo = nil
+	if res := file("pdf"); res.Code != http.StatusOK || strings.Contains(h.printer.page, "data:image") {
+		t.Fatalf("a removed photo is left out: %d", res.Code)
+	}
+	h.sources.profileErr = errors.New("down")
+	if res := file("pdf"); res.Code == http.StatusOK {
+		t.Fatal("an unreachable profile fails the file rather than drop the photo silently")
+	}
+}
+
+// bulletsOf is the bullets of each role or project of a CV as JSON gave them.
+func bulletsOf(entries any) [][]string {
+	out := [][]string{}
+	for _, entry := range entries.([]any) {
+		bullets := []string{}
+		for _, bullet := range entry.(map[string]any)["bullets"].([]any) {
+			bullets = append(bullets, bullet.(string))
+		}
+		out = append(out, bullets)
+	}
+	return out
 }

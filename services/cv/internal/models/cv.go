@@ -61,6 +61,13 @@ type CvDocument struct {
 	Additional     []string         `json:"additional"`
 	// Language is the language the document is written in, "en" or "ro"; its headings follow it.
 	Language string `json:"language"`
+	// Sections is the order of the sections as the person set it (cvdoc.Sections names them); empty is the usual order.
+	Sections []string `json:"sections,omitempty"`
+	// Photo is whether the CV shows the person's photo; the image comes from the profile when a file is made, into
+	// PhotoData and PhotoType, which are never stored.
+	Photo     bool   `json:"photo,omitempty"`
+	PhotoData []byte `json:"-"`
+	PhotoType string `json:"-"`
 }
 
 // AtsCheck is one check a screening system would make. ID names it for the web app, which words it in the person's
@@ -193,6 +200,14 @@ type TailoredEdit struct {
 	Experience [][]string `json:"experience"`
 	Projects   [][]string `json:"projects"`
 	Additional []string   `json:"additional"`
+	// Sections is the order of the sections; empty keeps it.
+	Sections []string `json:"sections,omitempty"`
+	// ExperienceOrder and ProjectsOrder put the roles and projects in a new order, by their index in the CV; empty
+	// keeps it. Experience and Projects stay in the CV's order.
+	ExperienceOrder []int `json:"experience_order,omitempty"`
+	ProjectsOrder   []int `json:"projects_order,omitempty"`
+	// Photo turns the person's photo on or off for this CV; nil keeps it.
+	Photo *bool `json:"photo,omitempty"`
 }
 
 type CvList struct {

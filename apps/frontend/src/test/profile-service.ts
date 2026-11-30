@@ -32,6 +32,7 @@ export function sampleProfile(overrides: Partial<Profile> = {}): Profile {
     notes: [],
     app_language: 'en',
     ask_profile_questions: true,
+    has_photo: false,
     domains: ['it'],
     skills: ['Python', 'SQL', 'Git', 'Linux', 'Docker', 'CI/CD', 'Bash', 'Monitoring'],
     experience: [
@@ -90,6 +91,7 @@ const tooMany = (limit: number) => HttpResponse.json(
 /** An in-memory profile service for tests, by docs/api/profile.md. */
 export function profileServiceHandlers(profile: Profile = sampleProfile()) {
   let sequence = 0
+  let photo: ArrayBuffer | null = null
   const ME = '*/api/profile/v1/profiles/me'
   const items = (key: string) => profile[key as ListKey] as { id: string }[]
   const notFound = () => HttpResponse.json({ message: 'Not found' }, { status: 404 })
@@ -103,6 +105,17 @@ export function profileServiceHandlers(profile: Profile = sampleProfile()) {
       }),
       http.put(`${ME}/skills`, async ({ request }) => {
         profile.skills = ((await request.json()) as { skills: string[] }).skills
+        return HttpResponse.json(profile)
+      }),
+      http.put(`${ME}/photo`, async ({ request }) => {
+        photo = await request.arrayBuffer()
+        profile.has_photo = true
+        return HttpResponse.json(profile)
+      }),
+      http.get(`${ME}/photo`, () => (photo ? new HttpResponse(photo, { headers: { 'Content-Type': 'image/jpeg' } }) : notFound())),
+      http.delete(`${ME}/photo`, () => {
+        photo = null
+        profile.has_photo = false
         return HttpResponse.json(profile)
       }),
       http.post(`${ME}/:collection`, async ({ params, request }) => {

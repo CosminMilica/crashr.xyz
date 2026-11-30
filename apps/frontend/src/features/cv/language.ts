@@ -17,3 +17,16 @@ export function adLanguage(text: string, undecided: CvLanguage = 'en'): CvLangua
   const english = text.match(ENGLISH)?.length ?? 0
   return romanian === english ? undecided : romanian > english ? 'ro' : 'en'
 }
+
+/** A CV's sections in their usual order (cvdoc.Sections). */
+export const SECTIONS = ['summary', 'skills', 'experience', 'projects', 'education', 'certifications', 'languages', 'additional'] as const
+export type CvSection = typeof SECTIONS[number]
+
+/** The order a CV's sections show in: the person's order of the known ones, each once, then the rest in their usual place (cvdoc.SectionOrder). */
+export function sectionOrder(sections: readonly string[]): CvSection[] {
+  const order: CvSection[] = []
+  for (const name of [...sections, ...SECTIONS]) {
+    if ((SECTIONS as readonly string[]).includes(name) && !order.includes(name as CvSection)) order.push(name as CvSection)
+  }
+  return order
+}

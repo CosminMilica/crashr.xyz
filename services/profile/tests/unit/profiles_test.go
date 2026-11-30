@@ -1,11 +1,13 @@
 package unit_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"sync"
@@ -33,11 +35,35 @@ func (okPinger) Ping(context.Context) error { return nil }
 type memoryProfiles struct {
 	mu       sync.Mutex
 	profiles map[string]*models.Profile
+	photos   map[string][2]string
 	fail     error
 }
 
 func newMemoryProfiles() *memoryProfiles {
-	return &memoryProfiles{profiles: map[string]*models.Profile{}}
+	return &memoryProfiles{profiles: map[string]*models.Profile{}, photos: map[string][2]string{}}
+}
+
+func (m *memoryProfiles) SetPhoto(_ context.Context, ident identity.IdentityContext, photo []byte, contentType string) (*models.Profile, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	p := m.own(ident)
+	if photo == nil {
+		delete(m.photos, key(ident))
+	} else {
+		m.photos[key(ident)] = [2]string{string(photo), contentType}
+	}
+	p.HasPhoto = photo != nil
+	copied := *p
+	return &copied, nil
+}
+
+func (m *memoryProfiles) Photo(_ context.Context, ident identity.IdentityContext) ([]byte, string, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if photo, ok := m.photos[key(ident)]; ok {
+		return []byte(photo[0]), photo[1], nil
+	}
+	return nil, "", nil
 }
 
 func key(ident identity.IdentityContext) string { return ident.TenantID.String() + "/" + ident.Subject }
@@ -879,5 +905,39 @@ func TestCleanNotes(t *testing.T) {
 	}
 	if patch, err := services.CleanPatch(models.ProfilePatch{Notes: []models.Note{{Text: " x "}}}); err != nil || patch.Notes[0].Text != "x" || patch.Empty() {
 		t.Fatalf("profile notes: %+v %v", patch.Notes, err)
+	}
+}
+
+func TestPhotoThroughRoutes(t *testing.T) {
+	handler := devHandler(newMemoryProfiles())
+	send := func(method string, body []byte) *httptest.ResponseRecorder {
+		res := httptest.NewRecorder()
+		handler.ServeHTTP(res, httptest.NewRequest(method, mePath+"/photo", bytes.NewReader(body)))
+		return res
+	}
+	if res := send(http.MethodGet, nil); res.Code != http.StatusNotFound {
+		t.Fatalf("no photo yet: %d", res.Code)
+	}
+	jpeg := append([]byte{0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 'J', 'F', 'I', 'F', 0x00}, bytes.Repeat([]byte{0x11}, 200)...)
+	res := send(http.MethodPut, jpeg)
+	if res.Code != http.StatusOK || !strings.Contains(res.Body.String(), `"has_photo":true`) {
+		t.Fatalf("upload: %d %s", res.Code, res.Body.String())
+	}
+	res = send(http.MethodGet, nil)
+	if res.Code != http.StatusOK || res.Header().Get("Content-Type") != "image/jpeg" || !bytes.Equal(res.Body.Bytes(), jpeg) ||
+		res.Header().Get("Cache-Control") != "private, no-cache" {
+		t.Fatalf("read: %d %v", res.Code, res.Header())
+	}
+	for _, body := range [][]byte{[]byte("not an image at all"), nil, append([]byte{0xFF, 0xD8, 0xFF}, make([]byte, services.MaxPhoto)...)} {
+		if res := send(http.MethodPut, body); res.Code != http.StatusUnprocessableEntity || !strings.Contains(res.Body.String(), `"field":"photo"`) {
+			t.Fatalf("refused (%d bytes): %d %s", len(body), res.Code, res.Body.String())
+		}
+	}
+	res = send(http.MethodDelete, nil)
+	if res.Code != http.StatusOK || !strings.Contains(res.Body.String(), `"has_photo":false`) {
+		t.Fatalf("delete: %d %s", res.Code, res.Body.String())
+	}
+	if res := send(http.MethodGet, nil); res.Code != http.StatusNotFound {
+		t.Fatalf("deleted: %d", res.Code)
 	}
 }

@@ -1,12 +1,30 @@
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query'
 import { createSerial } from '@/features/common/serial'
 import { profileApi } from '../api/profileApi'
 import type { Profile, ProfilePatch } from '../api/profile.schema'
 
-export const profileKeys = { me: ['profile', 'me'] as const }
+export const profileKeys = { me: ['profile', 'me'] as const, photo: ['profile', 'photo'] as const }
 
 export function useProfileQuery() {
   return useQuery({ queryKey: profileKeys.me, queryFn: profileApi.get })
+}
+
+/** The person's photo as a URL to show, null without one; the URL is revoked when the photo changes. */
+export function useProfilePhoto(hasPhoto: MaybeRefOrGetter<boolean>) {
+  let shown = ''
+  const query = useQuery({
+    queryKey: profileKeys.photo,
+    queryFn: async () => {
+      const photo = await profileApi.photo()
+      if (shown) URL.revokeObjectURL(shown)
+      shown = photo ? URL.createObjectURL(photo) : ''
+      return shown || null
+    },
+    enabled: computed(() => toValue(hasPhoto)),
+    staleTime: Infinity,
+  })
+  return computed(() => (toValue(hasPhoto) ? query.data.value ?? null : null))
 }
 
 // Every write to the profile goes to the service one at a time, so the service applies them in the order they were made.
@@ -101,9 +119,20 @@ export function useProfileMutations() {
     onSettled: settled,
   })
 
+  /** A photo write, after which the photo is read again. */
+  const withPhoto = <T extends { onSettled: () => void }>(options: T) => ({
+    ...options,
+    onSettled: () => {
+      options.onSettled()
+      void client.invalidateQueries({ queryKey: profileKeys.photo })
+    },
+  })
+
   return {
     patch: useMutation(whole(profileApi.patch, (body: ProfilePatch) => p => ({ ...p, ...body }) as Profile)),
     setSkills: useMutation(whole(profileApi.putSkills, (skills: string[]) => p => ({ ...p, skills }))),
+    setPhoto: useMutation(withPhoto(whole(profileApi.putPhoto, () => p => p))),
+    removePhoto: useMutation(withPhoto(whole(() => profileApi.deletePhoto(), () => p => ({ ...p, has_photo: false })))),
     experience: list('experience', profileApi.experience, 'first'),
     projects: list('projects', profileApi.projects, 'first'),
     education: list('education', profileApi.education, 'last'),

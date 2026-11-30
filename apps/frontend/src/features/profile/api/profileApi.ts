@@ -43,6 +43,18 @@ export const profileApi = {
   async putSkills(skills: string[]) {
     return profileSchema.parse(await getApiClient().put(`${ME}/skills`, { json: { skills } }).json())
   },
+  /** Keeps the photo, a small square JPEG (squarePhoto). */
+  async putPhoto(photo: Blob) {
+    return profileSchema.parse(await getApiClient().put(`${ME}/photo`, { body: photo, headers: { 'Content-Type': photo.type || 'image/jpeg' } }).json())
+  },
+  async deletePhoto() {
+    return profileSchema.parse(await getApiClient().delete(`${ME}/photo`).json())
+  },
+  /** The photo as an image; null when there is none. */
+  async photo(): Promise<Blob | null> {
+    const response = await getApiClient().get(`${ME}/photo`, { throwHttpErrors: false })
+    return response.ok ? response.blob() : null
+  },
   experience: entries<typeof experienceSchema, ExperienceInput>('experience', experienceSchema),
   projects: entries<typeof projectSchema, ProjectInput>('projects', projectSchema),
   education: entries<typeof educationSchema, EducationInput>('education', educationSchema),

@@ -2,6 +2,7 @@ package routes
 
 import (
 	"context"
+	"io"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -23,6 +24,35 @@ func registerProfiles(router chi.Router, profiles *services.ProfileService) {
 	}))
 	router.Patch("/me", withBody(http.StatusOK, profiles.Patch))
 	router.Put("/me/skills", withBody(http.StatusOK, profiles.SetSkills))
+	router.Put("/me/photo", handle(func(w http.ResponseWriter, r *http.Request) error {
+		photo, err := io.ReadAll(http.MaxBytesReader(w, r.Body, services.MaxPhoto+1))
+		if err != nil && len(photo) <= services.MaxPhoto {
+			return apperrors.NewValidation("the photo could not be read: " + err.Error())
+		}
+		profile, err := profiles.SetPhoto(r.Context(), requestIdentity(r), photo)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, profile)
+	}))
+	router.Get("/me/photo", handle(func(w http.ResponseWriter, r *http.Request) error {
+		photo, contentType, err := profiles.Photo(r.Context(), requestIdentity(r))
+		if err != nil {
+			return err
+		}
+		w.Header().Set("Content-Type", contentType)
+		w.Header().Set("Cache-Control", "private, no-cache")
+		w.WriteHeader(http.StatusOK)
+		_, err = w.Write(photo)
+		return err
+	}))
+	router.Delete("/me/photo", handle(func(w http.ResponseWriter, r *http.Request) error {
+		profile, err := profiles.DeletePhoto(r.Context(), requestIdentity(r))
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, profile)
+	}))
 	router.Post("/me/experience", withBody(http.StatusCreated, profiles.AddExperience))
 	router.Put("/me/experience/{id}", replacement("Experience", profiles.UpdateExperience))
 	router.Delete("/me/experience/{id}", removal("Experience", profiles.DeleteExperience))
