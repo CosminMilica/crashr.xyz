@@ -44,10 +44,11 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
     places: {} as Record<string, Place>,
     language: null as CvLanguage | null,
   })
-  // The person's pick wins; then the ad's language; then, when the ad does not tell, the app's.
-  const language = computed<CvLanguage>(() => {
+  // The person's pick wins; otherwise the CV is in the language they use the app in, whatever the ad's.
+  const language = computed<CvLanguage>(() => state.language ?? locale.value)
+  // The ad's own language, to offer a CV in it when it differs.
+  const adIn = computed<CvLanguage>(() => {
     const ad = toValue(job)
-    if (state.language) return state.language
     return ad ? adLanguage([ad.title, ad.about, ...ad.responsibilities, ...ad.must_have].join(' '), locale.value) : locale.value
   })
 
@@ -188,6 +189,7 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
   return {
     state,
     language,
+    adIn,
     answers,
     whereLabel,
     roleChoices,

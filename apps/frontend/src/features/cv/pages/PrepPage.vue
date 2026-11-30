@@ -180,6 +180,10 @@ function addToProfile(skill: string) {
               />
             </div>
           </div>
+          <div v-if="prep.adIn.value === 'ro' && prep.language.value !== 'ro'" class="flex flex-wrap items-center justify-between gap-2" data-test="ad-in-romanian">
+            <span class="text-[13px] font-medium text-ink-300">{{ t.cv.prep.adInRomanian }}</span>
+            <UButton :label="t.cv.prep.writeInRomanian" size="sm" color="neutral" variant="outline" @click="prep.state.language = 'ro'" />
+          </div>
           <UButton :label="t.cv.prep.generate(prep.score.value)" size="lg" block class="justify-center" :loading="saving || generateCv.isPending.value" @click="generate" />
           <p v-if="writeFailed || generateError" role="alert" class="m-0 text-sm font-bold text-error">{{ generateError || t.cv.prep.writeFailed }}</p>
         </div>
