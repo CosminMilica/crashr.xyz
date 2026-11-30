@@ -104,7 +104,11 @@ func Build(cfg *config.Config, pool *pgxpool.Pool) (Service, error) {
 	if err != nil {
 		return Service{}, err
 	}
-	return BuildWith(cfg, pool, sources, writer.FromEnv().KeepRequirements(sources), render.GotenbergFromEnv()), nil
+	cvWriter, err := writer.FromEnv()
+	if err != nil {
+		return Service{}, err
+	}
+	return BuildWith(cfg, pool, sources, cvWriter.KeepRequirements(sources), render.GotenbergFromEnv()), nil
 }
 
 // BuildWith wires the service on the given sources, writer and PDF printer.

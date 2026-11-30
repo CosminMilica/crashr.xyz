@@ -4,7 +4,8 @@
 _src_path: /Users/milicacosmin-sergiu/.cache/hoply/forge-b806466a801b0067/lib/python3.13/site-packages/forge/templates/tests/e2e-testing-template
 backend_features: '{"profile": {"port": 5010, "features": ["profiles"]}, "jobs": {"port":
   5020, "features": ["jobs"]}, "applications": {"port": 5030, "features": ["applications"]},
-  "cv": {"port": 5040, "features": ["cvs"]}}'
+  "cv": {"port": 5040, "features": ["cvs"]}, "agents": {"port": 5060, "features":
+  ["runs"]}}'
 base_url: http://localhost:5173
 features: ''
 frontend_framework: vue

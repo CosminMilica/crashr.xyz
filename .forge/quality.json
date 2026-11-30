@@ -56,7 +56,8 @@
         "app_template": "crud-service",
         "depends_on": [
           "profile",
-          "jobs"
+          "jobs",
+          "agents"
         ],
         "description": "crashr: job search with a CV tailored to each job",
         "features": [
@@ -71,6 +72,23 @@
         "rust_edition": "2024",
         "sdk_consumption": null,
         "server_port": 5040
+      },
+      {
+        "app_template": "crud-service",
+        "depends_on": [],
+        "description": "crashr: job search with a CV tailored to each job",
+        "features": [
+          "runs"
+        ],
+        "go_version": "1.27",
+        "language": "go",
+        "name": "agents",
+        "node_version": "26",
+        "project_name": "hoply",
+        "python_version": "3.13",
+        "rust_edition": "2024",
+        "sdk_consumption": null,
+        "server_port": 5060
       }
     ],
     "component_origins": {},

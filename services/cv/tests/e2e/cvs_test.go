@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"path/filepath"
 	"strconv"
 	"syscall"
 	"testing"
@@ -132,22 +131,29 @@ func waitReady(t *testing.T, url string) map[string]any {
 }
 
 func TestCvWrittenByClaudeEndToEnd(t *testing.T) {
-	dir := t.TempDir()
-	envelope, err := filepath.Abs("../testdata/claude/success.synthetic.json")
+	answer, err := os.ReadFile("../testdata/agents/run.synthetic.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	script := filepath.Join(dir, "claude")
-	if err := os.WriteFile(script, []byte("#!/bin/sh\ncat > /dev/null\ncat '"+envelope+"'\n"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	token := filepath.Join(dir, "claude_oauth_token")
-	if err := os.WriteFile(token, []byte("sk-ant-oat01-test"), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	tasks := make(chan string, 16)
+	agents := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodGet {
+			_, _ = w.Write([]byte(`{"has_token":true,"model":"claude-sonnet-5-5"}`))
+			return
+		}
+		var run map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&run)
+		select {
+		case tasks <- run["task"]:
+		default:
+		}
+		_, _ = w.Write(answer)
+	}))
+	t.Cleanup(agents.Close)
 	schema := testutil.NewSchema(t)
 	migrateBinaryOK(t, schema.URL)
-	base := startServer(t, schema, sourcesServer(t), "CV_WRITER=claude-cli", "CLAUDE_BIN="+script, "CLAUDE_TOKEN_FILE="+token)
+	base := startServer(t, schema, sourcesServer(t), "CV_WRITER=claude", "AGENTS_SERVICE_URL="+agents.URL)
 
 	if _, writer := call(t, http.MethodGet, base+"/writer", nil); writer["writer"] != "claude" || writer["state"] != "ok" {
 		t.Fatalf("GET /writer: %v", writer)
@@ -157,6 +163,9 @@ func TestCvWrittenByClaudeEndToEnd(t *testing.T) {
 	tailored, _ := cv["tailored"].(map[string]any)
 	if cv["written_by"] != "claude" || cv["model"] != "claude-sonnet-5-5" || tailored["summary"] == nil {
 		t.Fatalf("written by Claude: %v", cv)
+	}
+	if first := <-tasks; first != "analyze" {
+		t.Fatalf("each run names its task: %q", first)
 	}
 }
 

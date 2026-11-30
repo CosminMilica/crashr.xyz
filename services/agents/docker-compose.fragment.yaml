@@ -1,0 +1,50 @@
+# docker-compose fragment for the agents Go service. Mirrors the
+# Python, Node and Rust templates so platform-level orchestration is uniform
+# across language backends.
+
+services:
+  agents-migrate:
+    build:
+      context: ./services/agents
+      dockerfile: Dockerfile
+      additional_contexts:
+        project_root: .
+        packages: ./packages
+    environment:
+      ENV: development
+      DATABASE_URL: "postgres://postgres:postgres@postgres:5432/agents"
+    command: ["/app/migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [app-network]
+
+  agents:
+    build:
+      context: ./services/agents
+      dockerfile: Dockerfile
+      additional_contexts:
+        project_root: .
+        packages: ./packages
+    ports:
+      - "5060:5060"
+    environment:
+      # The dev stack overrides the image's ENV=production so the startup auth
+      # guard does not abort boot without GATEKEEPER_ISSUER/SERVICE_AUDIENCE.
+      ENV: development
+      PORT: "5060"
+      DATABASE_URL: "postgres://postgres:postgres@postgres:5432/agents"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4318"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.agents.rule=Host(`app.localhost`) && PathPrefix(`/api/agents`)"
+      - "traefik.http.routers.agents.middlewares=agents-rewrite"
+      - "traefik.http.middlewares.agents-rewrite.replacepathregex.regex=^/api/agents/(.*)"
+      - "traefik.http.middlewares.agents-rewrite.replacepathregex.replacement=/api/$$1"
+      - "traefik.http.services.agents.loadbalancer.server.port=5060"
+    depends_on:
+      agents-migrate:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_healthy
+    networks: [app-network]

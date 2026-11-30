@@ -3,6 +3,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"flag"
 	"fmt"
@@ -14,6 +15,7 @@ import (
 
 	"cv/internal/claude"
 	"cv/internal/eval"
+	"cv/internal/identity"
 	"cv/internal/upstream"
 	"cv/internal/writer"
 )
@@ -41,7 +43,8 @@ func main() {
 	letters := flags.Bool("letters", false, "compare the letters instead of the CVs")
 	withFacts := flags.Bool("facts", false, "let the judge read the person's facts and count a claim beyond them against a CV")
 	_ = flags.Parse(os.Args[2:])
-	ctx := context.Background()
+	// The agents service records the eval's runs for the dev tenant.
+	ctx := identity.WithContext(context.Background(), identity.Dev())
 
 	switch os.Args[1] {
 	case "export":
@@ -62,14 +65,14 @@ func main() {
 		}
 	case "write":
 		cases := loadCases(*casesDirs, *only)
-		w := writer.New(claude.New(claude.ConfigFromEnv())).KeepAnalyses(eval.NewAnalyses()).UsePipeline(os.Getenv("CV_PIPELINE"))
+		w := writer.New(model("")).KeepAnalyses(eval.NewAnalyses()).UsePipeline(os.Getenv("CV_PIPELINE"))
 		results := eval.Write(ctx, w, cases, time.Now())
 		check(eval.SaveRun(*out, results))
 		fmt.Print(eval.Table(results))
 	case "letters":
 		results, err := eval.LoadRun(*run)
 		check(err)
-		w := writer.New(claude.New(claude.ConfigFromEnv())).KeepAnalyses(eval.NewAnalyses()).UsePipeline(os.Getenv("CV_PIPELINE"))
+		w := writer.New(model("")).KeepAnalyses(eval.NewAnalyses()).UsePipeline(os.Getenv("CV_PIPELINE"))
 		results = eval.Letters(ctx, w, loadCases(*casesDirs, ""), results, time.Now())
 		check(eval.SaveRun(*run, results))
 		fmt.Print(eval.LetterTable(results))
@@ -101,11 +104,14 @@ func main() {
 
 // judge is the judge model: EVAL_JUDGE_MODEL, Opus by default, so the writer is not its own judge.
 func judge() *claude.Client {
-	cfg := claude.ConfigFromEnv()
-	cfg.Model = "claude-opus-5-5"
-	if model := strings.TrimSpace(os.Getenv("EVAL_JUDGE_MODEL")); model != "" {
-		cfg.Model = model
-	}
+	return model(cmp.Or(strings.TrimSpace(os.Getenv("EVAL_JUDGE_MODEL")), "claude-opus-5-5"))
+}
+
+// model asks the agents service for name, or for the writer's model when name is empty.
+func model(name string) *claude.Client {
+	cfg, err := claude.ConfigFromEnv()
+	check(err)
+	cfg.Model = cmp.Or(name, cfg.Model)
 	return claude.New(cfg)
 }
 

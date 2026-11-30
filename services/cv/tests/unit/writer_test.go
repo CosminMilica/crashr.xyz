@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"strings"
 	"sync"
 	"testing"
@@ -43,10 +44,10 @@ func (f *fakeModel) HasToken() bool { return !f.noToken }
 func syntheticOutput(t *testing.T) json.RawMessage {
 	t.Helper()
 	var envelope struct {
-		StructuredOutput json.RawMessage `json:"structured_output"`
+		Output json.RawMessage `json:"output"`
 	}
-	readJSON(t, "../testdata/claude/success.synthetic.json", &envelope)
-	return envelope.StructuredOutput
+	readJSON(t, "../testdata/agents/run.synthetic.json", &envelope)
+	return envelope.Output
 }
 
 func writeWith(t *testing.T, w *writer.Writer) (models.Written, models.Authorship) {
@@ -134,10 +135,23 @@ func TestWriterStatus(t *testing.T) {
 	equal(t, writer.New(&fakeModel{}).Status().State, "ok")
 
 	t.Setenv("CV_WRITER", "")
-	equal(t, writer.FromEnv().Status().Writer, "rules")
-	t.Setenv("CV_WRITER", "claude-cli")
-	t.Setenv("CLAUDE_TOKEN_FILE", "")
-	equal(t, writer.FromEnv().Status(), models.WriterStatus{Writer: "claude", Model: claude.DefaultModel, State: "no_token"})
+	rules, err := writer.FromEnv()
+	equal(t, err, nil)
+	equal(t, rules.Status().Writer, "rules")
+	agents, _, _ := fakeAgents(t, http.StatusOK, `{"has_token":false,"model":"claude-sonnet-5-5"}`)
+	t.Setenv("CV_WRITER", "claude")
+	t.Setenv("AGENTS_SERVICE_URL", agents.URL)
+	t.Setenv("CV_MODEL", "")
+	for _, name := range []string{"GATEKEEPER_CLIENT_ID", "GATEKEEPER_CLIENT_SECRET", "GATEKEEPER_TOKEN_ENDPOINT"} {
+		t.Setenv(name, "")
+	}
+	byClaude, err := writer.FromEnv()
+	equal(t, err, nil)
+	equal(t, byClaude.Status(), models.WriterStatus{Writer: "claude", Model: claude.DefaultModel, State: "no_token"})
+	t.Setenv("GATEKEEPER_TOKEN_ENDPOINT", "http://gatekeeper:5000/auth/token")
+	if _, err := writer.FromEnv(); err == nil {
+		t.Fatal("a half-configured gatekeeper fails")
+	}
 }
 
 var analysisOutput = json.RawMessage(`{"role":"Run the Snowflake platform","context":"Consultancy","seniority":"senior",

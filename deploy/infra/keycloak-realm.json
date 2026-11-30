@@ -230,6 +230,20 @@
       "serviceAccountsEnabled": true,
       "protocol": "openid-connect"
     }
+    ,{
+      "clientId": "svc-agents",
+      "name": "svc-agents S2S client",
+      "description": "Confidential service client for inter-service (S2S) token minting",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "79099d6c1c484ffce9133a982c7384b6",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    }
   ],
   "users": [
     {

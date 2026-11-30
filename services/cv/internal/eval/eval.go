@@ -237,7 +237,7 @@ func JudgeLetter(ctx context.Context, m Model, job models.Job, texts models.Lett
 }
 
 func score(ctx context.Context, m Model, system string, prompt any) (*Scores, error) {
-	raw, err := m.Run(ctx, claude.Request{System: system, Schema: compact(judgeSchema), Prompt: message(prompt)})
+	raw, err := m.Run(ctx, claude.Request{Task: "judge", System: system, Schema: compact(judgeSchema), Prompt: message(prompt)})
 	if err != nil {
 		return nil, err
 	}
@@ -310,7 +310,7 @@ func facts(p models.Profile) factsView {
 
 // AuditCV checks one CV against the person's facts for the job.
 func AuditCV(ctx context.Context, m Model, c Case, document models.CvDocument) (*Audit, error) {
-	raw, err := m.Run(ctx, claude.Request{System: auditSystem, Schema: compact(auditSchema),
+	raw, err := m.Run(ctx, claude.Request{Task: "audit", System: auditSystem, Schema: compact(auditSchema),
 		Prompt: message(map[string]any{"job": ad(c.Job), "facts": facts(c.Profile), "cv": Text(document)})})
 	if err != nil {
 		return nil, err
@@ -370,7 +370,7 @@ func compare(ctx context.Context, m Model, system string, job models.Job, held *
 		if held != nil {
 			prompt["facts"] = held
 		}
-		raw, err := m.Run(ctx, claude.Request{System: system, Schema: compact(compareSchema), Prompt: message(prompt)})
+		raw, err := m.Run(ctx, claude.Request{Task: "compare", System: system, Schema: compact(compareSchema), Prompt: message(prompt)})
 		if err != nil {
 			return comparison{}, err
 		}
