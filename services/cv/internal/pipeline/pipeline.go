@@ -1,6 +1,6 @@
 // Package pipeline writes a CV in small steps (docs/plans/2026-11-29-cv-pipeline-v2.md): a plan that decides the
-// angle and what not to claim, a summary and one call per role or project written from that plan, and the skills
-// chosen by code. Its answer is a grounding.Answer, so the checks and the assembly stay those of grounding.
+// angle and what not to claim, a summary and one call per role or project written from that plan, a repair of the
+// sentences code refuses or flags, a hiring manager's review, and the skills chosen by code. Its answer is a grounding.Answer, so the checks and the assembly stay those of grounding.
 package pipeline
 
 import (
@@ -193,6 +193,11 @@ func Write(ctx context.Context, ask Ask, in Input) (grounding.Answer, *Trace, er
 	if fatal != nil {
 		return grounding.Answer{}, trace, fatal
 	}
+	answer.Roles = inOrder(answer.Roles, in.Catalogue.Roles)
+	answer.Projects = inOrder(answer.Projects, in.Catalogue.Projects)
+	checked := in.Catalogue.WithEquivalents(plan.Equivalents)
+	answer = repair(ctx, ask, in, checked, plan, answer, trace)
+	answer = review(ctx, ask, in, checked, plan, answer, trace)
 	answer.Roles = inOrder(answer.Roles, in.Catalogue.Roles)
 	answer.Projects = inOrder(answer.Projects, in.Catalogue.Projects)
 	answer.Skills = Skills(in.Skills, in.Catalogue.Matched, written(answer))

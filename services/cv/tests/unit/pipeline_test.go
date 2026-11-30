@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -80,7 +81,8 @@ func TestPipelineWritesFromThePlanInSmallSteps(t *testing.T) {
 		names = append(names, step.Name)
 	}
 	equal(t, names[0], "plan")
-	equal(t, len(names), 5)
+	equal(t, names[len(names)-1], "review")
+	equal(t, len(names), 6)
 	equal(t, strings.Contains(string(trace.JSON()), `"pipeline":"v2"`), true)
 
 	equal(t, strings.Contains(model.asked["plan"].System, "Code checks every sentence"), true)
@@ -193,4 +195,48 @@ func TestWriterWritesWithThePipelineAndKeepsItsTrace(t *testing.T) {
 	failing := &routedModel{replies: map[string]json.RawMessage{"analysis": analysisOutput, "plan": json.RawMessage(`{}`)}}
 	_, by = writeWith(t, writer.New(failing).UsePipeline(pipeline.Name))
 	equal(t, by.RulesReason, "claude_failed")
+}
+
+func TestPipelineRepairsWhatCodeRefusesOrFlagsAndDropsWhatStaysRefused(t *testing.T) {
+	c, job := catalogue(t)
+	in := pipeline.Input{Catalogue: c, Job: job, Request: request(), Skills: []string{"Python"}}
+	model := newStepModel()
+	model.replies["summary"] = `{"summary":[{"text":"I cut release time by 80% for a small team.","facts":["E1"]}]}`
+	model.replies["E1"] = `{"bullets":[{"text":"Built 40 pipelines for every service.","facts":["E1.B1"],"serves":"CI/CD"},` +
+		`{"text":"Kept the build green.","facts":["E1.B2"],"serves":"CI/CD"}]}`
+	model.replies["repair 1"] = `{"fixes":[{"where":"summary","index":0,"text":"DevOps engineer who keeps releases moving for a small team.","facts":["E1"]},` +
+		`{"where":"E1","index":0,"text":"Built the pipelines every service ships through.","facts":["E1.B1"]}]}`
+	model.replies["review"] = `{"order":[{"id":"E1","bullets":[1,0]}],"rewrites":[` +
+		`{"where":"E1","index":1,"text":"Kept 99 builds green.","facts":["E1.B2"]},` +
+		`{"where":"E2","index":0,"text":"Patched the office servers every week.","facts":["E2.B1"]}],"changes":["Led with the build."]}`
+	answer, trace, err := pipeline.Write(context.Background(), model.ask, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, answer.Summary[0].Text, "DevOps engineer who keeps releases moving for a small team.")
+	equal(t, answer.Roles[0].Bullets[0].Text, "Kept the build green.")
+	equal(t, answer.Roles[0].Bullets[1].Text, "Built the pipelines every service ships through.")
+	equal(t, answer.Roles[1].Bullets[0].Text, "Patched the office servers every week.")
+	equal(t, answer.Changes, []string{"Led with the build."})
+	repaired := model.asked["repair 1"].Prompt
+	equal(t, strings.Contains(repaired, "first-person: I"), true)
+	equal(t, strings.Contains(repaired, "the summary, figures: 80%"), true)
+	equal(t, strings.Contains(repaired, "names 40, which no cited fact holds"), true)
+	equal(t, strings.Contains(repaired, `"where":"E2"`), false)
+	names := []string{}
+	for _, step := range trace.Steps {
+		names = append(names, step.Name)
+	}
+	equal(t, slices.Contains(names, "repair 2"), false)
+
+	stubborn := newStepModel()
+	stubborn.replies["E1"] = `{"bullets":[{"text":"Built 40 pipelines.","facts":["E1.B1"],"serves":"CI/CD"},{"text":"Kept the build green.","facts":["E1.B2"],"serves":"CI/CD"}]}`
+	stubborn.replies["repair 1"] = `{"fixes":[{"where":"E1","index":0,"text":"Built 41 pipelines.","facts":["E1.B1"]}]}`
+	stubborn.replies["repair 2"] = stubborn.replies["repair 1"]
+	answer, _, err = pipeline.Write(context.Background(), stubborn.ask, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, len(answer.Roles[0].Bullets), 1)
+	equal(t, answer.Roles[0].Bullets[0].Text, "Kept the build green.")
 }

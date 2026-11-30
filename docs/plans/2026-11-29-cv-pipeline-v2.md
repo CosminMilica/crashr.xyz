@@ -1,6 +1,6 @@
 # Plan: a CV writer built from small steps
 
-Status: phase 0 merged (#64); phase 1 built on feat/cv-pipeline-v2-phase1 (results below), 2026-11-29. Phase 2 next.
+Status: phases 0 and 1 merged (#64, #65); phase 2 built on feat/cv-pipeline-v2-phase2 (results below: more honest and cleaner than v1, still behind in the blind compare), 2026-11-29.
 
 The CV writer fails in ways a prompt rule cannot fix: "SQL Server" without the Amazon RDS it ran on, a summary of
 verb-first fragments, an AI cost governance job answered with "finds where the money goes" and a dollar figure. Each
@@ -48,7 +48,8 @@ The steps and their outputs are kept as the CV's trace, so a bad CV shows which 
 services/cv/internal/
   pipeline/            new
     pipeline.go        the steps, their order, concurrency, the trace, skills by code
-    prompts/           plan.md  summary.md  entry.md  shared.md (repair.md, review.md in phase 2), and their schemas
+    polish.go          check per sentence, repair (2 rounds), the review's order and rewrites
+    prompts/           plan.md  summary.md  entry.md  repair.md  review.md  shared.md, and their schemas
   grounding/
     catalogue.go  check.go  numbers.go      unchanged: the facts and the checks; Plan gains angle and projects
   writer/writer.go     CV_PIPELINE=v1|v2 picks the path; the rules still write without Claude
@@ -115,6 +116,28 @@ the run, with eMAG's cases re-run after them (honest / angle 3 / 2 → 5 / 4 and
   next to the job's with the verb the facts use.
 - `Check` refused "Master's in Cybersecurity" because Cybersecurity is a requirement the person does not list. A
   missing requirement is now allowed when a cited fact names it, as an unknown tool already was (v1 too).
+
+## Phase 2 (check, repair, review, 2026-11-29)
+
+| Measure | v1 | v2, phase 1 | v2, phase 2 |
+| --- | --- | --- | --- |
+| Audit `honest` / `angle` | 4.13 / 4.13 | 4.38 / 4.50 | 4.63 / 4.50 |
+| Style findings per sentence | 0.14 | 0.36 | 0.08 |
+| Refused sentences per CV | 0.1 | 0.1 | 0 |
+| Summary figures | 0 | 0 | 0 |
+| Judge mean | 4.00 | 3.90 | 3.90 |
+| Seconds per CV | 126 | 56 | 79 |
+| Blind compare | | v1 4, v2 1, tie 3 | v1 7, v2 0, tie 1 |
+
+A first phase 2 run lost the compare on relevance and evidence (judge 3.75); the entry and review prompts now say
+proven work in the job's words where the evidence is direct or partial, and a summary over 330 characters or 3
+sentences is flagged (`long-summary`). That brought the judge level with v1 and kept the audit, but not the compare.
+
+The two CV sets are built alike (78 and 79 bullets, 46 and 49 with numbers, five bullets in the first role). v2 keeps
+the qualifiers the facts give ("application excluded", "once its health check was corrected") and drops what they
+do not ("the Cloudflare rules that blocked it"); v1's bolder lines win a comparison whose judge never sees the facts.
+Next: a compare that also reads the person's facts and counts a claim beyond them against the CV, next to the blind
+one, before phase 3.
 
 ## Targets for v2 against v1
 
