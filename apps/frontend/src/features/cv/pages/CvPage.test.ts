@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
 import { cvApi } from '../api/cvApi'
+import { profileApi } from '@/features/profile/api/profileApi'
 import { button, click, input, mountPage, settle, type, useServices } from '@/test/crashr'
 import { sampleProfile } from '@/test/profile-service'
 import CvPage from './CvPage.vue'
@@ -78,6 +79,64 @@ describe('CvPage', () => {
     await click(button('Edit the text'))
     await click(button('Cancel'))
     expect(document.querySelector('[data-test="cv-editor"]')).toBeNull()
+  })
+
+  it('moves sections, roles and bullets, and the preview follows', async () => {
+    const { cvs } = useServices()
+    await cvApi.generate(request)
+    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
+    const sent: unknown[] = []
+    const record = ({ request: call }: { request: Request }) => {
+      if (call.method === 'PUT') void call.clone().json().then(body => sent.push(body))
+    }
+    server.events.on('request:start', record)
+    const tailored = cvs.cvs[0]!.cv.tailored!
+    const [firstRole, secondRole] = tailored.experience
+    await click(button('Edit the text'))
+    await click(button('Move Experience up'))
+    await click(button('Move Experience up'))
+    await click(button('Move Experience up'))
+    expect(button('Move Experience up').disabled).toBe(true)
+    if (secondRole) await click(button(`Move ${secondRole.role} up`))
+    await click(button(`Move Bullet 2 of ${firstRole!.role} up`))
+    await click(button('Save'))
+    await settle()
+    server.events.removeListener('request:start', record)
+
+    const edit = sent[0] as { sections: string[], experience_order: number[], experience: string[][] }
+    expect(edit.sections.slice(0, 2)).toEqual(['experience', 'summary'])
+    expect(edit.sections).toHaveLength(8)
+    if (secondRole) expect(edit.experience_order.slice(0, 2)).toEqual([1, 0])
+    expect(edit.experience[0]!.slice(0, 2)).toEqual([firstRole!.bullets[1], firstRole!.bullets[0]])
+    const headings = [...document.querySelectorAll('[data-print-root] h2')].map(heading => heading.textContent)
+    expect(headings.slice(0, 2)).toEqual(['Experience', 'Summary'])
+    const roles = [...document.querySelectorAll('[data-print-root] h3')].map(heading => heading.textContent)
+    if (secondRole) expect(roles.slice(0, 2)).toEqual([secondRole.role, firstRole!.role])
+  })
+
+  it('includes the profile photo only when the person turns it on', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:photo')
+    URL.revokeObjectURL = vi.fn()
+    useServices()
+    await cvApi.generate(request)
+    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
+    await click(button('Edit the text'))
+    const toggle = () => document.querySelector<HTMLButtonElement>('[data-test="photo-toggle"] [role="switch"]')!
+    expect(toggle().disabled).toBe(true)
+    expect(text()).toContain('Add a photo in your profile')
+    await click(button('Cancel'))
+    document.body.innerHTML = ''
+
+    await profileApi.putPhoto(new Blob(['me'], { type: 'image/jpeg' }))
+    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
+    expect(document.querySelector('[data-test="cv-photo"]')).toBeNull()
+    await click(button('Edit the text'))
+    expect(toggle().disabled).toBe(false)
+    expect(text()).toContain('Many UK and US recruiters')
+    await click(toggle())
+    await click(button('Save'))
+    await settle()
+    expect(document.querySelector<HTMLImageElement>('[data-test="cv-photo"]')!.src).toBe('blob:photo')
   })
 
   it('says so when an edit cannot be saved', async () => {

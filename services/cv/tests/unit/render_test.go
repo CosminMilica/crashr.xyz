@@ -213,3 +213,30 @@ func TestEveryTemplateKeepsTheSameTextAndLooksItsOwn(t *testing.T) {
 	equal(t, render.Known("fancy"), false)
 	equal(t, render.Templates, []string{"classic", "modern", "elegant"})
 }
+
+func TestRenderFollowsThePersonsSectionOrder(t *testing.T) {
+	document := models.CvDocument{Name: "Ana Pop", Headline: "Engineer", Summary: "Builds platforms.", Skills: []string{"Go"},
+		Experience: []models.RoleSection{{Role: "DevOps Engineer", Bullets: []string{"Ran CI."}}}, Language: "en",
+		Sections: []string{"experience", "skills", "summary"}}
+	page, err := render.HTML(document, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := func(text, heading string) int { return strings.Index(text, heading) }
+	if !(at(page, "<h2>Experience</h2>") < at(page, "<h2>Skills</h2>") && at(page, "<h2>Skills</h2>") < at(page, "<h2>Summary</h2>")) {
+		t.Fatalf("html order: %s", page)
+	}
+	raw, err := render.DOCX(document, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := docxPart(t, raw, "word/document.xml")
+	if !(at(body, ">Experience<") < at(body, ">Skills<") && at(body, ">Skills<") < at(body, ">Summary<")) {
+		t.Fatalf("docx order: %s", body)
+	}
+	document.Sections = nil
+	page, _ = render.HTML(document, "")
+	if at(page, "<h2>Summary</h2>") > at(page, "<h2>Experience</h2>") {
+		t.Fatal("no order is the usual one")
+	}
+}

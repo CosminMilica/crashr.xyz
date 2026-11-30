@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -27,7 +28,7 @@ const (
 )
 
 // EditTailored keeps the person's own wording of a ready CV: its headline, summary, skills, the bullets of each role
-// and project and its additional lines. Names, contact, roles, dates and education stay as written. The ATS check is
+// and project, its additional lines, and the order of its sections, roles and projects. Names, contact, roles, dates and education stay as written. The ATS check is
 // made again on the new text, except whether the job's responsibilities are mirrored, which rests on the facts each
 // sentence cited and keeps its result.
 func (s *CvService) EditTailored(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, edit models.TailoredEdit) (*models.Cv, error) {
@@ -123,6 +124,45 @@ func edited(document models.CvDocument, edit models.TailoredEdit) (models.CvDocu
 			return document, err
 		}
 	}
+	if experience, err = reorder("experience_order", experience, edit.ExperienceOrder); err != nil {
+		return document, err
+	}
+	if projects, err = reorder("projects_order", projects, edit.ProjectsOrder); err != nil {
+		return document, err
+	}
 	document.Experience, document.Projects = experience, projects
+	if edit.Photo != nil {
+		document.Photo = *edit.Photo
+	}
+	if len(edit.Sections) > 0 {
+		seen := map[string]bool{}
+		for _, name := range edit.Sections {
+			if !slices.Contains(cvdoc.Sections, name) || seen[name] {
+				return document, invalid("sections", "'sections' names each of "+strings.Join(cvdoc.Sections, ", ")+" at most once")
+			}
+			seen[name] = true
+		}
+		document.Sections = cvdoc.SectionOrder(models.CvDocument{Sections: edit.Sections})
+	}
 	return document, nil
+}
+
+// reorder puts items in order, given as their indexes, each once; an empty order keeps them as they are.
+func reorder[T any](field string, items []T, order []int) ([]T, error) {
+	if len(order) == 0 {
+		return items, nil
+	}
+	if len(order) != len(items) {
+		return nil, invalid(field, fmt.Sprintf("'%s' must list each of the %d entries once", field, len(items)))
+	}
+	seen := make([]bool, len(items))
+	ordered := make([]T, 0, len(items))
+	for _, index := range order {
+		if index < 0 || index >= len(items) || seen[index] {
+			return nil, invalid(field, fmt.Sprintf("'%s' must list each of the %d entries once", field, len(items)))
+		}
+		seen[index] = true
+		ordered = append(ordered, items[index])
+	}
+	return ordered, nil
 }

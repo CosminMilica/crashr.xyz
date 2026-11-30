@@ -30,6 +30,10 @@ type ProfileRepository interface {
 	Ensure(ctx context.Context, ident identity.IdentityContext) (*models.Profile, error)
 	Patch(ctx context.Context, ident identity.IdentityContext, patch models.ProfilePatch) (*models.Profile, error)
 	SetSkills(ctx context.Context, ident identity.IdentityContext, skills []string) (*models.Profile, error)
+	// SetPhoto keeps the person's photo, or removes it when photo is nil.
+	SetPhoto(ctx context.Context, ident identity.IdentityContext, photo []byte, contentType string) (*models.Profile, error)
+	// Photo is the person's photo and its type; nil when there is none.
+	Photo(ctx context.Context, ident identity.IdentityContext) ([]byte, string, error)
 	AddExperience(ctx context.Context, ident identity.IdentityContext, data models.ExperienceInput) (*models.Experience, error)
 	UpdateExperience(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, data models.ExperienceInput) (*models.Experience, error)
 	DeleteExperience(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error)
@@ -50,7 +54,7 @@ const (
 	profileColumns = "id, name, headline, about, email, phone, github, linkedin, city, country, work_modes, " +
 		"open_to_relocation, work_authorization, work_authorization_region, notice_period_weeks, available_from, " +
 		"target_roles, target_seniority, employment_types, salary_min, salary_currency, salary_period, " +
-		"app_language, domains, ask_profile_questions, additional_info, notes, skills, created_at, updated_at"
+		"app_language, domains, ask_profile_questions, photo IS NOT NULL, additional_info, notes, skills, created_at, updated_at"
 	// ownedProfile selects the profile id of the $1 tenant.
 	ownedProfile = "(SELECT id FROM profiles WHERE customer_id = $1)"
 )
@@ -234,6 +238,28 @@ func (r *PgProfileRepository) SetSkills(ctx context.Context, ident identity.Iden
 		_, err := db.Exec(ctx, "UPDATE profiles SET skills = $2, updated_at = NOW() WHERE id = $1", id, nonNil(skills))
 		return err
 	})
+}
+
+func (r *PgProfileRepository) SetPhoto(ctx context.Context, ident identity.IdentityContext, photo []byte, contentType string) (*models.Profile, error) {
+	return r.profile(ctx, ident, func(db DBTX, id uuid.UUID) error {
+		_, err := db.Exec(ctx, "UPDATE profiles SET photo = $2, photo_type = $3, updated_at = NOW() WHERE id = $1", id, photo, contentType)
+		return err
+	})
+}
+
+func (r *PgProfileRepository) Photo(ctx context.Context, ident identity.IdentityContext) ([]byte, string, error) {
+	var (
+		photo       []byte
+		contentType string
+	)
+	err := r.run(ctx, ident, func(db DBTX) error {
+		err := db.QueryRow(ctx, "SELECT photo, photo_type FROM profiles WHERE customer_id = $1 AND photo IS NOT NULL", ident.TenantID).Scan(&photo, &contentType)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		return err
+	})
+	return photo, contentType, err
 }
 
 func experienceValues(d models.ExperienceInput) []any {
@@ -501,7 +527,7 @@ func scanProfile(row pgx.CollectableRow) (models.Profile, error) {
 	err := row.Scan(&p.ID, &p.Name, &p.Headline, &p.About, &p.Email, &p.Phone, &p.GitHub, &p.LinkedIn, &p.City,
 		&p.Country, &p.WorkModes, &p.OpenToRelocation, &p.WorkAuthorization, &p.WorkAuthorizationRegion,
 		&p.NoticePeriodWeeks, &p.AvailableFrom, &p.TargetRoles, &p.TargetSeniority, &p.EmploymentTypes, &p.SalaryMin,
-		&p.SalaryCurrency, &p.SalaryPeriod, &p.AppLanguage, &p.Domains, &p.AskProfileQuestions, &p.AdditionalInfo, &p.Notes, &p.Skills, &p.CreatedAt, &p.UpdatedAt)
+		&p.SalaryCurrency, &p.SalaryPeriod, &p.AppLanguage, &p.Domains, &p.AskProfileQuestions, &p.HasPhoto, &p.AdditionalInfo, &p.Notes, &p.Skills, &p.CreatedAt, &p.UpdatedAt)
 	p.Notes = notes(p.Notes)
 	for _, list := range []*[]string{&p.WorkModes, &p.TargetRoles, &p.TargetSeniority, &p.EmploymentTypes,
 		&p.AdditionalInfo, &p.Skills, &p.Domains} {

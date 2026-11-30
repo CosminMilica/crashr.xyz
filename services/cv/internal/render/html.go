@@ -6,6 +6,7 @@ package render
 
 import (
 	"bytes"
+	"encoding/base64"
 	htmltemplate "html/template"
 	"strings"
 
@@ -29,6 +30,9 @@ const baseCSS = `
   li { margin: 0.5pt 0; }
   .meta { font-weight: 400; }
   .entry { break-inside: avoid; }
+  header.with-photo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12pt; }
+  header.with-photo .who { flex: 1; }
+  .photo { width: 28mm; height: 28mm; object-fit: cover; border-radius: 1.5mm; flex: none; }
 `
 
 var page = htmltemplate.Must(htmltemplate.New("cv").Funcs(htmltemplate.FuncMap{"join": strings.Join}).Parse(`<!doctype html>
@@ -41,7 +45,10 @@ var page = htmltemplate.Must(htmltemplate.New("cv").Funcs(htmltemplate.FuncMap{"
 </style>
 </head>
 <body>
-<header>
+<header{{if .PhotoURL}} class="with-photo"{{end}}>
+{{- if .PhotoURL}}
+<div class="who">
+{{- end}}
 {{- if .Name}}
   <p class="name">{{.Name}}</p>
   <p class="headline">{{.Headline}}</p>
@@ -54,23 +61,26 @@ var page = htmltemplate.Must(htmltemplate.New("cv").Funcs(htmltemplate.FuncMap{"
 {{- if .Links}}
   <p class="line">{{join .Links " · "}}</p>
 {{- end}}
+{{- if .PhotoURL}}
+</div>
+<img class="photo" src="{{.PhotoURL}}" alt="">
+{{- end}}
 </header>
-{{- if .Summary}}
+{{- range .Order}}
+{{- if and (eq . "summary") $.Summary}}
 <section>
-  <h2>{{.Headings.Summary}}</h2>
-  <p>{{.Summary}}</p>
+  <h2>{{$.Headings.Summary}}</h2>
+  <p>{{$.Summary}}</p>
 </section>
-{{- end}}
-{{- if .Skills}}
+{{- else if and (eq . "skills") $.Skills}}
 <section>
-  <h2>{{.Headings.Skills}}</h2>
-  <p>{{join .Skills ", "}}</p>
+  <h2>{{$.Headings.Skills}}</h2>
+  <p>{{join $.Skills ", "}}</p>
 </section>
-{{- end}}
-{{- if .Experience}}
+{{- else if and (eq . "experience") $.Experience}}
 <section>
-  <h2>{{.Headings.Experience}}</h2>
-{{- range .Experience}}
+  <h2>{{$.Headings.Experience}}</h2>
+{{- range $.Experience}}
   <div class="entry">
     <h3>{{.Role}}</h3>
     <p>{{.Meta}}</p>
@@ -78,11 +88,10 @@ var page = htmltemplate.Must(htmltemplate.New("cv").Funcs(htmltemplate.FuncMap{"
   </div>
 {{- end}}
 </section>
-{{- end}}
-{{- if .Projects}}
+{{- else if and (eq . "projects") $.Projects}}
 <section>
-  <h2>{{.Headings.Projects}}</h2>
-{{- range .Projects}}
+  <h2>{{$.Headings.Projects}}</h2>
+{{- range $.Projects}}
   <div class="entry">
     <h3>{{.Name}}</h3>
 {{- if .Meta}}
@@ -92,32 +101,29 @@ var page = htmltemplate.Must(htmltemplate.New("cv").Funcs(htmltemplate.FuncMap{"
   </div>
 {{- end}}
 </section>
-{{- end}}
-{{- if .Education}}
+{{- else if and (eq . "education") $.Education}}
 <section>
-  <h2>{{.Headings.Education}}</h2>
-{{- range .Education}}
+  <h2>{{$.Headings.Education}}</h2>
+{{- range $.Education}}
   <p><strong>{{.Degree}}</strong>{{if .Meta}} · {{.Meta}}{{end}}</p>
 {{- end}}
 </section>
-{{- end}}
-{{- if .Certifications}}
+{{- else if and (eq . "certifications") $.Certifications}}
 <section>
-  <h2>{{.Headings.Certifications}}</h2>
-  <ul>{{range .Certifications}}<li>{{.}}</li>{{end}}</ul>
+  <h2>{{$.Headings.Certifications}}</h2>
+  <ul>{{range $.Certifications}}<li>{{.}}</li>{{end}}</ul>
+</section>
+{{- else if and (eq . "languages") $.Languages}}
+<section>
+  <h2>{{$.Headings.Languages}}</h2>
+  <p>{{$.Languages}}</p>
+</section>
+{{- else if and (eq . "additional") $.Additional}}
+<section>
+  <h2>{{$.Headings.Additional}}</h2>
+  <ul>{{range $.Additional}}<li>{{.}}</li>{{end}}</ul>
 </section>
 {{- end}}
-{{- if .Languages}}
-<section>
-  <h2>{{.Headings.Languages}}</h2>
-  <p>{{.Languages}}</p>
-</section>
-{{- end}}
-{{- if .Additional}}
-<section>
-  <h2>{{.Headings.Additional}}</h2>
-  <ul>{{range .Additional}}<li>{{.}}</li>{{end}}</ul>
-</section>
 {{- end}}
 </body>
 </html>
@@ -131,8 +137,18 @@ func HTML(document models.CvDocument, template string) (string, error) {
 		models.CvDocument
 		Headings cvdoc.Headings
 		CSS      htmltemplate.CSS
-	}{document, cvdoc.HeadingsFor(document.Language), htmltemplate.CSS(baseCSS) + lookOf(template).css}); err != nil {
+		Order    []string
+		PhotoURL htmltemplate.URL
+	}{document, cvdoc.HeadingsFor(document.Language), htmltemplate.CSS(baseCSS) + lookOf(template).css, cvdoc.SectionOrder(document), photoURL(document)}); err != nil {
 		return "", err
 	}
 	return out.String(), nil
+}
+
+// photoURL is the document's photo as a data URL the printer needs no network for; "" without one.
+func photoURL(document models.CvDocument) htmltemplate.URL {
+	if !document.Photo || len(document.PhotoData) == 0 || (document.PhotoType != "image/jpeg" && document.PhotoType != "image/png") {
+		return ""
+	}
+	return htmltemplate.URL("data:" + document.PhotoType + ";base64," + base64.StdEncoding.EncodeToString(document.PhotoData))
 }

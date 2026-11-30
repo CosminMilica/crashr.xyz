@@ -88,6 +88,7 @@ export const profileSchema = z.object({
   app_language: text,
   domains: list,
   ask_profile_questions: z.boolean().nullish().transform(value => value ?? true),
+  has_photo: z.boolean().nullish().transform(value => value ?? false),
   skills: list,
   experience: many(experienceSchema),
   projects: many(projectSchema),

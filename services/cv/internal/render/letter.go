@@ -115,5 +115,5 @@ func LetterDOCX(letter Letter, template string) ([]byte, error) {
 		}
 		b.WriteString("</w:p>")
 	}
-	return pack(look, document(b.String()))
+	return pack(look, document(b.String()), nil)
 }

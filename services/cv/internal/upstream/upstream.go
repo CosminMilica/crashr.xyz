@@ -100,6 +100,18 @@ func (c *Client) Profile(ctx context.Context) (models.Profile, json.RawMessage, 
 	return profile, raw, nil
 }
 
+// Photo returns the caller's photo and its type; nil when they have none.
+func (c *Client) Photo(ctx context.Context) ([]byte, string, error) {
+	raw, status, err := c.get(ctx, c.profileTokens, c.profileURL+"/api/v1/profiles/me/photo")
+	switch {
+	case err == nil && status == http.StatusNotFound:
+		return nil, "", nil
+	case err != nil || status != http.StatusOK:
+		return nil, "", unavailable("profile", status, err)
+	}
+	return raw, http.DetectContentType(raw), nil
+}
+
 // Job returns the job, and the job as the service sent it; a job the service
 // does not know is a not-found error.
 func (c *Client) Job(ctx context.Context, id uuid.UUID) (models.Job, json.RawMessage, error) {

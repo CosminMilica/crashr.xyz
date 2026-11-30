@@ -567,3 +567,23 @@ func Score(checks []models.AtsCheck) models.Ats {
 	}
 	return models.Ats{Passed: passed, Total: len(checks), Checks: checks}
 }
+
+// Sections are a CV's sections in their usual order.
+var Sections = []string{"summary", "skills", "experience", "projects", "education", "certifications", "languages", "additional"}
+
+// SectionOrder is the order a document's sections are shown in: the person's order of the known sections, each once,
+// then any it left out in their usual place.
+func SectionOrder(document models.CvDocument) []string {
+	order := []string{}
+	for _, name := range document.Sections {
+		if slices.Contains(Sections, name) && !slices.Contains(order, name) {
+			order = append(order, name)
+		}
+	}
+	for _, name := range Sections {
+		if !slices.Contains(order, name) {
+			order = append(order, name)
+		}
+	}
+	return order
+}

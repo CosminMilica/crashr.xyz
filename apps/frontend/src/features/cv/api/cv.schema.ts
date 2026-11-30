@@ -31,6 +31,10 @@ export const cvDocumentSchema = z.object({
   additional: z.array(z.string()),
   /** A CV written before the choice existed has none, and is English. */
   language: z.enum(['en', 'ro']).catch('en'),
+  /** The order of the sections as the person set it; empty is the usual order (sectionOrder). */
+  sections: z.array(z.string()).default([]),
+  /** Whether the CV shows the person's photo. */
+  photo: z.boolean().default(false),
 })
 
 export type CvDocument = z.infer<typeof cvDocumentSchema>
@@ -98,6 +102,13 @@ export interface TailoredEdit {
   experience: string[][]
   projects: string[][]
   additional: string[]
+  /** The order of the sections; omitted keeps it. */
+  sections?: string[]
+  /** The roles and projects in a new order, by their index in the CV; omitted keeps it. */
+  experience_order?: number[]
+  projects_order?: number[]
+  /** Turns the person's photo on or off for this CV; omitted keeps it. */
+  photo?: boolean
 }
 
 /** A CV whose writing has finished. */
