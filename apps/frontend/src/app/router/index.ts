@@ -28,6 +28,7 @@ export const crashrRoutes: RouteRecordRaw[] = [
   { path: 'jobs/:id', name: 'crashr-job', component: () => import('@/features/jobs/pages/JobPage.vue'), props: true, meta: titled('job', { menu: 'saved' }) },
   { path: 'jobs/:id/prepare', name: 'crashr-prep', component: () => import('@/features/cv/pages/PrepPage.vue'), props: true, meta: titled('prepare', { menu: 'saved' }) },
   { path: 'jobs/:id/cv', name: 'crashr-cv', component: () => import('@/features/cv/pages/CvPage.vue'), props: true, meta: titled('cv', { menu: 'applications' }) },
+  { path: 'jobs/:id/cv/edit', name: 'crashr-cv-edit', component: () => import('@/features/cv/pages/CvEditPage.vue'), props: true, meta: titled('editCv', { menu: 'applications' }) },
   { path: 'saved', name: 'crashr-saved', component: () => import('@/features/applications/pages/SavedPage.vue'), meta: titled('saved', { menu: 'saved' }) },
   { path: 'applications', name: 'crashr-applications', component: () => import('@/features/applications/pages/ApplicationsPage.vue'), meta: titled('applications', { menu: 'applications' }) },
   { path: 'skills', name: 'crashr-skills', component: () => import('@/features/applications/pages/SkillGapsPage.vue'), meta: titled('skills', { menu: 'skills' }) },

@@ -21,6 +21,7 @@ export const ROUTE_PATHS: Record<string, string> = {
   'crashr-job': '/jobs/:id',
   'crashr-prep': '/jobs/:id/prepare',
   'crashr-cv': '/jobs/:id/cv',
+  'crashr-cv-edit': '/jobs/:id/cv/edit',
   'crashr-saved': '/saved',
   'crashr-applications': '/applications',
   'crashr-skills': '/skills',

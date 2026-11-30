@@ -100,10 +100,12 @@ test('from Find jobs to a tailored CV for an added job, marked as applied', asyn
   await expect(page.getByRole('textbox', { name: 'Cover letter' })).toHaveValue(/^Dear Ana Pop,/);
   await page.getByRole('button', { name: 'LinkedIn note' }).click();
   await expect(page.getByRole('textbox', { name: 'LinkedIn note' })).toHaveValue(/^Hi Ana, I applied for the Platform Engineer role/);
-  await page.getByRole('button', { name: 'Edit the text' }).click();
+  await page.getByRole('link', { name: 'Edit the text' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit your CV' })).toBeVisible();
   await page.getByRole('button', { name: 'Move Experience', exact: true }).dragTo(page.getByRole('button', { name: 'Move Summary', exact: true }));
-  await expect(page.locator('[data-test="sections"] > [data-sortable-item] h3').first()).toHaveText('Experience');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('[data-test="sections"] > [data-sortable-item] h2').first()).toHaveText('Experience');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your CV is ready' })).toBeVisible();
   await expect(page.getByRole('article', { name: 'CV preview' }).locator('h2').first()).toHaveText('Experience');
   await page.getByRole('button', { name: 'I applied to this job' }).click();
   await expect(page.getByRole('button', { name: 'Marked as applied ✓' })).toBeVisible();
