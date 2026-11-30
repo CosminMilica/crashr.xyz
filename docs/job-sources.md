@@ -129,6 +129,19 @@ disallows every path in robots.txt, so it is left out. Not read: Exim, Garanti B
 (403), Banorient and Bank of China have no readable list; Intesa Sanpaolo (PDFs), Patria, Techventures and ProCredit
 post about 11 jobs between them.
 
+## 4f. Dedeman and Digi: imported (checked 2026-11-30)
+
+Two large Romanian employers on their own sites, neither on a platform with a public API:
+
+| Platform | How it reads | 2026-11-30 | Closes when |
+| --- | --- | --- | --- |
+| `dedeman` | the list recrutare.dedeman.ro's app loads: one `POST /api/sinapsi/jobs`, every job with its ad and publish date; a job no longer taking applicants is left out | 36 listed, all in the stores (sales, security, goods reception, a driver), none kept today; head-office jobs (accounting, IT for DedeTech) are | it leaves the list |
+| `digi` | digi.ro's careers search (`POST /cariere/search-xhr`), which needs a county and an industry: the 42 counties for IT, finance and marketing, HR and legal, and engineering, 168 requests a run, each job kept once by id with every county it answers in | IT in Bucharest empty; customer service in Bucharest 2 jobs (left out as a domain) | it leaves every county's answer |
+
+Neither site has a `robots.txt` that forbids it (Dedeman's pages say `index, follow`). Requests go about 3 s apart and
+stop for the run after two failures, like posturi.gov.ro: Digi's 168 take about 8.5 minutes a run, every 6 hours.
+Digi's ads carry no date, and its sales, media, logistics, customer service and field industries are not read.
+
 ## 5. Not now
 
 | Source | Why |

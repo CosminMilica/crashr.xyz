@@ -50,7 +50,7 @@ func wait(ctx context.Context, d time.Duration) error {
 
 // NewRun starts an import run: a site paused in the last run is called again, unless its Retry-After has not passed.
 func (r *Reader) NewRun() {
-	for _, g := range []*guard{&r.posturi, &r.posta, &r.bnr} {
+	for _, g := range []*guard{&r.posturi, &r.posta, &r.bnr, &r.dedeman, &r.digi} {
 		g.mu.Lock()
 		g.failures = 0
 		if g.until.IsZero() || !r.opts.Now().Before(g.until) {
