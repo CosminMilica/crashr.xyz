@@ -142,6 +142,45 @@ Neither site has a `robots.txt` that forbids it (Dedeman's pages say `index, fol
 stop for the run after two failures, like posturi.gov.ro: Digi's 168 take about 8.5 minutes a run, every 6 hours.
 Digi's ads carry no date, and its sales, media, logistics, customer service and field industries are not read.
 
+## 4g. More IT employers in Romania (checked 2026-11-30)
+
+About 200 employers were checked across IT services, big tech, telecom and automotive R&D, large Romanian companies,
+gaming, fintech and regional software firms. 38 boards were added, each read once with the importer's own reader;
+counts are that day's jobs in Romania, then the ones a domain keeps, then IT.
+
+| Added | Platform | Romania / kept / IT |
+| --- | --- | --- |
+| Tether, Yopeso | Recruitee | 15/15/15 (remote), 1/1/1 |
+| Atos, BMW TechWorks Romania, Schaeffler, METRO.digital, OMV Petrom, Rompetrol | sitemap | 27/11/11, 13/11/10, 38/9/9, 13/6/6, 39/15/5, 34/4/2 |
+| Nagarro, Medicover, Brainient, Gameloft, Sopra Steria, Assist Software, Delivery Hero, Evolution | SmartRecruiters | 14/9/8, 4/4/4, 4/3/3, 4/1/1, then HR and finance or none today |
+| Cisco, Procter & Gamble, Zentiva, Analog Devices, HP Inc, DXC, Microchip | Workday | 7/5/5, 23/3/3, 25/5/2, 2/2/2, then none today |
+| Partyhat, Voodoo, Trading 212, Cyberhaven, Paymentology, Hostinger | Ashby | 14/4/4, 4/3/3, 3/3/3, 2/2/2, 5/1/1, 1/0/0 |
+| Paradine, Ding | BambooHR | 1/1/1, 0 |
+| MetaWealth, PayU | Lever | 2/2/1, 1/0/0 |
+| Wolt, Verifone, Braze, Ebury | Greenhouse | HR, risk and finance, few in Romania |
+| Selgros | mingle | 27/1/0 |
+
+Found but not added yet:
+
+| What it needs | Employers, Romanian IT jobs (approximate) |
+| --- | --- |
+| Sitemap reader: keep only a board's Romanian links before reading (sitemaps over the 1,000-read cap) | NTT DATA ~100, Allianz ~20, Wipro ~8 |
+| Eightfold sitemap (`/careers/sitemap.xml?domain=<domain>`, JobPosting pages) | Vodafone/VOIS ~35, Plexus ~11, Ericsson ~7, Infineon, Qualcomm |
+| Own sites with JSON | EPAM ~105 (`careers.epam.com`), Capgemini ~85 (`cg-job-search-microservices.azurewebsites.net/api/job-search?country_code=ro-en`), Luxoft ~70, IBM ~27, Amazon ~20 (`amazon.jobs/en/search.json?normalized_country_code[]=ROU`), Veridion ~9 |
+| Avature variants: country missing from the result list (Harman, EA), or paged by `folderOffset` (Siemens, Siemens Energy) | Siemens Energy ~35, Harman ~13, Siemens ~12, EA ~12 |
+| Workday host without `wdN` | NXP ~24 (`nxp.myworkdayjobs.com/careers`) |
+| Oracle Recruiting Cloud REST | Oracle ~14, Vertiv ~14, Emerson ~9, Honeywell ~4, Dell 3 |
+| Phenom (`orange.jobs` widget search) | Orange Romania and Orange Services ~20 |
+| Teamtailor `jobs.rss`, Personio `/xml` | EveryMatrix 6, meteocontrol 9, Signicat 2, Autoliv 3 |
+| Sitemap index with relative links | Kaufland, Lidl (head-office jobs only, no IT today) |
+| Workable: slugs to check once `apply.workable.com` stops answering 429 to the host | Mindera ~35, Garmin Cluj ~18, Runware 4, Logifuture 4, and about 10 smaller; Workable's search (`jobs.workable.com/api/v1/jobs?location=Romania`) lists 664 Romanian jobs from about 170 employers, terms to check |
+
+Left out: Dräxlmaier (its "backend" jobs are production areas, read as IT), Agricover (no JobPosting), Mega Image,
+Cargus, Ursus (no domain jobs). Not reachable without a browser or blocked: Cognizant, Stefanini, Cegeka, Sii, Ness,
+Superbet, Kaizen Gaming, Revolut, Altex, Flanco, Profi, Sameday, Dr. Max, E.ON (Cloudflare), Coca-Cola HBC (Akamai),
+Regina Maria (robots.txt). The state companies (Hidroelectrica, Romgaz, Transgaz, Transelectrica, Electrica, CFR,
+Metrorex, Tarom) publish PDF notices only.
+
 ## 5. Not now
 
 | Source | Why |
