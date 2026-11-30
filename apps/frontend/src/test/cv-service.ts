@@ -36,7 +36,7 @@ const problem = (status: number, code: string, message: string, field?: string):
 /** How many CVs a person can have queued or being written at once. */
 export const CV_QUEUE_LIMIT = 2
 
-const unwritten = { highlights: null, profile: null, tailored: null, ats: null, preview: null, tailoring: null, written_by: null, model: '', refused: 0, rules_reason: '' as const, limit_until: null }
+const unwritten = { highlights: null, profile: null, tailored: null, ats: null, preview: null, tailoring: null, written_by: null, model: '', refused: 0, rules_reason: '' as const, limit_until: null, edited_at: null }
 
 /**
  * The cv service in memory, by docs/api/cv.md, writing with the web app's former rules engine (src/test/cv-engine).
@@ -173,6 +173,23 @@ export function createCvBackend(sources: CvSources, {
       letterFiles.push({ id, format, template, text })
       return { status: 200, body: { name: cv.file_name.replace('_CV_', '_Cover_Letter_').replace(/\.pdf$/, `.${format}`) } }
     },
+    /** PUT /cvs/{id}/tailored: the person's wording in place of the tailored text. */
+    edit(id: string, body: unknown): Answer {
+      const entry = cvs.find(item => item.cv.id === id)
+      if (!entry) return problem(404, 'NOT_FOUND', 'CV not found')
+      const tailored = entry.cv.tailored
+      const edit = body as { headline: string, summary: string, skills: string[], experience: string[][], projects: string[][], additional: string[] } | null
+      if (entry.pending > 0 || !tailored || !edit) return problem(409, 'CONSTRAINT_VIOLATION', 'the CV is not ready yet')
+      if (edit.experience.length !== tailored.experience.length || edit.projects.length !== tailored.projects.length) {
+        return problem(422, 'VALIDATION_FAILED', 'an edit keeps every role and project of the CV, in its order')
+      }
+      const clean = (lines: string[]) => lines.map(line => line.trim()).filter(Boolean)
+      entry.cv = { ...entry.cv, edited_at: now().toISOString(), tailored: { ...tailored, headline: edit.headline.trim(), summary: edit.summary.trim(),
+        skills: clean(edit.skills), additional: clean(edit.additional),
+        experience: tailored.experience.map((role, index) => ({ ...role, bullets: clean(edit.experience[index]!) })),
+        projects: tailored.projects.map((project, index) => ({ ...project, bullets: clean(edit.projects[index]!) })) } }
+      return { status: 200, body: entry.cv }
+    },
     remove(id: string): Answer {
       const at = cvs.findIndex(item => item.cv.id === id)
       if (at < 0) return problem(404, 'NOT_FOUND', 'CV not found')
@@ -201,6 +218,7 @@ export function cvServiceHandlers(sources: CvSources, options: CvBackendOptions 
       http.get('*/api/cv/v1/cvs', ({ request }) => reply(backend.list(new URL(request.url).searchParams.get('job_id')))),
       http.get('*/api/cv/v1/cvs/:id', ({ params }) => reply(backend.get(String(params.id)))),
       http.delete('*/api/cv/v1/cvs/:id', ({ params }) => reply(backend.remove(String(params.id)))),
+      http.put('*/api/cv/v1/cvs/:id/tailored', async ({ params, request }) => reply(backend.edit(String(params.id), await request.json().catch(() => null)))),
       http.get('*/api/cv/v1/cvs/:id/letter', ({ params }) => reply(backend.letter(String(params.id)))),
       http.post('*/api/cv/v1/cvs/:id/letter', async ({ params, request }) => reply(backend.writeLetter(String(params.id), await request.json().catch(() => null)))),
       http.get('*/api/cv/v1/cvs/:id/file', ({ params, request }) => {

@@ -6,12 +6,13 @@ import { useApplicationMutations, useApplicationStatuses } from '@/features/appl
 import { saveFile } from '@/features/common/download'
 import { t } from '@/features/common/i18n'
 import AtsCard from '../components/AtsCard.vue'
+import CvEditor from '../components/CvEditor.vue'
 import CvPaper from '../components/CvPaper.vue'
 import LetterCard from '../components/LetterCard.vue'
 import TailoringCard from '../components/TailoringCard.vue'
 import { authorshipLine } from '../authorship'
-import { useLatestCvQuery } from '../composables/useCv'
-import { CV_TEMPLATES, type CvTemplate } from '../api/cv.schema'
+import { useEditTailored, useLatestCvQuery } from '../composables/useCv'
+import { CV_TEMPLATES, type CvTemplate, type TailoredEdit } from '../api/cv.schema'
 import { cvApi } from '../api/cvApi'
 
 const props = defineProps<{ id: string }>()
@@ -29,6 +30,21 @@ const templates = Object.keys(CV_TEMPLATES) as CvTemplate[]
 
 const applied = computed(() => statuses.value.get(props.id) === 'applied')
 const document = computed(() => (cv.value ? cv.value[mode.value] : null))
+
+const editing = ref(false)
+const saveFailed = ref(false)
+const editTailored = useEditTailored(() => props.id)
+async function saveEdit(edit: TailoredEdit) {
+  if (!cv.value) return
+  saveFailed.value = false
+  try {
+    await editTailored.mutateAsync({ cvId: cv.value.id, edit })
+    editing.value = false
+  }
+  catch {
+    saveFailed.value = true
+  }
+}
 
 const downloading = ref<'pdf' | 'docx' | ''>('')
 const downloadFailed = ref(false)
@@ -116,7 +132,25 @@ async function download(format: 'pdf' | 'docx') {
         </div>
       </div>
       <div class="contents min-[900px]:col-start-2 min-[900px]:row-start-1 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-4">
-        <CvPaper class="order-4" :document="document" :template="template" :highlights="mode === 'tailored' ? cv.highlights : []" />
+        <UButton
+          v-if="mode === 'tailored' && !editing"
+          :label="t.cv.editor.edit"
+          icon="i-lucide-pencil"
+          color="neutral"
+          variant="outline"
+          class="order-4 self-end"
+          @click="editing = true; saveFailed = false"
+        />
+        <CvEditor
+          v-if="mode === 'tailored' && editing && cv.tailored"
+          class="order-4"
+          :document="cv.tailored"
+          :saving="editTailored.isPending.value"
+          :error="saveFailed ? t.cv.editor.saveFailed : ''"
+          @save="saveEdit"
+          @cancel="editing = false"
+        />
+        <CvPaper v-else class="order-4" :document="document" :template="template" :highlights="mode === 'tailored' ? cv.highlights : []" />
         <p v-if="mode === 'tailored'" class="order-5 m-0 text-[13px] leading-normal font-medium text-muted">
           <mark class="rounded-md bg-crashr-200 px-1.5 py-px font-extrabold text-crashr-950">{{ t.cv.cvPage.highlighted }}</mark>
           {{ t.cv.cvPage.highlightNote }}

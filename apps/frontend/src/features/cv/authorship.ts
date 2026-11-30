@@ -23,12 +23,13 @@ export function letterFailure(letter: { reason: string, limit_until: string | nu
 }
 
 /** Who wrote the CV, and why the rules did when Claude did not. */
-export function authorshipLine(cv: Pick<Cv, 'written_by' | 'model' | 'refused' | 'rules_reason' | 'limit_until'>): string {
+export function authorshipLine(cv: Pick<Cv, 'written_by' | 'model' | 'refused' | 'rules_reason' | 'limit_until'> & { edited_at?: string | null }): string {
   const words = t.value.cv.authorship
+  const edited = cv.edited_at ? words.edited : ''
   if (cv.written_by === 'claude') {
     const by = cv.model ? words.byModel(modelLabel(cv.model)) : words.by
-    return sentences(by, cv.refused ? words.refused(cv.refused) : '')
+    return sentences(by, cv.refused ? words.refused(cv.refused) : '', edited)
   }
   if (cv.written_by !== 'rules') return ''
-  return sentences(words.withoutAi, cv.rules_reason ? words.reasons[cv.rules_reason] : '', backAt(cv.rules_reason, cv.limit_until))
+  return sentences(words.withoutAi, cv.rules_reason ? words.reasons[cv.rules_reason] : '', backAt(cv.rules_reason, cv.limit_until), edited)
 }

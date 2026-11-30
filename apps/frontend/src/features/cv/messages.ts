@@ -134,6 +134,23 @@ export const en = {
     highlighted: 'Highlighted',
     highlightNote: 'words are only for you. Every template exports real text in one column with standard headings, so any ATS can read it. Everything in it comes from your profile and your answers.',
   },
+  editor: {
+    edit: 'Edit the text',
+    save: 'Save',
+    cancel: 'Cancel',
+    label: 'Edit the tailored CV',
+    hint: 'Reword anything. Names, contact, roles, dates and education stay as they are. The PDF and DOCX use your text, and the ATS check runs again when you save.',
+    headline: 'Headline',
+    summary: 'Summary',
+    skills: 'Skills',
+    skillsHint: 'Separate them with commas.',
+    bullet: (n: number, of: string) => `Bullet ${n} of ${of}`,
+    removeBullet: (n: number, of: string) => `Remove bullet ${n} of ${of}`,
+    addBullet: 'Add a bullet',
+    additional: 'Additional information',
+    additionalHint: 'One per line.',
+    saveFailed: 'We could not save your changes. Try again.',
+  },
   paper: {
     label: 'CV preview',
   },
@@ -189,6 +206,7 @@ export const en = {
       ? 'One sentence that went beyond your profile was rewritten by rules.'
       : `${count} sentences that went beyond your profile were rewritten by rules.`),
     withoutAi: 'Written without AI.',
+    edited: 'You edited it since.',
     backAt: (time: string) => `It is back at ${time}.`,
     letterOff: 'The service is set to write without Claude, and a letter needs Claude.',
     reasons: {
@@ -331,6 +349,23 @@ export const ro: typeof en = {
     highlighted: 'Cuvintele evidențiate',
     highlightNote: 'sunt doar pentru tine. Fiecare șablon exportă text real, pe o singură coloană, cu titluri standard, ca orice ATS să-l poată citi. Tot ce conține vine din profilul și din răspunsurile tale.',
   },
+  editor: {
+    edit: 'Editează textul',
+    save: 'Salvează',
+    cancel: 'Renunță',
+    label: 'Editează CV-ul adaptat',
+    hint: 'Reformulează orice. Numele, contactul, rolurile, datele și educația rămân cum sunt. PDF-ul și DOCX-ul folosesc textul tău, iar verificarea ATS rulează din nou când salvezi.',
+    headline: 'Titlu',
+    summary: 'Profil',
+    skills: 'Competențe',
+    skillsHint: 'Separă-le prin virgulă.',
+    bullet: (n: number, of: string) => `Punctul ${n} din ${of}`,
+    removeBullet: (n: number, of: string) => `Șterge punctul ${n} din ${of}`,
+    addBullet: 'Adaugă un punct',
+    additional: 'Informații suplimentare',
+    additionalHint: 'Câte una pe rând.',
+    saveFailed: 'Nu am putut salva modificările. Încearcă din nou.',
+  },
   paper: {
     label: 'Previzualizare CV',
   },
@@ -403,6 +438,7 @@ export const ro: typeof en = {
       ? 'O propoziție care depășea profilul tău a fost rescrisă de reguli.'
       : `${countRo(count, 'propoziție', 'propoziții')} care depășeau profilul tău au fost rescrise de reguli.`),
     withoutAi: 'Scris fără AI.',
+    edited: 'L-ai editat de atunci.',
     backAt: (time: string) => `Revine la ora ${time}.`,
     letterOff: 'Serviciul e setat să scrie fără Claude, iar o scrisoare are nevoie de Claude.',
     reasons: {

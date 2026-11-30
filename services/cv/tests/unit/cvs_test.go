@@ -38,13 +38,16 @@ func (okPinger) Ping(context.Context) error { return nil }
 
 // memoryCvs is an in-memory CvRepository keyed by owner, newest first.
 type memoryCvs struct {
-	mu   sync.Mutex
-	cvs  map[string][]models.Cv
-	last repositories.NewCv
-	fail error
+	mu      sync.Mutex
+	cvs     map[string][]models.Cv
+	sources map[uuid.UUID]repositories.NewCv
+	last    repositories.NewCv
+	fail    error
 }
 
-func newMemoryCvs() *memoryCvs { return &memoryCvs{cvs: map[string][]models.Cv{}} }
+func newMemoryCvs() *memoryCvs {
+	return &memoryCvs{cvs: map[string][]models.Cv{}, sources: map[uuid.UUID]repositories.NewCv{}}
+}
 
 func ownerKey(ident identity.IdentityContext) string {
 	return ident.TenantID.String() + "/" + ident.Subject
@@ -61,6 +64,7 @@ func (m *memoryCvs) Create(_ context.Context, ident identity.IdentityContext, cv
 	created := models.Cv{ID: uuid.New(), JobID: cv.JobID, Status: models.StatusQueued, CreatedAt: now, UpdatedAt: now,
 		JobTitle: cv.JobTitle, Company: cv.Company, FileName: cv.FileName}
 	m.cvs[ownerKey(ident)] = append([]models.Cv{created}, m.cvs[ownerKey(ident)]...)
+	m.sources[created.ID] = cv
 	return &created, nil
 }
 
@@ -91,6 +95,39 @@ func (m *memoryCvs) List(_ context.Context, ident identity.IdentityContext, jobI
 		}
 	}
 	return items, nil
+}
+
+func (m *memoryCvs) Source(_ context.Context, ident identity.IdentityContext, id uuid.UUID) (*repositories.Task, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, cv := range m.cvs[ownerKey(ident)] {
+		if source, ok := m.sources[id]; ok && cv.ID == id {
+			task := &repositories.Task{ID: id, Request: source.Request, CreatedAt: cv.CreatedAt}
+			if err := json.Unmarshal(source.ProfileSnapshot, &task.Profile); err != nil {
+				return nil, err
+			}
+			if err := json.Unmarshal(source.JobSnapshot, &task.Job); err != nil {
+				return nil, err
+			}
+			return task, nil
+		}
+	}
+	return nil, nil
+}
+
+func (m *memoryCvs) SaveTailored(_ context.Context, ident identity.IdentityContext, id uuid.UUID, tailored models.CvDocument, ats models.Ats) (*models.Cv, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	list := m.cvs[ownerKey(ident)]
+	for i := range list {
+		if list[i].ID == id && list[i].Status == models.StatusReady {
+			at := time.Now()
+			list[i].Tailored, list[i].Ats, list[i].EditedAt = &tailored, &ats, &at
+			saved := list[i]
+			return &saved, nil
+		}
+	}
+	return nil, nil
 }
 
 func (m *memoryCvs) Delete(_ context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error) {
@@ -166,7 +203,7 @@ func (m *memoryCvs) ready(t *testing.T, id string) {
 		for i := range list {
 			if list[i].ID.String() == id {
 				list[i].Status = models.StatusReady
-				list[i].Tailored, list[i].Profile = &written.Tailored, &written.Profile
+				list[i].Tailored, list[i].Profile, list[i].Ats = &written.Tailored, &written.Profile, &written.Ats
 			}
 		}
 		m.cvs[owner] = list
@@ -627,5 +664,79 @@ func TestProfileProbeIsAskedOnceForEveryJob(t *testing.T) {
 	_, plain := newCvHarness(t)
 	if _, body := testutil.Do(t, plain, http.MethodGet, "/api/v1/probe", nil); body["status"] != "unavailable" {
 		t.Fatalf("no prober: %v", body)
+	}
+}
+
+func TestEditingATailoredCvThroughRoutes(t *testing.T) {
+	h, handler := newCvHarness(t)
+	_, cv := testutil.Do(t, handler, http.MethodPost, cvsPath, map[string]any{"job_id": jobID})
+	id := cv["id"].(string)
+	tailored := cvsPath + "/" + id + "/tailored"
+	edit := map[string]any{"headline": "Platform engineer", "summary": " Runs Kubernetes for a data team. ", "skills": []string{"Kubernetes", " ", "SQL"},
+		"experience": [][]string{{"Wrote the Terraform modules every team uses.", ""}, {"Kept the office servers patched."}}, "projects": [][]string{{"Runs a home lab."}},
+		"additional": []string{}}
+	if status, body := testutil.Do(t, handler, http.MethodPut, tailored, edit); status != http.StatusConflict || testutil.ErrorCode(body) != "CONSTRAINT_VIOLATION" {
+		t.Fatalf("not ready: %d %v", status, body)
+	}
+	h.repo.ready(t, id)
+	_, before := testutil.Do(t, handler, http.MethodGet, cvsPath+"/"+id, nil)
+	roles := len(before["tailored"].(map[string]any)["experience"].([]any))
+	projects := len(before["tailored"].(map[string]any)["projects"].([]any))
+	experience := [][]string{{"Wrote the Terraform modules every team uses.", ""}}
+	for len(experience) < roles {
+		experience = append(experience, []string{"Kept the office servers patched."})
+	}
+	project := [][]string{}
+	for len(project) < projects {
+		project = append(project, []string{"Runs a home lab."})
+	}
+	edit["experience"], edit["projects"] = experience, project
+	status, saved := testutil.Do(t, handler, http.MethodPut, tailored, edit)
+	if status != http.StatusOK || saved["edited_at"] == nil {
+		t.Fatalf("edit: %d %v", status, saved)
+	}
+	document := saved["tailored"].(map[string]any)
+	if document["summary"] != "Runs Kubernetes for a data team." || document["headline"] != "Platform engineer" ||
+		fmt.Sprint(document["skills"]) != "[Kubernetes SQL]" || document["name"] != before["tailored"].(map[string]any)["name"] {
+		t.Fatalf("document: %v", document)
+	}
+	first := document["experience"].([]any)[0].(map[string]any)
+	if fmt.Sprint(first["bullets"]) != "[Wrote the Terraform modules every team uses.]" || first["role"] != before["tailored"].(map[string]any)["experience"].([]any)[0].(map[string]any)["role"] {
+		t.Fatalf("role: %v", first)
+	}
+	if saved["ats"] == nil {
+		t.Fatal("the ATS check is made again")
+	}
+	res := httptest.NewRecorder()
+	handler.ServeHTTP(res, httptest.NewRequest(http.MethodGet, cvsPath+"/"+id+"/file?format=pdf", nil))
+	if res.Code != http.StatusOK || !strings.Contains(h.printer.page, "Runs Kubernetes for a data team.") {
+		t.Fatalf("the file has the edit: %d", res.Code)
+	}
+
+	for _, tc := range []struct {
+		change func(map[string]any)
+		field  string
+	}{
+		{func(e map[string]any) { e["experience"] = [][]string{} }, "experience"},
+		{func(e map[string]any) { e["summary"] = strings.Repeat("a", 1201) }, "summary"},
+		{func(e map[string]any) {
+			e["skills"] = make([]string, 0, 41)
+			for i := 0; i < 41; i++ {
+				e["skills"] = append(e["skills"].([]string), fmt.Sprint("s", i))
+			}
+		}, "skills"},
+	} {
+		bad := map[string]any{}
+		for k, v := range edit {
+			bad[k] = v
+		}
+		tc.change(bad)
+		if status, body := testutil.Do(t, handler, http.MethodPut, tailored, bad); status != http.StatusUnprocessableEntity || errorField(body) != tc.field {
+			t.Fatalf("%s: %d %v", tc.field, status, body)
+		}
+	}
+	other := identity.New(uuid.New(), uuid.NewString())
+	if status, _ := testutil.Do(t, h.handler(&other), http.MethodPut, tailored, edit); status != http.StatusNotFound {
+		t.Fatalf("another person cannot edit it: %d", status)
 	}
 }

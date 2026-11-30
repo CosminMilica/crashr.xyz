@@ -199,6 +199,20 @@ func TestQueueTakesTheOldestAndRecoversWhatAStoppedWorkerLeft(t *testing.T) {
 		*ready.WrittenBy != "claude" || ready.Model != "claude-sonnet-5-5" || ready.Refused != 2 || !ready.LimitUntil.Equal(until) {
 		t.Fatalf("ready: %+v", ready)
 	}
+	if ready.EditedAt != nil {
+		t.Fatal("a CV as written was not edited")
+	}
+	edited, err := repo.SaveTailored(ctx, me, claimed.ID, models.CvDocument{Summary: "My own words."}, models.Ats{Passed: 2, Total: 2})
+	if err != nil || edited == nil || edited.Tailored.Summary != "My own words." || edited.Ats.Passed != 2 || edited.EditedAt == nil ||
+		edited.Highlights[0] != "SQL" || edited.Profile == nil {
+		t.Fatalf("edited: %+v %v", edited, err)
+	}
+	if other, err := repo.SaveTailored(ctx, identity.New(uuid.New(), uuid.NewString()), claimed.ID, models.CvDocument{}, models.Ats{}); err != nil || other != nil {
+		t.Fatalf("another person cannot edit it: %+v %v", other, err)
+	}
+	if source, err := repo.Source(ctx, me, claimed.ID); err != nil || source == nil || source.ID != claimed.ID {
+		t.Fatalf("source: %+v %v", source, err)
+	}
 
 	failing, _ := repo.Claim(ctx)
 	if err := repo.Fail(ctx, failing.ID); err != nil {

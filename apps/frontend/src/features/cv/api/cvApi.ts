@@ -1,6 +1,6 @@
 import { fileName, type DownloadedFile } from '@/features/common/download'
 import { getApiClient } from '@/shared/api/client'
-import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, type CvRequest, type CvTemplate } from './cv.schema'
+import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, type CvRequest, type CvTemplate, type TailoredEdit } from './cv.schema'
 
 const BASE = '/api/cv/v1'
 
@@ -48,6 +48,10 @@ export const cvApi = {
   async letterFile(cvId: string, format: 'pdf' | 'docx', template: CvTemplate, text: string): Promise<DownloadedFile> {
     const response = await getApiClient().post(`${BASE}/cvs/${encodeURIComponent(cvId)}/letter/file`, { json: { text }, searchParams: { format, template } })
     return { name: fileName(response, `Cover_Letter.${format}`), blob: await response.blob() }
+  },
+  /** Keeps the person's own wording of a ready CV; the answer has the new ATS check. */
+  async editTailored(cvId: string, edit: TailoredEdit) {
+    return cvSchema.parse(await getApiClient().put(`${BASE}/cvs/${encodeURIComponent(cvId)}/tailored`, { json: edit }).json())
   },
   /** The CV as a file: the tailored version or the profile's, in a template. */
   async file(cvId: string, format: 'pdf' | 'docx', version: 'tailored' | 'profile', template: CvTemplate): Promise<DownloadedFile> {

@@ -41,6 +41,10 @@ type CvRepository interface {
 	Get(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (*models.Cv, error)
 	List(ctx context.Context, ident identity.IdentityContext, jobID *uuid.UUID) ([]models.Cv, error)
 	Delete(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error)
+	// Source is the request and snapshots a CV was written from; nil when the person has no such CV.
+	Source(ctx context.Context, ident identity.IdentityContext, cvID uuid.UUID) (*Task, error)
+	// SaveTailored keeps the person's edit of a ready CV with its new ATS check; nil when there is no ready CV id.
+	SaveTailored(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, tailored models.CvDocument, ats models.Ats) (*models.Cv, error)
 }
 
 // Task is a queued CV as the worker takes it.
@@ -98,7 +102,7 @@ type Letters interface {
 const MaxAttempts = 3
 
 const (
-	cvColumns = "id, job_id, status, created_at, updated_at, job_title, company, file_name, preview, written, written_by, model, refused, rules_reason, limit_until"
+	cvColumns = "id, job_id, status, created_at, updated_at, job_title, company, file_name, preview, written, written_by, model, refused, rules_reason, limit_until, edited_at"
 	// owner matches the $1 tenant.
 	owner = "customer_id = $1"
 )
@@ -246,6 +250,33 @@ func (r *PgCvRepository) List(ctx context.Context, ident identity.IdentityContex
 	return items, nil
 }
 
+func (r *PgCvRepository) SaveTailored(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, tailored models.CvDocument, ats models.Ats) (*models.Cv, error) {
+	document, err := json.Marshal(tailored)
+	if err != nil {
+		return nil, err
+	}
+	check, err := json.Marshal(ats)
+	if err != nil {
+		return nil, err
+	}
+	var saved *models.Cv
+	err = r.run(ctx, ident, func(db DBTX) error {
+		rows, err := db.Query(ctx, `UPDATE cvs SET written = jsonb_set(jsonb_set(written, '{tailored}', $3::jsonb), '{ats}', $4::jsonb),
+edited_at = NOW(), updated_at = NOW() WHERE `+owner+` AND id = $2 AND status = 'ready' AND written IS NOT NULL RETURNING `+cvColumns,
+			ident.TenantID, id, document, check)
+		if err != nil {
+			return err
+		}
+		cv, err := pgx.CollectExactlyOneRow(rows, scanCv)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		saved = &cv
+		return err
+	})
+	return saved, err
+}
+
 func (r *PgCvRepository) Delete(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error) {
 	removed := false
 	err := r.run(ctx, ident, func(db DBTX) error {
@@ -350,7 +381,7 @@ func scanCv(row pgx.CollectableRow) (models.Cv, error) {
 		written *models.Written
 	)
 	if err := row.Scan(&cv.ID, &cv.JobID, &cv.Status, &cv.CreatedAt, &cv.UpdatedAt, &cv.JobTitle, &cv.Company,
-		&cv.FileName, &cv.Preview, &written, &cv.WrittenBy, &cv.Model, &cv.Refused, &cv.RulesReason, &cv.LimitUntil); err != nil {
+		&cv.FileName, &cv.Preview, &written, &cv.WrittenBy, &cv.Model, &cv.Refused, &cv.RulesReason, &cv.LimitUntil, &cv.EditedAt); err != nil {
 		return cv, err
 	}
 	if written != nil {

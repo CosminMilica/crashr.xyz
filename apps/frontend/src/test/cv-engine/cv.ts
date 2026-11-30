@@ -194,5 +194,6 @@ export function generateCv(profile: Profile, job: Job, request: CvRequest, now: 
     refused: 0,
     rules_reason: 'off',
     limit_until: null,
+    edited_at: null,
   }
 }
