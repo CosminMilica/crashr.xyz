@@ -24,7 +24,7 @@ const usage = `usage: eval <command> [flags]
   letters -run <run dir> [-cases dirs]            write and lint the letter and messages for each CV
   judge   -run <run dir> [-cases dirs]            score each CV (and letter) with the judge model
   show    -run <run dir>                          print a run's tables
-  compare -a <run dir> -b <run dir> [-cases dirs] [-letters]  blind comparison of two runs`
+  compare -a <run dir> -b <run dir> [-cases dirs] [-letters] [-facts]  blind comparison of two runs; -facts lets the judge read the person's facts`
 
 func main() {
 	if len(os.Args) < 2 {
@@ -39,6 +39,7 @@ func main() {
 	only := flags.String("only", "", "comma-separated case names")
 	ids := flags.String("ids", "", "comma-separated job ids")
 	letters := flags.Bool("letters", false, "compare the letters instead of the CVs")
+	withFacts := flags.Bool("facts", false, "let the judge read the person's facts and count a claim beyond them against a CV")
 	_ = flags.Parse(os.Args[2:])
 	ctx := context.Background()
 
@@ -92,7 +93,7 @@ func main() {
 		for _, c := range cases {
 			names = append(names, c.Name)
 		}
-		fmt.Print(eval.CompareTable(names, eval.CompareRuns(ctx, judge(), cases, first, second, *letters)))
+		fmt.Print(eval.CompareTable(names, eval.CompareRuns(ctx, judge(), cases, first, second, *letters, *withFacts)))
 	default:
 		fail(usage)
 	}

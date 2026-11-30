@@ -166,6 +166,9 @@ var auditSchema []byte
 //go:embed prompts/compare-system.md
 var compareSystem string
 
+//go:embed prompts/compare-facts-system.md
+var compareFactsSystem string
+
 //go:embed prompts/compare.schema.json
 var compareSchema []byte
 
@@ -346,18 +349,28 @@ func (c comparison) pick(dimension string) string {
 // Compare asks the judge twice, with the CVs in both orders, so the place a CV
 // is shown in cannot decide; a pick the two orders disagree on is a tie.
 func Compare(ctx context.Context, m Model, job models.Job, a, b models.CvDocument) (Verdict, error) {
-	return compare(ctx, m, compareSystem, job, Text(a), Text(b))
+	return compare(ctx, m, compareSystem, job, nil, Text(a), Text(b))
+}
+
+// CompareWithFacts is Compare by a judge who also reads the person's facts and counts a claim beyond them against
+// the CV.
+func CompareWithFacts(ctx context.Context, m Model, c Case, a, b models.CvDocument) (Verdict, error) {
+	held := facts(c.Profile)
+	return compare(ctx, m, compareFactsSystem, c.Job, &held, Text(a), Text(b))
 }
 
 // CompareLetters is Compare for two versions of a letter and its messages.
 func CompareLetters(ctx context.Context, m Model, job models.Job, a, b models.LetterTexts) (Verdict, error) {
-	return compare(ctx, m, letterCompareSystem, job, LetterText(a), LetterText(b))
+	return compare(ctx, m, letterCompareSystem, job, nil, LetterText(a), LetterText(b))
 }
 
-func compare(ctx context.Context, m Model, system string, job models.Job, a, b any) (Verdict, error) {
+func compare(ctx context.Context, m Model, system string, job models.Job, held *factsView, a, b any) (Verdict, error) {
 	ask := func(first, second any) (comparison, error) {
-		raw, err := m.Run(ctx, claude.Request{System: system, Schema: compact(compareSchema),
-			Prompt: message(map[string]any{"job": ad(job), "a": first, "b": second})})
+		prompt := map[string]any{"job": ad(job), "a": first, "b": second}
+		if held != nil {
+			prompt["facts"] = held
+		}
+		raw, err := m.Run(ctx, claude.Request{System: system, Schema: compact(compareSchema), Prompt: message(prompt)})
 		if err != nil {
 			return comparison{}, err
 		}
@@ -477,7 +490,7 @@ func JudgeRun(ctx context.Context, m Model, cases []Case, results []Result) []Re
 
 // CompareRuns compares, blind, the CVs two runs wrote for each case both hold;
 // with letters, their letters and messages instead.
-func CompareRuns(ctx context.Context, m Model, cases []Case, a, b []Result, letters bool) map[string]Verdict {
+func CompareRuns(ctx context.Context, m Model, cases []Case, a, b []Result, letters, withFacts bool) map[string]Verdict {
 	known := byName(cases)
 	other := map[string]Result{}
 	for _, result := range b {
@@ -495,6 +508,8 @@ func CompareRuns(ctx context.Context, m Model, cases []Case, a, b []Result, lett
 			err     error
 		)
 		switch {
+		case !letters && withFacts:
+			verdict, err = CompareWithFacts(ctx, m, c, first.Written.Tailored, second.Written.Tailored)
 		case !letters:
 			verdict, err = Compare(ctx, m, c.Job, first.Written.Tailored, second.Written.Tailored)
 		case first.Letter != nil && second.Letter != nil:

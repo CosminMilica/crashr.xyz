@@ -161,12 +161,18 @@ func TestEvalJudgesAndComparesBlind(t *testing.T) {
 
 	a := []eval.Result{{Case: cases[0].Name, Written: models.Written{Tailored: document}}, {Case: cases[2].Name}, {Case: "unknown"}}
 	b := []eval.Result{{Case: cases[0].Name, Written: models.Written{Tailored: other}}, {Case: cases[2].Name}}
-	verdicts := eval.CompareRuns(context.Background(), &judgeModel{replies: []modelReply{{output: forward}, {output: backward}, {err: claude.ErrFailed}}}, cases, a, b, false)
+	verdicts := eval.CompareRuns(context.Background(), &judgeModel{replies: []modelReply{{output: forward}, {output: backward}, {err: claude.ErrFailed}}}, cases, a, b, false, false)
 	equal(t, len(verdicts), 1)
 	table := eval.CompareTable([]string{cases[0].Name, cases[2].Name}, verdicts)
 	equal(t, strings.Contains(table, "| finance-fpa-analyst | a | a | tie | b | tie | a |"), true)
 	equal(t, strings.Contains(table, "| **total** | a 1 · b 0 · tie 0 |"), true)
 	equal(t, eval.Text(models.CvDocument{Headline: "Engineer"}), "Engineer")
+
+	informed := &judgeModel{replies: []modelReply{{output: forward}, {output: backward}}}
+	verdicts = eval.CompareRuns(context.Background(), informed, cases, a[:1], b[:1], false, true)
+	equal(t, verdicts[cases[0].Name].Winner, "a")
+	equal(t, strings.Contains(informed.prompts[0], `"facts": {`), true)
+	equal(t, strings.Contains(compare.prompts[0], `"facts"`), false)
 }
 
 // fixedLetters writes a fixed letter, or none for one case.
@@ -212,7 +218,7 @@ func TestEvalWritesJudgesAndComparesLetters(t *testing.T) {
 
 	forward := json.RawMessage(`{"specific":"b","human":"b","evidence":"tie","relevance":"b","readable":"b","winner":"b","why":"B opens with them."}`)
 	backward := json.RawMessage(`{"specific":"a","human":"a","evidence":"tie","relevance":"a","readable":"a","winner":"a","why":"The first opens with them."}`)
-	verdicts := eval.CompareRuns(context.Background(), &judgeModel{replies: []modelReply{{output: forward}, {output: backward}}}, cases, written, written, true)
+	verdicts := eval.CompareRuns(context.Background(), &judgeModel{replies: []modelReply{{output: forward}, {output: backward}}}, cases, written, written, true, false)
 	equal(t, len(verdicts), 1)
 	equal(t, verdicts[cases[0].Name].Winner, "b")
 }
