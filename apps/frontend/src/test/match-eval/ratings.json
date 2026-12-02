@@ -1,52 +1,352 @@
 [
-  {"id": "4625edb4-e49e-45fc-bfb9-0e4d99415979", "title": "Senior Product Manager, Data Intelligence & Knowledge Graph", "company": "Showpad", "url": "https://job-boards.greenhouse.io/showpad/jobs/7930069", "rating": null},
-  {"id": "9be7b305-6411-4956-ada0-acfba6f95c5d", "title": "Senior Data Platform Engineer (Azure, Databricks, Terraform)", "company": "Accesa", "url": "https://jobs.smartrecruiters.com/ACCESA/744000149808482", "rating": null},
-  {"id": "33dc50ac-42b0-4ccf-8d85-93e62c597e48", "title": "Senior Full-Stack Engineer", "company": "Bitdefender", "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/4998839101", "rating": null},
-  {"id": "d3b1e03b-8d43-46f0-9f61-bfba0308b5ee", "title": "Platform Engineer II", "company": "Yes Energy", "url": "https://job-boards.greenhouse.io/yesenergy/jobs/5479576008", "rating": null},
-  {"id": "69053bc1-9c18-4d97-ba08-c07d09d790b4", "title": "Senior Full-Stack Engineer - Team Platform", "company": "Taktile", "url": "https://jobs.ashbyhq.com/taktile/050f12b4-23ed-400d-bdd1-ddbc8a8d0ac5", "rating": null},
-  {"id": "a8ec9e28-5a9e-478c-b9d6-8b3604877d95", "title": "Network Engineering Operations Engineer", "company": "Webbing", "url": "https://job-boards.eu.greenhouse.io/webbing/jobs/5009672101", "rating": null},
-  {"id": "ae729ac6-eff6-462a-b5bb-f2f308130604", "title": "Embedded Software/Firmware Engineer (Network products)", "company": "Ubiquiti", "url": "https://job-boards.greenhouse.io/ubiquiti/jobs/4074814009", "rating": null},
-  {"id": "b7226755-020b-4286-b484-4f96abc6d123", "title": "Platform Engineer III", "company": "Yes Energy", "url": "https://job-boards.greenhouse.io/yesenergy/jobs/5479603008", "rating": null},
-  {"id": "99f79c63-754c-4fa0-9705-7c197da57117", "title": "AI Engineer (Remote - Contractor)", "company": "Masabi", "url": "https://jobs.ashbyhq.com/masabi/6fd8569c-9a1e-426c-9381-e2712b22fe56", "rating": null},
-  {"id": "f71743c4-ecb8-4f42-bd16-653fa96b0671", "title": "Senior AI Platform Engineer - Knowledge & Reasoning", "company": "Esko", "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/CZE---Remote/Senior-AI-Platform-Engineer---Knowledge---Reasoning_R10268086-1", "rating": null},
-  {"id": "b37b90eb-3a20-4190-8cc3-9fbc7b59fb20", "title": "Software Engineer (Future Hiring)", "company": "SugarAI", "url": "https://jobs.ashbyhq.com/sugarai/969331b2-6259-42a3-aa3d-ddce1ecf88fc", "rating": null},
-  {"id": "d23602e4-9929-4aa6-a440-af58783fae64", "title": "AI Platform Engineer (InsightOps, DevEx & Cloud Enablement Team)", "company": "eMAG", "url": "https://teams.emag.ro/jobs/?gh_jid=5042596101", "rating": null},
-  {"id": "59a38b41-3100-405a-ad1b-85536830112c", "title": "Java Software Engineer", "company": "TSYS", "url": "https://tsys.wd1.myworkdayjobs.com/TSYS/job/BUCHAREST--ROMANIA/Java-Software-Engineer_R0076767-1", "rating": null},
-  {"id": "a730e62d-ba46-4679-880c-fdea2bf3f416", "title": "C++ Software Developer – Endpoint Security Windows", "company": "Bitdefender", "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/5026024101", "rating": null},
-  {"id": "9ee3cd80-8df5-4cff-bf78-bdd930ac7862", "title": "Front-End Developer", "company": "Romanian Software", "url": "https://jobs.smartrecruiters.com/ROMANIANSOFTWARE/743999707045284", "rating": null},
-  {"id": "e81290d1-a4bc-45d3-b782-7f068e07f53b", "title": "DevOps Engineer", "company": "Pitech", "url": "https://jobs.smartrecruiters.com/pitechplus/743999665402719", "rating": null},
-  {"id": "e6bf5d7f-f794-4131-84fd-f449d69880d6", "title": "Senior Network Engineer", "company": "Accesa", "url": "https://jobs.smartrecruiters.com/ACCESA/744000162725069", "rating": null},
-  {"id": "b41ee5a0-d4ea-4ee8-acfa-2d1e2e9ace3d", "title": "DevOps Engineer for Customer Operations Development team (hybrid)", "company": "IONOS", "url": "https://job-boards.eu.greenhouse.io/ionos2/jobs/5030878101", "rating": null},
-  {"id": "2d62ce03-f4b9-448e-ace0-5d452f859322", "title": "Software Engineer", "company": "Bitdefender", "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/5018821101", "rating": null},
-  {"id": "a62796d8-c555-4743-91c7-a784a7b06949", "title": "Software Engineer Intern", "company": "Taktile", "url": "https://jobs.ashbyhq.com/taktile/bce11078-1da2-4826-a70e-7eccfd702dd1", "rating": null},
-  {"id": "097278b1-db1c-46d5-829d-311b967193c6", "title": "Database Administrator", "company": "PwC Romania", "url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Bucharest/Database-Administrator_767931WD", "rating": null},
-  {"id": "eb1a7e03-d009-44a4-8977-386dcd49b90a", "title": "Senior IAM Consultant – Authorization & Governance (f/m/x)", "company": "Deutsche Bank", "url": "https://db.wd3.myworkdayjobs.com/DBWebsite/job/Bucharest-6A-Dimitrie-Pompeiu-Blvd/Senior-IAM-Consultant---Authorization---Governance--f-m-x-_R0456389-1", "rating": null},
-  {"id": "36b1215d-44a3-402e-bb14-4bff49aec44e", "title": "Administrator de retea de calculatoare", "company": "UNIVERSITATEA POLITEHNICA TIMISOARA", "url": "https://mediere.anofm.ro/app/module/mediere/job/3446816", "rating": null},
-  {"id": "40f7caa0-f965-4f7b-9d6b-85983324acfe", "title": "DevOps Team Leader", "company": "Bosch", "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160898681", "rating": null},
-  {"id": "71c391c9-7718-4376-a584-294f19ef33a9", "title": "Sr. Full Stack Engineer (Back-end), Agentic Governance", "company": "Adobe", "url": "https://adobe.wd5.myworkdayjobs.com/external_experienced/job/Bucharest/Sr-Full-Stack-Engineer--Back-end---Agentic-Governance_R172297", "rating": null},
-  {"id": "0c046116-e9b4-435f-986d-2ff42669fc1e", "title": "Manager, Software Engineering", "company": "SugarAI", "url": "https://jobs.ashbyhq.com/sugarai/bc56870d-41a1-4e7a-ad4f-1132117d699e", "rating": null},
-  {"id": "aefa1c3f-76c6-4a50-b5cd-a0cdc13f9e06", "title": "Microsoft Cloud Architect - Pre-Sales", "company": "PwC Romania", "url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Bucharest/Microsoft-Cloud-Architect---Pre-Sales_749296WD", "rating": null},
-  {"id": "a1c0f4bf-6d26-4d45-9fbe-087e00a68b53", "title": "Technical Expert - Agentic Systems", "company": "Esko", "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/CZE---Remote/Technical-Expert---Agentic-Systems_R10268744", "rating": null},
-  {"id": "442c7f68-2989-4796-8377-6b45d7f582ec", "title": "API Solutions Engineer -  Multilingual", "company": "Coface", "url": "https://jobs.smartrecruiters.com/coface/744000157730419", "rating": null},
-  {"id": "03ca77b7-0252-434c-9c20-94437adca32e", "title": "Senior Python Developer", "company": "Endava", "url": "https://jobs.smartrecruiters.com/Endava/744000154669041", "rating": null},
-  {"id": "9a34d2fc-fc42-41b9-b4de-6d5cf285cc6a", "title": "System Engineer/Solution Consultant - Air Traffic Management (smartSTRIPS/smartTOOLS)", "company": "Frequentis", "url": "https://jobs.smartrecruiters.com/Frequentis/743999680479427", "rating": null},
-  {"id": "94cdc89a-efce-4688-b2af-5e1ffd4da643", "title": ".NET Software Engineer", "company": "Wizeline", "url": "https://www.wizeline.ai/careers/job?gh_jid=6428142", "rating": null},
-  {"id": "7bc4dc2d-9f80-4941-9895-9e706d01de81", "title": "C++ Software Engineer - Defence Naval Business", "company": "Thales", "url": "https://thales.wd3.myworkdayjobs.com/Careers/job/Bucharest/C-C---Software-Engineer---Defence-Naval-Business_R0190603-1", "rating": null},
-  {"id": "4fab4919-9da5-4937-9354-477eaf4dd6f0", "title": "Senior Android IoT Software Engineer", "company": "Accesa", "url": "https://jobs.smartrecruiters.com/ACCESA/744000161082752", "rating": null},
-  {"id": "cba66eac-20f3-4f70-8638-26dbef8a6108", "title": "Analyst - Process Analytics - Trust & Safety 5A", "company": "Genpact", "url": "https://genpact.wd108.myworkdayjobs.com/External_Careers/job/6102-G-Romania-HermesDimitrie-Pompei-Blvd-Bucharest/Analyst---Process-Analytics---Trust---Safety-5A_JR10033635", "rating": null},
-  {"id": "1c8f0495-14b5-405b-80d9-ab5379127772", "title": "IVQ Infrastructure Engineer (NATO Project)", "company": "Thales", "url": "https://thales.wd3.myworkdayjobs.com/Careers/job/Bucharest/IVQ-Operations-Engineer--NATO-Project-_R0337371", "rating": null},
-  {"id": "bf178a4e-942f-48af-a221-dcaa8685bcb3", "title": "Senior Cloud Architect", "company": "Esko", "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/Prague-Czechia/Senior-Cloud-Architect_R10269237", "rating": null},
-  {"id": "cdba10f5-7ee0-47a4-8c4e-143fc6fa1be9", "title": "Regional Network & Peering Engineer", "company": "Bosch", "url": "https://jobs.smartrecruiters.com/BoschGroup/744000157457582", "rating": null},
-  {"id": "a33b79d7-dcea-401d-86cc-a6da2e715de4", "title": "AI Senior Risk Manager (Fixed Term)", "company": "LSEG", "url": "https://lseg.wd3.myworkdayjobs.com/Careers/job/Bucharest-Romania/AI-Senior-Risk-Manager_R0119757-1", "rating": null},
-  {"id": "fb3bb215-722b-4c2d-839a-5c25b6b86527", "title": "Senior Data Engineer (Snowflake & AWS)", "company": "Endava", "url": "https://jobs.smartrecruiters.com/Endava/744000160601300", "rating": null},
-  {"id": "c37bdf98-d0cc-4943-ab10-b2032a67da83", "title": "Staff Security Engineer, Abuse Control", "company": "Stripe", "url": "https://stripe.com/jobs/search?gh_jid=8356912", "rating": null},
-  {"id": "3dc86388-effb-4254-b7a4-9a9ddff7858c", "title": "Senior Software Engineer with React and Node.js", "company": "Accesa", "url": "https://jobs.smartrecruiters.com/ACCESA/744000159109889", "rating": null},
-  {"id": "8b5fc8ca-cfac-4067-b1ee-dff5d19b1d1b", "title": "Data Developer", "company": "Ubisoft", "url": "https://jobs.smartrecruiters.com/Ubisoft2/744000162743169", "rating": null},
-  {"id": "6252e461-56e0-45a9-b6af-38b654f19b0b", "title": "Lead Devops Engineer", "company": "LSEG", "url": "https://lseg.wd3.myworkdayjobs.com/Careers/job/IND-BLR-Divyasree-Technopolis/Lead-Devops-Engineer_R0115046-1", "rating": null},
-  {"id": "0c4dd1a4-9977-4d12-b037-fb2af25f5069", "title": "Senior Developer (Python)", "company": "Endava", "url": "https://jobs.smartrecruiters.com/Endava/744000154944855", "rating": null},
-  {"id": "cb628fca-6ceb-4f43-ae0e-72f6a217217e", "title": "Senior DevOps Engineer", "company": "Accesa", "url": "https://jobs.smartrecruiters.com/ACCESA/744000159599899", "rating": null},
-  {"id": "49517335-d796-4a7a-93bb-ac34837481c1", "title": "PHP GO Developer - E-commerce", "company": "Qualysoft", "url": "https://jobs.lever.co/qualysoft/3d1c5eed-a669-427c-bab4-9caec75a1e9a", "rating": null},
-  {"id": "820ef496-5d99-4361-8b9a-20ec0002648b", "title": "1 post de Analist programator II(S)/Direcția Tehnologia Informației și Comunicații", "company": "Academia de Studii Economice din București", "url": "https://posturi.gov.ro/joburi/1-post-de-analist-programator-iis-directia-tehnologia-informatiei-si-comunicatii/", "rating": null},
-  {"id": "aab91e3a-b295-4647-9ce7-9ffd932cf3c7", "title": "Senior Product Owner", "company": "TSYS", "url": "https://tsys.wd1.myworkdayjobs.com/TSYS/job/BUCHAREST--ROMANIA/Senior-Product-Owner_R0075455-1", "rating": null},
-  {"id": "eac60b30-38ca-4ee5-a0ae-cd5333b0e9cb", "title": "AI DevOps and SRE Specialist", "company": "Patrianna", "url": "https://jobs.ashbyhq.com/patrianna/e173f6ec-69cc-473e-bbb1-ce66d16a6985", "rating": null}
+  {
+    "id": "4625edb4-e49e-45fc-bfb9-0e4d99415979",
+    "title": "Senior Product Manager, Data Intelligence & Knowledge Graph",
+    "company": "Showpad",
+    "url": "https://job-boards.greenhouse.io/showpad/jobs/7930069",
+    "rating": 1
+  },
+  {
+    "id": "9be7b305-6411-4956-ada0-acfba6f95c5d",
+    "title": "Senior Data Platform Engineer (Azure, Databricks, Terraform)",
+    "company": "Accesa",
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000149808482",
+    "rating": 2
+  },
+  {
+    "id": "33dc50ac-42b0-4ccf-8d85-93e62c597e48",
+    "title": "Senior Full-Stack Engineer",
+    "company": "Bitdefender",
+    "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/4998839101",
+    "rating": 3
+  },
+  {
+    "id": "d3b1e03b-8d43-46f0-9f61-bfba0308b5ee",
+    "title": "Platform Engineer II",
+    "company": "Yes Energy",
+    "url": "https://job-boards.greenhouse.io/yesenergy/jobs/5479576008",
+    "rating": 5
+  },
+  {
+    "id": "69053bc1-9c18-4d97-ba08-c07d09d790b4",
+    "title": "Senior Full-Stack Engineer - Team Platform",
+    "company": "Taktile",
+    "url": "https://jobs.ashbyhq.com/taktile/050f12b4-23ed-400d-bdd1-ddbc8a8d0ac5",
+    "rating": 3
+  },
+  {
+    "id": "a8ec9e28-5a9e-478c-b9d6-8b3604877d95",
+    "title": "Network Engineering Operations Engineer",
+    "company": "Webbing",
+    "url": "https://job-boards.eu.greenhouse.io/webbing/jobs/5009672101",
+    "rating": 2
+  },
+  {
+    "id": "ae729ac6-eff6-462a-b5bb-f2f308130604",
+    "title": "Embedded Software/Firmware Engineer (Network products)",
+    "company": "Ubiquiti",
+    "url": "https://job-boards.greenhouse.io/ubiquiti/jobs/4074814009",
+    "rating": 2
+  },
+  {
+    "id": "b7226755-020b-4286-b484-4f96abc6d123",
+    "title": "Platform Engineer III",
+    "company": "Yes Energy",
+    "url": "https://job-boards.greenhouse.io/yesenergy/jobs/5479603008",
+    "rating": 4
+  },
+  {
+    "id": "99f79c63-754c-4fa0-9705-7c197da57117",
+    "title": "AI Engineer (Remote - Contractor)",
+    "company": "Masabi",
+    "url": "https://jobs.ashbyhq.com/masabi/6fd8569c-9a1e-426c-9381-e2712b22fe56",
+    "rating": 2
+  },
+  {
+    "id": "f71743c4-ecb8-4f42-bd16-653fa96b0671",
+    "title": "Senior AI Platform Engineer - Knowledge & Reasoning",
+    "company": "Esko",
+    "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/CZE---Remote/Senior-AI-Platform-Engineer---Knowledge---Reasoning_R10268086-1",
+    "rating": 2
+  },
+  {
+    "id": "b37b90eb-3a20-4190-8cc3-9fbc7b59fb20",
+    "title": "Software Engineer (Future Hiring)",
+    "company": "SugarAI",
+    "url": "https://jobs.ashbyhq.com/sugarai/969331b2-6259-42a3-aa3d-ddce1ecf88fc",
+    "rating": 2
+  },
+  {
+    "id": "d23602e4-9929-4aa6-a440-af58783fae64",
+    "title": "AI Platform Engineer (InsightOps, DevEx & Cloud Enablement Team)",
+    "company": "eMAG",
+    "url": "https://teams.emag.ro/jobs/?gh_jid=5042596101",
+    "rating": 4
+  },
+  {
+    "id": "59a38b41-3100-405a-ad1b-85536830112c",
+    "title": "Java Software Engineer",
+    "company": "TSYS",
+    "url": "https://tsys.wd1.myworkdayjobs.com/TSYS/job/BUCHAREST--ROMANIA/Java-Software-Engineer_R0076767-1",
+    "rating": 2
+  },
+  {
+    "id": "a730e62d-ba46-4679-880c-fdea2bf3f416",
+    "title": "C++ Software Developer – Endpoint Security Windows",
+    "company": "Bitdefender",
+    "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/5026024101",
+    "rating": 2
+  },
+  {
+    "id": "9ee3cd80-8df5-4cff-bf78-bdd930ac7862",
+    "title": "Front-End Developer",
+    "company": "Romanian Software",
+    "url": "https://jobs.smartrecruiters.com/ROMANIANSOFTWARE/743999707045284",
+    "rating": 2
+  },
+  {
+    "id": "e81290d1-a4bc-45d3-b782-7f068e07f53b",
+    "title": "DevOps Engineer",
+    "company": "Pitech",
+    "url": "https://jobs.smartrecruiters.com/pitechplus/743999665402719",
+    "rating": 4
+  },
+  {
+    "id": "e6bf5d7f-f794-4131-84fd-f449d69880d6",
+    "title": "Senior Network Engineer",
+    "company": "Accesa",
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000162725069",
+    "rating": 2
+  },
+  {
+    "id": "b41ee5a0-d4ea-4ee8-acfa-2d1e2e9ace3d",
+    "title": "DevOps Engineer for Customer Operations Development team (hybrid)",
+    "company": "IONOS",
+    "url": "https://job-boards.eu.greenhouse.io/ionos2/jobs/5030878101",
+    "rating": 5
+  },
+  {
+    "id": "2d62ce03-f4b9-448e-ace0-5d452f859322",
+    "title": "Software Engineer",
+    "company": "Bitdefender",
+    "url": "https://job-boards.eu.greenhouse.io/scbitdefendersrl/jobs/5018821101",
+    "rating": 3
+  },
+  {
+    "id": "a62796d8-c555-4743-91c7-a784a7b06949",
+    "title": "Software Engineer Intern",
+    "company": "Taktile",
+    "url": "https://jobs.ashbyhq.com/taktile/bce11078-1da2-4826-a70e-7eccfd702dd1",
+    "rating": 3
+  },
+  {
+    "id": "097278b1-db1c-46d5-829d-311b967193c6",
+    "title": "Database Administrator",
+    "company": "PwC Romania",
+    "url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Bucharest/Database-Administrator_767931WD",
+    "rating": 2
+  },
+  {
+    "id": "eb1a7e03-d009-44a4-8977-386dcd49b90a",
+    "title": "Senior IAM Consultant – Authorization & Governance (f/m/x)",
+    "company": "Deutsche Bank",
+    "url": "https://db.wd3.myworkdayjobs.com/DBWebsite/job/Bucharest-6A-Dimitrie-Pompeiu-Blvd/Senior-IAM-Consultant---Authorization---Governance--f-m-x-_R0456389-1",
+    "rating": 1
+  },
+  {
+    "id": "36b1215d-44a3-402e-bb14-4bff49aec44e",
+    "title": "Administrator de retea de calculatoare",
+    "company": "UNIVERSITATEA POLITEHNICA TIMISOARA",
+    "url": "https://mediere.anofm.ro/app/module/mediere/job/3446816",
+    "rating": 1
+  },
+  {
+    "id": "40f7caa0-f965-4f7b-9d6b-85983324acfe",
+    "title": "DevOps Team Leader",
+    "company": "Bosch",
+    "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160898681",
+    "rating": 3
+  },
+  {
+    "id": "71c391c9-7718-4376-a584-294f19ef33a9",
+    "title": "Sr. Full Stack Engineer (Back-end), Agentic Governance",
+    "company": "Adobe",
+    "url": "https://adobe.wd5.myworkdayjobs.com/external_experienced/job/Bucharest/Sr-Full-Stack-Engineer--Back-end---Agentic-Governance_R172297",
+    "rating": 2
+  },
+  {
+    "id": "0c046116-e9b4-435f-986d-2ff42669fc1e",
+    "title": "Manager, Software Engineering",
+    "company": "SugarAI",
+    "url": "https://jobs.ashbyhq.com/sugarai/bc56870d-41a1-4e7a-ad4f-1132117d699e",
+    "rating": 1
+  },
+  {
+    "id": "aefa1c3f-76c6-4a50-b5cd-a0cdc13f9e06",
+    "title": "Microsoft Cloud Architect - Pre-Sales",
+    "company": "PwC Romania",
+    "url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Bucharest/Microsoft-Cloud-Architect---Pre-Sales_749296WD",
+    "rating": 1
+  },
+  {
+    "id": "a1c0f4bf-6d26-4d45-9fbe-087e00a68b53",
+    "title": "Technical Expert - Agentic Systems",
+    "company": "Esko",
+    "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/CZE---Remote/Technical-Expert---Agentic-Systems_R10268744",
+    "rating": 1
+  },
+  {
+    "id": "442c7f68-2989-4796-8377-6b45d7f582ec",
+    "title": "API Solutions Engineer -  Multilingual",
+    "company": "Coface",
+    "url": "https://jobs.smartrecruiters.com/coface/744000157730419",
+    "rating": 2
+  },
+  {
+    "id": "03ca77b7-0252-434c-9c20-94437adca32e",
+    "title": "Senior Python Developer",
+    "company": "Endava",
+    "url": "https://jobs.smartrecruiters.com/Endava/744000154669041",
+    "rating": 2
+  },
+  {
+    "id": "9a34d2fc-fc42-41b9-b4de-6d5cf285cc6a",
+    "title": "System Engineer/Solution Consultant - Air Traffic Management (smartSTRIPS/smartTOOLS)",
+    "company": "Frequentis",
+    "url": "https://jobs.smartrecruiters.com/Frequentis/743999680479427",
+    "rating": 2
+  },
+  {
+    "id": "94cdc89a-efce-4688-b2af-5e1ffd4da643",
+    "title": ".NET Software Engineer",
+    "company": "Wizeline",
+    "url": "https://www.wizeline.ai/careers/job?gh_jid=6428142",
+    "rating": 1
+  },
+  {
+    "id": "7bc4dc2d-9f80-4941-9895-9e706d01de81",
+    "title": "C++ Software Engineer - Defence Naval Business",
+    "company": "Thales",
+    "url": "https://thales.wd3.myworkdayjobs.com/Careers/job/Bucharest/C-C---Software-Engineer---Defence-Naval-Business_R0190603-1",
+    "rating": 2
+  },
+  {
+    "id": "4fab4919-9da5-4937-9354-477eaf4dd6f0",
+    "title": "Senior Android IoT Software Engineer",
+    "company": "Accesa",
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000161082752",
+    "rating": 1
+  },
+  {
+    "id": "cba66eac-20f3-4f70-8638-26dbef8a6108",
+    "title": "Analyst - Process Analytics - Trust & Safety 5A",
+    "company": "Genpact",
+    "url": "https://genpact.wd108.myworkdayjobs.com/External_Careers/job/6102-G-Romania-HermesDimitrie-Pompei-Blvd-Bucharest/Analyst---Process-Analytics---Trust---Safety-5A_JR10033635",
+    "rating": 1
+  },
+  {
+    "id": "1c8f0495-14b5-405b-80d9-ab5379127772",
+    "title": "IVQ Infrastructure Engineer (NATO Project)",
+    "company": "Thales",
+    "url": "https://thales.wd3.myworkdayjobs.com/Careers/job/Bucharest/IVQ-Operations-Engineer--NATO-Project-_R0337371",
+    "rating": 4
+  },
+  {
+    "id": "bf178a4e-942f-48af-a221-dcaa8685bcb3",
+    "title": "Senior Cloud Architect",
+    "company": "Esko",
+    "url": "https://veralto.wd1.myworkdayjobs.com/EskoJobs/job/Prague-Czechia/Senior-Cloud-Architect_R10269237",
+    "rating": 1
+  },
+  {
+    "id": "cdba10f5-7ee0-47a4-8c4e-143fc6fa1be9",
+    "title": "Regional Network & Peering Engineer",
+    "company": "Bosch",
+    "url": "https://jobs.smartrecruiters.com/BoschGroup/744000157457582",
+    "rating": 2
+  },
+  {
+    "id": "a33b79d7-dcea-401d-86cc-a6da2e715de4",
+    "title": "AI Senior Risk Manager (Fixed Term)",
+    "company": "LSEG",
+    "url": "https://lseg.wd3.myworkdayjobs.com/Careers/job/Bucharest-Romania/AI-Senior-Risk-Manager_R0119757-1",
+    "rating": 1
+  },
+  {
+    "id": "fb3bb215-722b-4c2d-839a-5c25b6b86527",
+    "title": "Senior Data Engineer (Snowflake & AWS)",
+    "company": "Endava",
+    "url": "https://jobs.smartrecruiters.com/Endava/744000160601300",
+    "rating": 1
+  },
+  {
+    "id": "c37bdf98-d0cc-4943-ab10-b2032a67da83",
+    "title": "Staff Security Engineer, Abuse Control",
+    "company": "Stripe",
+    "url": "https://stripe.com/jobs/search?gh_jid=8356912",
+    "rating": 1
+  },
+  {
+    "id": "3dc86388-effb-4254-b7a4-9a9ddff7858c",
+    "title": "Senior Software Engineer with React and Node.js",
+    "company": "Accesa",
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000159109889",
+    "rating": 2
+  },
+  {
+    "id": "8b5fc8ca-cfac-4067-b1ee-dff5d19b1d1b",
+    "title": "Data Developer",
+    "company": "Ubisoft",
+    "url": "https://jobs.smartrecruiters.com/Ubisoft2/744000162743169",
+    "rating": 1
+  },
+  {
+    "id": "6252e461-56e0-45a9-b6af-38b654f19b0b",
+    "title": "Lead Devops Engineer",
+    "company": "LSEG",
+    "url": "https://lseg.wd3.myworkdayjobs.com/Careers/job/IND-BLR-Divyasree-Technopolis/Lead-Devops-Engineer_R0115046-1",
+    "rating": 2
+  },
+  {
+    "id": "0c4dd1a4-9977-4d12-b037-fb2af25f5069",
+    "title": "Senior Developer (Python)",
+    "company": "Endava",
+    "url": "https://jobs.smartrecruiters.com/Endava/744000154944855",
+    "rating": 2
+  },
+  {
+    "id": "cb628fca-6ceb-4f43-ae0e-72f6a217217e",
+    "title": "Senior DevOps Engineer",
+    "company": "Accesa",
+    "url": "https://jobs.smartrecruiters.com/ACCESA/744000159599899",
+    "rating": 3
+  },
+  {
+    "id": "49517335-d796-4a7a-93bb-ac34837481c1",
+    "title": "PHP GO Developer - E-commerce",
+    "company": "Qualysoft",
+    "url": "https://jobs.lever.co/qualysoft/3d1c5eed-a669-427c-bab4-9caec75a1e9a",
+    "rating": 2
+  },
+  {
+    "id": "820ef496-5d99-4361-8b9a-20ec0002648b",
+    "title": "1 post de Analist programator II(S)/Direcția Tehnologia Informației și Comunicații",
+    "company": "Academia de Studii Economice din București",
+    "url": "https://posturi.gov.ro/joburi/1-post-de-analist-programator-iis-directia-tehnologia-informatiei-si-comunicatii/",
+    "rating": 1
+  },
+  {
+    "id": "aab91e3a-b295-4647-9ce7-9ffd932cf3c7",
+    "title": "Senior Product Owner",
+    "company": "TSYS",
+    "url": "https://tsys.wd1.myworkdayjobs.com/TSYS/job/BUCHAREST--ROMANIA/Senior-Product-Owner_R0075455-1",
+    "rating": 1
+  },
+  {
+    "id": "eac60b30-38ca-4ee5-a0ae-cd5333b0e9cb",
+    "title": "AI DevOps and SRE Specialist",
+    "company": "Patrianna",
+    "url": "https://jobs.ashbyhq.com/patrianna/e173f6ec-69cc-473e-bbb1-ce66d16a6985",
+    "rating": 5
+  }
 ]

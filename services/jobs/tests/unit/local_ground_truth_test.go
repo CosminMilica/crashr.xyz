@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"unicode"
 
 	"jobs/internal/extract"
+	"jobs/internal/localread"
 )
 
 // The labels in testdata/local-llm were written by Claude, from the 50 jobs of the match score eval
@@ -59,23 +59,6 @@ func readJSON(t *testing.T, path string, into any) {
 	if err := json.Unmarshal(raw, into); err != nil {
 		t.Fatalf("%s: %v", path, err)
 	}
-}
-
-// words folds a skill name to its words, so "CI/CD" and "ci cd" are one name.
-func words(name string) string {
-	folded := strings.Map(func(r rune) rune {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '+' || r == '#' {
-			return r
-		}
-		return ' '
-	}, extract.Fold(name))
-	return " " + strings.Join(strings.Fields(folded), " ") + " "
-}
-
-// sameSkill is whether two names are one skill: equal, or one is whole words of the other ("REST" in "REST APIs").
-func sameSkill(a, b string) bool {
-	wa, wb := words(a), words(b)
-	return wa == wb || strings.Contains(wa, wb) || strings.Contains(wb, wa)
 }
 
 func TestLocalGroundTruthIsWellFormed(t *testing.T) {
@@ -140,14 +123,14 @@ func TestLocalGroundTruthBaselineOfTheRules(t *testing.T) {
 		}
 		for _, name := range wanted {
 			skillItems++
-			if slices.ContainsFunc(found, func(f string) bool { return sameSkill(f, name) }) {
+			if slices.ContainsFunc(found, func(f string) bool { return localread.SameSkill(f, name) }) {
 				foundItems++
 			} else {
 				unread[name]++
 			}
 		}
 		for _, f := range found {
-			if slices.ContainsFunc(line.Items, func(item labeledItem) bool { return sameSkill(f, item.Name) }) {
+			if slices.ContainsFunc(line.Items, func(item labeledItem) bool { return localread.SameSkill(f, item.Name) }) {
 				hits++
 			} else {
 				extra++
