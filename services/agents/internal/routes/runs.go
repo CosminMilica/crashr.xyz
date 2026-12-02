@@ -19,7 +19,7 @@ import (
 )
 
 // Callers are the gatekeeper service clients that may run Claude or the local model.
-var Callers = []string{"svc-cv"}
+var Callers = []string{"svc-cv", "svc-jobs"}
 
 // RunCaller is the client of a request that carries a caller's own service token: a client_credentials token whose
 // sub and azp name one of Callers, with no act chain, granted agents:write.

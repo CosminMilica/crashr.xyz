@@ -150,6 +150,18 @@ func TestRunsAnswerTheCVServiceAndRecordEachRun(t *testing.T) {
 	}
 }
 
+func TestRunsAnswerTheJobsServiceToo(t *testing.T) {
+	model := &fakeModel{output: json.RawMessage(`{}`)}
+	as, serviceToken, _ := runsHandler(t, model, &memoryRuns{})
+	jobs := as(serviceToken("svc-jobs", "svc-jobs", "agents:write"))
+	if status, body := testutil.Do(t, jobs, http.MethodPost, runsPath, runInput); status != http.StatusOK {
+		t.Fatalf("svc-jobs runs: %d %v", status, body)
+	}
+	if status, body := testutil.Do(t, as(serviceToken("svc-jobs", "svc-jobs", "agents:read")), http.MethodPost, runsPath, runInput); status != http.StatusForbidden {
+		t.Fatalf("svc-jobs without agents:write: %d %v", status, body)
+	}
+}
+
 func TestRunsRefuseEveryoneButTheCallers(t *testing.T) {
 	model := &fakeModel{output: json.RawMessage(`{}`)}
 	as, serviceToken, issuer := runsHandler(t, model, &memoryRuns{})

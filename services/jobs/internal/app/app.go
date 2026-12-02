@@ -3,7 +3,10 @@
 package app
 
 import (
+	"log/slog"
 	"net/http"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -12,7 +15,9 @@ import (
 	"jobs/internal/config"
 	"jobs/internal/data/repositories"
 	"jobs/internal/fetch"
+	"jobs/internal/fit"
 	"jobs/internal/importer"
+	"jobs/internal/localread"
 	"jobs/internal/middleware"
 	"jobs/internal/routes"
 	"jobs/internal/services"
@@ -88,13 +93,32 @@ func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImp
 	// FORGE:END multitenancy_rls_go:REPOSITORY_SCOPE
 	// FORGE:REPOSITORY_SCOPE
 	insights := repositories.NewPgInsightRepository(pool).WithScope(tenantScope(pool))
+	jobs := services.NewJobService(items, fetch.New(fetch.Options{}))
+	if fitter := newFit(repositories.NewPgEmbeddingRepository(pool).WithScope(tenantScope(pool))); fitter != nil {
+		jobs.WithFit(fitter)
+	}
 	routes.Register(router, routes.Deps{
 		Pool:     pool,
 		DB:       pool,
-		Jobs:     services.NewJobService(items, fetch.New(fetch.Options{})),
+		Jobs:     jobs,
 		Boards:   services.NewBoardService(repositories.NewPgBoardRepository(pool), boards),
 		Insights: services.NewInsightService(insights),
 		Info:     routes.Info{Title: cfg.App.Name, Version: cfg.App.Version, Description: Description},
 	})
 	return router
+}
+
+// newFit reads ads against roles with the local embedding model through the agents service when AGENTS_SERVICE_URL
+// names one (and GATEKEEPER_* give the service's credentials); without it a request that names roles gets no
+// role_similarity.
+func newFit(store repositories.EmbeddingRepository) *fit.Service {
+	if strings.TrimSpace(os.Getenv("AGENTS_SERVICE_URL")) == "" {
+		return nil
+	}
+	cfg, err := localread.AgentsConfigFromEnv()
+	if err != nil {
+		slog.Warn("role similarity is off: the agents service credentials are unusable", "error", err)
+		return nil
+	}
+	return fit.New(localread.NewAgents(cfg), store)
 }

@@ -207,6 +207,8 @@ services:
       GATEKEEPER_CLIENT_ID: "svc-jobs"
       GATEKEEPER_CLIENT_SECRET: "cb43682529abd5eb0889d706ee8cb2ab"
       GATEKEEPER_TOKEN_ENDPOINT: "http://gatekeeper:5000/auth/token"
+      # The local embedding model, through the agents service, for role_similarity (docs/local-llm-setup.md).
+      AGENTS_SERVICE_URL: "http://agents:5060"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.jobs.rule=Host(`app.localhost`) && PathPrefix(`/api/jobs`)"

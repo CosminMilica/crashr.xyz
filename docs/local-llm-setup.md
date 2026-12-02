@@ -29,6 +29,13 @@ and `fast-alt`. Claude stays the default; the local model runs only the tasks se
 A local call fails as `local_unavailable` (503) within two seconds of the gateway not answering. The caller keeps its
 rules, or asks Claude; nothing waits on the laptops.
 
+## Who calls it
+
+`svc-cv` runs its tasks through it. `svc-jobs` asks it for embeddings (`POST /api/v1/embeddings`) to read how close each ad is
+to the roles a person wants, which scales the match score; the jobs service needs `AGENTS_SERVICE_URL` and its own
+gatekeeper credentials, which the compose file sets. Without the local model every such request answers without
+`role_similarity` and the score is what it was.
+
 ## What it is for
 
 The local models invent what they cannot know and state no usable confidence (measured in the `llm-lab` repo), so they

@@ -387,6 +387,49 @@ func TestLocalReadAgentsClient(t *testing.T) {
 	}
 }
 
+func TestLocalReadAgentsEmbedsForATenant(t *testing.T) {
+	var got map[string][]string
+	var path string
+	status, body := http.StatusOK, `{"vectors":[[0.1,0.2],[0.3,0.4]],"model":"embed"}`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path = r.URL.Path
+		got = nil
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(body))
+	}))
+	defer server.Close()
+	minter := &fakeMinter{}
+	agents := localread.NewAgents(localread.AgentsConfig{URL: server.URL, TenantID: "not-this-one", Tokens: minter})
+
+	vectors, err := agents.EmbedFor(context.Background(), "tenant-9", []string{"one", "two"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, vectors, [][]float32{{0.1, 0.2}, {0.3, 0.4}})
+	equal(t, []any{path, got, minter.tenants}, []any{"/api/v1/embeddings", map[string][]string{"input": {"one", "two"}}, []string{"tenant-9"}})
+
+	for name, tc := range map[string]struct {
+		status int
+		body   string
+		want   error
+	}{
+		"local off":     {503, `{"error":"local_unavailable"}`, localread.ErrUnavailable},
+		"a refusal":     {422, `{"error":{"code":"VALIDATION_FAILED"}}`, localread.ErrFailed},
+		"fewer vectors": {200, `{"vectors":[[0.1]]}`, localread.ErrFailed},
+		"not JSON":      {200, `nope`, localread.ErrFailed},
+	} {
+		status, body = tc.status, tc.body
+		if _, err := agents.EmbedFor(context.Background(), "t", []string{"one", "two"}); !errors.Is(err, tc.want) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	server.Close()
+	if _, err := agents.EmbedFor(context.Background(), "t", []string{"one"}); !errors.Is(err, localread.ErrUnavailable) {
+		t.Errorf("a service that is off: %v", err)
+	}
+}
+
 func TestLocalReadAgentsConfigFromEnv(t *testing.T) {
 	for _, name := range []string{"AGENTS_SERVICE_URL", "AGENTS_TENANT_ID", "GATEKEEPER_CLIENT_ID", "GATEKEEPER_CLIENT_SECRET", "GATEKEEPER_TOKEN_ENDPOINT"} {
 		t.Setenv(name, "")

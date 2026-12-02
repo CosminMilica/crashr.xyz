@@ -12,8 +12,8 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
 
 | Method | Path (service side) | Body | Response |
 | --- | --- | --- | --- |
-| GET | `/api/v1/jobs` | query: `q`, `city`, `country`, `include_remote`, `area`, `domain`, `level`, `ids`, `limit` | 200 `{ items: [JobCard], total }` |
-| GET | `/api/v1/jobs/{id}` | | 200 `Job` |
+| GET | `/api/v1/jobs` | query: `q`, `city`, `country`, `include_remote`, `area`, `domain`, `level`, `ids`, `limit`, `role` | 200 `{ items: [JobCard], total }` |
+| GET | `/api/v1/jobs/{id}` | query: `role` | 200 `Job` |
 | POST | `/api/v1/jobs/read` | `{ url }` or `{ text, title?, company?, url? }` | 200 `JobDraft` |
 | POST | `/api/v1/jobs` | `JobInput` | 201 `Job` |
 | PUT | `/api/v1/jobs/{id}/requirements` | `{ must_have, nice_to_have }` | 200 `Job`; 403 for any caller but the cv service |
@@ -34,6 +34,8 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
   also when `items` stops at `limit`. Each item is a `JobCard`: a `Job` without the whole ad (`qualifications`,
   `bonuses`, `about_company`, `product`, `perks`, `read_from`), with its first 3 `responsibilities` and the first 300
   characters of `about`; `GET /jobs/{id}` has the whole ad. The response is gzip-compressed when the client accepts it.
+  `role` (on `GET /jobs` and `GET /jobs/{id}`; may repeat, up to 8 of up to 80 characters) names the roles the person
+  wants: each job comes back with `role_similarity`, how close its ad reads to the closest of them (see below).
 - `GET /jobs/{id}` and `DELETE /jobs/{id}`: an unknown id, a non-UUID id or another person's job is 404; deleting a
   catalog job is 404 too.
 - `PUT /jobs/{id}/requirements` replaces the requirements of a job the caller sees with the cv service's analysis of
@@ -82,7 +84,7 @@ Job       { id, title, company, city, country, work_mode, level, years_required,
             qualifications: [string], bonuses: [string],
             about, about_company, product, perks: [string], areas: [string], domains: [string],
             url, source, read_from, requirements_from, sample, added_by_me, created_at,
-            origin, posted_at, closed_at, closes_at }
+            origin, posted_at, closed_at, closes_at, role_similarity }
 JobInput  { title, company, city, country, work_mode, level, years_required, must_have, nice_to_have,
             responsibilities, qualifications?, bonuses?, about, about_company?, perks?, url, source, read_from }
 JobDraft  JobInput + { host }
@@ -107,6 +109,7 @@ Insights  { as_of, open, new_7d, closed_7d,
 | `origin` | the job board platform of an imported job (`greenhouse`, `lever`, `lever-eu`, `ashby`, `workday`, `smartrecruiters`, `bamboohr`, `recruitee`, `workable`, `anofm`, `posturi-gov`, `posta-romana`, `bnr`, `sitemap`, `avature`, `mingle`, `banca-transilvania`, `libra`), else `""` |
 | `posted_at` | when the board published an imported job, else `null` |
 | `closed_at` | when an imported job closed (its board stopped listing it, no list showed it for 14 days, its last day to apply passed, or its board shows it cancelled), or a job added from a link closed (its link answered 404 or 410), else `null` |
+| `role_similarity` | with `role`: the cosine, 0 to 1 (to four decimals), of the embedding of the ad (title, requirements, the first 8 responsibilities) and of the embedding of each named role, the highest. The embeddings are the local model's (`bge-m3`, through the agents service); a catalog job's vector is made once, in the background, from the first request that meets it, and kept (`job_embeddings`), and made again when its `ad_hash` changes. A job with no vector yet, no `role` in the request, or no model running (`AGENTS_SERVICE_URL` unset or the model off) has `null`; a later request has the vector. The web app and the cv service scale the match score by it |
 | `closes_at` | the end of the last day to apply for an imported job, where its board states one (`posturi-gov`), else `null`; `GET /jobs` cards carry it too |
 | `read_from` | `ats_api` (the job board's public API, see below), `json_ld` (the page's schema.org `JobPosting`), `page_text` (the page's main text), `text` (pasted), `""` for catalog jobs |
 | `requirements_from` | `rules` (read when the job was added) or `analysis` (Claude's reading of the ad, through the cv service) |

@@ -51,10 +51,30 @@ type PageReader interface {
 type JobService struct {
 	repo   repositories.JobRepository
 	reader PageReader
+	fit    Fitter
 }
 
 func NewJobService(repo repositories.JobRepository, reader PageReader) *JobService {
 	return &JobService{repo: repo, reader: reader}
+}
+
+// Fitter says how close jobs' ads read to roles; *fit.Service is one.
+type Fitter interface {
+	Similarities(ctx context.Context, ident identity.IdentityContext, roles []string, ids []uuid.UUID) map[uuid.UUID]float64
+}
+
+// WithFit lets a request that names roles get each job's role_similarity.
+func (s *JobService) WithFit(fitter Fitter) *JobService {
+	s.fit = fitter
+	return s
+}
+
+// similarities is the role_similarity of the jobs for the roles; none when the service has no fitter or no roles.
+func (s *JobService) similarities(ctx context.Context, ident identity.IdentityContext, roles []string, ids []uuid.UUID) map[uuid.UUID]float64 {
+	if s.fit == nil || len(roles) == 0 {
+		return nil
+	}
+	return s.fit.Similarities(ctx, ident, roles, ids)
 }
 
 // JobQuery is GET /jobs's query string as sent.
@@ -68,6 +88,8 @@ type JobQuery struct {
 	Level         string
 	IDs           string
 	Limit         string
+	// Roles are the roles the person wants; each job comes back with how close its ad reads to them.
+	Roles []string
 }
 
 func (s *JobService) List(ctx context.Context, ident identity.IdentityContext, query JobQuery) (*models.JobList, error) {
@@ -81,6 +103,18 @@ func (s *JobService) List(ctx context.Context, ident identity.IdentityContext, q
 	jobs, err := s.repo.List(ctx, ident, filter)
 	if err != nil {
 		return nil, err
+	}
+	if len(query.Roles) > 0 {
+		ids := make([]uuid.UUID, len(jobs))
+		for i, job := range jobs {
+			ids[i] = job.ID
+		}
+		similarities := s.similarities(ctx, ident, query.Roles, ids)
+		for i := range jobs {
+			if value, ok := similarities[jobs[i].ID]; ok {
+				jobs[i].RoleSimilarity = &value
+			}
+		}
 	}
 	total := len(jobs)
 	if filter.Limit > 0 && total == filter.Limit {
@@ -101,6 +135,18 @@ func (s *JobService) Get(ctx context.Context, ident identity.IdentityContext, id
 	}
 	if job == nil {
 		return nil, apperrors.NewNotFound("Job", id.String())
+	}
+	return job, nil
+}
+
+// GetFor is Get with the role_similarity of the job for the roles, when any are named.
+func (s *JobService) GetFor(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, roles []string) (*models.Job, error) {
+	job, err := s.Get(ctx, ident, id)
+	if err != nil {
+		return nil, err
+	}
+	if value, ok := s.similarities(ctx, ident, roles, []uuid.UUID{job.ID})[job.ID]; ok {
+		job.RoleSimilarity = &value
 	}
 	return job, nil
 }
