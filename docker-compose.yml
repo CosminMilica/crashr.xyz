@@ -542,6 +542,11 @@ services:
       # Claude through the owner's subscription token (docs/claude-setup.md). Without the token file every run
       # fails with no_token and cv writes with its rules engine.
       CLAUDE_TOKEN_FILE: "/run/secrets/hoply/claude_oauth_token"
+      # A local model beside Claude (docs/local-llm-setup.md). Without LOCAL_LLM_URL nothing runs locally and every
+      # call runs on Claude.
+      LOCAL_LLM_URL: "${LOCAL_LLM_URL:-}"
+      LOCAL_LLM_KEY_FILE: "/run/secrets/hoply/local_llm_key"
+      AGENTS_PROVIDERS: "${AGENTS_PROVIDERS:-}"
     volumes:
       - ./deploy/compose/secrets:/run/secrets/hoply:ro
     depends_on:

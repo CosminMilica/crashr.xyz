@@ -81,6 +81,12 @@ func (f *fakeModel) HasToken() bool { return f.err != claude.ErrNoToken }
 // and a token maker for service clients.
 func runsHandler(t *testing.T, model services.Model, repo *memoryRuns) (func(token string) http.Handler, func(subject, azp string, scopes ...string) string, *authtest.Issuer) {
 	t.Helper()
+	return runsHandlerFor(t, services.NewRunService(model, repo))
+}
+
+// runsHandlerFor is runsHandler for a run service the test built, with the local model for instance.
+func runsHandlerFor(t *testing.T, runs *services.RunService) (func(token string) http.Handler, func(subject, azp string, scopes ...string) string, *authtest.Issuer) {
+	t.Helper()
 	issuer := authtest.NewIssuer()
 	t.Cleanup(issuer.Close)
 	jwks, _ := platformauth.NewJWKSCache(platformauth.JWKSCacheOptions{})
@@ -90,7 +96,7 @@ func runsHandler(t *testing.T, model services.Model, repo *memoryRuns) (func(tok
 		t.Fatal(err)
 	}
 	router := chi.NewRouter()
-	routes.Register(router, routes.Deps{DB: okPinger{}, Runs: services.NewRunService(model, repo)})
+	routes.Register(router, routes.Deps{DB: okPinger{}, Runs: runs})
 	handler := middleware.PlatformAuth(middleware.PlatformAuthOptions{Guard: guard, DevMode: true})(router)
 	as := func(token string) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

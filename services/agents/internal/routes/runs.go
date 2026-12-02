@@ -18,7 +18,7 @@ import (
 	"agents/internal/services"
 )
 
-// Callers are the gatekeeper service clients that may run Claude.
+// Callers are the gatekeeper service clients that may run Claude or the local model.
 var Callers = []string{"svc-cv"}
 
 // RunCaller is the client of a request that carries a caller's own service token: a client_credentials token whose
@@ -35,13 +35,20 @@ func RunCaller(r *http.Request) (string, bool) {
 	return verified.Subject, true
 }
 
-// RunAnswer is a run's answer: the structured output and the model that gave it.
+// RunAnswer is a run's answer: the structured output, the model that gave it and the provider that ran it.
 type RunAnswer struct {
-	Output json.RawMessage `json:"output"`
-	Model  string          `json:"model"`
+	Output   json.RawMessage `json:"output"`
+	Model    string          `json:"model"`
+	Provider string          `json:"provider"`
 }
 
-// RunFailure is why Claude gave no answer: an outcome other than ok, and when a usage limit ends.
+// EmbedAnswer is the vectors of an embedding request, in the order of its texts, and the model that made them.
+type EmbedAnswer struct {
+	Vectors [][]float32 `json:"vectors"`
+	Model   string      `json:"model"`
+}
+
+// RunFailure is why a run gave no answer: an outcome other than ok, and when a usage limit ends.
 type RunFailure struct {
 	Error string     `json:"error"`
 	Until *time.Time `json:"until,omitempty"`
@@ -58,16 +65,19 @@ func registerRuns(router chi.Router, runs *services.RunService) {
 	router.Get("/claude", handle(func(w http.ResponseWriter, _ *http.Request) error {
 		return writeJSON(w, http.StatusOK, runs.Status())
 	}))
+	router.Get("/local", handle(func(w http.ResponseWriter, r *http.Request) error {
+		return writeJSON(w, http.StatusOK, runs.LocalStatus(r.Context()))
+	}))
 	router.Post("/", handle(func(w http.ResponseWriter, r *http.Request) error {
 		caller, ok := RunCaller(r)
 		if !ok {
-			return apperrors.New(apperrors.PermissionDenied, "only a service named in Callers runs Claude")
+			return apperrors.New(apperrors.PermissionDenied, "only a service named in Callers runs a model")
 		}
 		var in models.RunInput
 		if err := decode(r, &in); err != nil {
 			return err
 		}
-		output, model, err := runs.Run(r.Context(), requestIdentity(r), caller, in)
+		output, model, provider, err := runs.Run(r.Context(), requestIdentity(r), caller, in)
 		var invalid *apperrors.Error
 		if errors.As(err, &invalid) {
 			return err
@@ -75,7 +85,29 @@ func registerRuns(router chi.Router, runs *services.RunService) {
 		if err != nil {
 			return writeFailure(w, err)
 		}
-		return writeJSON(w, http.StatusOK, RunAnswer{Output: output, Model: model})
+		return writeJSON(w, http.StatusOK, RunAnswer{Output: output, Model: model, Provider: provider})
+	}))
+}
+
+func registerEmbeddings(router chi.Router, runs *services.RunService) {
+	router.Post("/", handle(func(w http.ResponseWriter, r *http.Request) error {
+		caller, ok := RunCaller(r)
+		if !ok {
+			return apperrors.New(apperrors.PermissionDenied, "only a service named in Callers runs a model")
+		}
+		var in models.EmbedInput
+		if err := decode(r, &in); err != nil {
+			return err
+		}
+		vectors, model, err := runs.Embed(r.Context(), requestIdentity(r), caller, in)
+		var invalid *apperrors.Error
+		if errors.As(err, &invalid) {
+			return err
+		}
+		if err != nil {
+			return writeFailure(w, err)
+		}
+		return writeJSON(w, http.StatusOK, EmbedAnswer{Vectors: vectors, Model: model})
 	}))
 }
 
@@ -85,7 +117,7 @@ func writeFailure(w http.ResponseWriter, err error) error {
 	switch {
 	case errors.As(err, &limit):
 		failure.Until, status = &limit.Until, http.StatusTooManyRequests
-	case failure.Error == models.OutcomeNoToken || failure.Error == models.OutcomeLoginNeeded:
+	case failure.Error == models.OutcomeNoToken || failure.Error == models.OutcomeLoginNeeded || failure.Error == models.OutcomeLocalUnavailable:
 		status = http.StatusServiceUnavailable
 	}
 	return writeJSON(w, status, failure)

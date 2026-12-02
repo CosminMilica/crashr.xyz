@@ -82,11 +82,23 @@ func TestRunsAreRecordedPerTenant(t *testing.T) {
 	if err != nil || len(runs) != 1 || runs[0].Task != "write" || runs[0].DurationMS != 1200 || runs[0].ID == uuid.Nil {
 		t.Fatalf("owner's runs: %+v %v", runs, err)
 	}
+	if runs[0].Provider != models.ProviderClaude {
+		t.Fatalf("a run with no provider is Claude's: %+v", runs[0])
+	}
 	if runs, err := repo.Recent(ctx, other, 10); err != nil || len(runs) != 0 {
 		t.Fatalf("another tenant's runs: %+v %v", runs, err)
 	}
+	if err := repo.Record(ctx, owner, models.Run{Caller: "svc-cv", Task: "requirements", Provider: models.ProviderLocal, Model: "fast", Outcome: models.OutcomeLocalUnavailable}); err != nil {
+		t.Fatalf("a local run that found no model: %v", err)
+	}
+	if runs, err := repo.Recent(ctx, owner, 10); err != nil || len(runs) != 2 || runs[0].Provider != models.ProviderLocal || runs[0].Outcome != models.OutcomeLocalUnavailable {
+		t.Fatalf("the local run, newest first: %+v %v", runs, err)
+	}
 	if err := repo.Record(ctx, owner, models.Run{Caller: "svc-cv", Task: "write", Model: "m", Outcome: "maybe"}); err == nil {
 		t.Fatal("an unknown outcome is refused")
+	}
+	if err := repo.Record(ctx, owner, models.Run{Caller: "svc-cv", Task: "write", Provider: "gpt", Model: "m", Outcome: models.OutcomeOK}); err == nil {
+		t.Fatal("an unknown provider is refused")
 	}
 	if status, body := testutil.Do(t, handler, http.MethodGet, runsPath, nil); status != http.StatusOK || len(body["items"].([]any)) != 0 {
 		t.Fatalf("the dev tenant's runs: %d %v", status, body)
