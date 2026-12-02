@@ -2,3 +2,6 @@
 .env
 *.log
 *.out
+
+# Phase 2 eval results (scripts/local-eval.sh)
+/eval/runs/

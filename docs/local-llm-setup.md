@@ -34,3 +34,11 @@ rules, or asks Claude; nothing waits on the laptops.
 The local models invent what they cannot know and state no usable confidence (measured in the `llm-lab` repo), so they
 take work with a closed answer: a schema, a list of allowed values, text the call already holds. Claude keeps the CV
 writing, the review and the letters.
+
+## Measure a model
+
+`scripts/local-eval.sh` reads the requirement lines of the 50 frozen jobs that the skills dictionary leaves unread with
+a gateway alias (`-aliases fast-alt`, or `-provider claude -aliases claude-sonnet-5-5`) and prints precision, recall and
+the lines understood against the labels in `services/jobs/tests/unit/testdata/local-llm`. Results are kept per line
+under `services/jobs/eval/runs`, so a run that stops resumes. `-part train` and `-part val` split the lines for tuning a
+prompt (`-system file`) and measuring it on lines it has not seen. The agents service needs `LOCAL_LLM_URL`.
