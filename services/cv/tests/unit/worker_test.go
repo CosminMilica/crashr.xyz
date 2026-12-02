@@ -196,6 +196,44 @@ func TestUpstreamReadsTheProfileAndTheJob(t *testing.T) {
 	}
 }
 
+func TestUpstreamAsksTheJobsServiceHowCloseAnAdReadsToTheRoles(t *testing.T) {
+	var query string
+	answer, status := `{"id": "x", "role_similarity": 0.6123}`, http.StatusOK
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		query = r.URL.RawQuery
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(answer))
+	}))
+	defer server.Close()
+	client := upstream.New(server.URL, server.URL)
+	job := uuid.MustParse(jobID)
+
+	got := client.RoleSimilarity(context.Background(), job, []string{"DevOps Engineer", "SRE"})
+	if got == nil || *got != 0.6123 || query != "role=DevOps+Engineer&role=SRE" {
+		t.Fatalf("similarity: %v, asked %q", got, query)
+	}
+	query = "untouched"
+	if client.RoleSimilarity(context.Background(), job, nil) != nil || query != "untouched" {
+		t.Fatalf("no role, no question: %q", query)
+	}
+	answer = `{"id": "x", "role_similarity": null}`
+	if got := client.RoleSimilarity(context.Background(), job, []string{"SRE"}); got != nil {
+		t.Fatalf("a job with no vector yet: %v", *got)
+	}
+	answer = `{`
+	if got := client.RoleSimilarity(context.Background(), job, []string{"SRE"}); got != nil {
+		t.Fatalf("an answer that is not JSON: %v", *got)
+	}
+	answer, status = `{"role_similarity": 0.9}`, http.StatusServiceUnavailable
+	if got := client.RoleSimilarity(context.Background(), job, []string{"SRE"}); got != nil {
+		t.Fatalf("a service that refuses: %v", *got)
+	}
+	server.Close()
+	if got := client.RoleSimilarity(context.Background(), job, []string{"SRE"}); got != nil {
+		t.Fatalf("a service that is off: %v", *got)
+	}
+}
+
 func TestUpstreamReportsUnreachableAndUnreadableServices(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/v1/profiles/me" {

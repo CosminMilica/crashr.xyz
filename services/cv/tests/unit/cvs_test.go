@@ -149,6 +149,9 @@ type fakeSources struct {
 	profileErr error
 	jobErr     error
 	photo      []byte
+	// similarity is what RoleSimilarity answers, and similarityAsked the roles it was asked about.
+	similarity      *float64
+	similarityAsked [][]string
 }
 
 func newFakeSources(t *testing.T) *fakeSources {
@@ -172,6 +175,11 @@ func (f *fakeSources) Photo(context.Context) ([]byte, string, error) {
 		return nil, "", nil
 	}
 	return f.photo, "image/png", nil
+}
+
+func (f *fakeSources) RoleSimilarity(_ context.Context, id uuid.UUID, roles []string) *float64 {
+	f.similarityAsked = append(f.similarityAsked, roles)
+	return f.similarity
 }
 
 func (f *fakeSources) Job(_ context.Context, id uuid.UUID) (models.Job, json.RawMessage, error) {
@@ -258,6 +266,32 @@ func TestQuestionsThroughRoutes(t *testing.T) {
 		testutil.ErrorCode(body) != "NOT_FOUND" {
 		t.Fatalf("unknown job: %d %v", status, body)
 	}
+}
+
+func TestQuestionsCountHowCloseTheAdReadsToTheTargetRoles(t *testing.T) {
+	h, handler := newCvHarness(t)
+	profile := sampleProfile(t)
+	profile.TargetRoles = []string{"DevOps Engineer", "SRE"}
+	h.sources.profile = profile
+	base := func(similarity *float64) float64 {
+		job := catalogJob(t, 0)
+		job.RoleSimilarity = similarity
+		return float64(cvdoc.Questions(cvdoc.ReadJob(job), profile, time.Now()).BaseScore)
+	}
+
+	// The jobs service knows: the score is the one Find jobs shows with it.
+	close, far := 0.95, 0.3
+	for _, similarity := range []*float64{&close, &far, nil} {
+		h.sources.similarity = similarity
+		status, body := testutil.Do(t, handler, http.MethodGet, "/api/v1/jobs/"+jobID+"/questions", nil)
+		if status != http.StatusOK || body["base_score"] != base(similarity) {
+			t.Fatalf("similarity %v: %d %v, want %v", similarity, status, body["base_score"], base(similarity))
+		}
+	}
+	if base(&close) <= base(&far) {
+		t.Fatalf("the score of an ad close to the roles is higher: %v and %v", base(&close), base(&far))
+	}
+	equal(t, h.sources.similarityAsked, [][]string{{"DevOps Engineer", "SRE"}, {"DevOps Engineer", "SRE"}, {"DevOps Engineer", "SRE"}})
 }
 
 func TestCvsThroughRoutes(t *testing.T) {

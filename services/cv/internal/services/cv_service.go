@@ -26,6 +26,8 @@ import (
 type Sources interface {
 	Profile(ctx context.Context) (models.Profile, json.RawMessage, error)
 	Job(ctx context.Context, id uuid.UUID) (models.Job, json.RawMessage, error)
+	// RoleSimilarity is how close the job's ad reads to the roles, 0 to 1; nil when it is not known.
+	RoleSimilarity(ctx context.Context, id uuid.UUID, roles []string) *float64
 	// Photo is the person's photo and its type; nil when they have none.
 	Photo(ctx context.Context) ([]byte, string, error)
 }
@@ -361,6 +363,8 @@ func (s *CvService) Questions(ctx context.Context, ident identity.IdentityContex
 	if err != nil {
 		return nil, err
 	}
+	// The score Find jobs shows counts how close the ad reads to the person's target roles when the jobs service knows.
+	job.RoleSimilarity = s.sources.RoleSimilarity(ctx, jobID, profile.TargetRoles)
 	questions := cvdoc.Questions(cvdoc.ReadJob(job), profile, time.Now())
 	return &questions, nil
 }

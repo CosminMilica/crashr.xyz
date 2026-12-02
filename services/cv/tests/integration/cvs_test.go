@@ -53,6 +53,8 @@ func (s seedSources) Profile(context.Context) (models.Profile, json.RawMessage, 
 	return profile, s.profile, err
 }
 
+func (s seedSources) RoleSimilarity(context.Context, uuid.UUID, []string) *float64 { return nil }
+
 func (s seedSources) Job(_ context.Context, id uuid.UUID) (models.Job, json.RawMessage, error) {
 	var job models.Job
 	if err := json.Unmarshal(s.job, &job); err != nil || job.ID != id {

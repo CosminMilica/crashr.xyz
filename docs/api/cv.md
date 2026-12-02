@@ -108,7 +108,8 @@ app holds an identical copy, checked by a test):
 person): a must-have weighs twice a nice-to-have and a related requirement half; a skill no role of the last 3 years
 shows counts 0.7; each requirement line the skills dictionary did not read counts as met by half; every score starts
 from an even 50% worth 10 weight units; it is then lowered for missing years, an outgrown level and a role away
-from the person's, and capped at 40% for a required language or certification the profile lacks, or a place its
+from the person's, scaled by how close the ad reads to the person's target roles (`role_similarity`, asked of the
+jobs service with the profile's `target_roles`; the score is left as it is when the jobs service has none yet), and capped at 40% for a required language or certification the profile lacks, or a place its
 preferences rule out. Both sides read the same cases (`apps/frontend/src/test/match-eval/match-cases.json`), and
 `services/cv/internal/cvdoc/areas.json` is a copy of the web app's, checked by a test. Covered, gaps and related
 stay the skills alone, so a language the profile does not list is never claimed in the CV.

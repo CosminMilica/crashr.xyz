@@ -16,6 +16,7 @@ export function jobSearchParams(filters: JobFilters): URLSearchParams {
   if (filters.level && filters.level !== 'Any') params.set('level', filters.level.toLowerCase())
   if (filters.ids?.length) params.set('ids', filters.ids.join(','))
   if (filters.limit) params.set('limit', String(filters.limit))
+  for (const role of filters.roles ?? []) params.append('role', role)
   return params
 }
 
@@ -32,8 +33,10 @@ export const jobsApi = {
   async list(filters: JobFilters = {}, { signal }: { signal?: AbortSignal } = {}) {
     return jobListSchema.parse(await getApiClient().get(BASE, { searchParams: jobSearchParams(filters), signal }).json())
   },
-  async get(id: string) {
-    return jobSchema.parse(await getApiClient().get(`${BASE}/${encodeURIComponent(id)}`).json())
+  async get(id: string, roles: string[] = []) {
+    const searchParams = new URLSearchParams()
+    for (const role of roles) searchParams.append('role', role)
+    return jobSchema.parse(await getApiClient().get(`${BASE}/${encodeURIComponent(id)}`, { searchParams }).json())
   },
   /** Reads a link or pasted text with the service's rules; saves nothing. */
   async read(body: ReadRequest) {
