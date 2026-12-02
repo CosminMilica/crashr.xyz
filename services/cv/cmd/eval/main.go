@@ -5,6 +5,7 @@ package main
 import (
 	"cmp"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -16,6 +17,7 @@ import (
 	"cv/internal/claude"
 	"cv/internal/eval"
 	"cv/internal/identity"
+	"cv/internal/models"
 	"cv/internal/upstream"
 	"cv/internal/writer"
 )
@@ -26,7 +28,9 @@ const usage = `usage: eval <command> [flags]
   letters -run <run dir> [-cases dirs]            write and lint the letter and messages for each CV
   judge   -run <run dir> [-cases dirs]            score each CV (and letter) with the judge model
   show    -run <run dir>                          print a run's tables
-  compare -a <run dir> -b <run dir> [-cases dirs] [-letters] [-facts]  blind comparison of two runs; -facts lets the judge read the person's facts`
+  compare -a <run dir> -b <run dir> [-cases dirs] [-letters] [-facts]  blind comparison of two runs; -facts lets the judge read the person's facts
+  analyze -out <dir> [-jobs eval/analysis/jobs.json] [-provider claude|local] [-model alias] [-limit n]  the job analysis of each job, kept per job (a run that stops resumes)
+  analysis-compare -a <reference dir> -b <dir> [-jobs file] [-misses n]  how far the analyses of -b are from the reference's`
 
 func main() {
 	if len(os.Args) < 2 {
@@ -40,6 +44,11 @@ func main() {
 	b := flags.String("b", "", "second run directory")
 	only := flags.String("only", "", "comma-separated case names")
 	ids := flags.String("ids", "", "comma-separated job ids")
+	jobsFile := flags.String("jobs", "eval/analysis/jobs.json", "the jobs to analyze, as the jobs service sends them")
+	provider := flags.String("provider", "", "claude or local to run on that one; empty is the service's default")
+	modelName := flags.String("model", "", "the model: a Claude model, or a gateway alias for a local run")
+	limit := flags.Int("limit", 0, "the first n jobs only (0 for all)")
+	misses := flags.Int("misses", 15, "how many jobs with differences to list")
 	letters := flags.Bool("letters", false, "compare the letters instead of the CVs")
 	withFacts := flags.Bool("facts", false, "let the judge read the person's facts and count a claim beyond them against a CV")
 	_ = flags.Parse(os.Args[2:])
@@ -97,9 +106,48 @@ func main() {
 			names = append(names, c.Name)
 		}
 		fmt.Print(eval.CompareTable(names, eval.CompareRuns(ctx, judge(), cases, first, second, *letters, *withFacts)))
+	case "analyze":
+		jobs := loadJobs(*jobsFile, *limit)
+		if *out == "" {
+			fail("analyze needs -out")
+		}
+		if err := eval.Analyze(ctx, model(""), *provider, *modelName, jobs, *out); err != nil {
+			if errors.Is(err, eval.ErrUnavailable) {
+				fail(err.Error() + ": run it again to resume")
+			}
+			check(err)
+		}
+		results, err := eval.LoadAnalyses(*out)
+		check(err)
+		fmt.Println(eval.AnalysisSummary(results))
+	case "analysis-compare":
+		jobs := loadJobs(*jobsFile, *limit)
+		ref, err := eval.LoadAnalyses(*a)
+		check(err)
+		got, err := eval.LoadAnalyses(*b)
+		check(err)
+		if len(ref) == 0 || len(got) == 0 {
+			fail("analysis-compare needs analyses in both -a and -b")
+		}
+		fmt.Print(eval.AnalysisTable(*b, eval.CompareAnalyses(jobs, ref, got)))
+		for _, line := range eval.AnalysisMisses(jobs, ref, got, *misses) {
+			fmt.Println(line)
+		}
 	default:
 		fail(usage)
 	}
+}
+
+func loadJobs(path string, limit int) []models.Job {
+	jobs, err := eval.LoadJobs(path)
+	check(err)
+	if limit > 0 {
+		jobs = jobs[:min(limit, len(jobs))]
+	}
+	if len(jobs) == 0 {
+		fail("no jobs")
+	}
+	return jobs
 }
 
 // judge is the judge model: EVAL_JUDGE_MODEL, Opus by default, so the writer is not its own judge.

@@ -4,6 +4,7 @@ package claude
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -85,6 +86,8 @@ var (
 	ErrLoginNeeded = errors.New("claude: login needed")
 	// ErrFailed: anything else (the service unreachable, a crash, the deadline, an unusable answer); worth one retry.
 	ErrFailed = errors.New("claude: run failed")
+	// ErrLocalUnavailable: a run on the local model found no model: no gateway is set, or it is off or out of reach.
+	ErrLocalUnavailable = errors.New("claude: local model unavailable")
 )
 
 // LimitError is a usage limit of the subscription, until Until.
@@ -102,6 +105,11 @@ type Request struct {
 	System string
 	Prompt string
 	Schema string
+	// Provider is "claude" or "local" to run on that one; empty runs on the task's provider in the agents service
+	// (AGENTS_PROVIDERS), else on Claude. Model, when set, replaces the client's model; for a local run it is a gateway
+	// alias.
+	Provider string
+	Model    string
 }
 
 // Client calls the agents service.
@@ -139,8 +147,12 @@ func (c *Client) HasToken() bool {
 
 // Run sends the request and returns the structured output, an object that matches the schema.
 func (c *Client) Run(ctx context.Context, req Request) (json.RawMessage, error) {
-	payload, err := json.Marshal(map[string]string{"task": req.Task, "system": req.System, "prompt": req.Prompt, "schema": req.Schema,
-		"model": c.cfg.Model, "effort": c.cfg.Effort})
+	fields := map[string]string{"task": req.Task, "system": req.System, "prompt": req.Prompt, "schema": req.Schema,
+		"model": cmp.Or(req.Model, c.cfg.Model), "effort": c.cfg.Effort}
+	if req.Provider != "" {
+		fields["provider"] = req.Provider
+	}
+	payload, err := json.Marshal(fields)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrFailed, err)
 	}
@@ -172,6 +184,8 @@ func (c *Client) Run(ctx context.Context, req Request) (json.RawMessage, error) 
 		return nil, ErrLoginNeeded
 	case failure.Error == "usage_limit" && failure.Until != nil:
 		return nil, &LimitError{Until: *failure.Until}
+	case failure.Error == "local_unavailable":
+		return nil, ErrLocalUnavailable
 	default:
 		return nil, fmt.Errorf("%w: the agents service answered %d %s", ErrFailed, code, strings.TrimSpace(string(body[:min(len(body), 300)])))
 	}
