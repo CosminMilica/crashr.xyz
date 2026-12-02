@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useQueryClient } from '@tanstack/vue-query'
 import { serviceErrorMessage } from '@/features/common/errors'
 import { t } from '@/features/common/i18n'
 import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
@@ -21,7 +22,7 @@ import GapCard from '../components/GapCard.vue'
 import GeneratingSteps from '../components/GeneratingSteps.vue'
 import ImpactRows from '../components/ImpactRows.vue'
 import ProbeQuestionCard from '../components/ProbeQuestionCard.vue'
-import { useCvProbeQuery, useCvProgress, useCvQuestionsQuery, useGenerateCv } from '../composables/useCv'
+import { cvKeys, useCvProbeQuery, useCvProgress, useCvQuestionsQuery, useGenerateCv } from '../composables/useCv'
 import { probeKey, usePrep } from '../composables/usePrep'
 import { CV_LANGUAGES } from '../language'
 
@@ -33,6 +34,12 @@ const router = useRouter()
 const job = useJobQuery(() => props.id)
 const profile = useProfileQuery()
 const questions = useCvQuestionsQuery(() => props.id)
+// The cv service's base score counts how close the ad reads to the person's target roles once the jobs service has made
+// it. When that arrives after the questions were asked, ask again, so the base score and the one shown agree.
+const queryClient = useQueryClient()
+watch(() => job.data.value?.role_similarity, (similarity, before) => {
+  if (before === null && typeof similarity === 'number') void queryClient.invalidateQueries({ queryKey: cvKeys.questions(props.id) })
+})
 // Claude is asked nothing for a profile that says too little: the page sends the person to complete it instead.
 const enough = computed(() => Boolean(profile.data.value && readyForClaude(profile.data.value)))
 const probe = useCvProbeQuery(() => (enough.value ? props.id : ''))

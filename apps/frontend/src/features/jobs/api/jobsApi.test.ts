@@ -36,6 +36,20 @@ describe('jobsApi', () => {
     }).success).toBe(true)
   })
 
+  it('sends the roles the person wants, once each, with a list and with a job', async () => {
+    expect(jobSearchParams({ roles: ['DevOps Engineer', 'SRE'] }).toString()).toBe('role=DevOps+Engineer&role=SRE')
+    expect(jobSearchParams({ roles: [] }).toString()).toBe('')
+    const seen: string[] = []
+    server.use(...jobsServiceHandlers().handlers)
+    const listen = ({ request }: { request: Request }) => { seen.push(new URL(request.url).search) }
+    server.events.on('request:start', listen)
+    await jobsApi.list({ roles: ['SRE'] })
+    await jobsApi.get(seedId(1), ['Platform Engineer', 'SRE'])
+    await jobsApi.get(seedId(1))
+    server.events.removeListener('request:start', listen)
+    expect(seen).toEqual(['?role=SRE', '?role=Platform+Engineer&role=SRE', ''])
+  })
+
   it('sends only the filters that are set', () => {
     expect(jobSearchParams({}).toString()).toBe('')
     expect(jobSearchParams({ q: ' sql ', city: 'Iași', country: 'Romania', includeRemote: false, areas: ['Data', 'DevOps'], level: 'Mid' }).toString())

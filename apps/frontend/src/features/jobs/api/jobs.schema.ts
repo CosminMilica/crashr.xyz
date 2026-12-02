@@ -119,6 +119,8 @@ export interface JobFilters {
   ids?: string[]
   /** At most this many jobs, the newest; the service sends up to 2000 without it. */
   limit?: number
+  /** The roles the person wants: each job comes back with how close its ad reads to them (`role_similarity`). */
+  roles?: string[]
 }
 
 /** Each field of work's areas, as the jobs service reads them from a job's title (extract.DomainAreas), in its order. */

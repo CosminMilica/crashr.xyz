@@ -11,6 +11,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -127,6 +128,29 @@ func (c *Client) Job(ctx context.Context, id uuid.UUID) (models.Job, json.RawMes
 		return job, nil, unavailable("jobs", status, err)
 	}
 	return job, raw, nil
+}
+
+// RoleSimilarity is how close the job's ad reads to the roles, from the jobs service (role_similarity); nil when it has
+// none yet or cannot say, which leaves the match score as the rules give it.
+func (c *Client) RoleSimilarity(ctx context.Context, id uuid.UUID, roles []string) *float64 {
+	if len(roles) == 0 {
+		return nil
+	}
+	query := url.Values{}
+	for _, role := range roles {
+		query.Add("role", role)
+	}
+	raw, status, err := c.get(ctx, c.jobsTokens, c.jobsURL+"/api/v1/jobs/"+id.String()+"?"+query.Encode())
+	if err != nil || status != http.StatusOK {
+		return nil
+	}
+	var answer struct {
+		RoleSimilarity *float64 `json:"role_similarity"`
+	}
+	if json.Unmarshal(raw, &answer) != nil {
+		return nil
+	}
+	return answer.RoleSimilarity
 }
 
 func (c *Client) get(ctx context.Context, tokens Minter, url string) ([]byte, int, error) {

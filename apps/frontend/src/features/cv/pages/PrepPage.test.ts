@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
-import { button, click, input, mountPage, settle, type, useServices } from '@/test/crashr'
+import { button, click, input, mountPage, settle, track, type, useServices } from '@/test/crashr'
 import { emptyProfile, sampleProfile } from '@/test/profile-service'
 import PrepPage from './PrepPage.vue'
 import { seedId } from '@/test/jobs-seed'
@@ -26,6 +26,34 @@ afterEach(() => {
 })
 
 describe('PrepPage', () => {
+  it('asks for the questions again when the ad\'s similarity to the roles arrives after them', async () => {
+    const { jobs } = useServices()
+    const questions = track('get', /\/api\/cv\/v1\/jobs\/[^/]+\/questions$/)
+    const { queryClient } = await mountPage(PrepPage, { at: `/jobs/${seedId(1)}/prepare`, props: { id: seedId(1) } })
+    expect(questions.seen).toHaveLength(1)
+
+    jobs.jobs.find(job => job.id === seedId(1))!.role_similarity = 0.65
+    await queryClient.invalidateQueries({ queryKey: ['jobs', 'detail', seedId(1)] })
+    await settle()
+    expect(questions.seen).toHaveLength(2)
+
+    // A later read that changes the similarity only a little is not a reason to ask again.
+    jobs.jobs.find(job => job.id === seedId(1))!.role_similarity = 0.66
+    await queryClient.invalidateQueries({ queryKey: ['jobs', 'detail', seedId(1)] })
+    await settle()
+    questions.stop()
+    expect(questions.seen).toHaveLength(2)
+  })
+
+  it('does not ask again for a job that had its similarity from the start', async () => {
+    const { jobs } = useServices()
+    jobs.jobs.find(job => job.id === seedId(1))!.role_similarity = 0.65
+    const questions = track('get', /\/api\/cv\/v1\/jobs\/[^/]+\/questions$/)
+    await mountPage(PrepPage, { at: `/jobs/${seedId(1)}/prepare`, props: { id: seedId(1) } })
+    questions.stop()
+    expect(questions.seen).toHaveLength(1)
+  })
+
   it('saves gap answers in the profile, and the match follows them', async () => {
     const { profile } = useServices()
     await mountPage(PrepPage, { at: `/jobs/${seedId(1)}/prepare`, props: { id: seedId(1) } })
