@@ -418,11 +418,28 @@ const (
 	depth        = 0.7
 	overFactor   = 0.9
 	hardCap      = 40
+	// The score is scaled from meaningLow to meaningHigh as the ad's similarity to the person's roles rises from
+	// lowMeaning to highMeaning (match.ts, the same numbers).
+	lowMeaning  = 0.5
+	highMeaning = 0.7
+	meaningLow  = 0.6
+	meaningHigh = 1.1
 )
+
+// meaningFactor scales the score by how close the ad reads to the person's target roles: a role by another name still
+// counts, and one in another field costs 40%. An unknown similarity leaves the score as it is.
+func meaningFactor(similarity *float64) float64 {
+	if similarity == nil || math.IsNaN(*similarity) {
+		return 1
+	}
+	place := math.Min(1, math.Max(0, (*similarity-lowMeaning)/(highMeaning-lowMeaning)))
+	return meaningLow + (meaningHigh-meaningLow)*place
+}
 
 // ScoreJob is the match score Find jobs shows for the job: the requirements met (a skill not used in a recent role
 // counts depth of itself, a language counts when the person speaks it), each unread requirement line met by half,
-// drawn toward 50% by prior; lowered for missing years, an outgrown level and a role away from the person's, and
+// drawn toward 50% by prior; lowered for missing years, an outgrown level and a role away from the person's, scaled by
+// how close the ad reads to the person's target roles when the jobs service says, and
 // capped at hardCap for a requirement the profile lacks or a place it rules out.
 func ScoreJob(job Job, skills []string, person Person) int {
 	have := map[string]string{}
@@ -472,7 +489,7 @@ func ScoreJob(job Job, skills []string, person Person) int {
 	if value, ok := titleFit(job.Job, person); ok {
 		fit = 0.6 + 0.4*value
 	}
-	score := int(math.Round(skillScore * seniorityFactor(job.Job, person.Years) * over * fit))
+	score := int(math.Round(skillScore * seniorityFactor(job.Job, person.Years) * over * fit * meaningFactor(job.RoleSimilarity)))
 	if hardMissing(job.Job, person) > 0 || placeRulesOut(job.Job, person) {
 		score = min(score, hardCap)
 	}

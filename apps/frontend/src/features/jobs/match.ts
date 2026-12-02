@@ -5,7 +5,7 @@ import { yearsOfExperience } from '@/features/profile/format'
 import areaPatterns from './areas.json' with { type: 'json' }
 import skillMap from './skillmap.json' with { type: 'json' }
 
-type Requirements = Pick<Job, 'must_have' | 'nice_to_have'> & Partial<Pick<Job, 'level' | 'years_required' | 'title' | 'areas' | 'qualifications' | 'city' | 'work_mode'>>
+type Requirements = Pick<Job, 'must_have' | 'nice_to_have'> & Partial<Pick<Job, 'level' | 'years_required' | 'title' | 'areas' | 'qualifications' | 'city' | 'work_mode' | 'role_similarity'>>
 
 /** A requirement the person has not used but knows a close equivalent of (Argo CD for someone who uses FluxCD). */
 export interface RelatedSkill {
@@ -146,6 +146,22 @@ export function titleFit(job: Partial<Pick<Job, 'areas' | 'title'>>, person: Pic
 
 /** The lowest title fit still costs 40%: a role elsewhere is not ruled out, only less likely to work out. */
 const fitFactor = (fit: number | null) => (fit === null ? 1 : 0.6 + 0.4 * fit)
+
+/**
+ * How close an ad reads to the person's target roles (the cosine of the embeddings of the ad and of each role, the
+ * highest), below LOW_MEANING a role elsewhere and above HIGH_MEANING one of theirs. The score is scaled from
+ * MEANING_LOW to MEANING_HIGH between them: a role by another name still counts, and one in another field costs 40%.
+ * null, when the similarity is not known, leaves the score as it is.
+ */
+const LOW_MEANING = 0.5
+const HIGH_MEANING = 0.7
+const MEANING_LOW = 0.6
+const MEANING_HIGH = 1.1
+export const meaningFactor = (similarity: number | null | undefined) => {
+  if (similarity === null || similarity === undefined || Number.isNaN(similarity)) return 1
+  const place = Math.min(1, Math.max(0, (similarity - LOW_MEANING) / (HIGH_MEANING - LOW_MEANING)))
+  return MEANING_LOW + (MEANING_HIGH - MEANING_LOW) * place
+}
 
 const levelFromYears = (years: number) => (years >= 7 ? 'lead' : years >= 5 ? 'senior' : years >= 2 ? 'mid' : 'junior')
 
@@ -370,7 +386,7 @@ export function matchJob(job: Requirements, skills: string[], person?: Person): 
   const near = !role && fit !== null && fit < 1 ? { job: job.areas ?? [], person: person!.areas } : null
   const hard = person ? hardMissing(job, person) : []
   const place = person?.place ? knockoutFor({ city: job.city ?? '', work_mode: job.work_mode ?? '' }, person.place) : ''
-  const lowered = Math.round(skillScore * seniorityFactor(seniority) * (over ? OVER_FACTOR : 1) * fitFactor(fit))
+  const lowered = Math.round(skillScore * seniorityFactor(seniority) * (over ? OVER_FACTOR : 1) * fitFactor(fit) * (person ? meaningFactor(job.role_similarity) : 1))
   const score = hard.length || place ? Math.min(lowered, HARD_CAP) : lowered
   return { matched, related, missing, skills: skillScore, seniority, over, role, near, hard, place, read, unread, rough, score, verdict: verdictFor(score) }
 }

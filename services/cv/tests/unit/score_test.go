@@ -13,7 +13,7 @@ import (
 
 const matchEval = "../../../../apps/frontend/src/test/match-eval/"
 
-// The web app's matchJob and ScoreJob read the same cases (match.eval.test.ts): 56 jobs, each scored for four
+// The web app's matchJob and ScoreJob read the same cases (match.eval.test.ts): 59 jobs, each scored for four
 // profiles, must come out the same in both.
 func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 	var jobs []models.Job
@@ -31,7 +31,7 @@ func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 	}
 	readJSON(t, matchEval+"match-cases.json", &cases)
 	all := append(jobs, cases.Jobs...)
-	if len(all) != 56 || len(cases.Profiles) != 4 {
+	if len(all) != 59 || len(cases.Profiles) != 4 {
 		t.Fatalf("%d jobs and %d profiles in the cases", len(all), len(cases.Profiles))
 	}
 	for _, variant := range cases.Profiles {

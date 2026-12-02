@@ -121,4 +121,7 @@ type Job struct {
 	Areas    []string `json:"areas"`
 	City     string   `json:"city"`
 	WorkMode string   `json:"work_mode"`
+	// RoleSimilarity is how close the ad reads to the person's target roles, 0 to 1; nil when the jobs service gave none
+	// (cvdoc.ScoreJob).
+	RoleSimilarity *float64 `json:"role_similarity,omitempty"`
 }
