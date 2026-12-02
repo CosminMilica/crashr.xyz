@@ -1,0 +1,36 @@
+# A local model beside Claude
+
+The agents service can run a call on a model the owner hosts instead of Claude (docs/plans/2026-12-02-local-llm.md). It
+talks to an OpenAI-compatible gateway (LiteLLM) on the home network that serves the aliases `embed`, `tiny`, `fast`
+and `fast-alt`. Claude stays the default; the local model runs only the tasks set to it, or the calls that ask for it.
+
+## Set it up
+
+| Step | How |
+| --- | --- |
+| The gateway's key | put it in `deploy/compose/secrets/local_llm_key` (one line; the folder is not committed) |
+| The gateway's address | `export LOCAL_LLM_URL=http://<host>/v1` before `docker compose up` |
+| Which tasks run locally | `export AGENTS_PROVIDERS=requirements=local` (`task=provider`, comma separated); a task not listed runs on Claude |
+| Restart | `docker compose -p hoply up -d --force-recreate agents` |
+| Check | `curl localhost:5060/api/v1/runs/local` with a service token: `reachable` is true when the gateway answers |
+
+| Variable | Default | |
+| --- | --- | --- |
+| `LOCAL_LLM_URL` | none | the gateway's `/v1` address; without it every local call fails as `local_unavailable` |
+| `LOCAL_LLM_KEY_FILE` | `/run/secrets/hoply/local_llm_key` in compose | the key file; read for each call |
+| `LOCAL_LLM_MODEL` | `fast-alt` | the alias a local run gets when it names none |
+| `LOCAL_LLM_EMBED_MODEL` | `embed` | the alias for embeddings |
+| `LOCAL_LLM_DEADLINE` | `90s` | how long a local run may take |
+| `LOCAL_LLM_MAX_TOKENS` | `2048` | a cap on the answer, so a model that loops stops |
+| `AGENTS_PROVIDERS` | none | `task=claude` or `task=local` for each task |
+
+## When the laptops are off
+
+A local call fails as `local_unavailable` (503) within two seconds of the gateway not answering. The caller keeps its
+rules, or asks Claude; nothing waits on the laptops.
+
+## What it is for
+
+The local models invent what they cannot know and state no usable confidence (measured in the `llm-lab` repo), so they
+take work with a closed answer: a schema, a list of allowed values, text the call already holds. Claude keeps the CV
+writing, the review and the letters.

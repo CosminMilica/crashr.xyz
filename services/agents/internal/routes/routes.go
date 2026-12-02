@@ -45,6 +45,7 @@ func Register(router chi.Router, deps Deps) {
 		registerHome(api, deps.Info)
 		api.Route("/health", func(health chi.Router) { registerHealth(health, deps.DB) })
 		api.Route("/runs", func(router chi.Router) { registerRuns(router, deps.Runs) })
+		api.Route("/embeddings", func(router chi.Router) { registerEmbeddings(router, deps.Runs) })
 		// FORGE:BEGIN enhanced_health:ROUTES_REGISTRATION fp:770d7b6d
 		registerDeepHealth(api)
 		// FORGE:END enhanced_health:ROUTES_REGISTRATION

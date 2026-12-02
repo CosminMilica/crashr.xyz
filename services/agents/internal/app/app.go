@@ -3,7 +3,9 @@
 package app
 
 import (
+	"log/slog"
 	"net/http"
+	"os"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -11,6 +13,7 @@ import (
 	"agents/internal/claude"
 	"agents/internal/config"
 	"agents/internal/data/repositories"
+	"agents/internal/local"
 	"agents/internal/middleware"
 	"agents/internal/routes"
 	"agents/internal/services"
@@ -60,8 +63,18 @@ func New(cfg *config.Config, pool *pgxpool.Pool) http.Handler {
 	routes.Register(router, routes.Deps{
 		Pool: pool,
 		DB:   pool,
-		Runs: services.NewRunService(claude.New(claude.ConfigFromEnv()), items),
+		Runs: newRunService(items),
 		Info: routes.Info{Title: cfg.App.Name, Version: cfg.App.Version, Description: Description},
 	})
 	return router
+}
+
+// newRunService runs requests on Claude and, when LOCAL_LLM_URL names a gateway, on the local model; AGENTS_PROVIDERS
+// sets the provider of each task that names none.
+func newRunService(items repositories.RunRepository) *services.RunService {
+	providers, rejected := services.ParseProviders(os.Getenv("AGENTS_PROVIDERS"))
+	for _, entry := range rejected {
+		slog.Warn("AGENTS_PROVIDERS entry ignored", "entry", entry)
+	}
+	return services.NewRunService(claude.New(claude.ConfigFromEnv()), items).WithLocal(local.New(local.ConfigFromEnv()), providers)
 }

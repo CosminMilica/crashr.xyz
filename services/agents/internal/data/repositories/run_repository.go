@@ -2,6 +2,7 @@
 package repositories
 
 import (
+	"cmp"
 	"context"
 
 	"github.com/jackc/pgx/v5"
@@ -49,9 +50,10 @@ func (r *PgRunRepository) WithScope(scope Scope) *PgRunRepository {
 }
 
 func (r *PgRunRepository) Record(ctx context.Context, ident identity.IdentityContext, run models.Run) error {
+	run.Provider = cmp.Or(run.Provider, models.ProviderClaude)
 	return r.run(ctx, ident, func(db DBTX) error {
-		_, err := db.Exec(ctx, `INSERT INTO runs (customer_id, caller, task, model, outcome, duration_ms) VALUES ($1, $2, $3, $4, $5, $6)`,
-			ident.TenantID, run.Caller, run.Task, run.Model, run.Outcome, run.DurationMS)
+		_, err := db.Exec(ctx, `INSERT INTO runs (customer_id, caller, task, provider, model, outcome, duration_ms) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+			ident.TenantID, run.Caller, run.Task, run.Provider, run.Model, run.Outcome, run.DurationMS)
 		return err
 	})
 }
@@ -59,7 +61,7 @@ func (r *PgRunRepository) Record(ctx context.Context, ident identity.IdentityCon
 func (r *PgRunRepository) Recent(ctx context.Context, ident identity.IdentityContext, limit int) ([]models.Run, error) {
 	runs := []models.Run{}
 	err := r.run(ctx, ident, func(db DBTX) error {
-		rows, err := db.Query(ctx, `SELECT id, caller, task, model, outcome, duration_ms, created_at FROM runs
+		rows, err := db.Query(ctx, `SELECT id, caller, task, provider, model, outcome, duration_ms, created_at FROM runs
 			WHERE customer_id = $1 ORDER BY created_at DESC LIMIT $2`, ident.TenantID, limit)
 		if err != nil {
 			return err
