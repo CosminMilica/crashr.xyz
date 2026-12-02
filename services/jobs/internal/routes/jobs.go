@@ -20,7 +20,7 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		list, err := jobs.List(r.Context(), requestIdentity(r), services.JobQuery{
 			Q: query.Get("q"), City: query.Get("city"), Country: query.Get("country"),
 			IncludeRemote: query.Get("include_remote"), Areas: query["area"], Domains: query["domain"], Level: query.Get("level"),
-			IDs: query.Get("ids"), Limit: query.Get("limit"),
+			IDs: query.Get("ids"), Limit: query.Get("limit"), Roles: query["role"],
 		})
 		if err != nil {
 			return err
@@ -54,7 +54,7 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		if err != nil {
 			return err
 		}
-		job, err := jobs.Get(r.Context(), requestIdentity(r), id)
+		job, err := jobs.GetFor(r.Context(), requestIdentity(r), id, r.URL.Query()["role"])
 		if err != nil {
 			return err
 		}

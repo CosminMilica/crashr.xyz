@@ -89,7 +89,7 @@ func (a *Agents) Run(ctx context.Context, req Request) (json.RawMessage, error) 
 	}
 	ctx, cancel := context.WithTimeout(ctx, a.cfg.Deadline)
 	defer cancel()
-	code, body, err := a.post(ctx, payload)
+	code, body, err := a.post(ctx, "/api/v1/runs", a.cfg.TenantID, payload)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
@@ -114,15 +114,47 @@ func (a *Agents) Run(ctx context.Context, req Request) (json.RawMessage, error) 
 	return nil, fmt.Errorf("%w: the agents service answered %d %s", ErrFailed, code, strings.TrimSpace(string(body[:min(len(body), maxBodyShown)])))
 }
 
-func (a *Agents) post(ctx context.Context, payload []byte) (int, []byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.cfg.URL+"/api/v1/runs", bytes.NewReader(payload))
+// EmbedFor turns each text into a vector with the local model through the agents service, for the tenant: the vectors in
+// the order of the texts. A model that is off is ErrUnavailable.
+func (a *Agents) EmbedFor(ctx context.Context, tenantID string, texts []string) ([][]float32, error) {
+	payload, err := json.Marshal(map[string]any{"input": texts})
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	ctx, cancel := context.WithTimeout(ctx, a.cfg.Deadline)
+	defer cancel()
+	code, body, err := a.post(ctx, "/api/v1/embeddings", tenantID, payload)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
+	}
+	if code != http.StatusOK {
+		var failure struct {
+			Error string `json:"error"`
+		}
+		_ = json.Unmarshal(body, &failure)
+		if failure.Error == "local_unavailable" {
+			return nil, fmt.Errorf("%w: %s", ErrUnavailable, failure.Error)
+		}
+		return nil, fmt.Errorf("%w: the agents service answered %d %s", ErrFailed, code, strings.TrimSpace(string(body[:min(len(body), maxBodyShown)])))
+	}
+	var answer struct {
+		Vectors [][]float32 `json:"vectors"`
+	}
+	if json.Unmarshal(body, &answer) != nil || len(answer.Vectors) != len(texts) {
+		return nil, fmt.Errorf("%w: expected %d vectors", ErrFailed, len(texts))
+	}
+	return answer.Vectors, nil
+}
+
+func (a *Agents) post(ctx context.Context, path, tenantID string, payload []byte) (int, []byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.cfg.URL+path, bytes.NewReader(payload))
 	if err != nil {
 		return 0, nil, err
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
 	if a.cfg.Tokens != nil {
-		token, err := a.cfg.Tokens.Token(ctx, platformauth.S2SRequestOptions{TenantID: a.cfg.TenantID})
+		token, err := a.cfg.Tokens.Token(ctx, platformauth.S2SRequestOptions{TenantID: tenantID})
 		if err != nil {
 			return 0, nil, err
 		}

@@ -44,6 +44,9 @@ type Job struct {
 	ClosedAt *time.Time `json:"closed_at"`
 	// ClosesAt is the end of the last day to apply, where the board states one.
 	ClosesAt *time.Time `json:"closes_at"`
+	// RoleSimilarity is how close the ad reads to the roles the request named, 0 to 1; null when none was named or the
+	// job has no vector yet.
+	RoleSimilarity *float64 `json:"role_similarity"`
 }
 
 type JobInput struct {
@@ -125,6 +128,9 @@ type JobCard struct {
 	PostedAt         *time.Time `json:"posted_at"`
 	ClosedAt         *time.Time `json:"closed_at"`
 	ClosesAt         *time.Time `json:"closes_at"`
+	// RoleSimilarity is how close the ad reads to the roles the request named, 0 to 1 (fit.Service); null when none was
+	// named or the job has no vector yet.
+	RoleSimilarity *float64 `json:"role_similarity"`
 }
 
 const (

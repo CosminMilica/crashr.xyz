@@ -34,7 +34,7 @@ and the gateway holds the answer to `schema`. An embedding takes at most 256 tex
 ## Callers
 
 A run needs a client_credentials token from the gatekeeper whose `sub` and `azp` name a client in `Callers`
-(`internal/routes/runs.go`, today only `svc-cv`), with no `act` chain and the `agents:write` scope; anything else is 403
+(`internal/routes/runs.go`: `svc-cv` for its runs, `svc-jobs` for the embeddings of the jobs' ads), with no `act` chain and the `agents:write` scope; anything else is 403
 `PERMISSION_DENIED`. The token's tenant is the tenant the run is recorded for.
 
 ## Failures
