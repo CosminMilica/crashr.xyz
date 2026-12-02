@@ -7,6 +7,7 @@ import profile from '@/test/match-eval/profile.json' with { type: 'json' }
 import ratings from '@/test/match-eval/ratings.json' with { type: 'json' }
 import cases from '@/test/match-eval/match-cases.json' with { type: 'json' }
 import decisions from '@/test/match-eval/decisions.json' with { type: 'json' }
+import vectors from '@/test/match-eval/fit-vectors.json' with { type: 'json' }
 import { ranks, report, savedByBand, spearman, type Decision, type Rated } from '@/test/match-eval/metrics'
 import { matchJob, personOf, requirementsOf, SCORE_VERSION } from './match'
 
@@ -17,14 +18,22 @@ const NOW = new Date('2026-11-29T12:00:00Z')
 type EvalJob = Parameters<typeof matchJob>[0] & { id: string }
 type EvalProfile = Parameters<typeof knownSkills>[0] & Parameters<typeof personOf>[0]
 
-function scored(): Rated[] {
+const cosine = (a: number[], b: number[]) => {
+  const dot = a.reduce((sum, value, index) => sum + value * b[index]!, 0)
+  return dot / Math.sqrt(a.reduce((sum, value) => sum + value * value, 0) * b.reduce((sum, value) => sum + value * value, 0))
+}
+
+/** How close the ad reads to the target roles: the highest cosine of the ad's embedding and a role's (fit-vectors.json). */
+const similarityOf = (id: string) => Math.max(...Object.values(vectors.roles as Record<string, number[]>).map(role => cosine((vectors.jobs as Record<string, number[]>)[id]!, role)))
+
+function scored(withMeaning = false): Rated[] {
   const owner = profile as unknown as EvalProfile
   const skills = knownSkills(owner)
   const person = personOf(owner, NOW)
   const rating = new Map(ratings.map(entry => [entry.id, entry.rating as number | null]))
   return (jobs as unknown as EvalJob[]).map(job => ({
     id: job.id,
-    score: matchJob(job, skills, person).score,
+    score: matchJob(withMeaning ? { ...job, role_similarity: similarityOf(job.id) } : job, skills, person).score,
     requirements: requirementsOf(job).length,
     rating: rating.get(job.id) ?? null,
   }))
@@ -110,5 +119,25 @@ describe('match eval', () => {
     console.info(`match decisions (score version ${SCORE_VERSION}): ${JSON.stringify(savedByBand(decisions as Decision[], SCORE_VERSION))}`)
     expect(result.thinHigh).toBeGreaterThanOrEqual(0)
     expect(jobs.every(job => job.score >= 0 && job.score <= 100)).toBe(true)
+  })
+})
+
+describe('match eval with the ad read by meaning', () => {
+  // docs/plans/2026-12-02-local-llm.md, phase 3: the ad's embedding against the person's target roles scales the score.
+  // fit-vectors.json holds the embeddings (bge-m3, from the local model) of the 50 frozen jobs and of the target roles.
+  it('has a vector for every job and role, all of one size', () => {
+    expect(Object.keys(vectors.jobs).sort()).toEqual(jobs.map(job => job.id).sort())
+    expect(Object.keys(vectors.roles).sort()).toEqual([...profile.target_roles].sort())
+    for (const vector of [...Object.values(vectors.jobs), ...Object.values(vectors.roles)] as number[][]) expect(vector).toHaveLength(vectors.dimensions)
+  })
+
+  it('ranks the frozen jobs closer to the ratings, and keeps the jobs rated 1 or 2 under 70', () => {
+    const before = scored()
+    const after = scored(true)
+    console.info(`match eval by meaning: ${JSON.stringify({ today: report(before), withMeaning: report(after) })}`)
+    expect(report(after).spearman).toBeGreaterThan(report(before).spearman)
+    expect(report(after).spearman).toBeGreaterThanOrEqual(0.8)
+    const unrelated = after.filter(job => job.rating !== null && job.rating <= 2 && job.score >= 70)
+    expect(unrelated).toEqual([])
   })
 })

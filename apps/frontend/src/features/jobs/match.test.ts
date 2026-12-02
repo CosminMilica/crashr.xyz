@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { setLocale } from '@/features/common/i18n'
 import { catalogJob } from '@/test/jobs'
 import { sampleProfile } from '@/test/profile-service'
-import { claimedIn, hardMissing, keywordsIn, saysNo, knockoutFor, levelLabel, lookFor, marketNote, matchBasis, matchJob, overLevel, titleFit, unreadLines, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, matchNotes, personOf, areasOf, seniorityGap, seniorityLine, verdictFor } from './match'
+import { claimedIn, hardMissing, keywordsIn, saysNo, knockoutFor, levelLabel, lookFor, marketNote, matchBasis, matchJob, overLevel, titleFit, unreadLines, placeOf, platformLabel, postedAgo, requirementsOf, sourceLine, tagline, matchNotes, meaningFactor, personOf, areasOf, seniorityGap, seniorityLine, verdictFor } from './match'
 
 describe('matchJob', () => {
   it('scores the requirements the skills cover, ignoring case, a must-have twice a nice-to-have', () => {
@@ -47,6 +47,18 @@ describe('matchJob', () => {
     expect(matchJob(job, ['SQL', 'Jira', 'Figma'], { years: 4, areas: [] })).toMatchObject({ score: 77, role: null, near: null })
     const owner = { years: 6, areas: ['DevOps', 'Backend'], titles: ['Product Owner'] }
     expect(matchJob({ ...job, title: 'Senior Product Owner' }, ['SQL', 'Jira', 'Figma'], owner)).toMatchObject({ score: 77, role: null, near: null })
+  })
+
+  it('scales the score by how close the ad reads to the person\'s target roles, and leaves it alone when that is not known', () => {
+    const job = { must_have: ['SQL', 'Jira', 'Figma'], nice_to_have: [], areas: ['DevOps'], level: '' as const, years_required: null }
+    const skills = ['SQL', 'Jira', 'Figma']
+    const person = { years: 4, areas: ['DevOps'] }
+    const score = (role_similarity?: number | null) => matchJob({ ...job, role_similarity }, skills, person).score
+    expect([score(), score(null), score(Number.NaN)]).toEqual([77, 77, 77])
+    expect([score(0.3), score(0.5), score(0.6), score(0.7), score(0.95)]).toEqual([46, 46, 65, 85, 85])
+    expect([meaningFactor(0.5), meaningFactor(0.7), meaningFactor(undefined)]).toEqual([0.6, 1.1, 1])
+    expect(meaningFactor(0.6)).toBeCloseTo(0.85)
+    expect(matchJob({ ...job, role_similarity: 0.3 }, skills).score).toBe(matchJob(job, skills).score)
   })
 
   it('reads title fit from areas, then from the words a job title shares with the person\'s titles', () => {
