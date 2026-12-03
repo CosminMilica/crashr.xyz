@@ -138,3 +138,70 @@ func TestApplicationsContractEndToEnd(t *testing.T) {
 		t.Fatalf("after clear: %v", list)
 	}
 }
+
+func TestApplicationTrackingEndToEnd(t *testing.T) {
+	schema := testutil.NewSchema(t)
+	migrateBinaryOK(t, schema.URL)
+	base := startServer(t, schema)
+	job := base + "/applications/" + uuid.NewString()
+	field := func(body map[string]any) any {
+		envelope, _ := body["error"].(map[string]any)
+		details, _ := envelope["context"].(map[string]any)
+		return details["field"]
+	}
+
+	if status, body := call(t, http.MethodPost, job+"/interviews", map[string]any{"round": "hr", "format": "video", "starts_at": "2026-12-10T14:00:00+02:00", "minutes": 30}); status != http.StatusNotFound {
+		t.Fatalf("an interview needs an application: %d %v", status, body)
+	}
+	call(t, http.MethodPut, job, map[string]any{"status": "applied"})
+	status, contacted := call(t, http.MethodPut, job, map[string]any{"status": "contacted", "channel": "phone", "contact_note": "HR", "at": "2026-12-01T09:00:00Z"})
+	if status != http.StatusOK || contacted["contact_channel"] != "phone" || contacted["contact_note"] != "HR" || contacted["contacted_at"] == nil ||
+		fmt.Sprint(contacted["interviews"]) != "[]" {
+		t.Fatalf("PUT contacted: %d %v", status, contacted)
+	}
+	status, interview := call(t, http.MethodPost, job+"/interviews",
+		map[string]any{"round": "technical", "format": "onsite", "starts_at": "2026-12-10T14:00:00+02:00", "minutes": 90, "place": "Office"})
+	if status != http.StatusCreated || interview["place"] != "Office" || interview["with_whom"] != nil {
+		t.Fatalf("POST interview: %d %v", status, interview)
+	}
+	interviewURL := job + "/interviews/" + interview["id"].(string)
+	status, updated := call(t, http.MethodPut, interviewURL, map[string]any{"round": "final", "format": "video", "starts_at": "2026-12-11T09:00:00Z", "minutes": 45})
+	if status != http.StatusOK || updated["round"] != "final" || updated["place"] != nil {
+		t.Fatalf("PUT interview: %d %v", status, updated)
+	}
+	status, noted := call(t, http.MethodPut, job+"/note", map[string]any{"note": "ask about remote"})
+	if status != http.StatusOK || noted["note"] != "ask about remote" || noted["status"] != "interview" || noted["interview_at"] == nil ||
+		len(noted["interviews"].([]any)) != 1 {
+		t.Fatalf("PUT note: %d %v", status, noted)
+	}
+	status, closed := call(t, http.MethodPut, job, map[string]any{"status": "closed", "outcome": "accepted"})
+	if status != http.StatusOK || closed["outcome"] != "accepted" || closed["closed_at"] == nil || closed["contact_channel"] != "phone" {
+		t.Fatalf("PUT closed: %d %v", status, closed)
+	}
+	for _, tc := range []struct {
+		method, path string
+		payload      any
+		field        string
+	}{
+		{http.MethodPut, job, map[string]any{"status": "closed"}, "outcome"},
+		{http.MethodPut, job, map[string]any{"status": "offer", "channel": "email"}, "channel"},
+		{http.MethodPut, job, map[string]any{"status": "offer", "at": "2999-01-01T00:00:00Z"}, "at"},
+		{http.MethodPost, job + "/interviews", map[string]any{"round": "hr", "format": "video", "starts_at": "soon", "minutes": 30}, "starts_at"},
+		{http.MethodDelete, job + "/interviews/nope", nil, "id"},
+	} {
+		if status, body := call(t, tc.method, tc.path, tc.payload); status != http.StatusUnprocessableEntity || field(body) != tc.field {
+			t.Fatalf("%s %s: %d %v", tc.method, tc.path, status, body)
+		}
+	}
+	_, list := call(t, http.MethodGet, base+"/applications", nil)
+	item := list["items"].([]any)[0].(map[string]any)
+	if item["status"] != "closed" || len(item["interviews"].([]any)) != 1 {
+		t.Fatalf("GET carries the interviews: %v", list)
+	}
+	if status, _ := call(t, http.MethodDelete, interviewURL, nil); status != http.StatusNoContent {
+		t.Fatalf("DELETE interview: %d", status)
+	}
+	if status, _ := call(t, http.MethodDelete, interviewURL, nil); status != http.StatusNotFound {
+		t.Fatalf("DELETE interview again: %d", status)
+	}
+}

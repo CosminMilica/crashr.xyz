@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import { serviceErrorMessage } from '@/features/common/errors'
 import { t } from '@/features/common/i18n'
-import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
+import { useApplicationMutations } from '@/features/applications/composables/useApplications'
 import BackButton from '@/features/common/components/BackButton.vue'
 import ProgressBar from '@/features/common/components/ProgressBar.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
@@ -45,7 +45,6 @@ const enough = computed(() => Boolean(profile.data.value && readyForClaude(profi
 const probe = useCvProbeQuery(() => (enough.value ? props.id : ''))
 const asked = computed(() => (probe.data.value?.status === 'ready' ? probe.data.value.questions : []))
 const { setSkills } = useProfileMutations()
-const { statuses } = useApplicationStatuses()
 const { setStatus } = useApplicationMutations()
 const generateCv = useGenerateCv()
 const prep = usePrep({ job: () => job.data.value, profile: () => profile.data.value, questions: () => questions.data.value, probe: () => asked.value })
@@ -112,7 +111,7 @@ async function generate() {
 
 watch(() => cv.value?.status, (status) => {
   if (status === 'ready') {
-    setStatus.mutate({ jobId: props.id, status: statuses.value.get(props.id) === 'applied' ? 'applied' : 'cv_ready' })
+    setStatus.mutate({ jobId: props.id, status: 'cv_ready' })
   }
 })
 watch(() => cv.value?.status === 'failed' || (Boolean(cvId.value) && (progress.isError.value || progress.timedOut.value)), (failed) => {

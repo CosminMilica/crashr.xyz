@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { atLeast } from '@/features/applications/api/applications.schema'
 import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
 import { saveFile } from '@/features/common/download'
 import { t } from '@/features/common/i18n'
@@ -22,7 +23,7 @@ const { setStatus } = useApplicationMutations()
 const mode = ref<'profile' | 'tailored'>('tailored')
 const template = useCvTemplate()
 
-const applied = computed(() => statuses.value.get(props.id) === 'applied')
+const applied = computed(() => atLeast(statuses.value.get(props.id), 'applied'))
 const document = computed(() => (cv.value ? cv.value[mode.value] : null))
 
 const { data: profile } = useProfileQuery()

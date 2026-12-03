@@ -11,6 +11,9 @@ import { matchingSkills } from '@/features/profile/skills'
 import { statusSince } from '../api/applications.schema'
 import { useApplicationMutations, useApplicationsQuery } from './useApplications'
 
+/** A tracked job: the job, its application and how it matches the profile. */
+export type TrackedJob = ReturnType<typeof useTrackedJobs>['tracked']['value'][number]
+
 /** The most job ids the jobs service takes in one request (services/jobs MaxIDs). */
 const MAX_IDS = 200
 
@@ -39,7 +42,7 @@ export function useTrackedJobs() {
     const byId = new Map((jobs.data.value ?? { items: [] }).items.map(job => [job.id, job]))
     return (applications.data.value ?? []).flatMap((application) => {
       const job = byId.get(application.job_id)
-      return job ? [{ job, status: application.status, since: statusSince(application), ...matchJob(job, skills.value, person.value) }] : []
+      return job ? [{ job, application, status: application.status, since: statusSince(application), ...matchJob(job, skills.value, person.value) }] : []
     })
   })
   const loading = computed(() => applications.isPending.value || (ids.value.length > 0 && jobs.isPending.value) || profile.isPending.value)

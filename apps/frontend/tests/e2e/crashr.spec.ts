@@ -5,6 +5,7 @@ import { mockCvService } from './cv';
 import { mockJobsService } from './jobs';
 import { mockProfileService, sampleProfile } from './profile';
 import { mockSession } from './session';
+import { seedId } from '../../src/test/jobs-seed';
 
 test.beforeEach(async ({ page }) => mockSession(page));
 test.afterEach(async ({ page }, testInfo) => saveCoverage(page, testInfo));
@@ -293,5 +294,50 @@ test('a phone reads the market for its position and opens what to learn', async 
   await expect(page.getByRole('heading', { name: 'Roles in DevOps' })).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(390);
+  expect(errors).toEqual([]);
+});
+
+test('an application goes from applied to an interview, a note and a close', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await mockProfileService(page);
+  const jobs = await mockJobsService(page);
+  const applications = await mockApplicationsService(page);
+  const job = jobs.jobs.find(item => item.id === seedId(3))!;
+  applications.track(seedId(3), 'cv_ready', 'applied');
+  await page.goto('/applications');
+  const applied = page.locator('[data-test="stage-applied"]');
+  await expect(applied.getByRole('heading', { name: job.title })).toBeVisible();
+
+  await applied.getByRole('button', { name: 'They contacted me' }).click();
+  const dialog = page.getByRole('dialog', { name: 'They contacted you' });
+  await dialog.getByRole('button', { name: 'Email' }).click();
+  await dialog.getByLabel('Note (optional)').fill('Recruiter asked for a technical round');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+
+  const panel = page.locator('[data-test="application-panel"]');
+  const form = panel.locator('[data-test="interview-form"]');
+  await form.getByRole('button', { name: 'Technical' }).click();
+  await form.getByLabel('Date').fill(new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10));
+  await form.getByLabel('Time').fill('14:00');
+  await form.getByLabel('Link or address').fill('https://meet.example/abc');
+  await form.getByRole('button', { name: 'Save interview' }).click();
+  await expect(panel.locator('[data-test="interview"]')).toContainText('Technical interview');
+  await expect(panel.locator('[data-test="interview"]').getByRole('link', { name: 'Open link' })).toHaveAttribute('href', 'https://meet.example/abc');
+  await panel.getByLabel('Notes on this application').fill('Ask about on-call');
+  await page.getByRole('dialog', { name: job.title }).getByRole('button', { name: 'Close', exact: true }).click();
+
+  await expect(page.locator('[data-test="up-next"]')).toContainText(`Technical interview · ${job.company}`);
+  const inTalks = page.locator('[data-test="stage-in_talks"]');
+  await expect(inTalks.locator('[data-test="next-interview"]')).toContainText('Technical interview · Video');
+  await expect.poll(() => applications.applications.get(seedId(3))).toMatchObject({ status: 'interview', contact_channel: 'email', note: 'Ask about on-call' });
+
+  await inTalks.getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: 'Close application' }).hover();
+  await page.getByRole('menuitem', { name: 'Rejected' }).click();
+  await page.getByRole('button', { name: 'Show closed (1)' }).click();
+  await expect(page.locator('[data-test="stage-closed"]').getByRole('heading', { name: job.title })).toBeVisible();
+  await expect(page.locator('[data-test="up-next"]')).toHaveCount(0);
+  await expect.poll(() => applications.applications.get(seedId(3))).toMatchObject({ status: 'closed', outcome: 'rejected' });
   expect(errors).toEqual([]);
 });

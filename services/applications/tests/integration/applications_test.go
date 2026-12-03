@@ -18,7 +18,7 @@ import (
 
 func put(t *testing.T, repo *repositories.PgApplicationRepository, ident identity.IdentityContext, job uuid.UUID, status string) models.Application {
 	t.Helper()
-	application, err := repo.Put(context.Background(), ident, job, status, models.Score{})
+	application, err := repo.Put(context.Background(), ident, job, models.StatusChange{Status: status})
 	if err != nil {
 		t.Fatalf("put %s: %v", status, err)
 	}
@@ -71,7 +71,7 @@ func TestStatusRules(t *testing.T) {
 	if fresh.SavedAt != nil || fresh.CVReadyAt != nil || fresh.AppliedAt == nil || !fresh.CreatedAt.After(saved.CreatedAt) {
 		t.Fatalf("saving again after a delete starts over: %+v", fresh)
 	}
-	if _, err := repo.Put(ctx, me, uuid.New(), "rejected", models.Score{}); err == nil {
+	if _, err := repo.Put(ctx, me, uuid.New(), models.StatusChange{Status: "rejected"}); err == nil {
 		t.Fatal("the database refuses an unknown status")
 	}
 }
@@ -87,15 +87,15 @@ func TestScoresStayWithTheDecision(t *testing.T) {
 	ctx := context.Background()
 	job, skipped := uuid.New(), uuid.New()
 
-	saved, err := repo.Put(ctx, me, job, "saved", scoreOf(72, 1))
+	saved, err := repo.Put(ctx, me, job, models.StatusChange{Status: "saved", Score: scoreOf(72, 1)})
 	if err != nil || *saved.Score.Score != 72 || *saved.ScoreVersion != 1 {
 		t.Fatalf("saved with its score: %+v %v", saved, err)
 	}
-	ready, err := repo.Put(ctx, me, job, "cv_ready", scoreOf(90, 2))
+	ready, err := repo.Put(ctx, me, job, models.StatusChange{Status: "cv_ready", Score: scoreOf(90, 2)})
 	if err != nil || *ready.Score.Score != 72 || *ready.ScoreVersion != 1 {
 		t.Fatalf("a later status keeps the score of the save: %+v %v", ready, err)
 	}
-	resaved, err := repo.Put(ctx, me, job, "saved", scoreOf(64, 2))
+	resaved, err := repo.Put(ctx, me, job, models.StatusChange{Status: "saved", Score: scoreOf(64, 2)})
 	if err != nil || *resaved.Score.Score != 64 || *resaved.ScoreVersion != 2 {
 		t.Fatalf("saving again takes the new score: %+v %v", resaved, err)
 	}
@@ -127,7 +127,7 @@ func TestScoresStayWithTheDecision(t *testing.T) {
 		t.Fatal("the database refuses a score over 100")
 	}
 	half := 50
-	if _, err := repo.Put(ctx, me, uuid.New(), "saved", models.Score{Score: &half}); err == nil {
+	if _, err := repo.Put(ctx, me, uuid.New(), models.StatusChange{Status: "saved", Score: models.Score{Score: &half}}); err == nil {
 		t.Fatal("the database refuses a score without its version")
 	}
 }
@@ -216,7 +216,7 @@ func TestListOrderAndOwnerIsolation(t *testing.T) {
 	pool.Close()
 	for name, call := range map[string]func() error{
 		"list":   func() error { _, err := repo.List(ctx, me); return err },
-		"put":    func() error { _, err := repo.Put(ctx, me, first, "saved", models.Score{}); return err },
+		"put":    func() error { _, err := repo.Put(ctx, me, first, models.StatusChange{Status: "saved"}); return err },
 		"delete": func() error { _, err := repo.Delete(ctx, me, first); return err },
 		"skips":  func() error { _, err := repo.Skips(ctx, me); return err },
 		"skip":   func() error { return repo.Skip(ctx, me, first, models.Score{}) },

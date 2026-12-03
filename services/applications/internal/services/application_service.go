@@ -4,8 +4,11 @@ package services
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
+	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -16,7 +19,25 @@ import (
 )
 
 // Statuses are the accepted application statuses, in the order of the flow.
-var Statuses = []string{"saved", "cv_ready", "applied"}
+var Statuses = []string{"saved", "cv_ready", "applied", "contacted", "interview", "offer", "closed"}
+
+// The values of the fields that go with a status, and of an interview.
+var (
+	Outcomes = []string{"accepted", "declined", "rejected", "withdrew", "no_reply"}
+	Channels = []string{"email", "phone", "linkedin", "other"}
+	Rounds   = []string{"hr", "technical", "manager", "final", "other"}
+	Formats  = []string{"video", "phone", "onsite"}
+)
+
+// Length limits, in characters.
+const (
+	MaxNote        = 4000
+	MaxContactNote = 1000
+	MaxShortText   = 300
+)
+
+// earliest is the earliest time a status or interview may carry.
+var earliest = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
 
 type ApplicationService struct {
 	repo repositories.ApplicationRepository
@@ -43,14 +64,175 @@ func (s *ApplicationService) Put(ctx context.Context, ident identity.IdentityCon
 	if err := requireSubject(ident); err != nil {
 		return nil, err
 	}
-	status := strings.TrimSpace(data.Status)
-	if !slices.Contains(Statuses, status) {
-		return nil, invalid("status", "'status' must be one of "+strings.Join(Statuses, ", "))
-	}
-	if err := checkScore(data.Score); err != nil {
+	change, err := statusChange(data, time.Now())
+	if err != nil {
 		return nil, err
 	}
-	return s.repo.Put(ctx, ident, jobID, status, data.Score)
+	return s.repo.Put(ctx, ident, jobID, change)
+}
+
+// statusChange validates a PUT body: the outcome goes only with closed, the channel and its note only with contacted,
+// and at is a time from 2000 up to a day after now.
+func statusChange(data models.StatusInput, now time.Time) (models.StatusChange, error) {
+	change := models.StatusChange{Status: strings.TrimSpace(data.Status), Score: data.Score}
+	if !slices.Contains(Statuses, change.Status) {
+		return change, invalid("status", "'status' must be one of "+strings.Join(Statuses, ", "))
+	}
+	if err := checkScore(data.Score); err != nil {
+		return change, err
+	}
+	closed, contacted := change.Status == "closed", change.Status == "contacted"
+	var err error
+	if change.Outcome, err = choice("outcome", data.Outcome, Outcomes, closed, "'status' closed"); err != nil {
+		return change, err
+	}
+	if closed && change.Outcome == nil {
+		return change, invalid("outcome", "'outcome' is required with 'status' closed")
+	}
+	if change.Channel, err = choice("channel", data.Channel, Channels, contacted, "'status' contacted"); err != nil {
+		return change, err
+	}
+	if data.ContactNote != nil && !contacted {
+		return change, invalid("contact_note", "'contact_note' is only sent with 'status' contacted")
+	}
+	if change.ContactNote, err = text("contact_note", data.ContactNote, MaxContactNote); err != nil {
+		return change, err
+	}
+	if data.At != nil {
+		at, err := time.Parse(time.RFC3339, *data.At)
+		if err != nil || at.Before(earliest) || at.After(now.Add(24*time.Hour)) {
+			return change, invalid("at", "'at' must be an RFC 3339 time from 2000 to a day from now")
+		}
+		change.At = &at
+	}
+	return change, nil
+}
+
+// choice trims value and checks it is one of values; it may be sent only when allowed.
+func choice(field string, value *string, values []string, allowed bool, with string) (*string, error) {
+	if value == nil {
+		return nil, nil
+	}
+	if !allowed {
+		return nil, invalid(field, "'"+field+"' is only sent with "+with)
+	}
+	trimmed := strings.TrimSpace(*value)
+	if !slices.Contains(values, trimmed) {
+		return nil, invalid(field, "'"+field+"' must be one of "+strings.Join(values, ", "))
+	}
+	return &trimmed, nil
+}
+
+// text trims value; empty is nil, and more than limit characters is refused.
+func text(field string, value *string, limit int) (*string, error) {
+	if value == nil {
+		return nil, nil
+	}
+	trimmed := strings.TrimSpace(*value)
+	if utf8.RuneCountInString(trimmed) > limit {
+		return nil, invalid(field, fmt.Sprintf("'%s' must be at most %d characters", field, limit))
+	}
+	if trimmed == "" {
+		return nil, nil
+	}
+	return &trimmed, nil
+}
+
+// SetNote replaces the application's note; the status stays.
+func (s *ApplicationService) SetNote(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, data models.NoteInput) (*models.Application, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	note, err := text("note", data.Note, MaxNote)
+	if err != nil {
+		return nil, err
+	}
+	application, err := s.repo.SetNote(ctx, ident, jobID, note)
+	if err != nil {
+		return nil, err
+	}
+	if application == nil {
+		return nil, apperrors.NewNotFound("Application", jobID.String())
+	}
+	return application, nil
+}
+
+// AddInterview adds an interview to the application; one that has not reached interview moves to it.
+func (s *ApplicationService) AddInterview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, data models.InterviewInput) (*models.Interview, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	fields, err := interviewFields(data)
+	if err != nil {
+		return nil, err
+	}
+	interview, err := s.repo.AddInterview(ctx, ident, jobID, fields)
+	if err != nil {
+		return nil, err
+	}
+	if interview == nil {
+		return nil, apperrors.NewNotFound("Application", jobID.String())
+	}
+	return interview, nil
+}
+
+func (s *ApplicationService) UpdateInterview(ctx context.Context, ident identity.IdentityContext, jobID, id uuid.UUID, data models.InterviewInput) (*models.Interview, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	fields, err := interviewFields(data)
+	if err != nil {
+		return nil, err
+	}
+	interview, err := s.repo.UpdateInterview(ctx, ident, jobID, id, fields)
+	if err != nil {
+		return nil, err
+	}
+	if interview == nil {
+		return nil, apperrors.NewNotFound("Interview", id.String())
+	}
+	return interview, nil
+}
+
+func (s *ApplicationService) DeleteInterview(ctx context.Context, ident identity.IdentityContext, jobID, id uuid.UUID) error {
+	if err := requireSubject(ident); err != nil {
+		return err
+	}
+	removed, err := s.repo.DeleteInterview(ctx, ident, jobID, id)
+	if err != nil {
+		return err
+	}
+	if !removed {
+		return apperrors.NewNotFound("Interview", id.String())
+	}
+	return nil
+}
+
+func interviewFields(data models.InterviewInput) (models.InterviewFields, error) {
+	fields := models.InterviewFields{Round: strings.TrimSpace(data.Round), Format: strings.TrimSpace(data.Format)}
+	if !slices.Contains(Rounds, fields.Round) {
+		return fields, invalid("round", "'round' must be one of "+strings.Join(Rounds, ", "))
+	}
+	if !slices.Contains(Formats, fields.Format) {
+		return fields, invalid("format", "'format' must be one of "+strings.Join(Formats, ", "))
+	}
+	startsAt, err := time.Parse(time.RFC3339, strings.TrimSpace(data.StartsAt))
+	if year := startsAt.UTC().Year(); err != nil || year < 2000 || year > 2100 {
+		return fields, invalid("starts_at", "'starts_at' must be an RFC 3339 time from 2000 to 2100")
+	}
+	fields.StartsAt = startsAt
+	if data.Minutes == nil || *data.Minutes < 5 || *data.Minutes > 600 {
+		return fields, invalid("minutes", "'minutes' must be 5 to 600")
+	}
+	fields.Minutes = *data.Minutes
+	if fields.Place, err = text("place", data.Place, MaxShortText); err != nil {
+		return fields, err
+	}
+	if fields.WithWhom, err = text("with_whom", data.WithWhom, MaxShortText); err != nil {
+		return fields, err
+	}
+	fields.Notes, err = text("notes", data.Notes, MaxNote)
+	return fields, err
 }
 
 func (s *ApplicationService) Delete(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {
