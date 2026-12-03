@@ -130,6 +130,9 @@ export interface TailoredEdit {
   projects_order?: number[]
   /** Turns the person's photo on or off for this CV; omitted keeps it. */
   photo?: boolean
+  /** The CV's contact lines (email, phone, place) and links; omitted keeps them. */
+  contact?: string[]
+  links?: string[]
 }
 
 /** A CV whose writing has finished. */

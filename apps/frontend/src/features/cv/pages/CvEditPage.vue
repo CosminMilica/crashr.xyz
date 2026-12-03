@@ -15,6 +15,16 @@ const hasPhoto = computed(() => profile.value?.has_photo ?? false)
 const photo = useProfilePhoto(hasPhoto)
 const editTailored = useEditTailored(() => props.id)
 const entries = useProfileEntries(() => cv.value?.id)
+const profileContact = computed(() => (profile.value
+  ? {
+      email: profile.value.email,
+      phone: profile.value.phone,
+      place: [profile.value.city, profile.value.country].filter(part => part.trim()).join(', '),
+      github: profile.value.github,
+      linkedin: profile.value.linkedin,
+      website: '',
+    }
+  : null))
 const saveFailed = ref(false)
 
 const back = () => router.push({ name: 'crashr-cv', params: { id: props.id } })
@@ -47,6 +57,7 @@ async function save(edit: TailoredEdit) {
       :has-photo="hasPhoto"
       :entries="entries.data.value ?? null"
       :about="profile?.about ?? ''"
+      :profile-contact="profileContact"
       :photo="photo"
       :saving="editTailored.isPending.value"
       :error="saveFailed ? t.cv.editor.saveFailed : ''"

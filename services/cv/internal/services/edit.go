@@ -26,11 +26,13 @@ const (
 	MaxEditAdditional = 10
 	MaxEditLine       = 300
 	MaxEditEntries    = 30
+	MaxEditContact    = 5
+	MaxEditContactLen = 200
 )
 
 // EditTailored keeps the person's own wording of a ready CV: its headline, summary, skills, the bullets of each role
 // and project, its additional lines, the order of its sections, and its roles, projects and schools, kept, moved,
-// left out or added from the current profile. Names, contact, and each entry's title and dates stay as written. The ATS check is
+// left out or added from the current profile. The name and each entry's title and dates stay as written. The ATS check is
 // made again on the new text, except whether the job's responsibilities are mirrored, which rests on the facts each
 // sentence cited and keeps its result.
 func (s *CvService) EditTailored(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, edit models.TailoredEdit) (*models.Cv, error) {
@@ -157,6 +159,16 @@ func edited(document models.CvDocument, edit models.TailoredEdit, profile func()
 	}
 	if document.Additional, err = list("additional", edit.Additional, MaxEditAdditional, MaxEditLine); err != nil {
 		return document, err
+	}
+	if edit.Contact != nil {
+		if document.Contact, err = list("contact", edit.Contact, MaxEditContact, MaxEditContactLen); err != nil {
+			return document, err
+		}
+	}
+	if edit.Links != nil {
+		if document.Links, err = list("links", edit.Links, MaxEditContact, MaxEditContactLen); err != nil {
+			return document, err
+		}
 	}
 	experience := append([]models.RoleSection{}, document.Experience...)
 	if edit.ExperienceEntries != nil {

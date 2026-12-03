@@ -258,15 +258,16 @@ LetterTexts { cover_letter, connection_note, message: { subject, body }, follow_
 ## Editing a tailored CV
 
 `TailoredEdit` is `{ headline, summary, skills: [string], experience: [[string]], projects: [[string]], additional:
-[string], sections?, experience_order?, projects_order?, photo? }`: the person's own wording, the bullets of each role and
+[string], sections?, experience_order?, projects_order?, photo?, contact?, links? }`: the person's own wording, the bullets of each role and
 project in the CV's order (one list per role and project, none added or left out). `sections` orders the sections
 (`summary`, `skills`, `experience`, `projects`, `education`, `certifications`, `languages`, `additional`, each at most
 once; the ones left out follow in that order) and is kept as `CvDocument.sections`, which the files and the web app
 follow; `experience_order` and `projects_order` list each role's or project's index once, in its new place. `photo`
 turns the person's photo on or off for the CV, kept as `CvDocument.photo` (off for a new CV); a file of a CV with it on
 reads the photo from the profile service (`GET /profiles/me/photo`) and puts it in the header, square, beside the name,
-or leaves it out when the person has none, and answers 503 when the profile service cannot be reached. Names, contact,
-and each entry's title and dates stay as written. Text is trimmed and empty entries dropped; the limits are 160
+or leaves it out when the person has none, and answers 503 when the profile service cannot be reached. `contact`
+(email, phone, place) and `links` (GitHub, LinkedIn and the like), at most 5 of 200 characters each, replace the CV's
+own when sent; left out, they stay. The name and each entry's title and dates stay as written. Text is trimmed and empty entries dropped; the limits are 160
 characters for the headline, 1200 for the summary, 40 skills of 60, 12 bullets of 400 per role or project and 10
 additional lines of 300.
 

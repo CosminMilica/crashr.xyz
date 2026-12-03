@@ -192,7 +192,7 @@ type Cv struct {
 }
 
 // TailoredEdit is the person's own version of a tailored CV's text: the bullets of each role and project in their
-// order, the rest as it reads. Names, contact, and the titles and dates of each entry stay as written.
+// order, the rest as it reads. Names and the titles and dates of each entry stay as written.
 type TailoredEdit struct {
 	Headline   string     `json:"headline"`
 	Summary    string     `json:"summary"`
@@ -208,6 +208,9 @@ type TailoredEdit struct {
 	ProjectsOrder   []int `json:"projects_order,omitempty"`
 	// Photo turns the person's photo on or off for this CV; nil keeps it.
 	Photo *bool `json:"photo,omitempty"`
+	// Contact (email, phone, place) and Links (GitHub, LinkedIn and the like) replace the CV's own; nil keeps them.
+	Contact []string `json:"contact,omitempty"`
+	Links   []string `json:"links,omitempty"`
 	// ExperienceEntries, ProjectEntries and EducationEntries are each section's whole list in its final order; nil
 	// keeps the section's entries, and Experience and ExperienceOrder (Projects and ProjectsOrder) apply instead.
 	ExperienceEntries []EntryEdit `json:"experience_entries,omitempty"`

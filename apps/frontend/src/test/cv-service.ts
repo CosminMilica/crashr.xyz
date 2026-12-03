@@ -198,7 +198,7 @@ export function createCvBackend(sources: CvSources, {
       const tailored = entry.cv.tailored
       type Entry = { cv?: number, profile?: string, bullets?: string[] }
       const edit = body as { headline: string, summary: string, skills: string[], experience?: string[][], projects?: string[][], additional: string[],
-        sections?: string[], experience_order?: number[], projects_order?: number[], photo?: boolean,
+        sections?: string[], experience_order?: number[], projects_order?: number[], photo?: boolean, contact?: string[], links?: string[],
         experience_entries?: Entry[], project_entries?: Entry[], education_entries?: Entry[] } | null
       if (entry.pending > 0 || !tailored || !edit) return problem(409, 'CONSTRAINT_VIOLATION', 'the CV is not ready yet')
       if ((!edit.experience_entries && edit.experience?.length !== tailored.experience.length) || (!edit.project_entries && edit.projects?.length !== tailored.projects.length)) {
@@ -240,6 +240,7 @@ export function createCvBackend(sources: CvSources, {
       }
       entry.cv = { ...entry.cv, edited_at: now().toISOString(), tailored: { ...tailored, headline: edit.headline.trim(), summary: edit.summary.trim(),
         skills: clean(edit.skills), additional: clean(edit.additional), experience, projects, education,
+        contact: edit.contact ? clean(edit.contact) : tailored.contact, links: edit.links ? clean(edit.links) : tailored.links,
         sections: edit.sections ?? tailored.sections, photo: edit.photo ?? tailored.photo } }
       return { status: 200, body: entry.cv }
     },
