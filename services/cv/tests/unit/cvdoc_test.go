@@ -484,3 +484,15 @@ func TestVerbCheckFailsOnlyOnStartsThatAreNotActions(t *testing.T) {
 		}
 	}
 }
+
+func TestQuestionsSayTheSimilarityTheBaseScoreWasMadeWith(t *testing.T) {
+	person := sampleProfile(t)
+	person.TargetRoles = []string{"DevOps Engineer"}
+	job := engineJob(t, 0)
+	equal(t, cvdoc.Questions(job, person, now).RoleSimilarity == nil, true)
+	similarity := 0.55
+	job.RoleSimilarity = &similarity
+	asked := cvdoc.Questions(job, person, now)
+	equal(t, *asked.RoleSimilarity, 0.55)
+	equal(t, asked.BaseScore, cvdoc.ScoreJob(job, cvdoc.MatchingSkills(person), cvdoc.PersonOf(person, now)))
+}

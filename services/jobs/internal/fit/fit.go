@@ -155,6 +155,18 @@ func (s *Service) roleVectors(ctx context.Context, ident identity.IdentityContex
 	}
 	s.mu.Unlock()
 	if len(unknown) > 0 {
+		kept, err := s.store.RoleVectors(ctx, ident, unknown, Model)
+		if err != nil {
+			slog.Warn("role vectors not read", "error", err)
+		}
+		s.mu.Lock()
+		for role, vector := range kept {
+			s.roles[role] = vector
+		}
+		s.mu.Unlock()
+		unknown = slices.DeleteFunc(unknown, func(role string) bool { _, ok := kept[role]; return ok })
+	}
+	if len(unknown) > 0 {
 		vectors, err := s.embedder.EmbedFor(ctx, ident.TenantID.String(), unknown)
 		if err != nil {
 			return nil, err
@@ -162,11 +174,16 @@ func (s *Service) roleVectors(ctx context.Context, ident identity.IdentityContex
 		if len(vectors) != len(unknown) {
 			return nil, fmt.Errorf("%d vectors for %d roles", len(vectors), len(unknown))
 		}
+		made := map[string][]float32{}
 		s.mu.Lock()
 		for i, role := range unknown {
 			s.roles[role] = vectors[i]
+			made[role] = vectors[i]
 		}
 		s.mu.Unlock()
+		if err := s.store.SaveRoles(ctx, ident, Model, made); err != nil {
+			slog.Warn("role vectors not kept", "error", err)
+		}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()

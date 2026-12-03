@@ -45,6 +45,24 @@ afterEach(() => {
 })
 
 describe('usePrep', () => {
+  it('scores the answers with the similarity the base score was made with, not the one this page last read', async () => {
+    const person = sampleProfile({ target_roles: ['DevOps Engineer'] })
+    const questions = { ...prepQuestions({ ...job, role_similarity: null }, person) }
+    const later = { ...job, role_similarity: 0.55 }
+    useServices(person)
+    let prep!: ReturnType<typeof usePrep>
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    mount(defineComponent({
+      setup() {
+        const profile = useProfileQuery()
+        prep = usePrep({ job: later, profile: () => profile.data.value, questions })
+        return () => h('div')
+      },
+    }), { global: { plugins: [[VueQueryPlugin, { queryClient }]] } })
+    await settle()
+    expect(prep.matchLabel.value).toBe(`${questions.base_score}%`)
+  })
+
   it('remembers a gap fact under the chosen role and takes exactly it back', async () => {
     const person = sampleProfile()
     person.experience[1]!.bullets.push({ text: 'Wrote modules for 3 environments', result: '', skills: [] })

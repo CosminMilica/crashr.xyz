@@ -57,7 +57,13 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
   const known = computed(() => (current() ? matchingSkills(current()!) : []))
   const match = computed(() => matchJob(toValue(job) ?? { must_have: [], nice_to_have: [] }, known.value))
   // The score Find jobs shows, with the person's answers counted: the cv service's base_score is the same before them.
-  const scored = computed(() => matchJob(toValue(job) ?? { must_have: [], nice_to_have: [] }, known.value, current() ? personOf(current()!) : undefined))
+  // Both read the similarity base_score was made with, as this page's job can hold an older or a newer one.
+  const scoredJob = computed(() => {
+    const ad = toValue(job) ?? { must_have: [], nice_to_have: [] }
+    const asked = toValue(questions)
+    return asked?.role_similarity === undefined ? ad : { ...ad, role_similarity: asked.role_similarity }
+  })
+  const scored = computed(() => matchJob(scoredJob.value, known.value, current() ? personOf(current()!) : undefined))
   const score = computed(() => scored.value.score)
   const includedRoles = computed(() => experience.value.filter(role => !state.skip[role.id]))
 

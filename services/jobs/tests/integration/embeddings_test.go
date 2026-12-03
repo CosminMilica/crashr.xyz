@@ -188,3 +188,29 @@ func TestJobsCarryRoleSimilarityThroughTheApplication(t *testing.T) {
 		t.Errorf("one job: %d %v", status, one["role_similarity"])
 	}
 }
+
+// A person's role vectors are theirs alone: another person reads none of them, and saving again replaces them.
+func TestRoleEmbeddingsArePrivate(t *testing.T) {
+	ctx := context.Background()
+	schema := migrated(t)
+	pool := asAppRole(t, schema)
+	embeddings := repositories.NewPgEmbeddingRepository(pool).WithScope(bindTenant(pool))
+	ana, bob := identity.New(uuid.New(), "ana"), identity.New(uuid.New(), "bob")
+
+	if err := embeddings.SaveRoles(ctx, ana, "bge-m3", map[string][]float32{"DevOps Engineer": {1, 0}, "SRE": {0, 1}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := embeddings.SaveRoles(ctx, ana, "bge-m3", map[string][]float32{"SRE": {0.5, 0.5}}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := embeddings.RoleVectors(ctx, ana, []string{"DevOps Engineer", "SRE", "QA"}, "bge-m3")
+	if err != nil || !reflect.DeepEqual(got, map[string][]float32{"DevOps Engineer": {1, 0}, "SRE": {0.5, 0.5}}) {
+		t.Fatalf("ana's roles: %v %v", got, err)
+	}
+	if got, err := embeddings.RoleVectors(ctx, ana, []string{"SRE"}, "another-model"); err != nil || len(got) != 0 {
+		t.Errorf("another model's vectors: %v %v", got, err)
+	}
+	if got, err := embeddings.RoleVectors(ctx, bob, []string{"DevOps Engineer", "SRE"}, "bge-m3"); err != nil || len(got) != 0 {
+		t.Errorf("bob reads ana's roles: %v %v", got, err)
+	}
+}
