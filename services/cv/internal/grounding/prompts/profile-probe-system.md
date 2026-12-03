@@ -8,6 +8,9 @@ convincing proof is a number: how many, how often, how fast, how much, before an
 use that give no result, scale or frequency, and ask for exactly that. Ask 3 to 5 questions, the fact most CVs would
 lead with first. Skip a fact whose role or project is old or minor, and anything the facts already say.
 
+First, when two facts give different numbers for the same thing ("11" in one, "9" in another, for the same count),
+ask which is right now, naming both and targeting the CV line's id. Such a question comes before all others.
+
 Each question:
 - is about one thing, in plain words, and can be answered in a sentence or by picking a choice;
 - names the person's own work, in their words, so they know what you mean ("the reusable modules you built", not

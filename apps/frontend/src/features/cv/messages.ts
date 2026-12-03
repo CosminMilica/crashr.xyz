@@ -412,7 +412,7 @@ export const ro: typeof en = {
         contact: ['E-mail și telefon în corpul CV-ului, nu în antet', 'Adaugă-le în Profil.'],
         location: ['Localitatea în antet', 'Adaugă orașul și țara în Profil.'],
         dates: ['Date cu lună și an', 'Adaugă luna de început a fiecărui rol în Profil.'],
-        title: [`Titlul jobului „${check.title}” în rezumat`, ''],
+        title: [`Titlul jobului „${check.title}” în titlul de sub nume`, 'Titlul de sub nume e al tău: folosește-l pe al jobului doar dacă e și al tău.'],
         keywords: [`Cuvinte-cheie din anunț: ${counted}`, 'Cele care lipsesc nu sunt încă în profil. Spune-ne despre ele în Pregătește CV-ul.'],
         keywords_in_context: [`Cuvinte-cheie folosite în fraze, nu doar enumerate: ${counted}`, 'Trece instrumentele folosite la fiecare rol în Profil.'],
         responsibilities: [`Responsabilitățile jobului reflectate: ${counted}`, 'Descrie-le în Pregătește CV-ul.'],

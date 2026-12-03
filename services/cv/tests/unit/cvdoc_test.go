@@ -187,13 +187,11 @@ func TestMatchWeighsMustHavesTwiceNiceToHaves(t *testing.T) {
 	equal(t, cvdoc.ReadJob(job).Requirements, []string{"Experience with Go.", "Rust is a plus."})
 }
 
-func TestWriteKeepsTheHeadlineAndPutsTheTitleInTheSummary(t *testing.T) {
+func TestWriteKeepsTheHeadlineAndThePersonsOwnSummary(t *testing.T) {
 	cv := cvdoc.Write(sampleProfile(t), engineJob(t, 0), request(), now)
 	equal(t, cv.Tailored.Headline, "DevOps Engineer")
 	equal(t, cv.Profile.Headline, "DevOps Engineer")
-	equal(t, cv.Tailored.Summary, "DevOps Engineer with 6 years of experience, strongest in SQL, Git and CI/CD. "+
-		"I like reliable systems, clear documentation and calm on-call weeks. "+
-		"Looking to join Capgemini Romania as Snowflake Administrator DevOps and work on its enterprise Knowledge Platform on Snowflake.")
+	equal(t, cv.Tailored.Summary, "DevOps engineer who automates infrastructure and keeps services running. I like reliable systems, clear documentation and calm on-call weeks.")
 	equal(t, cvdoc.FileName("Andrei Popescu", "Capgemini Romania"), "Andrei_Popescu_CV_Capgemini_Romania.pdf")
 	equal(t, cv.Tailored.Name, "Andrei Popescu")
 	equal(t, cv.Tailored.Contact, []string{"andrei@example.com", "+40 700 000 000", "Iași, Romania"})
@@ -248,7 +246,7 @@ func TestWriteUsesTheFactsRememberedInTheProfile(t *testing.T) {
 		"responsibilities", "verbs", "numbers", "pages"})
 }
 
-func TestWriteLeavesOutSkippedRolesAndFollowsTheFocus(t *testing.T) {
+func TestWriteLeavesOutSkippedRoles(t *testing.T) {
 	cv := cvdoc.Write(sampleProfile(t), engineJob(t, 0), request(func(r *models.CvRequest) {
 		r.SkipRoles = []string{"r2"}
 		r.Focus = []string{"Python", "Snowflake"}
@@ -256,7 +254,6 @@ func TestWriteLeavesOutSkippedRolesAndFollowsTheFocus(t *testing.T) {
 	equal(t, len(cv.Tailored.Experience), 1)
 	equal(t, len(cv.Profile.Experience), 2)
 	equal(t, cv.Tailored.Headline, "DevOps Engineer")
-	equal(t, strings.Contains(cv.Tailored.Summary, "strongest in Python."), true)
 }
 
 func TestWriteKeepsSevenBulletsOnTheFirstRoleAndThreeOnTheOthers(t *testing.T) {
@@ -277,7 +274,7 @@ func TestWriteCopesWithAThinProfile(t *testing.T) {
 	profile.Skills, profile.Experience = nil, nil
 	profile.Email, profile.Phone, profile.City, profile.Country = "", "", "", ""
 	cv := cvdoc.Write(profile, engineJob(t, 0), request(), now)
-	equal(t, strings.HasPrefix(cv.Tailored.Summary, "Engineer with hands-on experience."), true)
+	equal(t, cv.Tailored.Summary, "Short.")
 	equal(t, cv.Tailored.Skills, []string{})
 	equal(t, cvdoc.RewritePreview(profile, engineJob(t, 0), request()) == nil, true)
 	equal(t, cvdoc.FileName(profile.Name, "Capgemini Romania"), "CV_Capgemini_Romania.pdf")
@@ -307,8 +304,8 @@ func TestDates(t *testing.T) {
 func TestAtsChecksPassACompleteCVAndFailUndatedRoles(t *testing.T) {
 	job := engineJob(t, 0)
 	document := models.CvDocument{
-		Headline: "x", Summary: "Snowflake Administrator DevOps using " + strings.Join(job.Keywords, ", ") + ".",
-		Skills: job.Keywords, Experience: []models.RoleSection{{Role: "r", Bullets: []string{"Built 3 things."}}},
+		Headline: "Snowflake Administrator DevOps", Summary: "A person's own summary.",
+		Skills: job.Keywords, Experience: []models.RoleSection{{Role: "r", Bullets: []string{"Built 3 things with " + strings.Join(job.Keywords, ", ") + "."}}},
 	}
 	confirmed := request(func(r *models.CvRequest) { r.Confirmed = []int{1} })
 	for _, check := range cvdoc.AtsChecks(document, job, sampleProfile(t), confirmed, now) {
@@ -368,9 +365,10 @@ func TestAtsChecksAcceptPresentTenseVerbsAndPunctuatedTitles(t *testing.T) {
 	job.Responsibilities = nil
 	read := cvdoc.ReadJob(job)
 	document := models.CvDocument{
-		Summary:    "Applying as DevOps Engineer (Senior Associate, Public Sector) with " + strings.Join(read.Keywords, ", ") + ".",
+		Headline:   "DevOps Engineer",
+		Summary:    "A person's own summary.",
 		Skills:     read.Keywords,
-		Experience: []models.RoleSection{{Role: "r", Bullets: []string{"Run 3 clusters.", "Keeps 2 backups.", "Operate the VPN.", "Wrote docs.", "Mitigates attacks."}}},
+		Experience: []models.RoleSection{{Role: "r", Bullets: []string{"Run 3 clusters with " + strings.Join(read.Keywords, ", ") + ".", "Keeps 2 backups.", "Operate the VPN.", "Wrote docs.", "Mitigates attacks."}}},
 	}
 	for _, check := range cvdoc.AtsChecks(document, read, sampleProfile(t), request(), now) {
 		if !check.OK {
@@ -463,7 +461,15 @@ func TestTitleCheckLooksForTheRoleWithoutItsLevel(t *testing.T) {
 	equal(t, title(devops, read("DevOps Engineer- Senior Associate- Public Sector")), true)
 	equal(t, title(devops, read("Senior DevOps Engineer (Platform)")), true)
 	equal(t, title(devops, read("Senior / Staff Fullstack Engineer")), false)
-	equal(t, title(models.CvDocument{Summary: "A fullstack engineer who ships."}, read("Senior / Staff Fullstack Engineer")), true)
+	equal(t, title(models.CvDocument{Summary: "A fullstack engineer who ships."}, read("Senior / Staff Fullstack Engineer")), false)
+	equal(t, title(models.CvDocument{Headline: "Fullstack Engineer"}, read("Senior / Staff Fullstack Engineer")), true)
+}
+
+func TestAtsKeywordsCountOnlyInBulletsAndSkills(t *testing.T) {
+	job := engineJob(t, 0)
+	inSummary := models.CvDocument{Summary: "Works with " + strings.Join(job.Keywords, ", ") + "."}
+	checks := cvdoc.AtsChecks(inSummary, job, sampleProfile(t), request(), now)
+	equal(t, checkStartingWith(t, checks, "Keywords from the job").N, 0)
 }
 
 func TestVerbCheckFailsOnlyOnStartsThatAreNotActions(t *testing.T) {

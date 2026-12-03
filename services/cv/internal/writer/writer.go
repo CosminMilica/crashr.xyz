@@ -6,8 +6,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -141,10 +143,10 @@ func (w *Writer) Write(ctx context.Context, task *repositories.Task) (models.Wri
 		return byRules(models.ClaudeFailed, nil)
 	}
 	final := draft
-	drafted, _ := catalogue.WithEquivalents(draft.Plan.Equivalents).Assemble(draft, job, rules.Tailored)
-	findings := style.Lint(drafted, catalogue.Known).Findings
+	drafted, draftRefused := catalogue.WithEquivalents(draft.Plan.Equivalents).Assemble(draft, job, rules.Tailored)
+	findings := append(style.Lint(drafted, catalogue.Known).Findings, lostResults(catalogue, draft)...)
 	if reviewed := w.review(ctx, logID, task, job, catalogue, analysis, draft, findings); reviewed != nil {
-		final = *reviewed
+		final = keepReview(catalogue, job, rules.Tailored, draft, *reviewed, len(draftRefused), len(findings))
 	}
 
 	written, refused := finish(logID, task, job, rules, catalogue, analysis, final, nil)
@@ -362,6 +364,59 @@ func (w *Writer) sendRequirementsOnce(ctx context.Context, jobID uuid.UUID, anal
 	w.mu.Lock()
 	delete(w.healed, jobID)
 	w.mu.Unlock()
+}
+
+// keepReview is the review where it is no worse than the draft. The draft's positioning stays, and so does its summary
+// unless the review fixed findings on it; a review that is refused or flagged more than the draft is dropped.
+func keepReview(catalogue grounding.Catalogue, job cvdoc.Job, rules models.CvDocument, draft, reviewed grounding.Answer,
+	refused, flagged int) grounding.Answer {
+	reviewed.Plan.Positioning = draft.Plan.Positioning
+	before := style.Summary(sentencesText(draft.Summary), catalogue.Known)
+	if len(before) == 0 || len(style.Summary(sentencesText(reviewed.Summary), catalogue.Known)) >= len(before) {
+		reviewed.Summary = draft.Summary
+	}
+	drafted, _ := catalogue.WithEquivalents(draft.Plan.Equivalents).Assemble(draft, job, rules)
+	document, reviewRefused := catalogue.WithEquivalents(reviewed.Plan.Equivalents).Assemble(reviewed, job, rules)
+	worse := len(reviewRefused) > refused || len(style.Lint(document, catalogue.Known).Findings) > flagged ||
+		bulletNumbers(document, catalogue.Language) < bulletNumbers(drafted, catalogue.Language)
+	if worse {
+		return draft
+	}
+	return reviewed
+}
+
+// bulletNumbers counts the numbers in a CV's bullets: a review that drops one has dropped a result.
+func bulletNumbers(document models.CvDocument, language string) int {
+	n := 0
+	for _, role := range document.Experience {
+		n += grounding.Numbers(strings.Join(role.Bullets, " "), language)
+	}
+	for _, project := range document.Projects {
+		n += grounding.Numbers(strings.Join(project.Bullets, " "), language)
+	}
+	return n
+}
+
+// lostResults are the draft's bullets with no number when a fact they rest on holds their result, for the review.
+func lostResults(catalogue grounding.Catalogue, draft grounding.Answer) []style.Finding {
+	findings := []style.Finding{}
+	for _, section := range append(slices.Clone(draft.Roles), draft.Projects...) {
+		for index, bullet := range section.Bullets {
+			if id := catalogue.LostResult(bullet, section.ID, draft.Plan.Evidence); id != "" {
+				findings = append(findings, style.Finding{Where: fmt.Sprintf("%s bullet %d", section.ID, index+1), Rule: "no-result",
+					Text: id + " holds a result or scale this bullet leaves out"})
+			}
+		}
+	}
+	return findings
+}
+
+func sentencesText(list []grounding.Sentence) string {
+	texts := make([]string, 0, len(list))
+	for _, sentence := range list {
+		texts = append(texts, strings.TrimSpace(sentence.Text))
+	}
+	return strings.Join(texts, " ")
 }
 
 // review is the draft improved by a hiring manager's reading; nil keeps the draft.

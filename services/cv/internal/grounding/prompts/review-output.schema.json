@@ -134,7 +134,7 @@
         }
       },
       "minItems": 1,
-      "maxItems": 4
+      "maxItems": 3
     },
     "roles": {
       "type": "array",

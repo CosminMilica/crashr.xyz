@@ -6,7 +6,7 @@ import { bulletLine, knownSkills } from '@/features/profile/skills'
 import type { AtsCheck, Cv, CvDocument, CvRequest } from '@/features/cv/api/cv.schema'
 import { countKeywordHits } from '@/features/cv/highlight'
 import { cleanFact, rewriteBullet } from './rewrite'
-import { hasWord, joinList, lc } from './text'
+import { hasWord, lc } from './text'
 
 interface Built {
   document: CvDocument
@@ -37,7 +37,7 @@ export function yearsOfExperience(profile: Pick<Profile, 'experience'>, now: Dat
  * One CV from a profile snapshot: as the profile reads (`tailored: false`), or rewritten in the
  * job's words around the skills it asks for.
  */
-export function buildDocument(profile: Profile, job: Job, request: CvRequest, tailored: boolean, now: Date): Built {
+export function buildDocument(profile: Profile, job: Job, request: CvRequest, tailored: boolean, _now: Date): Built {
   const { matched } = matchJob(job, knownSkills(profile))
   const keywords = tailored ? matched : []
   const roles = profile.experience.filter(role => !tailored || !request.skip_roles.includes(role.id))
@@ -50,19 +50,7 @@ export function buildDocument(profile: Profile, job: Job, request: CvRequest, ta
     })
   }
 
-  const top = request.focus.length ? request.focus.filter(skill => matched.includes(skill)) : matched.slice(0, 3)
-  const years = yearsOfExperience(profile, now)
-  const sentences = profile.about.split('.').map(sentence => sentence.trim()).filter(Boolean)
-  let summary = profile.about
-  if (tailored) {
-    const experience = years ? `${years} years of experience` : 'hands-on experience'
-    const strongest = top.length ? `, strongest in ${joinList(top)}` : ''
-    summary = [
-      `${profile.headline || 'Engineer'} with ${experience}${strongest}.`,
-      sentences.length > 1 ? `${sentences[1]}.` : '',
-      `Looking to join ${job.company} as ${job.title} and work on its ${job.product}.`,
-    ].filter(Boolean).join(' ')
-  }
+  const summary = profile.about
   const headline = profile.headline
   const matchedLow = matched.map(lc)
   const skills = tailored ? [...matched, ...profile.skills.filter(skill => !matchedLow.includes(lc(skill)))] : profile.skills
@@ -125,8 +113,8 @@ const ACTION_VERBS = ['built', 'wrote', 'made', 'ran', 'led', 'kept', 'set', 'to
 export function atsChecks(document: CvDocument, job: Job, profile: Profile, request: CvRequest): AtsCheck[] {
   const bullets = [...document.experience, ...document.projects].flatMap(entry => entry.bullets)
   const skillsLine = document.skills.join(', ')
-  const body = [document.summary, skillsLine, ...bullets].join(' ')
-  const inSentences = [document.summary, ...bullets].join(' ')
+  const body = [skillsLine, ...bullets].join(' ')
+  const inSentences = bullets.join(' ')
   const found = job.keywords.filter(keyword => hasWord(body, keyword))
   const inContext = job.keywords.filter(keyword => hasWord(inSentences, keyword))
   const firstWord = (bullet: string) => (bullet.match(/^(\w+)/)?.[1] ?? '').toLowerCase()
@@ -143,7 +131,7 @@ export function atsChecks(document: CvDocument, job: Job, profile: Profile, requ
     check('contact', Boolean(profile.email.trim() && profile.phone.trim()), 'Email and phone in the body, not in a header', 'Add them in Profile.'),
     check('location', Boolean(profile.city.trim() || profile.country.trim()), 'Location in the header', 'Add your city and country in Profile.'),
     check('dates', dated, 'Dates with month and year', 'Add the start month of each role in Profile.'),
-    check('title', hasWord(document.summary, job.title), `Target job title “${job.title}” in the summary`, '', { title: job.title }),
+    check('title', hasWord(document.headline, job.title), `Target job title “${job.title}” in the headline`, '', { title: job.title }),
     check('keywords', found.length === job.keywords.length, `Keywords from the job: ${found.length} of ${job.keywords.length}`,
       'The missing ones are not in your profile yet. Tell us about them in Prepare your CV.', { n: found.length, of: job.keywords.length }),
     check('keywords_in_context', inContext.length >= Math.ceil(found.length * 0.6), `Keywords used in sentences, not only listed: ${inContext.length} of ${found.length}`,

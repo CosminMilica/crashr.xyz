@@ -25,7 +25,7 @@ func TestStyleFindsWhatReadsMachineMade(t *testing.T) {
 	report := style.Lint(document, []string{"Prometheus", "Loki", "Grafana", "AWS", "Terraform", "Helm", "GitHub"})
 	equal(t, report.Sentences, 7)
 	equal(t, report.ByRule, map[string]int{style.Tools: 2, style.IngTail: 2, style.Stock: 2, style.SameStart: 1, style.Uniform: 1,
-		style.Formula: 1, style.Figures: 1, style.DoubleSkill: 1})
+		style.Formula: 1, style.Figures: 1, style.DoubleSkill: 1, style.SumTools: 1})
 	found := map[string]string{}
 	for _, finding := range report.Findings {
 		found[finding.Rule+" "+finding.Where] = finding.Text
@@ -36,7 +36,7 @@ func TestStyleFindsWhatReadsMachineMade(t *testing.T) {
 	equal(t, found["formula summary"], "DevOps Engineer with 2 years of experience running Kubernetes")
 	equal(t, strings.HasPrefix(found[`same-start role "DevOps Engineer" bullet 3; role "DevOps Engineer" bullet 4`], `4 bullets start with "run"`), true)
 	equal(t, found["figures summary"], "2")
-	equal(t, report.Score, 1.57)
+	equal(t, report.Score, 1.71)
 
 	clean := style.Lint(models.CvDocument{Summary: "Platform engineer for a payments company.", Experience: []models.RoleSection{{Role: "x",
 		Bullets: []string{"Cut deploys from an hour to ten minutes.", "Moved 40 services to Kubernetes without downtime, one team at a time."}}}}, nil)
@@ -69,7 +69,7 @@ func TestStyleReadsLettersWithoutTheirGreetings(t *testing.T) {
 	}
 	report := style.LintLetter(texts, []string{"Kubernetes", "Terraform", "Helm"})
 	equal(t, report.Sentences, 7)
-	equal(t, report.ByRule, map[string]int{style.Stock: 3, style.Tools: 1, style.IngTail: 1, style.OpensWithI: 1})
+	equal(t, report.ByRule, map[string]int{style.Stock: 3, style.Tools: 1, style.IngTail: 1})
 	clean := style.LintLetter(models.LetterTexts{CoverLetter: "Dear team,\n\nYour releases take a day. Mine take an hour.\n\nKind regards,\nAna"}, nil)
 	equal(t, clean.Findings, []style.Finding{})
 	equal(t, clean.Sentences, 2)
@@ -122,7 +122,30 @@ func TestStyleKeepsFiguresOutOfTheSummary(t *testing.T) {
 func TestStyleKeepsTheSummaryShort(t *testing.T) {
 	long := models.CvDocument{Summary: "DevOps engineer who owns CI/CD. Also runs monitoring. Pipelines build what changed. Traced an intrusion."}
 	equal(t, style.Lint(long, nil).ByRule[style.Long], 1)
-	equal(t, len(style.Summary(long.Summary)), 1)
+	equal(t, len(style.Summary(long.Summary, nil)), 1)
 	short := models.CvDocument{Summary: "DevOps engineer who owns CI/CD for a SaaS product. Traced an intrusion to its entry point."}
 	equal(t, style.Lint(short, nil).ByRule[style.Long], 0)
+}
+
+func TestStyleKeepsToolListsOutOfTheSummary(t *testing.T) {
+	known := []string{"Terraform", "Terragrunt", "Prometheus", "AWS", "EKS", "CI/CD"}
+	listed := "DevOps engineer who builds AWS infrastructure with Terraform and Terragrunt and runs production EKS clusters."
+	report := style.Lint(models.CvDocument{Summary: listed}, known)
+	equal(t, report.ByRule[style.SumTools], 1)
+	equal(t, len(style.Summary(listed, known)), 1)
+	angle := "DevOps engineer who keeps production on AWS running, from CI/CD to incident response, with Terraform underneath."
+	equal(t, style.Lint(models.CvDocument{Summary: angle}, known).ByRule[style.SumTools], 0)
+	equal(t, style.Lint(models.CvDocument{Experience: []models.RoleSection{{Role: "x", Bullets: []string{listed}}}}, known).ByRule[style.SumTools], 0)
+}
+
+func TestStyleCountsPlatformsAndFirstPersonInTheSummary(t *testing.T) {
+	known := []string{"Kubernetes", "AWS", "Terraform"}
+	two := "DevOps engineer running production Kubernetes platforms on AWS."
+	equal(t, style.Lint(models.CvDocument{Summary: two}, known).ByRule[style.SumTools], 0)
+	three := "DevOps engineer running Kubernetes on AWS, provisioned with Terraform."
+	equal(t, style.Lint(models.CvDocument{Summary: three}, known).ByRule[style.SumTools], 1)
+	mine := "DevOps engineer who keeps services running. I like calm on-call weeks."
+	equal(t, style.Lint(models.CvDocument{Summary: mine}, nil).ByRule[style.FirstPerson], 1)
+	equal(t, len(style.Summary(mine, nil)), 1)
+	equal(t, style.Lint(models.CvDocument{Summary: mine, Language: "ro"}, nil).ByRule[style.FirstPerson], 0)
 }

@@ -34,6 +34,9 @@ var reviewSchema []byte
 // FirstPerson is the rule for "I", "my" or "we" in an English sentence.
 const FirstPerson = "first-person"
 
+// NoResult is the rule for a bullet with no number when a fact it rests on holds its result.
+const NoResult = "no-result"
+
 var firstPerson = regexp.MustCompile(`(^|[^\pL])(I|[Mm]y|[Ww]e|[Oo]ur|[Mm]e)([^\pL]|$)`)
 
 // place is one sentence of an answer: the summary ("summary") or an entry's id, and its index there.
@@ -88,10 +91,13 @@ func owner(where string) string {
 }
 
 // reasons is why one sentence cannot stay as it is: the facts check, then what reads machine-made in it.
-func reasons(c grounding.Catalogue, sentence grounding.Sentence, where string) (refused string, flagged []string) {
+func reasons(c grounding.Catalogue, sentence grounding.Sentence, where string, evidence []grounding.Evidence) (refused string, flagged []string) {
 	refused = c.Check(sentence, owner(where))
 	for _, finding := range style.Sentence(sentence.Text, c.Known) {
 		flagged = append(flagged, finding.Rule+": "+finding.Text)
+	}
+	if id := c.LostResult(sentence, owner(where), evidence); id != "" {
+		flagged = append(flagged, NoResult+": "+id+" holds a result or scale this bullet leaves out")
 	}
 	if c.Language != cvdoc.Romanian && firstPerson.MatchString(sentence.Text) {
 		flagged = append(flagged, FirstPerson+": "+strings.TrimSpace(firstPerson.FindString(sentence.Text)))
@@ -108,14 +114,14 @@ func problems(c grounding.Catalogue, in Input, answer grounding.Answer) []item {
 		for _, sentence := range answer.Summary {
 			texts = append(texts, sentence.Text)
 		}
-		for _, finding := range style.Summary(strings.Join(texts, " ")) {
+		for _, finding := range style.Summary(strings.Join(texts, " "), c.Known) {
 			whole = append(whole, "the summary, "+finding.Rule+": "+finding.Text)
 		}
 	}
 	items := []item{}
 	for _, where := range order(in, answer) {
 		for index, sentence := range all[where] {
-			refused, flagged := reasons(c, sentence, where)
+			refused, flagged := reasons(c, sentence, where, answer.Plan.Evidence)
 			why := flagged
 			if refused != "" {
 				why = append([]string{refused}, flagged...)
@@ -297,15 +303,19 @@ func review(ctx context.Context, ask Ask, in Input, c grounding.Catalogue, plan 
 		}
 		original := list[rewrite.Index]
 		candidate := grounding.Sentence{Text: strings.TrimSpace(rewrite.Text), Facts: rewrite.Facts, Serves: original.Serves}
-		refused, flagged := reasons(c, candidate, rewrite.Where)
-		_, before := reasons(c, original, rewrite.Where)
-		if refused != "" || len(flagged) > len(before) {
+		refused, flagged := reasons(c, candidate, rewrite.Where, plan.Evidence)
+		_, before := reasons(c, original, rewrite.Where, plan.Evidence)
+		language := cvdoc.LanguageOf(in.Request.Language)
+		if refused != "" || len(flagged) > len(before) || grounding.Numbers(candidate.Text, language) < grounding.Numbers(original.Text, language) {
 			continue
 		}
 		if rewrite.Where == "summary" {
+			if len(style.Summary(join(list), c.Known)) == 0 {
+				continue
+			}
 			next := slices.Clone(list)
 			next[rewrite.Index] = candidate
-			if len(style.Summary(join(next))) > len(style.Summary(join(list))) {
+			if len(style.Summary(join(next), c.Known)) > len(style.Summary(join(list), c.Known)) {
 				continue
 			}
 		}

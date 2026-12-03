@@ -200,7 +200,7 @@ func TestWriterAnalyzesOnceWritesAndReviews(t *testing.T) {
 	equal(t, store.saved, 1)
 	equal(t, by.WrittenBy, "claude")
 	equal(t, written.Tailored.Summary, "DevOps Engineer who automates CI/CD pipelines with Git and Python.")
-	equal(t, written.Tailoring, &models.Tailoring{Positioning: "The automation engineer",
+	equal(t, written.Tailoring, &models.Tailoring{Positioning: "",
 		Priorities: []models.TailoredPriority{{Theme: "Infrastructure as Code", Strength: "partial"}}, Close: []models.CloseSkill{},
 		Changes: []string{"Led with the pipelines"}})
 	equal(t, checkStartingWith(t, written.Ats.Checks, "Job responsibilities").Label, "Job responsibilities mirrored: 1 of 2")
@@ -400,4 +400,25 @@ func TestWriterAnalysesAJobOnceForCallersAskingAtOnce(t *testing.T) {
 		t.Fatalf("a caller that stops waiting gets no questions: %v", err)
 	}
 	close(held.release)
+}
+
+func withSummary(t *testing.T, positioning, text string, facts ...any) json.RawMessage {
+	t.Helper()
+	var answer map[string]any
+	if err := json.Unmarshal(syntheticOutput(t), &answer); err != nil {
+		t.Fatal(err)
+	}
+	answer["summary"] = []any{map[string]any{"text": text, "facts": facts}}
+	answer["plan"] = map[string]any{"positioning": positioning, "evidence": []any{}, "responsibilities": []any{}}
+	raw, _ := json.Marshal(answer)
+	return raw
+}
+
+func TestWriterKeepsTheDraftSummaryAndPositioningOverTheReview(t *testing.T) {
+	draft := withSummary(t, "An engineer who automates delivery", "DevOps Engineer who automates deployment pipelines.", "S1", "E1.B1")
+	review := withSummary(t, "A Python, Docker and Git engineer", "DevOps Engineer who runs Python, Docker and Git for a product.", "S1", "E1.B1")
+	model := &fakeModel{replies: []modelReply{{output: analysisOutput}, {output: draft}, {output: review}}}
+	written, _ := writeWith(t, writer.New(model).KeepAnalyses(&memoryAnalyses{kept: map[uuid.UUID]json.RawMessage{}}))
+	equal(t, written.Tailored.Summary, "DevOps Engineer who automates deployment pipelines.")
+	equal(t, written.Tailoring.Positioning, "An engineer who automates delivery")
 }

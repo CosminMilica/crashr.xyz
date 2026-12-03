@@ -122,49 +122,11 @@ func buildDocument(profile models.Profile, job Job, request models.CvRequest, ta
 		return ranked
 	}
 
-	top := matched
-	if len(request.Focus) > 0 {
-		top = []string{}
-		for _, skill := range request.Focus {
-			if slices.Contains(matched, skill) {
-				top = append(top, skill)
-			}
-		}
-	} else if len(top) > 3 {
-		top = top[:3]
-	}
+	// The summary is the person's own: the rules never tailor it, so it carries no formula, tool list or target company.
 	summary := profile.About
 	headline := profile.Headline
 	skills := append([]string{}, profile.Skills...)
 	if tailored {
-		years := YearsOfExperience(profile, now)
-		experience := "hands-on experience"
-		if years > 0 {
-			experience = fmt.Sprintf("%d years of experience", years)
-		}
-		strongest := ""
-		if len(top) > 0 {
-			strongest = ", strongest in " + JoinList(top)
-		}
-		title := profile.Headline
-		if title == "" {
-			title = "Engineer"
-		}
-		sentences := []string{}
-		for _, sentence := range strings.Split(profile.About, ".") {
-			if sentence = strings.TrimSpace(sentence); sentence != "" {
-				sentences = append(sentences, sentence)
-			}
-		}
-		second := ""
-		if len(sentences) > 1 {
-			second = sentences[1] + "."
-		}
-		opening, joining := title+" with "+experience+strongest+".", "Looking to join "+job.Company+" as "+job.Title+" and work on its "+job.Product+"."
-		if LanguageOf(request.Language) == Romanian {
-			opening, joining = romanianSummary(profile.Headline, years, top, job)
-		}
-		summary = strings.Join(keepNonEmpty(opening, second, joining), " ")
 		skills = append([]string{}, matched...)
 		for _, skill := range profile.Skills {
 			if !containsFold(matched, skill) {
@@ -422,8 +384,8 @@ func AtsChecks(document models.CvDocument, job Job, profile models.Profile, requ
 		bullets = append(bullets, entry.Bullets...)
 	}
 	skillsLine := strings.Join(document.Skills, ", ")
-	body := strings.Join(append([]string{document.Summary, skillsLine}, bullets...), " ")
-	inSentences := strings.Join(append([]string{document.Summary}, bullets...), " ")
+	body := strings.Join(append([]string{skillsLine}, bullets...), " ")
+	inSentences := strings.Join(bullets, " ")
 	found, inContext := 0, 0
 	for _, keyword := range job.Keywords {
 		if HasWord(body, keyword) {
@@ -470,8 +432,8 @@ func AtsChecks(document models.CvDocument, job Job, profile models.Profile, requ
 	counted := func(id string, ok bool, n, of int, label, hint string) models.AtsCheck {
 		return models.AtsCheck{ID: id, OK: ok, Label: fmt.Sprintf(label, n, of), Hint: hint, N: n, Of: of}
 	}
-	title := check("title", strings.Contains(" "+words(document.Headline+" "+document.Summary)+" ", " "+coreTitle(job.Title)+" "),
-		"Target job title “"+job.Title+"” in the summary", "")
+	title := check("title", strings.Contains(" "+words(document.Headline)+" ", " "+coreTitle(job.Title)+" "),
+		"Target job title “"+job.Title+"” in the headline", "Your headline is your own title: use the job's only if it is also yours.")
 	title.Title = job.Title
 	return []models.AtsCheck{
 		check("layout", true, "Single column, plain text, no tables or images", ""),

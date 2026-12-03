@@ -193,3 +193,28 @@ func unheld(text, language string, held map[string]bool) string {
 	}
 	return ""
 }
+
+// Numbers counts the numbers of text, read in language ("en" or "ro").
+func Numbers(text, language string) int { return len(figures(text, language)) }
+
+// LostResult is a fact of owner, cited by sentence or by the plan's evidence for the priority it serves, that holds a
+// number when the sentence has none: a bullet that leaves its result out. Only highlights and notes count, never the
+// role or project line with its dates; "" when nothing is lost.
+func (c Catalogue) LostResult(sentence Sentence, owner string, evidence []Evidence) string {
+	if owner == "" || Numbers(sentence.Text, c.Language) > 0 {
+		return ""
+	}
+	ids := append([]string{}, sentence.Facts...)
+	for _, e := range evidence {
+		if e.Theme == sentence.Serves {
+			ids = append(ids, e.Facts...)
+		}
+	}
+	for _, id := range ids {
+		fact, ok := c.Facts[id]
+		if ok && fact.Owner == owner && strings.Contains(id, ".") && Numbers(fact.Text, "") > 0 {
+			return id
+		}
+	}
+	return ""
+}
