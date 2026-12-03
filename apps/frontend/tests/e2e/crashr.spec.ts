@@ -94,7 +94,7 @@ test('from Find jobs to a tailored CV for an added job, marked as applied', asyn
   await expect(page.getByText('ATS check')).toBeVisible();
   await expect(page.locator('[data-test="cv-name"]')).toHaveText('Andrei Popescu');
   await expect(page.getByText('Andrei_Popescu_CV_Northwind_Cloud.pdf')).toBeVisible();
-  await expect(page.getByRole('article', { name: 'CV preview' })).toContainText('Looking to join Northwind Cloud as Platform Engineer');
+  await expect(page.getByRole('article', { name: 'CV preview' })).toContainText('DevOps engineer who automates infrastructure and keeps services running.');
   await page.getByLabel("Recruiter's name (optional)").fill('Ana Pop');
   await page.getByRole('button', { name: 'Write them' }).click();
   await expect(page.getByRole('textbox', { name: 'Cover letter' })).toHaveValue(/^Dear Ana Pop,/);
