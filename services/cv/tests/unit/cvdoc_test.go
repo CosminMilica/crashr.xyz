@@ -246,6 +246,30 @@ func TestWriteUsesTheFactsRememberedInTheProfile(t *testing.T) {
 		"responsibilities", "verbs", "numbers", "pages"})
 }
 
+func TestEntryBuildersPrintAsThePlainCv(t *testing.T) {
+	profile := sampleProfile(t)
+	profile.Projects = []models.Project{{ID: "p1", Name: "Home lab", Role: "Maintainer", URL: "github.com/a/lab", Start: "2023-06",
+		Bullets: []models.Bullet{{Text: "provisioned 12 containers", Result: "in a day"}}}, {ID: "p2", Name: "Notes"}}
+	profile.Education = append(profile.Education, models.Education{ID: "e2", Level: "master", Field: "Data", StartYear: "2021"})
+	cv := cvdoc.Write(profile, engineJob(t, 0), request(), now)
+	roles, projects, education := []models.RoleSection{}, []models.ProjectSection{}, []models.EducationLine{}
+	for _, role := range profile.Experience {
+		roles = append(roles, cvdoc.RoleEntry(role))
+	}
+	for _, project := range profile.Projects {
+		projects = append(projects, cvdoc.ProjectEntry(project))
+	}
+	for _, item := range profile.Education {
+		education = append(education, cvdoc.EducationEntry(item))
+	}
+	equal(t, roles, cv.Profile.Experience)
+	equal(t, projects, cv.Profile.Projects)
+	equal(t, education, cv.Profile.Education)
+	equal(t, projects[1].Bullets, []string{})
+	equal(t, cv.Tailored.Experience[0].Meta, roles[0].Meta)
+	equal(t, cv.Tailored.Education, education)
+}
+
 func TestWriteLeavesOutSkippedRoles(t *testing.T) {
 	cv := cvdoc.Write(sampleProfile(t), engineJob(t, 0), request(func(r *models.CvRequest) {
 		r.SkipRoles = []string{"r2"}

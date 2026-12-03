@@ -45,6 +45,7 @@ type Project struct {
 }
 
 type Education struct {
+	ID        string `json:"id"`
 	Level     string `json:"level"`
 	Field     string `json:"field"`
 	Degree    string `json:"degree"`

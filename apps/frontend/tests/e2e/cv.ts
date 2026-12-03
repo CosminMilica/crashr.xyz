@@ -30,6 +30,7 @@ export async function mockCvService(page: Page, profile: object, jobs: { jobs: {
       : kind === 'jobs' && rest === 'probe' ? backend.probe(id ?? '')
       : kind === 'jobs' && rest === 'analysis' ? backend.analyze(id ?? '')
       : kind === 'cvs' && rest === 'tailored' && method === 'PUT' ? backend.edit(id ?? '', request.postDataJSON())
+      : kind === 'cvs' && rest === 'profile-entries' ? backend.profileEntries(id ?? '')
       : method === 'POST' ? backend.create(request.postDataJSON())
         : method === 'DELETE' ? backend.remove(id ?? '')
           : id ? backend.get(id) : backend.list(url.searchParams.get('job_id'));

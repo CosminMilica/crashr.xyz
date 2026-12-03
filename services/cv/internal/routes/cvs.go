@@ -100,6 +100,17 @@ func registerCvs(router chi.Router, cvs *services.CvService) {
 		}
 		return writeJSON(w, http.StatusOK, cv)
 	}))
+	router.Get("/{id}/profile-entries", handle(func(w http.ResponseWriter, r *http.Request) error {
+		id, err := pathUUID(r, "id")
+		if err != nil {
+			return err
+		}
+		entries, err := cvs.ProfileEntries(r.Context(), requestIdentity(r), id)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, entries)
+	}))
 	router.Get("/{id}/letter", handle(func(w http.ResponseWriter, r *http.Request) error {
 		id, err := pathUUID(r, "id")
 		if err != nil {

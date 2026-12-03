@@ -9,6 +9,7 @@ export const cvKeys = {
   all: ['cv', 'all'] as const,
   forJob: (jobId: string) => ['cv', 'job', jobId] as const,
   one: (id: string) => ['cv', 'one', id] as const,
+  profileEntries: (id: string) => ['cv', 'profile-entries', id] as const,
   probe: (jobId: string) => ['cv', 'probe', jobId] as const,
   letter: (cvId: string) => ['cv', 'letter', cvId] as const,
   profileProbe: ['cv', 'probe', 'profile'] as const,
@@ -45,6 +46,16 @@ export function useEditTailored(jobId: MaybeRefOrGetter<string>) {
       client.setQueryData(cvKeys.forJob(toValue(jobId)), (items: Cv[] | undefined) => items?.map(item => (item.id === saved.id ? saved : item)))
       client.setQueryData(cvKeys.one(saved.id), saved)
     },
+  })
+}
+
+/** The current profile's roles, projects and education, for the editor to add to the CV. */
+export function useProfileEntries(cvId: MaybeRefOrGetter<string | undefined>) {
+  return useQuery({
+    queryKey: computed(() => cvKeys.profileEntries(toValue(cvId) ?? '')),
+    queryFn: () => cvApi.profileEntries(toValue(cvId)!),
+    enabled: computed(() => Boolean(toValue(cvId))),
+    meta: { suppressToast: true },
   })
 }
 
