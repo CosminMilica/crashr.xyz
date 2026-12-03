@@ -15,6 +15,7 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
 | GET | `/api/v1/jobs` | query: `q`, `city`, `country`, `include_remote`, `area`, `domain`, `level`, `ids`, `limit`, `role` | 200 `{ items: [JobCard], total }` |
 | GET | `/api/v1/jobs/{id}` | query: `role` | 200 `Job` |
 | POST | `/api/v1/jobs/read` | `{ url }` or `{ text, title?, company?, url? }` | 200 `JobDraft` |
+| POST | `/api/v1/jobs/skills` | `{ texts }`: at most 400 texts of at most 4000 characters | 200 `{ mentions: [{ skill, text }] }`; 422 past the limits |
 | POST | `/api/v1/jobs` | `JobInput` | 201 `Job` |
 | PUT | `/api/v1/jobs/{id}/requirements` | `{ must_have, nice_to_have }` | 200 `Job`; 403 for any caller but the cv service |
 | DELETE | `/api/v1/jobs/{id}` | | 204 |
@@ -44,6 +45,7 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
   a gatekeeper `client_credentials` token whose `sub` and `azp` are `svc-cv`, with no `act` chain and the `jobs:write`
   scope. Any other signed-in caller, a person or another service, is 403 `PERMISSION_DENIED`; without a token it is
   401. Another person's job is 404.
+- `POST /jobs/skills` saves nothing. It reads a person's own texts (their summary, highlights and notes) with the same skills dictionary as the ads, and returns each skill once with the first sentence that names it. A sentence that says the person has not done something ("I haven't used Jenkins", "nu am folosit") names nothing. The web app offers the skills the profile does not show yet; the person adds them or sets them aside.
 - `POST /jobs/read` saves nothing. It returns what the rules read, for the person to check and edit.
 - `POST /boards` follows the board of a job link (company required, at most 120 characters; a link on no board crashr
   reads is 422 on `url`). Following a listed or followed board again returns it as it is and imports nothing. A person

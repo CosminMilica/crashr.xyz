@@ -1,6 +1,6 @@
 import { HTTPError } from 'ky'
 import { getApiClient } from '@/shared/api/client'
-import { boardOfSchema, boardSchema, jobDraftSchema, jobListSchema, jobSchema, UNREADABLE_REASONS, type JobFilters, type JobInput, type ReadRequest, type UnreadableReason } from './jobs.schema'
+import { boardOfSchema, boardSchema, jobDraftSchema, skillMentionsSchema, jobListSchema, jobSchema, UNREADABLE_REASONS, type JobFilters, type JobInput, type ReadRequest, type UnreadableReason } from './jobs.schema'
 
 const BASE = '/api/jobs/v1/jobs'
 const BOARDS = '/api/jobs/v1/boards'
@@ -41,6 +41,10 @@ export const jobsApi = {
   /** Reads a link or pasted text with the service's rules; saves nothing. */
   async read(body: ReadRequest) {
     return jobDraftSchema.parse(await getApiClient().post(`${BASE}/read`, { json: body, timeout: 20_000 }).json())
+  },
+  /** The skills the person's own texts name, read with the same dictionary as the ads; saves nothing. */
+  async findSkills(texts: string[]) {
+    return skillMentionsSchema.parse(await getApiClient().post(`${BASE}/skills`, { json: { texts } }).json())
   },
   async create(body: JobInput) {
     return jobSchema.parse(await getApiClient().post(BASE, { json: body }).json())

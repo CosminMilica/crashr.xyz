@@ -145,6 +145,14 @@ export const en = {
   skills: {
     add: 'Add a skill',
     placeholder: 'Add a skill, e.g. Next.js',
+    found: {
+      title: 'Found in your profile',
+      intro: 'Your profile mentions these, but they are not in your skills yet. Add the ones you really use, and jobs that ask for them count them.',
+      add: (skill: string) => `Add ${skill}`,
+      dismiss: (skill: string) => `Not mine: ${skill}`,
+      addShort: 'Add',
+      notMine: 'Not mine',
+    },
   },
   additional: {
     intro: 'Awards, relocation plans, volunteering: short lines that do not fit elsewhere.',
@@ -427,6 +435,14 @@ export const ro: typeof en = {
   skills: {
     add: 'Adaugă o competență',
     placeholder: 'Adaugă o competență, de ex. Next.js',
+    found: {
+      title: 'Găsite în profilul tău',
+      intro: 'Profilul tău le pomenește, dar nu sunt încă la competențe. Adaugă-le pe cele pe care le folosești cu adevărat, iar joburile care le cer le vor lua în calcul.',
+      add: (skill: string) => `Adaugă ${skill}`,
+      dismiss: (skill: string) => `Nu e al meu: ${skill}`,
+      addShort: 'Adaugă',
+      notMine: 'Nu e al meu',
+    },
   },
   additional: {
     intro: 'Premii, planuri de relocare, voluntariat: rânduri scurte care nu-și au locul în altă parte.',
