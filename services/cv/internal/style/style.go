@@ -17,16 +17,18 @@ import (
 
 // Rules, as a finding names them.
 const (
-	Tools       = "tools"        // a sentence names more than MaxTools skills
-	IngTail     = "ing-tail"     // a sentence ends on ", delivering …"
-	Stock       = "stock-word"   // a word recruiters read as filler
-	SameStart   = "same-start"   // too many bullets start with the same word
-	Uniform     = "uniform"      // a role's bullets are all about as long
-	Formula     = "formula"      // "<title> with N years of experience …"
-	Fragments   = "fragments"    // two or more summary sentences start with a bare verb ("Own …. Wrote ….")
-	Figures     = "figures"      // the summary has a number in it; numbers belong in the bullets
-	Long        = "long-summary" // the summary runs past MaxSummary characters or 3 sentences
-	DoubleSkill = "double-skill" // the skills name one skill twice
+	Tools       = "tools"         // a sentence names more than MaxTools skills
+	IngTail     = "ing-tail"      // a sentence ends on ", delivering …"
+	Stock       = "stock-word"    // a word recruiters read as filler
+	SameStart   = "same-start"    // too many bullets start with the same word
+	Uniform     = "uniform"       // a role's bullets are all about as long
+	Formula     = "formula"       // "<title> with N years of experience …"
+	Fragments   = "fragments"     // two or more summary sentences start with a bare verb ("Own …. Wrote ….")
+	Figures     = "figures"       // the summary has a number in it; numbers belong in the bullets
+	Long        = "long-summary"  // the summary runs past MaxSummary characters or 3 sentences
+	SumTools    = "summary-tools" // the summary names more than MaxSummaryTools tools or platforms: it is a profile, not the skills list
+	FirstPerson = "first-person"  // an English summary says "I", "my", "we"
+	DoubleSkill = "double-skill"  // the skills name one skill twice
 )
 
 // MaxTools is how many skills one sentence may name before it reads as a list.
@@ -35,10 +37,14 @@ const MaxTools = 2
 // MaxSummary is the longest summary, in characters.
 const MaxSummary = 330
 
+// MaxSummaryTools is how many tools or platforms the whole summary may name.
+const MaxSummaryTools = 2
+
 var (
-	ingTail = regexp.MustCompile(`,\s+(?:and\s+)?([a-z]+ing)\b`)
-	figure  = regexp.MustCompile(`(?:^|[^\pL\d])([$€£]?\d[\d.,]*(?:%|k\b|\+)?)`)
-	formula = regexp.MustCompile(`(?i)^[\pL\d /&+.-]{2,60}\s(?:with\s+\d+\+?\s+years?\s+of\s+experience\b|cu\s+\d+\+?\s+(?:de\s+)?ani\s+de\s+experien)`)
+	firstPerson = regexp.MustCompile(`(^|[^\pL])(I|[Mm]y|[Ww]e|[Oo]ur|[Mm]e)([^\pL]|$)`)
+	ingTail     = regexp.MustCompile(`,\s+(?:and\s+)?([a-z]+ing)\b`)
+	figure      = regexp.MustCompile(`(?:^|[^\pL\d])([$€£]?\d[\d.,]*(?:%|k\b|\+)?)`)
+	formula     = regexp.MustCompile(`(?i)^[\pL\d /&+.-]{2,60}\s(?:with\s+\d+\+?\s+years?\s+of\s+experience\b|cu\s+\d+\+?\s+(?:de\s+)?ani\s+de\s+experien)`)
 )
 
 // bareVerbs open an English sentence that has no subject.
@@ -92,8 +98,8 @@ func (l *linter) add(where, rule, text string) {
 // sentence applies the rules every sentence follows, plus the extra stock words.
 func (l *linter) sentence(where, text string, extra ...string) {
 	l.report.Sentences++
-	if named := tools(text, l.skills); len(named) > MaxTools {
-		l.add(where, Tools, fmt.Sprintf("names %d tools: %s", len(named), strings.Join(named, ", ")))
+	if names := named(text, l.skills, false); len(names) > MaxTools {
+		l.add(where, Tools, fmt.Sprintf("names %d tools: %s", len(names), strings.Join(names, ", ")))
 	}
 	for _, match := range ingTail.FindAllStringSubmatch(text, -1) {
 		if !notTails[strings.ToLower(match[1])] {
@@ -117,11 +123,11 @@ func Sentence(text string, known []string) []Finding {
 }
 
 // Summary is what reads as machine-made in a summary as a whole: the "<title> with N years" formula, verb-first
-// fragments, figures.
-func Summary(summary string) []Finding {
+// fragments, figures, a list of tools. known are the skills it counts as tools.
+func Summary(summary string, known []string) []Finding {
 	findings := []Finding{}
-	for _, finding := range Lint(models.CvDocument{Summary: summary}, nil).Findings {
-		if finding.Rule == Formula || finding.Rule == Fragments || finding.Rule == Figures || finding.Rule == Long {
+	for _, finding := range Lint(models.CvDocument{Summary: summary}, known).Findings {
+		if finding.Rule == Formula || finding.Rule == Fragments || finding.Rule == Figures || finding.Rule == Long || finding.Rule == SumTools || finding.Rule == FirstPerson {
 			findings = append(findings, finding)
 		}
 	}
@@ -148,6 +154,12 @@ func Lint(document models.CvDocument, known []string) Report {
 	}
 	if summary := strings.TrimSpace(document.Summary); len([]rune(summary)) > MaxSummary || len(sentences(summary)) > 3 {
 		l.add("summary", Long, fmt.Sprintf("%d characters, %d sentences", len([]rune(summary)), len(sentences(summary))))
+	}
+	if found := firstPerson.FindString(document.Summary); found != "" && document.Language != cvdoc.Romanian {
+		l.add("summary", FirstPerson, strings.TrimSpace(found))
+	}
+	if names := named(document.Summary, l.skills, true); len(names) > MaxSummaryTools {
+		l.add("summary", SumTools, fmt.Sprintf("names %d tools: %s", len(names), strings.Join(names, ", ")))
 	}
 	if found := figure.FindAllStringSubmatch(document.Summary, -1); len(found) > 0 {
 		numbers := make([]string, 0, len(found))
@@ -205,9 +217,6 @@ func Lint(document models.CvDocument, known []string) Report {
 	return l.done()
 }
 
-// OpensWithI is a cover letter that starts with the person, not the company.
-const OpensWithI = "opens-with-i"
-
 var (
 	salutation = regexp.MustCompile(`^(?:(?:Dear|Hi|Hello)\b|Bună ziua|Stimat[ăe]\s).*,$`)
 	signOff    = regexp.MustCompile(`^(?:Kind regards|Best regards|Best|Regards|Thank you|Thanks|Cu stimă|Mulțumesc),?$`)
@@ -231,23 +240,21 @@ func LintLetter(texts models.LetterTexts, known []string) Report {
 		}
 		return lines
 	}
-	if body := read("letter", texts.CoverLetter); len(body) > 0 && strings.HasPrefix(body[0], "I ") {
-		l.add("letter 1", OpensWithI, body[0])
-	}
+	read("letter", texts.CoverLetter)
 	read("note", texts.ConnectionNote)
 	read("message", texts.Message.Body)
 	read("follow-up", texts.FollowUp.Body)
 	return l.done()
 }
 
-// tools are the skills a sentence names, each once; skills come longest first so
-// "GitHub Actions" is not also counted as "GitHub".
-func tools(text string, skills []string) []string {
+// named are the skills a sentence names, each once, with the platforms a tool runs on when platforms is set; skills
+// come longest first so "GitHub Actions" is not also counted as "GitHub".
+func named(text string, skills []string, platforms bool) []string {
 	named := []string{}
 	rest := " " + text + " "
 	for _, skill := range skills {
 		skill = strings.TrimSpace(skill)
-		if skill == "" || cvdoc.IsPractice(skill) || cvdoc.IsPlatform(skill) || !cvdoc.HasWord(rest, skill) || slices.ContainsFunc(named, func(seen string) bool { return cvdoc.SameSkill(seen, skill) }) {
+		if skill == "" || cvdoc.IsPractice(skill) || (!platforms && cvdoc.IsPlatform(skill)) || !cvdoc.HasWord(rest, skill) || slices.ContainsFunc(named, func(seen string) bool { return cvdoc.SameSkill(seen, skill) }) {
 			continue
 		}
 		named = append(named, skill)

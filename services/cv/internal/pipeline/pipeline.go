@@ -101,7 +101,7 @@ var entrySchema []byte
 
 // system is a step's own rules followed by the rules every step shares.
 func system(own string) string {
-	return own + strings.Replace(shared, "{{stock_words}}", cvdoc.Quoted(cvdoc.StockWords), 1)
+	return grounding.WithSummaryRules(own) + strings.Replace(shared, "{{stock_words}}", cvdoc.Quoted(cvdoc.StockWords), 1)
 }
 
 func compact(raw []byte) string {
@@ -260,11 +260,19 @@ func writeSummary(ctx context.Context, ask Ask, in Input, plan grounding.Plan, t
 	var answer struct {
 		Summary []grounding.Sentence `json:"summary"`
 	}
+	role, avoid := "", []string{}
+	if in.Analysis != nil {
+		role = in.Analysis.Role
+	}
+	if plan.Angle != nil {
+		avoid = plan.Angle.Avoid
+	}
 	prompt := message(map[string]any{
-		"language": cvdoc.LanguageOf(in.Request.Language),
-		"analysis": view(in.Analysis),
-		"plan":     map[string]any{"positioning": plan.Positioning, "angle": plan.Angle, "evidence": plan.Evidence},
-		"facts":    in.Catalogue.FactList(),
+		"language":    cvdoc.LanguageOf(in.Request.Language),
+		"role":        role,
+		"positioning": plan.Positioning,
+		"avoid":       avoid,
+		"facts":       in.Catalogue.FactList(),
 	})
 	err := run(ctx, ask, trace, "summary", claude.Request{System: system(summarySystem), Schema: compact(summarySchema), Prompt: prompt},
 		func(raw json.RawMessage) error {

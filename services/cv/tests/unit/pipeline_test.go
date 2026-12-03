@@ -58,7 +58,7 @@ func newStepModel() *stepModel {
 		"summary": `{"summary":[{"text":"DevOps engineer who keeps releases moving for a small team.","facts":["E1"]}]}`,
 		"E1":      `{"bullets":[{"text":"Built the CI pipelines every service ships through.","facts":["E1.B1"],"serves":"CI/CD"}]}`,
 		"E2":      `{"bullets":[{"text":"Kept the office servers patched.","facts":["E2.B1"],"serves":"CI/CD"}]}`,
-		"P1":      `{"bullets":[{"text":"Runs a small cluster at home.","facts":["P1.B1"],"serves":"CI/CD"}]}`,
+		"P1":      `{"bullets":[{"text":"Runs 12 containers at home with 99.9% uptime.","facts":["P1.B1"],"serves":"CI/CD"}]}`,
 	}}
 }
 
@@ -86,7 +86,10 @@ func TestPipelineWritesFromThePlanInSmallSteps(t *testing.T) {
 	equal(t, strings.Contains(string(trace.JSON()), `"pipeline":"v2"`), true)
 
 	equal(t, strings.Contains(model.asked["plan"].System, "Code checks every sentence"), true)
-	equal(t, strings.Contains(model.asked["summary"].Prompt, `"say":"DevOps engineer who keeps releases moving."`), true)
+	equal(t, strings.Contains(model.asked["summary"].Prompt, `"positioning":`), true)
+	equal(t, strings.Contains(model.asked["summary"].Prompt, `"say"`), false)
+	equal(t, strings.Contains(model.asked["summary"].Prompt, `"priorities"`), false)
+	equal(t, strings.Contains(model.asked["summary"].System, "The three parts, in this order"), true)
 	equal(t, strings.Contains(model.asked["E2"].Prompt, `"E1.B1"`), false)
 	equal(t, strings.Contains(model.asked["E2"].Prompt, `"limit":3`), true)
 	equal(t, strings.Contains(model.asked["E1"].Prompt, `"limit":5`), true)
@@ -239,4 +242,19 @@ func TestPipelineRepairsWhatCodeRefusesOrFlagsAndDropsWhatStaysRefused(t *testin
 	}
 	equal(t, len(answer.Roles[0].Bullets), 1)
 	equal(t, answer.Roles[0].Bullets[0].Text, "Kept the build green.")
+}
+
+func TestPipelineRepairsABulletThatDropsItsResultAndKeepsNumbersThroughTheReview(t *testing.T) {
+	c, job := catalogue(t)
+	in := pipeline.Input{Catalogue: c, Job: job, Request: request(), Skills: []string{"Python"}}
+	model := newStepModel()
+	model.replies["P1"] = `{"bullets":[{"text":"Runs a small cluster at home.","facts":["P1.B1"],"serves":"CI/CD"}]}`
+	model.replies["repair 1"] = `{"fixes":[{"where":"P1","index":0,"text":"Runs 12 containers at home with 99.9% uptime.","facts":["P1.B1"]}]}`
+	model.replies["review"] = `{"order":[],"rewrites":[{"where":"P1","index":0,"text":"Runs a home lab for learning.","facts":["P1.B1"]}],"changes":[]}`
+	answer, _, err := pipeline.Write(context.Background(), model.ask, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, strings.Contains(model.asked["repair 1"].Prompt, "no-result: P1.B1"), true)
+	equal(t, answer.Projects[0].Bullets[0].Text, "Runs 12 containers at home with 99.9% uptime.")
 }

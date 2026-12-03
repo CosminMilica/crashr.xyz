@@ -17,7 +17,8 @@ Each question:
 - is about one thing, in plain words, and can be answered in a sentence or two;
 - names the person's own work, in their words, so they know what you mean ("the onboarding emails you rewrote",
   not "your communication experience");
-- never asks what the facts already say, never assumes an answer, never suggests a number.
+- never asks what the facts already say, unless two facts disagree: then it asks which is right, naming both; never
+  assumes an answer, never suggests a number.
 
 Return `questions`, each with:
 - `target`: the id of the fact it is about (`E1.B3`), or of the role or project (`E1`, `P2`) for a question about

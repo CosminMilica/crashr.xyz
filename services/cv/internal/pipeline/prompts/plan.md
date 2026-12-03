@@ -18,16 +18,14 @@ Make the `plan`:
   the same kind (two CI servers, two message brokers, two clouds, two GitOps controllers). For each, the requirement
   as the ad writes it (`skill`), the person's skills that are its equivalent (`via`), the `category` the two share in
   an engineer's words, and `why` in a few words. Not a tool for a practice, not a stretch.
-- `positioning`: one sentence, the angle that makes this person a strong hire for this job, true to their level.
-- `angle`: what the summary leads with and what the CV must not claim.
+- `positioning`: one sentence, who the person is and the kind of work they do, true to their level, built from their
+  own summary (`S2`) where there is one; no tools and no single achievement. It decides which facts the bullets lead
+  with; the summary follows its own rules.
+- `angle`: what the CV leads with and what it must not claim.
   - `lead`: the theme of the priority with the strongest evidence among the first three. When none of the first
     three is `direct`, the lead is the person's core work, what their own title does day to day, not the job's.
-  - `say`: one sentence, in plain words, of what the summary says first: the person's own work, turned toward the
-    job. When the lead is their core work, `say` names it first and may add the work next to the job's with the
-    verb the facts use ("cut a metrics bill", "wrote a cost dashboard"). Never a phrase that describes the job's own
-    work as if the person did it ("finds what drives the bill", "attributes spend", "governs AI costs") unless the
-    evidence for it is `direct`. No figures.
-  - `avoid`: up to 4 claims the CV must not make because the facts only brush them, each a few words ("owning AI
-    cost attribution", "production security operations").
+  - `say`: one sentence, in plain words, of who the person is: their title and field from `S1` and `S2`; no tool,
+    achievement, figure or job term the facts do not use for their own work.
+  - `avoid`: up to 4 claims the CV must not make because the facts only brush them, each a few words.
 - `projects`: the ids of at most 2 projects that add something for this job, the most useful first; none when no
   project does.

@@ -102,7 +102,7 @@ func TestWorkerWritesAQueuedCVAsOfWhenItWasAskedFor(t *testing.T) {
 	}
 	equal(t, queue.steps, []string{"writing", "checking", "ready"})
 	equal(t, queue.preview.From, "Built and maintained deployment pipelines for internal services.")
-	equal(t, queue.written.Tailored.Summary[:42], "DevOps Engineer with 5 years of experience")
+	equal(t, queue.written.Tailored.Summary[:42], "DevOps engineer who automates infrastructu")
 	equal(t, queue.by, models.Authorship{WrittenBy: "rules", RulesReason: "off"})
 	if w.Next(context.Background()) {
 		t.Fatal("an empty queue has nothing to write")

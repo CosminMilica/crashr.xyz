@@ -18,13 +18,10 @@ func TestRomanianCVFromTheRules(t *testing.T) {
 	written := cvdoc.Write(sampleProfile(t), engineJob(t, 1), romanian, time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC))
 	equal(t, written.Tailored.Language, cvdoc.Romanian)
 	equal(t, written.Profile.Language, cvdoc.Romanian)
-	if !strings.Contains(written.Tailored.Summary, " cu ") || !strings.Contains(written.Tailored.Summary, "Îmi doresc să mă alătur echipei ") ||
-		strings.Contains(written.Tailored.Summary, "Looking to join") {
-		t.Fatalf("a Romanian summary: %q", written.Tailored.Summary)
-	}
+	equal(t, written.Tailored.Summary, written.Profile.Summary)
 	english := cvdoc.Write(sampleProfile(t), engineJob(t, 1), request(), time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC))
 	equal(t, english.Tailored.Language, cvdoc.English)
-	equal(t, strings.Contains(english.Tailored.Summary, "Looking to join"), true)
+	equal(t, english.Tailored.Summary, english.Profile.Summary)
 	equal(t, cvdoc.LanguageOf("fr"), cvdoc.English)
 	equal(t, cvdoc.HeadingsFor(cvdoc.Romanian).Experience, "Experiență profesională")
 	equal(t, cvdoc.HeadingsFor("").Experience, "Experience")

@@ -16,7 +16,13 @@ The rules behind the prompt (`services/cv/internal/grounding/prompts/cv-system.m
 | A kind of work (CI/CD, GitOps, security scanning) is not a tool; no tool is credited with work it does not do (name the family: "the Grafana stack") | prompt, `internal/style` (`cvdoc.IsPractice`), review | the eval, 2026-11-28 |
 | No participle tacked onto a sentence (", delivering…"), no stock words, varied bullet shapes and first words | prompt, `internal/style`, review | the eval, 2026-11-25 |
 | The summary is an angle, not "<title> with N years of experience" and not the bullets again | prompt, `internal/style`, review | the eval, 2026-11-25 |
-| The summary reads as one short paragraph in a warm, plain voice: a first sentence with a subject, then the strongest proof carrying on from it; no verb-first fragments, stacked claims or sentences added for an ad term | prompt, `internal/style` (`fragments`), review | the owner, 2026-11-29 |
+| The summary is the person's own profile in three sentences, built from their summary (`S2`): who they are (title and field), what they have done in broad strokes, how they work with people (from a fact that shows them working with others; without one, what else `S2` or their notes say about how they work). No single achievement, figures, employer or first person; at most two tools or platforms; the person as subject; no example sentences in the prompts to copy | `grounding/prompts/summary-rules.md`, the same in every step that writes, repairs or reviews it; `internal/style` (`summary-tools`, `first-person`, `figures`, `fragments`, `formula`) | the owner, 2026-12-03 |
+| The job's priorities, terms and focus go to the bullets and skills; the plan's positioning orders the bullets and never writes the summary; the review keeps the draft's summary and positioning unless it fixes a style finding, and a review worse than the draft is dropped | prompts, `writer.keepReview`, `pipeline` | the owner, 2026-12-03 |
+| A bullet keeps the result its facts give: a note's result joins the CV line it describes; when a bullet runs long, the second tool and side detail go first, never the result; code flags a bullet with no number when a fact it rests on holds one (`no-result`), and a review or repair that drops a number is not kept | prompts, `grounding.LostResult`, `writer.keepReview`, `pipeline` review guard | the owner, 2026-12-03 |
+| When two facts give different numbers for the same thing, the CV uses the CV line's, never both or a mix, and the questions ask the person which is right | prompts, probe prompts | the owner, 2026-12-03 |
+| No example sentence in the prompts in the person's own field: the model copied them word for word | prompts | the owner, 2026-12-03 |
+| The ATS check looks for the job's title in the headline and counts the job's keywords in the bullets and skills, never in the summary, so a summary in the person's own words is not marked down | `cvdoc.AtsChecks` | the owner, 2026-12-03 |
+| When no summary sentence passes the checks, the CV keeps the person's own summary as written, never a formula from the rules | `cvdoc.Write` | the owner, 2026-12-03 |
 | The summary echoes the job lightly and never claims it: work next to the job's is described as what it is, in the job's direction; no figures in the summary, numbers stay in the bullets | prompt, `internal/style` (`figures`), review | the owner, 2026-11-29 |
 | Each skill named once, whatever its spelling | `skillmap.json`, code | the eval, 2026-11-25 |
 | Quantify with the person's own numbers, never added ones | prompt, checks | [1], [5] |
@@ -53,12 +59,12 @@ follow the CV's language, with Romanian greetings and sign-offs ("Stimată echip
 
 | Rule | Where | Source |
 | --- | --- | --- |
-| Open with the strongest proof of the job's top priority, not with "I" or "I am writing to apply" | prompt, checks, `internal/style` | [6], [7] |
+| Open with a short introduction: who the person is (in their own summary's words), the role, and who they work with when a fact shows it; the proof comes in the second paragraph | prompt | the owner, 2026-12-03 (replaces opening with the strongest proof, [6], [7]) |
 | 200–300 words in 3 or 4 short paragraphs; two or three stories with outcomes, not the CV again | prompt | [6], [8] |
 | Never hand the ad back ("You need…", "The ad asks…") or answer it requirement by requirement | prompt | the eval, 2026-11-25 |
 | End on a specific question or offer, not "I would welcome a conversation about the role" | prompt, checks | [7], the eval |
 | At most two tools in a sentence, no trailing participles, no stock phrases | prompt, checks, `internal/style` | the eval, 2026-11-25 |
-| One sentence on why this company, only from what the ad says; no flattery | prompt, `J` facts | [6] |
+| One sentence on why this kind of work draws the person, from their own facts, with the ad only as the direction; never the company's customers or partners, never the ad's claims about itself; the closing offer does not presume the job | prompt, `J` facts | the owner, 2026-12-03 |
 | No clichés or generic AI phrasing ("passionate", "team player", "perfect fit") | prompt, checks | [6], [7] |
 | A message after applying: under 100 words, the role, one proof told as context rather than achievements, an easy ask | prompt | [9], [10] |
 | A connection note within LinkedIn's 300 characters | prompt, checks | the platform's limit |

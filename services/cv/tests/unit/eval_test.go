@@ -211,7 +211,7 @@ func TestEvalWritesJudgesAndComparesLetters(t *testing.T) {
 	equal(t, strings.Contains(model.prompts[2], `"connection_note": "Hi, I applied for the FP&A role."`), true)
 	equal(t, strings.Contains(eval.Table(judged[:1]), "| 0 | 3.2 | 2 | 4 | 3 |"), true)
 	table := eval.LetterTable(judged)
-	equal(t, strings.Contains(table, "| finance-fpa-analyst | 15 | 32 | 7 | 10 | 0.40 |"), true)
+	equal(t, strings.Contains(table, "| finance-fpa-analyst | 15 | 32 | 7 | 10 | 0.20 |"), true)
 	equal(t, strings.Contains(table, "| 3.2 | 2 |"), true)
 	failing := eval.JudgeRun(context.Background(), &judgeModel{replies: []modelReply{{output: scores}, {err: claude.ErrFailed}}}, cases, written)
 	equal(t, failing[0].LetterJudge == nil, true)

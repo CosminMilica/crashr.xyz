@@ -15,8 +15,19 @@ import (
 //go:embed prompts/cv-system.md
 var System string
 
+// SummaryRules are the summary's rules, the same in every step that writes, repairs or reviews it.
+//
+//go:embed prompts/summary-rules.md
+var SummaryRules string
+
+// WithSummaryRules puts SummaryRules in place of a prompt's {{summary_rules}}.
+func WithSummaryRules(prompt string) string {
+	return strings.Replace(prompt, "{{summary_rules}}", strings.TrimSpace(SummaryRules), 1)
+}
+
 func init() {
-	System = strings.Replace(System, "{{stock_words}}", cvdoc.Quoted(cvdoc.StockWords), 1)
+	System = WithSummaryRules(strings.Replace(System, "{{stock_words}}", cvdoc.Quoted(cvdoc.StockWords), 1))
+	ReviewSystem = WithSummaryRules(ReviewSystem)
 }
 
 //go:embed prompts/cv-output.schema.json
