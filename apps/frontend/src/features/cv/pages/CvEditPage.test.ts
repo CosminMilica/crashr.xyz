@@ -152,6 +152,32 @@ describe('CvEditPage', () => {
     expect(saved.education.map(line => line.degree)).toEqual(['MSc Cybersecurity'])
   })
 
+  it('changes the contact of this CV only, and takes the profile\'s again on a click', async () => {
+    const { cvs, profile } = useServices()
+    await cvApi.generate(request)
+    await mountPage(CvEditPage, { at, props })
+    expect((input('Email') as HTMLInputElement).value).toBe(profile.email)
+    expect((input('City, country') as HTMLInputElement).value).toBe('Iași, Romania')
+    expect(() => button('Use my profile contact')).toThrow()
+
+    const sent = await sending(async () => {
+      await type(input('Phone'), '+40 711 111 111')
+      await type(input('City, country'), 'Bucharest, Romania')
+      await type(input('LinkedIn'), '')
+      expect(paper().textContent).toContain('+40 711 111 111')
+      expect(paper().textContent).toContain('Bucharest, Romania')
+      await click(button('Use my profile contact'))
+      expect((input('Phone') as HTMLInputElement).value).toBe(profile.phone)
+      await type(input('Website'), 'andrei.dev')
+      await click(button('Save'))
+    })
+    const edit = sent[0] as { contact: string[], links: string[] }
+    expect(edit.contact).toEqual([profile.email, profile.phone, 'Iași, Romania'])
+    expect(edit.links).toEqual([profile.github, profile.linkedin, 'andrei.dev'])
+    expect(cvs.cvs[0]!.cv.tailored!.links).toEqual([profile.github, profile.linkedin, 'andrei.dev'])
+    expect(profile.linkedin).toBe('linkedin.com/in/andrei-popescu')
+  })
+
   it('puts the About text of the profile in the summary, and counts its characters', async () => {
     const { profile } = useServices()
     await cvApi.generate(request)

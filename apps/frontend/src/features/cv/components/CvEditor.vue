@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { t } from '@/features/common/i18n'
 import type { CvDocument, EntryEdit, ProfileEntries, TailoredEdit } from '../api/cv.schema'
+import { contactOf, linesOf, type CvContact } from '../contact'
 import { HEADINGS, sectionOrder, type CvSection } from '../language'
 import { useCvTemplate } from '../composables/useCv'
 import CvPaper from './CvPaper.vue'
@@ -19,7 +20,9 @@ const props = withDefaults(defineProps<{
   entries?: ProfileEntries | null
   /** The person's About text in their profile. */
   about?: string
-}>(), { subtitle: '', photo: null, error: '', entries: null, about: '' })
+  /** The contact and links of the person's current profile. */
+  profileContact?: CvContact | null
+}>(), { subtitle: '', photo: null, error: '', entries: null, about: '', profileContact: null })
 const emit = defineEmits<{ save: [edit: TailoredEdit], cancel: [] }>()
 
 const MAX_SUMMARY = 1200
@@ -53,6 +56,7 @@ const draft = reactive({
   skills: [...props.document.skills],
   additional: props.document.additional.join('\n'),
   photo: props.document.photo && props.hasPhoto,
+  contact: contactOf(props.document.contact, props.document.links),
   sections: sectionOrder(props.document.sections ?? []).filter(name => shown[name]),
   experience: fromCv(props.document.experience, index => props.document.experience[index]!.role),
   projects: fromCv(props.document.projects, index => props.document.projects[index]!.name),
@@ -112,6 +116,7 @@ const edit = (): TailoredEdit => ({
   project_entries: draft.projects.map(entryEdit),
   education_entries: draft.education.map(line => ({ ...line.from })),
   photo: draft.photo,
+  ...linesOf(draft.contact),
 })
 const saved = JSON.stringify(edit())
 const dirty = computed(() => newSkill.value.trim() !== '' || JSON.stringify(edit()) !== saved)
@@ -125,12 +130,19 @@ const preview = computed<CvDocument>(() => ({
   additional: lines(draft.additional),
   sections: [...draft.sections],
   photo: draft.photo,
+  ...linesOf(draft.contact),
   experience: draft.experience.map(entry => ({ role: entry.title, meta: entry.meta, bullets: texts(entry).filter(text => text.trim()) })),
   projects: draft.projects.map(entry => ({ name: entry.title, meta: entry.meta, bullets: texts(entry).filter(text => text.trim()) })),
   education: draft.education.map(line => ({ degree: line.degree, meta: line.meta })),
 }))
 
 const about = computed(() => props.about.trim())
+const CONTACT_FIELDS = ['email', 'phone', 'place', 'github', 'linkedin', 'website'] as const
+const profileContactDiffers = computed(() => props.profileContact !== null
+  && JSON.stringify(linesOf(props.profileContact)) !== JSON.stringify(linesOf(draft.contact)))
+function useProfileContact() {
+  if (props.profileContact) Object.assign(draft.contact, props.profileContact)
+}
 const initials = props.document.name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]!.toUpperCase()).join('')
 const view = ref<'edit' | 'preview'>('edit')
 const template = useCvTemplate()
@@ -196,6 +208,34 @@ function save() {
             <USwitch v-model="draft.photo" :label="t.cv.editor.photo" :disabled="!hasPhoto" />
             <span class="text-xs leading-snug font-medium text-dimmed">{{ hasPhoto ? t.cv.editor.photoNote : t.cv.editor.photoMissing }}</span>
           </div>
+          <fieldset class="m-0 mt-2 flex flex-col gap-2 border-0 p-0" data-test="contact">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <legend class="float-left p-0 text-[11px] font-extrabold tracking-[0.08em] text-dimmed uppercase">{{ t.cv.editor.contact }}</legend>
+              <UButton
+                v-if="profileContactDiffers"
+                :label="t.cv.editor.useProfileContact"
+                icon="i-lucide-user-round"
+                variant="ghost"
+                size="xs"
+                class="font-extrabold"
+                @click="useProfileContact"
+              />
+            </div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <UInput
+                v-for="field in CONTACT_FIELDS"
+                :key="field"
+                v-model="draft.contact[field]"
+                :aria-label="t.cv.editor.contactFields[field]"
+                :placeholder="t.cv.editor.contactFields[field]"
+                :type="field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text'"
+                variant="soft"
+                maxlength="200"
+                class="w-full"
+              />
+            </div>
+            <span class="text-xs leading-snug font-medium text-dimmed">{{ t.cv.editor.contactHint }}</span>
+          </fieldset>
         </div>
 
         <SortableList v-model="draft.sections" :item-key="name => name" :label="name => headings[name]" data-test="sections">

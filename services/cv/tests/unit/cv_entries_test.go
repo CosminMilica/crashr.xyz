@@ -211,3 +211,48 @@ func TestEditingEntriesRejectsBadEntries(t *testing.T) {
 		}
 	}
 }
+
+func TestEditingContactAndLinks(t *testing.T) {
+	_, handler, id, document := readyForEntries(t)
+	tailored := cvsPath + "/" + id + "/tailored"
+	edit := baseEdit(document)
+	edit["experience"], edit["projects"] = bulletsOf(decodeAs[any](t, document.Experience)), [][]string{}
+	status, body := testutil.Do(t, handler, http.MethodPut, tailored, edit)
+	if status != http.StatusOK {
+		t.Fatalf("an edit without contact: %d %v", status, body)
+	}
+	saved := decodeAs[models.CvDocument](t, body["tailored"])
+	equal(t, saved.Contact, document.Contact)
+	equal(t, saved.Links, document.Links)
+
+	edit["contact"] = []string{" new@example.com ", "", "0700 000 000", "Cluj-Napoca, Romania"}
+	edit["links"] = []string{"github.com/new"}
+	status, body = testutil.Do(t, handler, http.MethodPut, tailored, edit)
+	if status != http.StatusOK {
+		t.Fatalf("an edit of the contact: %d %v", status, body)
+	}
+	saved = decodeAs[models.CvDocument](t, body["tailored"])
+	equal(t, saved.Contact, []string{"new@example.com", "0700 000 000", "Cluj-Napoca, Romania"})
+	equal(t, saved.Links, []string{"github.com/new"})
+
+	edit["links"] = []string{}
+	if status, body = testutil.Do(t, handler, http.MethodPut, tailored, edit); status != http.StatusOK {
+		t.Fatalf("links removed: %d %v", status, body)
+	}
+	equal(t, decodeAs[models.CvDocument](t, body["tailored"]).Links, []string{})
+
+	for _, tc := range []struct {
+		field string
+		lines []string
+	}{
+		{"contact", []string{"a", "b", "c", "d", "e", "f"}},
+		{"links", []string{strings.Repeat("x", 201)}},
+	} {
+		bad := baseEdit(document)
+		bad["experience"], bad["projects"] = bulletsOf(decodeAs[any](t, document.Experience)), [][]string{}
+		bad[tc.field] = tc.lines
+		if status, body := testutil.Do(t, handler, http.MethodPut, tailored, bad); status != http.StatusUnprocessableEntity || errorField(body) != tc.field {
+			t.Fatalf("%s over its limits: %d %v", tc.field, status, body)
+		}
+	}
+}
