@@ -38,6 +38,62 @@ func registerApplications(router chi.Router, applications *services.ApplicationS
 		return writeJSON(w, http.StatusOK, application)
 	}))
 	router.Delete("/{job_id}", noContent(applications.Delete))
+	router.Put("/{job_id}/note", handle(func(w http.ResponseWriter, r *http.Request) error {
+		jobID, err := pathJobID(r)
+		if err != nil {
+			return err
+		}
+		var body models.NoteInput
+		if err := decode(r, &body); err != nil {
+			return err
+		}
+		application, err := applications.SetNote(r.Context(), requestIdentity(r), jobID, body)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, application)
+	}))
+	router.Post("/{job_id}/interviews", handle(func(w http.ResponseWriter, r *http.Request) error {
+		jobID, err := pathJobID(r)
+		if err != nil {
+			return err
+		}
+		var body models.InterviewInput
+		if err := decode(r, &body); err != nil {
+			return err
+		}
+		interview, err := applications.AddInterview(r.Context(), requestIdentity(r), jobID, body)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusCreated, interview)
+	}))
+	router.Put("/{job_id}/interviews/{id}", handle(func(w http.ResponseWriter, r *http.Request) error {
+		jobID, id, err := pathInterview(r)
+		if err != nil {
+			return err
+		}
+		var body models.InterviewInput
+		if err := decode(r, &body); err != nil {
+			return err
+		}
+		interview, err := applications.UpdateInterview(r.Context(), requestIdentity(r), jobID, id, body)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, interview)
+	}))
+	router.Delete("/{job_id}/interviews/{id}", handle(func(w http.ResponseWriter, r *http.Request) error {
+		jobID, id, err := pathInterview(r)
+		if err != nil {
+			return err
+		}
+		if err := applications.DeleteInterview(r.Context(), requestIdentity(r), jobID, id); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}))
 }
 
 // registerSkips mounts /skips of docs/api/applications.md.
@@ -99,10 +155,25 @@ func requestIdentity(r *http.Request) identity.IdentityContext {
 
 // pathJobID parses {job_id}; anything but a UUID is 422 on job_id.
 func pathJobID(r *http.Request) (uuid.UUID, error) {
-	id, err := uuid.Parse(chi.URLParam(r, "job_id"))
+	return pathUUID(r, "job_id")
+}
+
+// pathInterview parses {job_id} and the interview's {id}.
+func pathInterview(r *http.Request) (uuid.UUID, uuid.UUID, error) {
+	jobID, err := pathJobID(r)
 	if err != nil {
-		invalid := apperrors.NewValidation("'job_id' must be a UUID")
-		invalid.Context = map[string]any{"field": "job_id"}
+		return uuid.Nil, uuid.Nil, err
+	}
+	id, err := pathUUID(r, "id")
+	return jobID, id, err
+}
+
+// pathUUID parses the path parameter name; anything but a UUID is 422 on name.
+func pathUUID(r *http.Request, name string) (uuid.UUID, error) {
+	id, err := uuid.Parse(chi.URLParam(r, name))
+	if err != nil {
+		invalid := apperrors.NewValidation("'" + name + "' must be a UUID")
+		invalid.Context = map[string]any{"field": name}
 		return uuid.Nil, invalid
 	}
 	return id, nil

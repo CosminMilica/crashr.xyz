@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { atLeast } from '@/features/applications/api/applications.schema'
 import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
 import { t } from '@/features/common/i18n'
 import BackButton from '@/features/common/components/BackButton.vue'
@@ -30,7 +31,7 @@ const lists = computed(() => (job.value
       { title: t.value.jobs.jobPage.perks, items: job.value.perks },
     ].filter(list => list.items.length)
   : []))
-const prepareLabel = computed(() => (status.value === 'cv_ready' || status.value === 'applied' ? t.value.jobs.jobPage.prepareNew : t.value.jobs.jobPage.prepare))
+const prepareLabel = computed(() => (atLeast(status.value, 'cv_ready') ? t.value.jobs.jobPage.prepareNew : t.value.jobs.jobPage.prepare))
 
 function toggleSave() {
   if (status.value === 'saved') remove.mutate(props.id)

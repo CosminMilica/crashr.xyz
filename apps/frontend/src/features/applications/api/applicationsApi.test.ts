@@ -35,6 +35,33 @@ describe('applicationsApi', () => {
     await expect(applicationsApi.remove('1')).rejects.toThrow()
   })
 
+  it('follows an application after it was sent: contact, interviews, notes, offer and close', async () => {
+    const { backend, handlers } = applicationsServiceHandlers()
+    server.use(...handlers)
+    await applicationsApi.setStatus(seedId(1), 'applied')
+    const contacted = await applicationsApi.setStatus(seedId(1), 'contacted', undefined, { channel: 'phone', contact_note: ' Ana from HR ', at: '2026-11-24T12:00:00.000Z' })
+    expect(contacted).toMatchObject({ status: 'contacted', contacted_at: '2026-11-24T12:00:00.000Z', contact_channel: 'phone', contact_note: 'Ana from HR', interviews: [] })
+    expect(await applicationsApi.setStatus(seedId(1), 'cv_ready')).toMatchObject({ status: 'contacted' })
+
+    const input = { round: 'technical', format: 'video', starts_at: '2026-12-09T13:00:00.000Z', minutes: 60, place: 'https://meet.example/x', with_whom: null, notes: null } as const
+    const interview = await applicationsApi.addInterview(seedId(1), input)
+    expect(interview).toMatchObject({ job_id: seedId(1), round: 'technical', place: 'https://meet.example/x', with_whom: null })
+    expect((await applicationsApi.list())[0]).toMatchObject({ status: 'interview', interviews: [{ id: interview.id }] })
+    expect(await applicationsApi.updateInterview(seedId(1), interview.id, { ...input, minutes: 45 })).toMatchObject({ id: interview.id, minutes: 45 })
+    await applicationsApi.removeInterview(seedId(1), interview.id)
+    await expect(applicationsApi.removeInterview(seedId(1), interview.id)).rejects.toThrow()
+    expect(backend.interviews.get(seedId(1))).toEqual([])
+
+    expect(await applicationsApi.saveNote(seedId(1), ' Salary talk next week ')).toMatchObject({ note: 'Salary talk next week', status: 'interview' })
+    expect(await applicationsApi.setStatus(seedId(1), 'offer')).toMatchObject({ status: 'offer', outcome: null })
+    expect(await applicationsApi.setStatus(seedId(1), 'closed', undefined, { outcome: 'accepted' })).toMatchObject({ status: 'closed', outcome: 'accepted' })
+    expect(await applicationsApi.setStatus(seedId(1), 'applied')).toMatchObject({ status: 'applied', outcome: null })
+    const noOutcome = await applicationsApi.setStatus(seedId(1), 'closed').catch((error: unknown) => error)
+    expect(await serviceErrorMessage(noOutcome)).toBe('outcome goes with closed')
+    await expect(applicationsApi.saveNote(seedId(2), 'x')).rejects.toThrow()
+    await expect(applicationsApi.addInterview(seedId(2), input)).rejects.toThrow()
+  })
+
   it('remembers skipped jobs until they are brought back', async () => {
     const { backend, handlers } = applicationsServiceHandlers()
     server.use(...handlers)
@@ -68,9 +95,13 @@ describe('applications schema', () => {
   })
 
   it('names the statuses and their dates in Romanian', () => {
-    expect({ ...STATUS_LABELS }).toEqual({ saved: 'Saved', cv_ready: 'CV ready', applied: 'Applied' })
+    expect({ ...STATUS_LABELS }).toEqual({
+      saved: 'Saved', cv_ready: 'CV ready', applied: 'Applied', contacted: 'Contacted', interview: 'Interview', offer: 'Offer', closed: 'Closed',
+    })
     setLocale('ro')
-    expect({ ...STATUS_LABELS }).toEqual({ saved: 'Salvat', cv_ready: 'CV gata', applied: 'Aplicat' })
+    expect({ ...STATUS_LABELS }).toEqual({
+      saved: 'Salvat', cv_ready: 'CV gata', applied: 'Aplicat', contacted: 'Contactat', interview: 'Interviu', offer: 'Ofertă', closed: 'Închis',
+    })
     const base = { saved_at: '2026-11-25T09:00:00Z', cv_ready_at: '2026-11-26T09:00:00Z', applied_at: '2026-12-02T09:00:00Z' }
     expect(statusSince({ ...base, status: 'saved' })).toBe('Salvat pe 25 nov.')
     expect(statusSince({ ...base, status: 'cv_ready' })).toBe('CV gata pe 26 nov.')

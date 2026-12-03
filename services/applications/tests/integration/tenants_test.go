@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -57,6 +58,57 @@ func TestRLSKeepsEachTenantsApplications(t *testing.T) {
 	var seen int
 	if err := pool.QueryRow(ctx, "SELECT count(*) FROM applications").Scan(&seen); err != nil || seen != 0 {
 		t.Fatalf("without a tenant no row is visible: %d %v", seen, err)
+	}
+}
+
+// Interviews and notes follow their application: another tenant can neither read, change nor delete them.
+func TestRLSKeepsEachTenantsInterviews(t *testing.T) {
+	ctx := context.Background()
+	pool := asAppRole(t, migrated(t))
+	repo := repositories.NewPgApplicationRepository(pool).WithScope(bindTenant(pool))
+	ana, bob := identity.New(uuid.New(), "ana"), identity.New(uuid.New(), "bob")
+	job := uuid.New()
+	fields := models.InterviewFields{Round: "hr", Format: "video", StartsAt: time.Now().Add(time.Hour), Minutes: 30}
+
+	put(t, repo, ana, job, "applied")
+	interview, err := repo.AddInterview(ctx, ana, job, fields)
+	if err != nil || interview == nil {
+		t.Fatalf("ana adds an interview: %+v %v", interview, err)
+	}
+	if list, err := repo.List(ctx, bob); err != nil || len(list) != 0 {
+		t.Fatalf("bob sees none of ana's applications: %v %v", list, err)
+	}
+	if added, err := repo.AddInterview(ctx, bob, job, fields); err != nil || added != nil {
+		t.Fatalf("bob cannot add to ana's application: %+v %v", added, err)
+	}
+	if updated, err := repo.UpdateInterview(ctx, bob, job, interview.ID, fields); err != nil || updated != nil {
+		t.Fatalf("bob cannot update ana's interview: %+v %v", updated, err)
+	}
+	if removed, err := repo.DeleteInterview(ctx, bob, job, interview.ID); err != nil || removed {
+		t.Fatalf("bob cannot delete ana's interview: %v %v", removed, err)
+	}
+	if noted, err := repo.SetNote(ctx, bob, job, nil); err != nil || noted != nil {
+		t.Fatalf("bob cannot note ana's application: %+v %v", noted, err)
+	}
+	put(t, repo, bob, job, "applied")
+	if theirs, err := repo.AddInterview(ctx, bob, job, fields); err != nil || theirs == nil {
+		t.Fatalf("bob adds to his own application for the same job: %+v %v", theirs, err)
+	}
+	if removed, err := repo.Delete(ctx, bob, job); err != nil || !removed {
+		t.Fatalf("bob removes his own: %v %v", removed, err)
+	}
+	list, err := repo.List(ctx, ana)
+	if err != nil || len(list) != 1 || len(list[0].Interviews) != 1 || list[0].Interviews[0].ID != interview.ID ||
+		!list[0].Interviews[0].UpdatedAt.Equal(interview.UpdatedAt) || list[0].Status != "interview" {
+		t.Fatalf("ana's interview is untouched: %+v %v", list, err)
+	}
+	if !refused(t, pool, bob.TenantID, "INSERT INTO interviews (customer_id, subject, job_id, round, format, starts_at, minutes) "+
+		"VALUES ($1, 'bob', $2, 'hr', 'video', NOW(), 30)", ana.TenantID, job) {
+		t.Fatal("the database refuses an interview for another tenant")
+	}
+	var seen int
+	if err := pool.QueryRow(ctx, "SELECT count(*) FROM interviews").Scan(&seen); err != nil || seen != 0 {
+		t.Fatalf("without a tenant no interview is visible: %d %v", seen, err)
 	}
 }
 

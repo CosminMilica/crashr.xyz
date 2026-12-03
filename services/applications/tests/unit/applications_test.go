@@ -57,7 +57,7 @@ func (m *memoryApplications) List(_ context.Context, ident identity.IdentityCont
 	return append([]models.Application{}, m.applications[ownerKey(ident)]...), nil
 }
 
-func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityContext, jobID uuid.UUID, status string, score models.Score) (*models.Application, error) {
+func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityContext, jobID uuid.UUID, change models.StatusChange) (*models.Application, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.fail != nil {
@@ -65,13 +65,14 @@ func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityConte
 	}
 	now := time.Now()
 	list := m.applications[ownerKey(ident)]
-	application := models.Application{JobID: jobID, Status: status, CreatedAt: now}
-	if status == "saved" {
-		application.Score = score
+	application := models.Application{JobID: jobID, Status: change.Status, CreatedAt: now, Interviews: []models.Interview{}}
+	if change.Status == "saved" {
+		application.Score = change.Score
 	}
 	list = slices.DeleteFunc(list, func(a models.Application) bool {
 		if a.JobID == jobID {
-			application.CreatedAt = a.CreatedAt
+			application.CreatedAt, application.Note, application.Interviews = a.CreatedAt, a.Note, a.Interviews
+			application.ContactChannel, application.ContactNote = a.ContactChannel, a.ContactNote
 			if application.Score.Score == nil {
 				application.Score = a.Score
 			}
@@ -79,6 +80,12 @@ func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityConte
 		}
 		return false
 	})
+	switch change.Status {
+	case "closed":
+		application.Outcome = change.Outcome
+	case "contacted":
+		application.ContactChannel, application.ContactNote = change.Channel, change.ContactNote
+	}
 	application.UpdatedAt = now
 	m.applications[ownerKey(ident)] = append([]models.Application{application}, list...)
 	return &application, nil
@@ -285,6 +292,10 @@ func everyApplicationRoute() []struct {
 		{http.MethodPut, skipsPath + "/" + job, nil},
 		{http.MethodDelete, skipsPath + "/" + job, nil},
 		{http.MethodDelete, skipsPath, nil},
+		{http.MethodPut, applicationsPath + "/" + job + "/note", map[string]any{"note": "call back"}},
+		{http.MethodPost, applicationsPath + "/" + job + "/interviews", validInterview()},
+		{http.MethodPut, applicationsPath + "/" + job + "/interviews/" + uuid.NewString(), validInterview()},
+		{http.MethodDelete, applicationsPath + "/" + job + "/interviews/" + uuid.NewString(), nil},
 	}
 }
 

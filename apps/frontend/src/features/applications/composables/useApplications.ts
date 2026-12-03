@@ -1,8 +1,8 @@
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query'
 import { createKeyedSerial } from '@/features/common/serial'
-import { applicationsApi } from '../api/applicationsApi'
-import type { Application, ApplicationStatus } from '../api/applications.schema'
+import { applicationsApi, type StatusDetails } from '../api/applicationsApi'
+import { atLeast, type Application, type ApplicationStatus, type Interview, type InterviewInput } from '../api/applications.schema'
 
 export const applicationKeys = {
   list: ['applications', 'list'] as const,
@@ -24,16 +24,36 @@ export function useSkipsQuery() {
   return useQuery({ queryKey: applicationKeys.skips, queryFn: applicationsApi.skips })
 }
 
+/** A new application, before the service answers. */
+function blank(jobId: string, status: ApplicationStatus, now: string): Application {
+  return {
+    job_id: jobId, status, saved_at: null, cv_ready_at: null, applied_at: null, contacted_at: null, interview_at: null, offer_at: null,
+    closed_at: null, created_at: now, updated_at: now, outcome: null, contact_channel: null, contact_note: null, note: null, interviews: [],
+    score: null, score_version: null,
+  }
+}
+
 /** An application after a status change, by the service's rules, for the cache until the service answers. */
-function changed(current: Application | undefined, jobId: string, status: ApplicationStatus): Application {
+function changed(current: Application | undefined, jobId: string, status: ApplicationStatus, details: StatusDetails = {}): Application {
   const now = new Date().toISOString()
-  const next: Application = current
-    ? { ...current }
-    : { job_id: jobId, status, saved_at: null, cv_ready_at: null, applied_at: null, created_at: now, updated_at: now, score: null, score_version: null }
-  next.status = status === 'cv_ready' && current?.status === 'applied' ? 'applied' : status
-  next[`${status}_at`] = now
+  const next: Application = current ? { ...current } : blank(jobId, status, now)
+  next.status = status === 'cv_ready' && current && atLeast(current.status, 'applied') ? current.status : status
+  if (!current || current.status !== next.status || status === 'cv_ready') next[`${status}_at`] = details.at ?? now
+  next.outcome = next.status === 'closed' ? details.outcome ?? current?.outcome ?? null : null
+  if (status === 'contacted') {
+    next.contact_channel = details.channel ?? null
+    next.contact_note = details.contact_note?.trim() || null
+  }
   next.updated_at = now
   return next
+}
+
+/** The application with an interview added or changed: a first interview moves it on to `interview`. */
+function withInterview(current: Application, interview: Interview): Application {
+  const interviews = [...current.interviews.filter(item => item.id !== interview.id), interview]
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.id.localeCompare(b.id))
+  const moves = !atLeast(current.status, 'interview')
+  return { ...current, interviews, ...(moves ? { status: 'interview' as const, interview_at: new Date().toISOString() } : {}) }
 }
 
 // The changes to one job's application, and to its skip, reach the service in the order they were made: an undo
@@ -41,6 +61,10 @@ function changed(current: Application | undefined, jobId: string, status: Applic
 const perJob = createKeyedSerial()
 const inOrder = <V, R>(lane: string, jobOf: (variables: V) => string, work: (variables: V) => Promise<R>) =>
   (variables: V): Promise<R> => perJob(`${lane}-${jobOf(variables)}`, () => work(variables))
+
+/** A status change; a save carries the match score the person saw. */
+export interface StatusChange { jobId: string, status: ApplicationStatus, score?: number, details?: StatusDetails }
+
 /** How many changes to each list are on their way, per query client. */
 const inFlight = new WeakMap<QueryClient, Map<string, number>>()
 
@@ -78,11 +102,11 @@ export function useApplicationMutations() {
     count(key, -1) === 0 ? client.invalidateQueries({ queryKey: key }) : undefined
 
   // A save carries the match score the person saw (score), kept with the application for the score's calibration.
-  const setStatus = useMutation<Application, Error, { jobId: string, status: ApplicationStatus, score?: number }, { previous?: Application[] }>({
-    mutationFn: inOrder('application', ({ jobId }: { jobId: string }) => jobId,
-      ({ jobId, status, score }: { jobId: string, status: ApplicationStatus, score?: number }) => applicationsApi.setStatus(jobId, status, score)),
-    onMutate: ({ jobId, status }) => optimistic<Application[]>(applicationKeys.list, list => [
-      changed(list.find(item => item.job_id === jobId), jobId, status),
+  const setStatus = useMutation<Application, Error, StatusChange, { previous?: Application[] }>({
+    mutationFn: inOrder('application', ({ jobId }: StatusChange) => jobId,
+      ({ jobId, status, score, details }: StatusChange) => applicationsApi.setStatus(jobId, status, score, details)),
+    onMutate: ({ jobId, status, details }) => optimistic<Application[]>(applicationKeys.list, list => [
+      changed(list.find(item => item.job_id === jobId), jobId, status, details),
       ...list.filter(item => item.job_id !== jobId),
     ])(),
     onError: rollback<Application[]>(applicationKeys.list),
@@ -113,5 +137,29 @@ export function useApplicationMutations() {
     onSettled: settle(applicationKeys.skips),
   })
 
-  return { setStatus, remove, skip, unskip, clearSkips }
+  /** Puts the service's answer for one application in the cache, in place. */
+  const replace = (jobId: string, change: (current: Application) => Application) =>
+    client.setQueryData<Application[]>(applicationKeys.list, list => list?.map(item => (item.job_id === jobId ? change(item) : item)))
+  const listChange = <V, R>(lane: string, jobOf: (variables: V) => string, work: (variables: V) => Promise<R>, apply: (result: R, variables: V) => void) =>
+    useMutation<R, Error, V>({
+      mutationFn: inOrder(lane, jobOf, work),
+      onMutate: () => { count(applicationKeys.list, 1) },
+      onSuccess: apply,
+      onSettled: settle(applicationKeys.list),
+    })
+
+  const saveNote = listChange('application', ({ jobId }: { jobId: string, note: string }) => jobId,
+    ({ jobId, note }) => applicationsApi.saveNote(jobId, note),
+    (answer, { jobId }) => replace(jobId, () => answer))
+  const addInterview = listChange('application', ({ jobId }: { jobId: string, input: InterviewInput }) => jobId,
+    ({ jobId, input }) => applicationsApi.addInterview(jobId, input),
+    (interview, { jobId }) => replace(jobId, current => withInterview(current, interview)))
+  const updateInterview = listChange('application', ({ jobId }: { jobId: string, id: string, input: InterviewInput }) => jobId,
+    ({ jobId, id, input }) => applicationsApi.updateInterview(jobId, id, input),
+    (interview, { jobId }) => replace(jobId, current => withInterview(current, interview)))
+  const removeInterview = listChange('application', ({ jobId }: { jobId: string, id: string }) => jobId,
+    ({ jobId, id }) => applicationsApi.removeInterview(jobId, id),
+    (_answer, { jobId, id }) => replace(jobId, current => ({ ...current, interviews: current.interviews.filter(item => item.id !== id) })))
+
+  return { setStatus, saveNote, addInterview, updateInterview, removeInterview, remove, skip, unskip, clearSkips }
 }
