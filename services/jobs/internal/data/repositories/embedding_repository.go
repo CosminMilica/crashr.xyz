@@ -45,6 +45,10 @@ type EmbeddingRepository interface {
 	Ads(ctx context.Context, ident identity.IdentityContext, ids []uuid.UUID) ([]Ad, error)
 	// Save keeps the vectors, replacing a job's earlier one by the same model.
 	Save(ctx context.Context, ident identity.IdentityContext, rows []Embedding) error
+	// RoleVectors are the caller's kept vectors of the roles, made by model.
+	RoleVectors(ctx context.Context, ident identity.IdentityContext, roles []string, model string) (map[string][]float32, error)
+	// SaveRoles keeps the caller's vectors of the roles, replacing earlier ones by the same model.
+	SaveRoles(ctx context.Context, ident identity.IdentityContext, model string, vectors map[string][]float32) error
 }
 
 // PgEmbeddingRepository is the PostgreSQL implementation.
@@ -124,6 +128,47 @@ func (r *PgEmbeddingRepository) Save(ctx context.Context, ident identity.Identit
 			if _, err := db.Exec(ctx, "INSERT INTO job_embeddings (job_id, model, customer_id, ad_hash, vector) VALUES ($1, $2, $3, $4, $5) "+
 				"ON CONFLICT (job_id, model) DO UPDATE SET customer_id = EXCLUDED.customer_id, ad_hash = EXCLUDED.ad_hash, "+
 				"vector = EXCLUDED.vector, created_at = NOW()", row.JobID, row.Model, owner, row.AdHash, row.Vector); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func (r *PgEmbeddingRepository) RoleVectors(ctx context.Context, ident identity.IdentityContext, roles []string, model string) (map[string][]float32, error) {
+	vectors := map[string][]float32{}
+	if len(roles) == 0 || ident.TenantID == uuid.Nil {
+		return vectors, nil
+	}
+	err := r.run(ctx, ident, func(db DBTX) error {
+		rows, err := db.Query(ctx, "SELECT role, vector FROM role_embeddings WHERE customer_id = $1 AND model = $2 AND role = ANY($3)",
+			ident.TenantID, model, roles)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var role string
+			var vector []float32
+			if err := rows.Scan(&role, &vector); err != nil {
+				return err
+			}
+			vectors[role] = vector
+		}
+		return rows.Err()
+	})
+	return vectors, err
+}
+
+func (r *PgEmbeddingRepository) SaveRoles(ctx context.Context, ident identity.IdentityContext, model string, vectors map[string][]float32) error {
+	if len(vectors) == 0 || ident.TenantID == uuid.Nil {
+		return nil
+	}
+	return r.run(ctx, ident, func(db DBTX) error {
+		for role, vector := range vectors {
+			if _, err := db.Exec(ctx, "INSERT INTO role_embeddings (customer_id, role, model, vector) VALUES ($1, $2, $3, $4) "+
+				"ON CONFLICT (customer_id, model, role) DO UPDATE SET vector = EXCLUDED.vector, created_at = NOW()",
+				ident.TenantID, role, model, vector); err != nil {
 				return err
 			}
 		}

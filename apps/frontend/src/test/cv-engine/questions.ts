@@ -34,6 +34,7 @@ export function prepQuestions(job: Job, profile: Profile, now = new Date()): Pre
   return {
     job_id: job.id,
     base_score: matchJob(job, matchingSkills(profile), personOf(profile, now)).score,
+    role_similarity: job.role_similarity ?? null,
     covered: matched,
     related: related.map(({ skill, via, category }) => ({
       skill,

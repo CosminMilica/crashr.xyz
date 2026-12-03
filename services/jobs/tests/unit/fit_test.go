@@ -77,10 +77,12 @@ type fakeEmbeddings struct {
 	saveErr     error
 	saved       int
 	savedModels []string
+	roles       map[string][]float32
+	rolesErr    error
 }
 
 func newFakeEmbeddings(ads ...repositories.Ad) *fakeEmbeddings {
-	f := &fakeEmbeddings{ads: map[uuid.UUID]repositories.Ad{}, vectors: map[uuid.UUID][]float32{}}
+	f := &fakeEmbeddings{ads: map[uuid.UUID]repositories.Ad{}, vectors: map[uuid.UUID][]float32{}, roles: map[string][]float32{}}
 	for _, ad := range ads {
 		f.ads[ad.ID] = ad
 	}
@@ -127,6 +129,33 @@ func (f *fakeEmbeddings) Save(_ context.Context, _ identity.IdentityContext, row
 		f.vectors[row.JobID] = row.Vector
 		f.saved++
 		f.savedModels = append(f.savedModels, row.Model)
+	}
+	return nil
+}
+
+func (f *fakeEmbeddings) RoleVectors(_ context.Context, ident identity.IdentityContext, roles []string, model string) (map[string][]float32, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.rolesErr != nil {
+		return nil, f.rolesErr
+	}
+	out := map[string][]float32{}
+	for _, role := range roles {
+		if vector, ok := f.roles[ident.TenantID.String()+"/"+model+"/"+role]; ok {
+			out[role] = vector
+		}
+	}
+	return out, nil
+}
+
+func (f *fakeEmbeddings) SaveRoles(_ context.Context, ident identity.IdentityContext, model string, vectors map[string][]float32) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.rolesErr != nil {
+		return f.rolesErr
+	}
+	for role, vector := range vectors {
+		f.roles[ident.TenantID.String()+"/"+model+"/"+role] = vector
 	}
 	return nil
 }
@@ -388,4 +417,34 @@ func TestJobsCarryTheSimilarityToTheRolesTheRequestNames(t *testing.T) {
 	if status, _ := testutil.Do(t, handler, http.MethodGet, jobsPath+"/"+uuid.NewString()+"?role=SRE", nil); status != http.StatusNotFound {
 		t.Errorf("an unknown job: %d", status)
 	}
+}
+
+// A role embedded once is kept, so a restarted service still says how close the ads read while the model is down, and
+// a store that cannot keep it only costs embedding the role again.
+func TestFitKeepsTheRolesVectorsAcrossRestarts(t *testing.T) {
+	devops, backend := adNamed("DevOps Engineer"), adNamed("Backend Developer")
+	ids := idsOf(devops, backend)
+	store, embedder := newFakeEmbeddings(devops, backend), &fakeEmbedder{}
+	ana := identity.New(uuid.New(), "ana")
+	first := fit.New(embedder, store)
+	first.Similarities(context.Background(), ana, []string{"DevOps Engineer"}, ids)
+	first.Wait()
+	want := first.Similarities(context.Background(), ana, []string{"DevOps Engineer"}, ids)
+	equal(t, len(want), 2)
+
+	down := &fakeEmbedder{err: errors.New("the model is off")}
+	restarted := fit.New(down, store)
+	equal(t, restarted.Similarities(context.Background(), ana, []string{"DevOps Engineer"}, ids), want)
+	equal(t, down.callSizes(), []int{})
+
+	bea := identity.New(uuid.New(), "bea")
+	if got := fit.New(down, store).Similarities(context.Background(), bea, []string{"DevOps Engineer"}, ids); got != nil {
+		t.Errorf("another person's kept roles are not theirs: %v", got)
+	}
+
+	forgetful := newFakeEmbeddings(devops, backend)
+	forgetful.rolesErr = errors.New("database down")
+	again := &fakeEmbedder{}
+	fit.New(again, forgetful).Similarities(context.Background(), ana, []string{"DevOps Engineer"}, ids)
+	equal(t, again.callSizes()[0], 1)
 }

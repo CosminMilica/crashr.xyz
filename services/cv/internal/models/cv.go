@@ -269,8 +269,11 @@ type Responsibility struct {
 
 // PrepQuestions is what Prepare your CV asks for one job.
 type PrepQuestions struct {
-	JobID            uuid.UUID        `json:"job_id"`
-	BaseScore        int              `json:"base_score"`
+	JobID     uuid.UUID `json:"job_id"`
+	BaseScore int       `json:"base_score"`
+	// RoleSimilarity is the job's similarity to the person's target roles that BaseScore was made with; null when the
+	// jobs service gave none. The web app scores the answers with it, so both scores read the same similarity.
+	RoleSimilarity   *float64         `json:"role_similarity"`
 	Covered          []string         `json:"covered"`
 	Gaps             []Gap            `json:"gaps"`
 	Related          []Close          `json:"related"`
