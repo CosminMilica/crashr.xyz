@@ -34,6 +34,14 @@ export const en = {
   account: 'Your profile and menu',
   yourProfile: 'Your profile',
   profileComplete: 'Profile complete',
+  footer: {
+    label: 'Footer',
+    about: 'Find the jobs that fit you, tailor your CV to each one, and follow every application to an answer.',
+    jobs: 'Jobs',
+    grow: 'Grow',
+    you: 'You',
+    private: 'Your profile and applications are visible only to you.',
+  },
 }
 
 export const ro: typeof en = {
@@ -69,4 +77,12 @@ export const ro: typeof en = {
   account: 'Profilul tău și meniul',
   yourProfile: 'Profilul tău',
   profileComplete: 'Profil completat',
+  footer: {
+    label: 'Subsol',
+    about: 'Găsește joburile potrivite pentru tine, adaptează CV-ul pentru fiecare și urmărește fiecare aplicare până la răspuns.',
+    jobs: 'Joburi',
+    grow: 'Dezvoltare',
+    you: 'Tu',
+    private: 'Profilul și aplicările tale sunt vizibile doar pentru tine.',
+  },
 }

@@ -127,6 +127,17 @@ describe('ApplicationsPage', () => {
     await vi.waitFor(() => expect(button('Show closed (2)')).toBeTruthy())
   })
 
+  it('shows every card of a column in a box that scrolls on a wide screen', async () => {
+    const { applications } = useServices()
+    for (const id of [1, 2, 3, 4] as const) applications.track(seedId(id), 'cv_ready')
+    await mountPage(ApplicationsPage)
+    const cards = document.querySelector<HTMLElement>('[data-test="cards-cv_ready"]')!
+    expect(cards.querySelectorAll('article')).toHaveLength(4)
+    expect(cards.className).toContain('min-[900px]:overflow-y-auto')
+    expect(document.querySelector('[data-test="cards-applied"]')).toBeNull()
+    expect(text()).not.toMatch(/Show \d+ more/)
+  })
+
   it('points to Saved while nothing has a CV yet', async () => {
     const { applications } = useServices()
     applications.track(seedId(1), 'saved')

@@ -7,6 +7,7 @@ import { createMemoryHistory, RouterView } from 'vue-router'
 import { createApplicationRouter } from '@/shared/application/router'
 import { testAuth } from '@/shared/application/testing'
 import UApp from '@nuxt/ui/components/App.vue'
+import { setLocale } from '@/features/common/i18n'
 import { button, settle, useServices } from '@/test/crashr'
 import AppLayout from './AppLayout.vue'
 import { seedId } from '@/test/jobs-seed'
@@ -92,6 +93,25 @@ describe('AppLayout', () => {
     await render('/saved')
     expect(tabs().map(tab => tab.textContent?.trim())).toEqual(['Find jobs', 'Saved', 'Applications', 'Market trends', 'Roadmaps'])
     expect(button('Add a job').getAttribute('href')).toBe('/jobs/add?from=saved')
+  })
+
+  it('ends every page with a footer of the app\'s pages, in the app\'s language', async () => {
+    useServices()
+    const router = await render('/jobs')
+    const footer = document.querySelector<HTMLElement>('[data-test="app-footer"]')!
+    expect([...footer.querySelectorAll('h2')].map(title => title.textContent)).toEqual(['Jobs', 'Grow', 'You'])
+    expect([...footer.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual(
+      ['/profile', '/jobs', '/saved', '/applications', '/skills', '/trends', '/learn', '/profile', '/preferences'],
+    )
+    expect(footer.textContent).toContain(`© ${new Date().getFullYear()} crashr.xyz`)
+    expect(footer.className).toContain('pb-28')
+    await router.push('/applications')
+    await settle()
+    setLocale('ro')
+    await settle()
+    expect([...footer.querySelectorAll('h2')].map(title => title.textContent)).toEqual(['Joburi', 'Dezvoltare', 'Tu'])
+    expect(footer.textContent).toContain('Profilul și aplicările tale sunt vizibile doar pentru tine.')
+    setLocale('en')
   })
 
   it('puts the menu in the header on a wide screen', async () => {
