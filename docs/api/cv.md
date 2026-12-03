@@ -23,7 +23,8 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | GET | `/api/v1/cvs` | query `job_id` (optional) | 200 `{ items: [Cv] }`, newest first |
 | GET | `/api/v1/cvs/{id}` | | 200 `Cv`; 404 |
 | GET | `/api/v1/cvs/{id}/file` | query `format` (`pdf` or `docx`), `version` (`tailored`, the default, or `profile`), `template` (`classic`, the default, `modern` or `elegant`) | 200 the file as an attachment named `file_name` (`.docx` for DOCX); 409 not ready; 422 bad `format`, `version` or `template`; 503 PDF printer unavailable |
-| PUT | `/api/v1/cvs/{id}/tailored` | `TailoredEdit` | 200 `Cv` with the person's text, a new `ats` and `edited_at`; 404; 409 not ready; 422 a role or project added or left out, or a field over its limit |
+| PUT | `/api/v1/cvs/{id}/tailored` | `TailoredEdit` | 200 `Cv` with the person's text, a new `ats` and `edited_at`; 404; 409 not ready; 422 a role or project added or left out without `*_entries`, a bad entry, or a field over its limit; 503 profile unavailable when an entry is added from it |
+| GET | `/api/v1/cvs/{id}/profile-entries` | | 200 `ProfileEntries` from the current profile; 404; 409 not ready; 503 profile unavailable |
 | GET | `/api/v1/cvs/{id}/letter` | | 200 `Letter`; 404 |
 | POST | `/api/v1/cvs/{id}/letter` | `{ recruiter? }` (at most 80 characters) | 202 `Letter` with `status: writing`, or `failed` without Claude; 404; 409 not ready; 422 bad `recruiter` |
 | POST | `/api/v1/cvs/{id}/letter/file` | `{ text }` (1–8000 characters), query `format` (`pdf` or `docx`), `template` | 200 the cover letter as an attachment named like `file_name` with `Cover_Letter` for `CV`; 404; 409 not ready; 422 bad `format`, `template` or `text`; 503 PDF printer unavailable |
@@ -50,6 +51,8 @@ CvDocument    { name, headline, contact: [string], links: [string], summary, ski
                 experience: [{ role, meta, bullets: [string] }], projects: [{ name, meta, bullets: [string] }],
                 education: [{ degree, meta }], certifications: [string], languages, additional: [string],
                 language: "en" | "ro" (its headings follow it) }
+ProfileEntries { experience: [{ id, role, meta, bullets: [string] }], projects: [{ id, name, meta, bullets: [string] }],
+                 education: [{ id, degree, meta }] }
 ```
 
 | Field | Rule |
@@ -262,9 +265,19 @@ once; the ones left out follow in that order) and is kept as `CvDocument.section
 follow; `experience_order` and `projects_order` list each role's or project's index once, in its new place. `photo`
 turns the person's photo on or off for the CV, kept as `CvDocument.photo` (off for a new CV); a file of a CV with it on
 reads the photo from the profile service (`GET /profiles/me/photo`) and puts it in the header, square, beside the name,
-or leaves it out when the person has none, and answers 503 when the profile service cannot be reached. Names, contact, roles, dates and education stay as written. Text is trimmed and empty
-entries dropped; the limits are 160 characters for the headline, 1200 for the summary, 40 skills of 60, 12 bullets of
-400 per role or project and 10 additional lines of 300. The ATS check runs again on the new text, except
+or leaves it out when the person has none, and answers 503 when the profile service cannot be reached. Names, contact,
+and each entry's title and dates stay as written. Text is trimmed and empty entries dropped; the limits are 160
+characters for the headline, 1200 for the summary, 40 skills of 60, 12 bullets of 400 per role or project and 10
+additional lines of 300.
+
+`experience_entries`, `project_entries` and `education_entries` (each `[{ cv?, profile?, bullets? }]`, at most 30)
+are a section's whole list in its final order; when one is sent, even empty (the section removed), the section's
+`experience` and `experience_order` (`projects` and `projects_order`) are ignored. Each entry names exactly one of `cv`,
+the index of an entry in the CV, or `profile`, the id of an entry in the current profile, each at most once (422 on
+that field otherwise). A CV entry keeps its title and meta; a profile entry is printed as `profile-entries` shows it,
+and the profile is read only when an entry names one. Roles and projects take `bullets` with the limits above; schools
+have none. `GET /cvs/{id}/profile-entries` lists the current profile's roles, projects and schools as a CV prints them,
+in the profile's order, the bullets as the profile reads. The ATS check runs again on the new text, except
 `responsibilities`, which rests on the facts each written sentence cited and keeps its result. Files use the edited
 text. `Cv.edited_at` is when it was last edited, `null` for a CV as written.
 

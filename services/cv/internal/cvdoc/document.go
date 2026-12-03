@@ -167,19 +167,15 @@ func buildDocument(profile models.Profile, job Job, request models.CvRequest, ta
 			bullets = bullets[:min(limit, len(bullets))]
 		}
 		kept++
-		experience = append(experience, models.RoleSection{
-			Role:    role.Role,
-			Meta:    strings.Join(keepNonEmpty(role.Company, role.Location, CvDates(role.Start, role.End)), " | "),
-			Bullets: texts(bullets),
-		})
+		entry := RoleEntry(role)
+		entry.Bullets = texts(bullets)
+		experience = append(experience, entry)
 	}
 	projects := []models.ProjectSection{}
 	for _, project := range profile.Projects {
-		projects = append(projects, models.ProjectSection{
-			Name:    project.Name,
-			Meta:    strings.Join(keepNonEmpty(project.Role, project.URL, CvDates(project.Start, project.End)), " | "),
-			Bullets: texts(rewrite(project.Bullets, project.Tools)),
-		})
+		entry := ProjectEntry(project)
+		entry.Bullets = texts(rewrite(project.Bullets, project.Tools))
+		projects = append(projects, entry)
 	}
 	certifications := []string{}
 	for _, item := range profile.Certifications {
@@ -197,11 +193,7 @@ func buildDocument(profile models.Profile, job Job, request models.CvRequest, ta
 	}
 	education := []models.EducationLine{}
 	for _, item := range profile.Education {
-		years := strings.Replace(yearRange(item.StartYear, item.EndYear), "now", "Present", 1)
-		education = append(education, models.EducationLine{
-			Degree: educationTitle(item),
-			Meta:   strings.Join(keepNonEmpty(item.School, years), " | "),
-		})
+		education = append(education, EducationEntry(item))
 	}
 	languages := make([]string, 0, len(profile.Languages))
 	for _, language := range profile.Languages {
@@ -231,6 +223,41 @@ func buildDocument(profile models.Profile, job Job, request models.CvRequest, ta
 			Language:       LanguageOf(request.Language),
 		},
 	}
+}
+
+// RoleEntry is a role as a CV prints it, its bullets as the profile reads.
+func RoleEntry(role models.Experience) models.RoleSection {
+	return models.RoleSection{
+		Role:    role.Role,
+		Meta:    strings.Join(keepNonEmpty(role.Company, role.Location, CvDates(role.Start, role.End)), " | "),
+		Bullets: plainBullets(role.Bullets),
+	}
+}
+
+// ProjectEntry is a project as a CV prints it, its bullets as the profile reads.
+func ProjectEntry(project models.Project) models.ProjectSection {
+	return models.ProjectSection{
+		Name:    project.Name,
+		Meta:    strings.Join(keepNonEmpty(project.Role, project.URL, CvDates(project.Start, project.End)), " | "),
+		Bullets: plainBullets(project.Bullets),
+	}
+}
+
+// EducationEntry is a school as a CV prints it.
+func EducationEntry(item models.Education) models.EducationLine {
+	years := strings.Replace(yearRange(item.StartYear, item.EndYear), "now", "Present", 1)
+	return models.EducationLine{
+		Degree: educationTitle(item),
+		Meta:   strings.Join(keepNonEmpty(item.School, years), " | "),
+	}
+}
+
+func plainBullets(bullets []models.Bullet) []string {
+	out := make([]string, len(bullets))
+	for i, bullet := range bullets {
+		out[i] = CleanFact(BulletLine(bullet), "")
+	}
+	return out
 }
 
 func texts(bullets []rankedBullet) []string {

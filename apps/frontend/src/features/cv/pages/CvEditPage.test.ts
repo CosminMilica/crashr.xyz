@@ -54,9 +54,10 @@ describe('CvEditPage', () => {
     })
 
     expect(router.currentRoute.value).toMatchObject({ name: 'crashr-cv', params: props })
-    const edit = sent[0] as { summary: string, skills: string[], experience: string[][] }
+    const edit = sent[0] as { summary: string, skills: string[], experience_entries: { cv?: number, bullets: string[] }[] }
     expect(edit.summary).toBe('DevOps engineer who keeps releases moving for a data team.')
-    expect(edit.experience[0]).toHaveLength(firstRole.bullets.length - 1)
+    expect(edit.experience_entries[0]).toMatchObject({ cv: 0 })
+    expect(edit.experience_entries[0]!.bullets).toHaveLength(firstRole.bullets.length - 1)
     expect(edit.skills).not.toContain(firstSkill)
     expect(edit.skills.slice(-2)).toEqual(['Ansible', 'Helm'])
 
@@ -105,11 +106,71 @@ describe('CvEditPage', () => {
       await click(button('Save'))
     })
 
-    const edit = sent[0] as { sections: string[], experience_order: number[], experience: string[][] }
+    const edit = sent[0] as { sections: string[], experience_entries: { cv?: number, bullets: string[] }[] }
     expect(edit.sections.slice(0, 2)).toEqual(['experience', 'summary'])
     expect(edit.sections).toHaveLength(8)
-    if (secondRole) expect(edit.experience_order.slice(0, 2)).toEqual([1, 0])
-    expect(edit.experience[0]!.slice(0, 2)).toEqual([firstRole!.bullets[1], firstRole!.bullets[0]])
+    if (secondRole) expect(edit.experience_entries.slice(0, 2).map(entry => entry.cv)).toEqual([1, 0])
+    expect(edit.experience_entries.find(entry => entry.cv === 0)!.bullets.slice(0, 2)).toEqual([firstRole!.bullets[1], firstRole!.bullets[0]])
+  })
+
+  it('adds roles, projects and education from the current profile, and takes them out', async () => {
+    const { cvs, profile } = useServices()
+    await cvApi.generate({ ...request, skip_roles: [profile.experience[1]!.id] })
+    profile.projects.push({ id: 'p9', name: 'PortScanner', role: 'Author', url: 'github.com/me/portscanner', start: '2025-04', end: '2025-04', tools: ['Python'], bullets: [{ text: 'Scans TCP ports in parallel', result: '', skills: [] }], notes: [] } as never)
+    profile.education.push({ id: 'e9', level: 'master', field: 'Cybersecurity', degree: 'MSc Cybersecurity', school: 'University of Iași', start_year: '2024', end_year: '2026' })
+    await mountPage(CvEditPage, { at, props })
+    const tailored = cvs.cvs[0]!.cv.tailored!
+    const skipped = profile.experience[1]!
+
+    const sent = await sending(async () => {
+      await click(document.querySelector<HTMLButtonElement>('[data-test="add-experience"]')!)
+      await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(item => item.textContent?.includes(skipped.role))!)
+      expect(paper().textContent).toContain(skipped.role)
+      await click(button(`Remove ${tailored.experience[0]!.role} from this CV`))
+      expect(paper().textContent).not.toContain(tailored.experience[0]!.meta)
+
+      await click(document.querySelector<HTMLButtonElement>('[data-test="add-projects"]')!)
+      await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(item => item.textContent?.includes('PortScanner'))!)
+      expect(paper().textContent).toContain('Scans TCP ports in parallel')
+
+      await click(document.querySelector<HTMLButtonElement>('[data-test="add-education"]')!)
+      await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(item => item.textContent?.includes('MSc Cybersecurity'))!)
+      await click(button('Remove BSc Computer Science from this CV'))
+      expect(paper().textContent).toContain('MSc Cybersecurity')
+      expect(paper().textContent).not.toContain('BSc Computer Science')
+      expect(document.querySelector('[data-test="add-education"]')).not.toBeNull()
+      await click(button('Save'))
+    })
+
+    const edit = sent[0] as { experience_entries: { cv?: number, profile?: string, bullets?: string[] }[], project_entries: unknown[], education_entries: unknown[] }
+    expect(edit.experience_entries.map(entry => entry.cv ?? entry.profile)).toEqual([...tailored.experience.slice(1).map((_, at) => at + 1), skipped.id])
+    expect(edit.project_entries).toEqual([{ profile: 'p9', bullets: ['Scans TCP ports in parallel.'] }])
+    expect(edit.education_entries).toEqual([{ profile: 'e9' }])
+    const saved = cvs.cvs[0]!.cv.tailored!
+    expect(saved.experience.map(role => role.role)).toContain(skipped.role)
+    expect(saved.projects.map(project => project.name)).toEqual(['PortScanner'])
+    expect(saved.education.map(line => line.degree)).toEqual(['MSc Cybersecurity'])
+  })
+
+  it('puts the About text of the profile in the summary, and counts its characters', async () => {
+    const { profile } = useServices()
+    await cvApi.generate(request)
+    await mountPage(CvEditPage, { at, props })
+    await type(input('Summary'), 'Short.')
+    expect(text()).toContain('6/1200')
+    await click(button('Use my About text'))
+    expect((input('Summary') as HTMLTextAreaElement).value).toBe(profile.about)
+    expect(() => button('Use my About text')).toThrow()
+  })
+
+  it('still edits the CV when the profile cannot be read, with nothing to add', async () => {
+    useServices()
+    await cvApi.generate(request)
+    server.use(http.get('*/api/cv/v1/cvs/:id/profile-entries', () => HttpResponse.json({ message: 'down' }, { status: 503 })))
+    await mountPage(CvEditPage, { at, props })
+    await vi.waitFor(() => expect(text()).toContain('We could not read your profile, so nothing can be added right now.'))
+    expect(document.querySelector('[data-test="add-education"]')).toBeNull()
+    expect(document.querySelector('[data-test="cv-editor"]')).not.toBeNull()
   })
 
   it('folds every role but the first, and opens one on a click', async () => {

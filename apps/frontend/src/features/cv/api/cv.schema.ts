@@ -39,6 +39,15 @@ export const cvDocumentSchema = z.object({
 
 export type CvDocument = z.infer<typeof cvDocumentSchema>
 
+/** The roles, projects and education of the person's current profile, as a CV writes them. */
+export const profileEntriesSchema = z.object({
+  experience: z.array(section.extend({ id: z.string(), role: z.string() })).default([]),
+  projects: z.array(section.extend({ id: z.string(), name: z.string() })).default([]),
+  education: z.array(z.object({ id: z.string(), degree: z.string(), meta: z.string() })).default([]),
+})
+
+export type ProfileEntries = z.infer<typeof profileEntriesSchema>
+
 /** A screening check: `id` names it, so the app words it in its language from `n`, `of` and `title`; `label` and `hint` are the service's English, for a check the app does not know. */
 export const atsCheckSchema = z.object({
   id: z.string().default(''),
@@ -95,13 +104,25 @@ export const cvSchema = z.object({
 export type Cv = z.infer<typeof cvSchema>
 
 /** The person's own wording of a tailored CV: the bullets of each role and project in their order, the rest as it reads. */
+/** One role, project or education line of an edited CV: kept from the CV (`cv`, its index there) or taken from the profile (`profile`, its id). */
+export interface EntryEdit {
+  cv?: number
+  profile?: string
+  bullets?: string[]
+}
+
 export interface TailoredEdit {
   headline: string
   summary: string
   skills: string[]
-  experience: string[][]
-  projects: string[][]
+  /** The bullets of each role and project in the CV's order; left out when the section's entries are sent. */
+  experience?: string[][]
+  projects?: string[][]
   additional: string[]
+  /** A section's whole list in its final order: the CV's entries kept, the profile's added; an empty list removes them all. */
+  experience_entries?: EntryEdit[]
+  project_entries?: EntryEdit[]
+  education_entries?: EntryEdit[]
   /** The order of the sections; omitted keeps it. */
   sections?: string[]
   /** The roles and projects in a new order, by their index in the CV; omitted keeps it. */

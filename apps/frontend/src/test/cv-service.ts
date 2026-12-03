@@ -1,8 +1,8 @@
 import { http, HttpResponse } from 'msw'
-import { cvRequestSchema, type Cv, type Letter, type Probe } from '@/features/cv/api/cv.schema'
+import { cvRequestSchema, type Cv, type CvDocument, type Letter, type Probe } from '@/features/cv/api/cv.schema'
 import { jobSchema } from '@/features/jobs/api/jobs.schema'
 import type { Profile } from '@/features/profile/api/profile.schema'
-import { generateCv } from './cv-engine/cv'
+import { buildDocument, generateCv } from './cv-engine/cv'
 import { toEngineJob } from './cv-engine/job'
 import { prepQuestions } from './cv-engine/questions'
 
@@ -35,6 +35,9 @@ const problem = (status: number, code: string, message: string, field?: string):
 
 /** How many CVs a person can have queued or being written at once. */
 export const CV_QUEUE_LIMIT = 2
+
+/** The language a CV was written in. */
+const languageOf = (cv: Cv) => cv.tailored?.language ?? 'en'
 
 const unwritten = { highlights: null, profile: null, tailored: null, ats: null, preview: null, tailoring: null, written_by: null, model: '', refused: 0, rules_reason: '' as const, limit_until: null, edited_at: null }
 
@@ -173,22 +176,70 @@ export function createCvBackend(sources: CvSources, {
       letterFiles.push({ id, format, template, text })
       return { status: 200, body: { name: cv.file_name.replace('_CV_', '_Cover_Letter_').replace(/\.pdf$/, `.${format}`) } }
     },
+    /** GET /cvs/{id}/profile-entries: the current profile's roles, projects and education as a CV writes them. */
+    profileEntries(id: string): Answer {
+      const entry = cvs.find(item => item.cv.id === id)
+      if (!entry) return problem(404, 'NOT_FOUND', 'CV not found')
+      if (entry.pending > 0 || !entry.cv.tailored) return problem(409, 'CONSTRAINT_VIOLATION', 'the CV is not ready yet')
+      const job = readJob(entry.cv.job_id)
+      const profile = sources.profile()
+      if (!profile || !job) return problem(503, 'DEPENDENCY_UNAVAILABLE', 'profile is unavailable')
+      const plain = buildDocument(structuredClone(profile), job, { job_id: entry.cv.job_id, skip_roles: [], focus: [], confirmed: [], language: languageOf(entry.cv) }, false, now()).document
+      return { status: 200, body: {
+        experience: plain.experience.map((item, at) => ({ id: profile.experience[at]!.id, ...item })),
+        projects: plain.projects.map((item, at) => ({ id: profile.projects[at]!.id, ...item })),
+        education: plain.education.map((item, at) => ({ id: profile.education[at]!.id, ...item })),
+      } }
+    },
     /** PUT /cvs/{id}/tailored: the person's wording in place of the tailored text. */
     edit(id: string, body: unknown): Answer {
       const entry = cvs.find(item => item.cv.id === id)
       if (!entry) return problem(404, 'NOT_FOUND', 'CV not found')
       const tailored = entry.cv.tailored
-      const edit = body as { headline: string, summary: string, skills: string[], experience: string[][], projects: string[][], additional: string[],
-        sections?: string[], experience_order?: number[], projects_order?: number[], photo?: boolean } | null
+      type Entry = { cv?: number, profile?: string, bullets?: string[] }
+      const edit = body as { headline: string, summary: string, skills: string[], experience?: string[][], projects?: string[][], additional: string[],
+        sections?: string[], experience_order?: number[], projects_order?: number[], photo?: boolean,
+        experience_entries?: Entry[], project_entries?: Entry[], education_entries?: Entry[] } | null
       if (entry.pending > 0 || !tailored || !edit) return problem(409, 'CONSTRAINT_VIOLATION', 'the CV is not ready yet')
-      if (edit.experience.length !== tailored.experience.length || edit.projects.length !== tailored.projects.length) {
+      if ((!edit.experience_entries && edit.experience?.length !== tailored.experience.length) || (!edit.project_entries && edit.projects?.length !== tailored.projects.length)) {
         return problem(422, 'VALIDATION_FAILED', 'an edit keeps every role and project of the CV, in its order')
       }
       const clean = (lines: string[]) => lines.map(line => line.trim()).filter(Boolean)
+      const fresh = this.profileEntries(id).body as { experience: (CvDocument['experience'][number] & { id: string })[], projects: (CvDocument['projects'][number] & { id: string })[], education: (CvDocument['education'][number] & { id: string })[] } | undefined
+      function pick<T extends object>(field: string, entries: Entry[], kept: T[], profiled: (T & { id: string })[] | undefined): (T | null)[] | Answer {
+        const seen = new Set<string>()
+        const picked = entries.map((item) => {
+          const key = item.cv !== undefined ? `cv-${item.cv}` : `profile-${item.profile}`
+          if ((item.cv === undefined) === (item.profile === undefined) || seen.has(key)) return null
+          seen.add(key)
+          const found = item.cv !== undefined ? kept[item.cv] : profiled?.find(candidate => candidate.id === item.profile)
+          if (!found) return null
+          const { id: _id, ...rest } = found as T & { id?: string }
+          return rest as unknown as T
+        })
+        return picked.includes(null) ? problem(422, 'VALIDATION_FAILED', `'${field}' names an entry that is not there`, field) : picked
+      }
+      const failed = (value: unknown): value is Answer => !Array.isArray(value)
+      let experience = (edit.experience_order ?? tailored.experience.map((_, index) => index)).map(index => ({ ...tailored.experience[index]!, bullets: clean(edit.experience?.[index] ?? []) }))
+      if (edit.experience_entries) {
+        const picked = pick('experience_entries', edit.experience_entries, tailored.experience, fresh?.experience)
+        if (failed(picked)) return picked
+        experience = picked.map((item, at) => ({ ...item!, bullets: clean(edit.experience_entries![at]!.bullets ?? []) }))
+      }
+      let projects = (edit.projects_order ?? tailored.projects.map((_, index) => index)).map(index => ({ ...tailored.projects[index]!, bullets: clean(edit.projects?.[index] ?? []) }))
+      if (edit.project_entries) {
+        const picked = pick('project_entries', edit.project_entries, tailored.projects, fresh?.projects)
+        if (failed(picked)) return picked
+        projects = picked.map((item, at) => ({ ...item!, bullets: clean(edit.project_entries![at]!.bullets ?? []) }))
+      }
+      let education = tailored.education
+      if (edit.education_entries) {
+        const picked = pick('education_entries', edit.education_entries, tailored.education, fresh?.education)
+        if (failed(picked)) return picked
+        education = picked.map(item => item!)
+      }
       entry.cv = { ...entry.cv, edited_at: now().toISOString(), tailored: { ...tailored, headline: edit.headline.trim(), summary: edit.summary.trim(),
-        skills: clean(edit.skills), additional: clean(edit.additional),
-        experience: (edit.experience_order ?? tailored.experience.map((_, index) => index)).map(index => ({ ...tailored.experience[index]!, bullets: clean(edit.experience[index]!) })),
-        projects: (edit.projects_order ?? tailored.projects.map((_, index) => index)).map(index => ({ ...tailored.projects[index]!, bullets: clean(edit.projects[index]!) })),
+        skills: clean(edit.skills), additional: clean(edit.additional), experience, projects, education,
         sections: edit.sections ?? tailored.sections, photo: edit.photo ?? tailored.photo } }
       return { status: 200, body: entry.cv }
     },
@@ -220,6 +271,7 @@ export function cvServiceHandlers(sources: CvSources, options: CvBackendOptions 
       http.get('*/api/cv/v1/cvs', ({ request }) => reply(backend.list(new URL(request.url).searchParams.get('job_id')))),
       http.get('*/api/cv/v1/cvs/:id', ({ params }) => reply(backend.get(String(params.id)))),
       http.delete('*/api/cv/v1/cvs/:id', ({ params }) => reply(backend.remove(String(params.id)))),
+      http.get('*/api/cv/v1/cvs/:id/profile-entries', ({ params }) => reply(backend.profileEntries(String(params.id)))),
       http.put('*/api/cv/v1/cvs/:id/tailored', async ({ params, request }) => reply(backend.edit(String(params.id), await request.json().catch(() => null)))),
       http.get('*/api/cv/v1/cvs/:id/letter', ({ params }) => reply(backend.letter(String(params.id)))),
       http.post('*/api/cv/v1/cvs/:id/letter', async ({ params, request }) => reply(backend.writeLetter(String(params.id), await request.json().catch(() => null)))),

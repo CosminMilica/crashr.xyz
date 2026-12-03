@@ -192,7 +192,7 @@ type Cv struct {
 }
 
 // TailoredEdit is the person's own version of a tailored CV's text: the bullets of each role and project in their
-// order, the rest as it reads. Names, contact, roles, dates and education stay as written.
+// order, the rest as it reads. Names, contact, and the titles and dates of each entry stay as written.
 type TailoredEdit struct {
 	Headline   string     `json:"headline"`
 	Summary    string     `json:"summary"`
@@ -208,6 +208,41 @@ type TailoredEdit struct {
 	ProjectsOrder   []int `json:"projects_order,omitempty"`
 	// Photo turns the person's photo on or off for this CV; nil keeps it.
 	Photo *bool `json:"photo,omitempty"`
+	// ExperienceEntries, ProjectEntries and EducationEntries are each section's whole list in its final order; nil
+	// keeps the section's entries, and Experience and ExperienceOrder (Projects and ProjectsOrder) apply instead.
+	ExperienceEntries []EntryEdit `json:"experience_entries,omitempty"`
+	ProjectEntries    []EntryEdit `json:"project_entries,omitempty"`
+	EducationEntries  []EntryEdit `json:"education_entries,omitempty"`
+}
+
+// EntryEdit is one role, project or school of an edited CV: the CV's own by its index, or the profile's by its id.
+type EntryEdit struct {
+	CV      *int   `json:"cv,omitempty"`
+	Profile string `json:"profile,omitempty"`
+	// Bullets are a role's or a project's; a school has none.
+	Bullets []string `json:"bullets,omitempty"`
+}
+
+// ProfileEntries are the roles, projects and schools of the person's current profile, as a CV prints them.
+type ProfileEntries struct {
+	Experience []ProfileRole      `json:"experience"`
+	Projects   []ProfileProject   `json:"projects"`
+	Education  []ProfileEducation `json:"education"`
+}
+
+type ProfileRole struct {
+	ID string `json:"id"`
+	RoleSection
+}
+
+type ProfileProject struct {
+	ID string `json:"id"`
+	ProjectSection
+}
+
+type ProfileEducation struct {
+	ID string `json:"id"`
+	EducationLine
 }
 
 type CvList struct {

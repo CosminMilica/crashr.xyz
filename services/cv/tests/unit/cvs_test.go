@@ -456,6 +456,7 @@ func everyCvRoute() []struct {
 		{http.MethodGet, cvsPath, nil},
 		{http.MethodPost, cvsPath, map[string]any{"job_id": jobID}},
 		{http.MethodGet, cvsPath + "/" + id, nil},
+		{http.MethodGet, cvsPath + "/" + id + "/profile-entries", nil},
 		{http.MethodDelete, cvsPath + "/" + id, nil},
 	}
 }

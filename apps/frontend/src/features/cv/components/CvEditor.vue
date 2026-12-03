@@ -1,22 +1,35 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { t } from '@/features/common/i18n'
-import type { CvDocument, TailoredEdit } from '../api/cv.schema'
+import type { CvDocument, EntryEdit, ProfileEntries, TailoredEdit } from '../api/cv.schema'
 import { HEADINGS, sectionOrder, type CvSection } from '../language'
 import { useCvTemplate } from '../composables/useCv'
 import CvPaper from './CvPaper.vue'
 import SortableList from './SortableList.vue'
 import TemplatePicker from './TemplatePicker.vue'
 
-const props = defineProps<{ document: CvDocument, subtitle?: string, hasPhoto?: boolean, photo?: string | null, saving?: boolean, error?: string }>()
+const props = withDefaults(defineProps<{
+  document: CvDocument
+  subtitle?: string
+  hasPhoto?: boolean
+  photo?: string | null
+  saving?: boolean
+  error?: string
+  /** The roles, projects and education of the person's current profile; null when they could not be read. */
+  entries?: ProfileEntries | null
+  /** The person's About text in their profile. */
+  about?: string
+}>(), { subtitle: '', photo: null, error: '', entries: null, about: '' })
 const emit = defineEmits<{ save: [edit: TailoredEdit], cancel: [] }>()
 
+const MAX_SUMMARY = 1200
+const profile: ProfileEntries = props.entries ?? { experience: [], projects: [], education: [] }
 const shown: Record<CvSection, boolean> = {
   summary: true,
   skills: true,
-  experience: props.document.experience.length > 0,
-  projects: props.document.projects.length > 0,
-  education: props.document.education.length > 0,
+  experience: props.document.experience.length > 0 || profile.experience.length > 0,
+  projects: props.document.projects.length > 0 || profile.projects.length > 0,
+  education: props.document.education.length > 0 || profile.education.length > 0,
   certifications: props.document.certifications.length > 0,
   languages: Boolean(props.document.languages),
   additional: true,
@@ -24,10 +37,15 @@ const shown: Record<CvSection, boolean> = {
 const headings = HEADINGS[props.document.language]
 
 let next = 0
+type From = { cv: number } | { profile: string }
 interface Bullet { id: number, text: string }
-interface Entry { index: number, title: string, meta: string, open: boolean, bullets: Bullet[] }
-const entries = (list: { meta: string, bullets: string[] }[], title: (index: number) => string): Entry[] =>
-  list.map((entry, index) => ({ index, title: title(index), meta: entry.meta, open: index === 0, bullets: entry.bullets.map(text => ({ id: next++, text })) }))
+interface Entry { key: string, from: From, title: string, meta: string, open: boolean, bullets: Bullet[] }
+interface Line { key: string, from: From, degree: string, meta: string }
+type ListName = 'experience' | 'projects'
+
+const bulletsOf = (texts: string[]) => texts.map(text => ({ id: next++, text }))
+const fromCv = (list: { meta: string, bullets: string[] }[], title: (index: number) => string): Entry[] =>
+  list.map((entry, index) => ({ key: `cv-${index}`, from: { cv: index }, title: title(index), meta: entry.meta, open: index === 0, bullets: bulletsOf(entry.bullets) }))
 
 const draft = reactive({
   headline: props.document.headline,
@@ -36,15 +54,41 @@ const draft = reactive({
   additional: props.document.additional.join('\n'),
   photo: props.document.photo && props.hasPhoto,
   sections: sectionOrder(props.document.sections ?? []).filter(name => shown[name]),
-  experience: entries(props.document.experience, index => props.document.experience[index]!.role),
-  projects: entries(props.document.projects, index => props.document.projects[index]!.name),
+  experience: fromCv(props.document.experience, index => props.document.experience[index]!.role),
+  projects: fromCv(props.document.projects, index => props.document.projects[index]!.name),
+  education: props.document.education.map((line, index): Line => ({ key: `cv-${index}`, from: { cv: index }, degree: line.degree, meta: line.meta })),
 })
 
 const readOnly: Partial<Record<CvSection, string[]>> = {
-  education: props.document.education.map(item => [item.degree, item.meta].filter(Boolean).join(' · ')),
   certifications: props.document.certifications,
   languages: props.document.languages ? [props.document.languages] : [],
 }
+
+/** The profile's entries a section can still take: none already in it, from the profile or as the CV wrote it. */
+const addable = computed(() => ({
+  experience: profile.experience
+    .filter(item => !draft.experience.some(entry => same(entry.from, item.id) || (entry.title === item.role && entry.meta === item.meta)))
+    .map(item => ({ id: item.id, title: item.role, meta: item.meta, bullets: item.bullets })),
+  projects: profile.projects
+    .filter(item => !draft.projects.some(entry => same(entry.from, item.id) || (entry.title === item.name && entry.meta === item.meta)))
+    .map(item => ({ id: item.id, title: item.name, meta: item.meta, bullets: item.bullets })),
+  education: profile.education
+    .filter(item => !draft.education.some(line => same(line.from, item.id) || (line.degree === item.degree && line.meta === item.meta)))
+    .map(item => ({ id: item.id, title: item.degree, meta: item.meta, bullets: [] as string[] })),
+}))
+const same = (from: From, id: string) => 'profile' in from && from.profile === id
+
+function add(section: ListName | 'education', id: string) {
+  const item = addable.value[section].find(candidate => candidate.id === id)
+  if (!item) return
+  if (section === 'education') draft.education.push({ key: `profile-${id}`, from: { profile: id }, degree: item.title, meta: item.meta })
+  else draft[section].push({ key: `profile-${id}`, from: { profile: id }, title: item.title, meta: item.meta, open: true, bullets: bulletsOf(item.bullets) })
+}
+const addMenu = (section: ListName | 'education') => [addable.value[section].map(item => ({
+  label: item.title,
+  description: item.meta,
+  onSelect: () => add(section, item.id),
+}))]
 
 const newSkill = ref('')
 function addSkills() {
@@ -56,19 +100,17 @@ function addSkills() {
 
 const lines = (text: string) => text.split('\n').map(line => line.trim()).filter(Boolean)
 const texts = (entry: Entry) => entry.bullets.map(bullet => bullet.text)
-/** The bullets of each entry in the CV's own order of entries, as the service expects them. */
-const byIndex = (list: Entry[]) => [...list].sort((a, b) => a.index - b.index).map(texts)
+const entryEdit = (entry: Entry): EntryEdit => ({ ...entry.from, bullets: texts(entry) })
 
 const edit = (): TailoredEdit => ({
   headline: draft.headline,
   summary: draft.summary,
   skills: [...draft.skills],
-  experience: byIndex(draft.experience),
-  projects: byIndex(draft.projects),
   additional: lines(draft.additional),
   sections: sectionOrder(draft.sections),
-  experience_order: draft.experience.map(entry => entry.index),
-  projects_order: draft.projects.map(entry => entry.index),
+  experience_entries: draft.experience.map(entryEdit),
+  project_entries: draft.projects.map(entryEdit),
+  education_entries: draft.education.map(line => ({ ...line.from })),
   photo: draft.photo,
 })
 const saved = JSON.stringify(edit())
@@ -83,10 +125,12 @@ const preview = computed<CvDocument>(() => ({
   additional: lines(draft.additional),
   sections: [...draft.sections],
   photo: draft.photo,
-  experience: draft.experience.map(entry => ({ ...props.document.experience[entry.index]!, bullets: texts(entry).filter(text => text.trim()) })),
-  projects: draft.projects.map(entry => ({ ...props.document.projects[entry.index]!, bullets: texts(entry).filter(text => text.trim()) })),
+  experience: draft.experience.map(entry => ({ role: entry.title, meta: entry.meta, bullets: texts(entry).filter(text => text.trim()) })),
+  projects: draft.projects.map(entry => ({ name: entry.title, meta: entry.meta, bullets: texts(entry).filter(text => text.trim()) })),
+  education: draft.education.map(line => ({ degree: line.degree, meta: line.meta })),
 }))
 
+const about = computed(() => props.about.trim())
 const initials = props.document.name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]!.toUpperCase()).join('')
 const view = ref<'edit' | 'preview'>('edit')
 const template = useCvTemplate()
@@ -136,6 +180,7 @@ function save() {
     <div class="grid items-start gap-10 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div class="flex flex-col gap-6" :class="view === 'preview' ? 'max-[1199px]:hidden' : ''">
         <p class="m-0 px-4 text-[13px] leading-snug font-medium text-dimmed">{{ t.cv.editor.hint }}</p>
+        <p v-if="entries === null" role="status" class="m-0 px-4 text-[13px] font-bold text-warning">{{ t.cv.editor.entriesFailed }}</p>
 
         <div class="flex flex-col gap-2 px-4">
           <div class="flex items-end gap-4">
@@ -158,22 +203,36 @@ function save() {
             <section class="flex flex-col gap-2.5" :data-section="name">
               <div class="flex items-center justify-between gap-3">
                 <h2 class="m-0 text-[11px] font-extrabold tracking-[0.08em] text-dimmed uppercase">{{ headings[name] }}</h2>
+                <div v-if="name === 'summary'" class="flex items-center gap-2">
+                  <UButton
+                    v-if="about && about !== draft.summary.trim()"
+                    :label="t.cv.editor.useAbout"
+                    icon="i-lucide-user-round"
+                    variant="ghost"
+                    size="xs"
+                    class="font-extrabold"
+                    @click="draft.summary = about"
+                  />
+                  <span class="text-xs font-bold text-dimmed tabular-nums">{{ t.cv.editor.characters(draft.summary.length, MAX_SUMMARY) }}</span>
+                </div>
                 <span v-if="readOnly[name]" class="flex items-center gap-1 text-xs font-bold text-dimmed">
                   <UIcon name="i-lucide-lock" class="size-3" />{{ t.cv.editor.asWritten }}
                 </span>
               </div>
 
-              <UTextarea
-                v-if="name === 'summary'"
-                v-model="draft.summary"
-                :aria-label="t.cv.editor.summary"
-                variant="ghost"
-                :rows="3"
-                autoresize
-                maxlength="1200"
-                class="-mx-3 w-[calc(100%+1.5rem)]"
-                :ui="{ base: 'text-[15px] leading-relaxed' }"
-              />
+              <template v-if="name === 'summary'">
+                <UTextarea
+                  v-model="draft.summary"
+                  :aria-label="t.cv.editor.summary"
+                  variant="soft"
+                  :rows="3"
+                  autoresize
+                  :maxlength="MAX_SUMMARY"
+                  class="w-full"
+                  :ui="{ base: 'text-[15px] leading-relaxed' }"
+                  data-test="summary"
+                />
+              </template>
 
               <template v-else-if="name === 'skills'">
                 <div class="flex flex-wrap items-center gap-2">
@@ -213,65 +272,102 @@ function save() {
                 <span class="text-xs font-medium text-dimmed">{{ t.cv.editor.additionalHint }}</span>
               </template>
 
-              <SortableList
-                v-else-if="name === 'experience' || name === 'projects'"
-                v-model="draft[name]"
-                variant="entry"
-                :item-key="entry => entry.index"
-                :label="entry => entry.title"
-              >
-                <template #default="{ item: entry }">
-                  <div class="flex flex-col gap-1.5">
-                    <h3 class="m-0">
-                      <button type="button" class="flex min-h-7 w-full min-w-0 items-center gap-2 text-left" :aria-expanded="entry.open" @click="entry.open = !entry.open">
-                        <UIcon name="i-lucide-chevron-right" class="size-3.5 shrink-0 text-dimmed transition-transform" :class="entry.open ? 'rotate-90' : ''" />
-                        <span class="truncate text-[15px] font-extrabold">{{ entry.title }}</span>
-                        <span class="truncate text-[13px] font-semibold text-dimmed">{{ [entry.meta, entry.open ? '' : t.cv.editor.bullets(entry.bullets.length)].filter(Boolean).join(' · ') }}</span>
-                      </button>
-                    </h3>
-                    <div v-show="entry.open" class="ml-1.5 flex flex-col gap-1 border-l-2 border-default pl-3">
-                      <SortableList
-                        v-model="entry.bullets"
-                        variant="bullet"
-                        :item-key="bullet => bullet.id"
-                        :label="bullet => t.cv.editor.bullet(entry.bullets.indexOf(bullet) + 1, entry.title)"
-                      >
-                        <template #default="{ item: bullet, index }">
-                          <div class="flex items-start gap-1">
-                            <UTextarea
-                              v-model="bullet.text"
-                              :aria-label="t.cv.editor.bullet(index + 1, entry.title)"
-                              variant="none"
-                              :rows="1"
-                              autoresize
-                              maxlength="400"
-                              class="min-w-0 flex-1"
-                              :ui="{ base: 'px-2 py-1.5 text-sm leading-relaxed' }"
-                            />
-                            <UButton
-                              icon="i-lucide-x"
-                              color="neutral"
-                              variant="ghost"
-                              size="sm"
-                              class="mt-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
-                              :aria-label="t.cv.editor.removeBullet(index + 1, entry.title)"
-                              @click="entry.bullets.splice(index, 1)"
-                            />
-                          </div>
-                        </template>
-                      </SortableList>
-                      <UButton
-                        :label="t.cv.editor.addBullet"
-                        icon="i-lucide-plus"
-                        variant="ghost"
-                        size="sm"
-                        class="self-start font-extrabold"
-                        @click="entry.bullets.push({ id: next++, text: '' })"
-                      />
+              <template v-else-if="name === 'experience' || name === 'projects'">
+                <p v-if="!draft[name].length" class="m-0 text-sm font-medium text-dimmed">{{ t.cv.editor.noEntries }}</p>
+                <SortableList
+                  v-model="draft[name]"
+                  variant="entry"
+                  :item-key="entry => entry.key"
+                  :label="entry => entry.title"
+                >
+                  <template #default="{ item: entry }">
+                    <div class="flex flex-col gap-1.5">
+                      <div class="flex min-w-0 items-center gap-1">
+                        <h3 class="m-0 min-w-0 flex-1">
+                          <button type="button" class="flex min-h-7 w-full min-w-0 items-center gap-2 text-left" :aria-expanded="entry.open" @click="entry.open = !entry.open">
+                            <UIcon name="i-lucide-chevron-right" class="size-3.5 shrink-0 text-dimmed transition-transform" :class="entry.open ? 'rotate-90' : ''" />
+                            <span class="shrink-0 text-[15px] font-extrabold">{{ entry.title }}</span>
+                            <UBadge v-if="'profile' in entry.from" :label="t.cv.editor.fromProfile" color="primary" variant="soft" size="sm" class="shrink-0" />
+                            <span class="truncate text-[13px] font-semibold text-dimmed">{{ [entry.meta, entry.open ? '' : t.cv.editor.bullets(entry.bullets.length)].filter(Boolean).join(' · ') }}</span>
+                          </button>
+                        </h3>
+                        <UButton
+                          icon="i-lucide-x"
+                          color="neutral"
+                          variant="ghost"
+                          size="sm"
+                          :aria-label="t.cv.editor.removeEntry(entry.title)"
+                          @click="draft[name].splice(draft[name].indexOf(entry), 1)"
+                        />
+                      </div>
+                      <div v-show="entry.open" class="ml-1.5 flex flex-col gap-1 border-l-2 border-default pl-3">
+                        <SortableList
+                          v-model="entry.bullets"
+                          variant="bullet"
+                          :item-key="bullet => bullet.id"
+                          :label="bullet => t.cv.editor.bullet(entry.bullets.indexOf(bullet) + 1, entry.title)"
+                        >
+                          <template #default="{ item: bullet, index }">
+                            <div class="flex items-start gap-1">
+                              <UTextarea
+                                v-model="bullet.text"
+                                :aria-label="t.cv.editor.bullet(index + 1, entry.title)"
+                                variant="none"
+                                :rows="1"
+                                autoresize
+                                maxlength="400"
+                                class="min-w-0 flex-1"
+                                :ui="{ base: 'px-2 py-1.5 text-sm leading-relaxed' }"
+                              />
+                              <UButton
+                                icon="i-lucide-x"
+                                color="neutral"
+                                variant="ghost"
+                                size="sm"
+                                class="mt-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
+                                :aria-label="t.cv.editor.removeBullet(index + 1, entry.title)"
+                                @click="entry.bullets.splice(index, 1)"
+                              />
+                            </div>
+                          </template>
+                        </SortableList>
+                        <UButton
+                          :label="t.cv.editor.addBullet"
+                          icon="i-lucide-plus"
+                          variant="ghost"
+                          size="sm"
+                          class="self-start font-extrabold"
+                          @click="entry.bullets.push({ id: next++, text: '' })"
+                        />
+                      </div>
                     </div>
-                  </div>
-                </template>
-              </SortableList>
+                  </template>
+                </SortableList>
+                <UDropdownMenu v-if="addable[name].length" :items="addMenu(name)" :content="{ align: 'start' }" :ui="{ content: 'max-w-[min(32rem,90vw)]', itemDescription: 'truncate' }">
+                  <UButton :label="t.cv.editor.addFromProfile" icon="i-lucide-plus" variant="ghost" size="sm" class="self-start font-extrabold" :data-test="`add-${name}`" />
+                </UDropdownMenu>
+              </template>
+
+              <template v-else-if="name === 'education'">
+                <p v-if="!draft.education.length" class="m-0 text-sm font-medium text-dimmed">{{ t.cv.editor.noEntries }}</p>
+                <SortableList v-model="draft.education" variant="entry" :item-key="line => line.key" :label="line => line.degree">
+                  <template #default="{ item: line, index }">
+                    <div class="flex items-start gap-1">
+                      <p class="m-0 min-w-0 flex-1 text-sm text-toned">
+                        {{ [line.degree, line.meta].filter(Boolean).join(' · ') }}
+                        <UBadge v-if="'profile' in line.from" :label="t.cv.editor.fromProfile" color="primary" variant="soft" size="sm" class="ms-1 align-middle" />
+                      </p>
+                      <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="sm" :aria-label="t.cv.editor.removeEntry(line.degree)" @click="draft.education.splice(index, 1)" />
+                    </div>
+                  </template>
+                </SortableList>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <UDropdownMenu v-if="addable.education.length" :items="addMenu('education')" :content="{ align: 'start' }" :ui="{ content: 'max-w-[min(32rem,90vw)]', itemDescription: 'truncate' }">
+                    <UButton :label="t.cv.editor.addFromProfile" icon="i-lucide-plus" variant="ghost" size="sm" class="self-start font-extrabold" data-test="add-education" />
+                  </UDropdownMenu>
+                  <span class="text-xs font-medium text-dimmed">{{ t.cv.editor.educationHint }}</span>
+                </div>
+              </template>
 
               <template v-else>
                 <p v-for="line in readOnly[name]" :key="line" class="m-0 text-sm text-toned">{{ line }}</p>
