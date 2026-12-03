@@ -281,6 +281,33 @@ func pageUnreadable(reason fetch.Reason) error {
 	return err
 }
 
+// The most texts, and the longest text, a skills request reads.
+const (
+	maxSkillTexts = 400
+	maxSkillText  = 4000
+)
+
+// FindSkills is the skills a person's own texts name, read with the same dictionary as the ads, leaving out what a
+// sentence says they have not done. It saves nothing.
+func (s *JobService) FindSkills(ident identity.IdentityContext, req models.SkillsRequest) (*models.SkillMentions, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	if len(req.Texts) > maxSkillTexts {
+		return nil, invalid("texts", fmt.Sprintf("'texts' holds at most %d texts", maxSkillTexts))
+	}
+	for _, text := range req.Texts {
+		if utf8.RuneCountInString(text) > maxSkillText {
+			return nil, invalid("texts", fmt.Sprintf("each of 'texts' is at most %d characters", maxSkillText))
+		}
+	}
+	found := models.SkillMentions{Mentions: []models.SkillMention{}}
+	for _, mention := range extract.Skills().Mentions(req.Texts) {
+		found.Mentions = append(found.Mentions, models.SkillMention{Skill: mention.Skill, Text: mention.Text})
+	}
+	return &found, nil
+}
+
 func requireSubject(ident identity.IdentityContext) error {
 	if ident.Subject == "" {
 		return apperrors.New(apperrors.AuthRequired, "authentication required")

@@ -76,6 +76,22 @@ type JobDraft struct {
 	Host string `json:"host"`
 }
 
+// SkillsRequest is a person's own texts (their summary, highlights and notes), to find the skills they name.
+type SkillsRequest struct {
+	Texts []string `json:"texts"`
+}
+
+// SkillMention is a skill the texts name, with the sentence that names it.
+type SkillMention struct {
+	Skill string `json:"skill"`
+	Text  string `json:"text"`
+}
+
+// SkillMentions are the skills the texts name, in the order they first appear.
+type SkillMentions struct {
+	Mentions []SkillMention `json:"mentions"`
+}
+
 // ReadRequest is a link ({url}) or pasted text ({text, title?, company?, url?}).
 type ReadRequest struct {
 	URL     string `json:"url"`

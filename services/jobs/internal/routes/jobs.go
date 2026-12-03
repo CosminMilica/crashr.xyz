@@ -38,6 +38,17 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		}
 		return writeJSON(w, http.StatusCreated, job)
 	}))
+	router.Post("/skills", handle(func(w http.ResponseWriter, r *http.Request) error {
+		var body models.SkillsRequest
+		if err := decode(r, &body); err != nil {
+			return err
+		}
+		found, err := jobs.FindSkills(requestIdentity(r), body)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, found)
+	}))
 	router.Post("/read", handle(func(w http.ResponseWriter, r *http.Request) error {
 		var body models.ReadRequest
 		if err := decode(r, &body); err != nil {

@@ -95,6 +95,10 @@ export const jobDraftSchema = jobSchema
   .pick({ title: true, company: true, city: true, country: true, work_mode: true, level: true, years_required: true, must_have: true, nice_to_have: true, responsibilities: true, qualifications: true, bonuses: true, about: true, about_company: true, perks: true, url: true, source: true, read_from: true })
   .extend({ host: text })
 
+/** The skills a person's own texts name, each with the sentence that names it (POST /jobs/skills). */
+export const skillMentionsSchema = z.object({ mentions: z.array(z.object({ skill: z.string(), text: z.string() })) })
+export type SkillMention = z.infer<typeof skillMentionsSchema>['mentions'][number]
+
 export type JobDraft = z.infer<typeof jobDraftSchema>
 
 /** The board a job link belongs to, and whether crashr imports its jobs already. */

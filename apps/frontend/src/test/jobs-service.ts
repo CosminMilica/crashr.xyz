@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { jobCardSchema } from '@/features/jobs/api/jobs.schema'
+import skillMap from '@/features/jobs/skillmap.json' with { type: 'json' }
 import { CATALOG_JOBS } from './jobs-seed'
 
 type Job = (typeof CATALOG_JOBS)[number] & { qualifications?: string[], bonuses?: string[] }
@@ -11,6 +12,36 @@ const card = (job: Job) => ({
   about: job.about.slice(0, 300),
   responsibilities: job.responsibilities.slice(0, 3),
 })
+
+/** The skill names the service's dictionary knows, as near as the web app can tell: every name in the skill map. */
+const dictionary = [...new Set([
+  ...skillMap.same.map(group => group[0]!),
+  ...Object.entries(skillMap.covers).flatMap(([umbrella, tools]) => [umbrella, ...tools]),
+  ...skillMap.close.flatMap(family => family.tools),
+  ...skillMap.own,
+])]
+const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const negated = /\b(haven't|have not|hasn't|has not|never|didn't|did not|don't|do not|not used|no experience|nu am|n-am|niciodată)\b/i
+
+/** The skills texts name, each once with its first sentence, leaving out sentences that say it was not done. */
+function mentionsIn(texts: string[]) {
+  const seen = new Set<string>()
+  const mentions: { skill: string, text: string }[] = []
+  for (const sentence of texts.flatMap(text => text.split(/[.!?]+(?:\s+|$)|\n+/))) {
+    const said = sentence.trim()
+    if (!said || negated.test(said)) continue
+    const named = dictionary
+      .map(skill => ({ skill, at: said.search(new RegExp(`(?<![\\p{L}\\d])${escaped(skill)}(?![\\p{L}\\d])`, 'iu')) }))
+      .filter(hit => hit.at >= 0)
+      .sort((a, b) => a.at - b.at)
+    for (const { skill } of named) {
+      if (seen.has(skill.toLowerCase())) continue
+      seen.add(skill.toLowerCase())
+      mentions.push({ skill, text: said })
+    }
+  }
+  return mentions
+}
 
 const plain = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const unreadable = (reason: string): Answer => ({
@@ -161,6 +192,9 @@ export function createJobsBackend() {
       const job = find(id)
       return job ? { status: 200, body: job } : { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Job not found' } } }
     },
+    findSkills(body: { texts?: string[] }): Answer {
+      return { status: 200, body: { mentions: mentionsIn(body.texts ?? []) } }
+    },
     read(body: { url?: string, text?: string, title?: string, company?: string }): Answer {
       if (body.text !== undefined) {
         if (body.text.trim().length < 80) return invalid('text', 'text must be at least 80 characters')
@@ -259,6 +293,7 @@ export function jobsServiceHandlers(backend: JobsBackend = createJobsBackend()) 
     handlers: [
       http.get(BASE, ({ request }) => reply(backend.list(new URL(request.url).searchParams))),
       http.post(`${BASE}/read`, async ({ request }) => reply(backend.read(await request.json() as never))),
+      http.post(`${BASE}/skills`, async ({ request }) => reply(backend.findSkills(await request.json() as never))),
       http.get(`${BASE}/:id`, ({ params }) => reply(backend.get(String(params.id)))),
       http.post(BASE, async ({ request }) => reply(backend.create(await request.json() as never))),
       http.delete(`${BASE}/:id`, ({ params }) => reply(backend.remove(String(params.id)))),
