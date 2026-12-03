@@ -8,6 +8,7 @@ import { useApplicationsQuery } from '@/features/applications/composables/useApp
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { useNavTabs } from '../tabs'
 import AccountMenu from './AccountMenu.vue'
+import AppFooter from './AppFooter.vue'
 import BottomTabBar from './BottomTabBar.vue'
 import CrashrLogo from './CrashrLogo.vue'
 import TopNav from './TopNav.vue'
@@ -43,13 +44,19 @@ const addJob = computed(() => ({ name: 'crashr-job-add', query: tabs.value.some(
       layout="app"
       :breakpoints="{ sidebar: NEVER, header: WIDE, aside: WIDE }"
       :header="{ spacing: 'gap-6 px-4 sm:px-8 min-[900px]:px-12', actions: 'gap-3' }"
-      :page="{ main: 'flex-1 px-4 pt-4 pb-28 sm:px-8 min-[900px]:px-12 min-[900px]:pt-8 min-[900px]:pb-12' }"
+      :page="{
+        main: 'flex-1 px-4 pt-4 pb-10 sm:px-8 min-[900px]:px-12 min-[900px]:pt-8 min-[900px]:pb-12',
+        footer: 'border-t border-default px-4 pt-8 pb-28 sm:px-8 min-[900px]:px-12 min-[900px]:pb-8',
+      }"
     >
       <template #logo>
         <CrashrLogo />
       </template>
       <template #header>
         <TopNav />
+      </template>
+      <template #footer="{ footerClass }">
+        <AppFooter :footer-class="footerClass" />
       </template>
       <template #actions="{ narrow }">
         <UButton

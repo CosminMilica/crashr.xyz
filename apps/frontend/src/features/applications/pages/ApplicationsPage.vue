@@ -12,9 +12,6 @@ import { useApplicationMutations } from '../composables/useApplications'
 import { useTrackedJobs } from '../composables/useTrackedJobs'
 import { COLUMNS, columnOf, upcoming, type Column } from '../stages'
 
-/** How many cards a column shows before "Show more". */
-const FIRST = 4
-
 const { tracked, loading, error } = useTrackedJobs()
 const { setStatus } = useApplicationMutations()
 
@@ -25,7 +22,6 @@ onBeforeUnmount(() => clearInterval(clock))
 // A phone shows one column at a time; a wide screen shows them side by side.
 const shown = ref<Column>('cv_ready')
 const showClosed = ref(false)
-const expanded = reactive(new Set<Column>())
 
 const onBoard = computed(() => tracked.value.filter(entry => columnOf(entry.status) !== null))
 const columns = computed(() => COLUMNS.map((id) => {
@@ -34,8 +30,7 @@ const columns = computed(() => COLUMNS.map((id) => {
     id,
     label: t.value.applications.applicationsPage.columns[id],
     empty: t.value.applications.applicationsPage.columnEmpty[id],
-    entries: expanded.has(id) ? entries : entries.slice(0, FIRST),
-    hidden: expanded.has(id) ? 0 : Math.max(0, entries.length - FIRST),
+    entries,
     total: entries.length,
   }
 }))
@@ -134,15 +129,13 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
             <span class="text-sm font-bold text-dimmed">{{ column.total }}</span>
           </div>
           <p v-if="!column.total" class="m-0 px-0.5 py-1 text-sm leading-snug font-medium text-muted">{{ column.empty }}</p>
-          <ApplicationCard v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" />
-          <UButton
-            v-if="column.hidden"
-            :label="t.applications.applicationsPage.showMore(column.hidden)"
-            color="neutral"
-            variant="outline"
-            class="justify-center border-dashed"
-            @click="expanded.add(column.id)"
-          />
+          <div
+            v-if="column.total"
+            class="-me-1.5 flex flex-col gap-2.5 pe-1.5 [scrollbar-width:thin] min-[900px]:max-h-[calc(100dvh-18rem)] min-[900px]:min-h-64 min-[900px]:overflow-y-auto"
+            :data-test="`cards-${column.id}`"
+          >
+            <ApplicationCard v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" />
+          </div>
         </section>
       </div>
     </template>
