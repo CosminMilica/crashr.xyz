@@ -78,6 +78,24 @@ func TestClaudeAsksTheAgentsServiceForTheTenant(t *testing.T) {
 	}
 }
 
+func TestClaudeCanNameTheProviderAndTheModelOfARun(t *testing.T) {
+	server, sent, _ := fakeAgents(t, http.StatusOK, `{"output":{"a":1},"model":"fast-alt"}`)
+	client := claude.New(claude.Config{URL: server.URL, Model: "claude-sonnet-5-5", Effort: "high"})
+	local := sampleRequest
+	local.Provider, local.Model = "local", "fast-alt"
+	if _, err := client.Run(context.Background(), local); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Run(context.Background(), sampleRequest); err != nil {
+		t.Fatal(err)
+	}
+	equal(t, (*sent)[0]["provider"], "local")
+	equal(t, (*sent)[0]["model"], "fast-alt")
+	if _, named := (*sent)[1]["provider"]; named || (*sent)[1]["model"] != "claude-sonnet-5-5" {
+		t.Fatalf("a run that names none keeps the client's model and sends no provider: %v", (*sent)[1])
+	}
+}
+
 func TestClaudeNamesEachFailureOfTheAgentsService(t *testing.T) {
 	until := time.Date(2026, 12, 1, 4, 0, 0, 0, time.UTC)
 	for _, tc := range []struct {
@@ -90,6 +108,9 @@ func TestClaudeNamesEachFailureOfTheAgentsService(t *testing.T) {
 		{http.StatusTooManyRequests, `{"error":"usage_limit","until":"2026-12-01T04:00:00Z"}`, func(err error) bool {
 			var limit *claude.LimitError
 			return errors.As(err, &limit) && limit.Until.Equal(until) && limit.Error() == "claude: usage limit until 2026-12-01T04:00:00Z"
+		}},
+		{http.StatusServiceUnavailable, `{"error":"local_unavailable"}`, func(err error) bool {
+			return errors.Is(err, claude.ErrLocalUnavailable) && !errors.Is(err, claude.ErrFailed)
 		}},
 		{http.StatusBadGateway, `{"error":"failed"}`, func(err error) bool { return errors.Is(err, claude.ErrFailed) }},
 		{http.StatusForbidden, `{"code":"PERMISSION_DENIED"}`, func(err error) bool { return errors.Is(err, claude.ErrFailed) }},
