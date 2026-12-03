@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
 import { useJobSearchStore } from '@/features/jobs/stores/search'
-import { button, choose, click, hold, input, mountPage, settle, useServices } from '@/test/crashr'
+import { button, choose, click, hold, input, mountPage, settle, track, useServices } from '@/test/crashr'
 import { sampleProfile } from '@/test/profile-service'
 import TrendsPage from './TrendsPage.vue'
 
@@ -112,15 +112,16 @@ describe('TrendsPage', () => {
     useServices()
     const { router } = await mountPage(TrendsPage, { at: '/trends' })
     const options = await positions()
-    expect(options.slice(0, 4)).toEqual(['DevOps · 2', 'Backend · 1', 'Data · 1', 'Sysadmin · 1'])
-    expect(options).toHaveLength(13)
+    expect(options.slice(0, 5)).toEqual(['All positions · 4', 'DevOps · 2', 'Backend · 1', 'Data · 1', 'Sysadmin · 1'])
+    expect(options).toHaveLength(14)
     expect(options).not.toContain('Payables (AP) · 0')
     await choose('Position', 'Sysadmin · 1')
     expect(router.currentRoute.value.query.area).toBe('Sysadmin')
     expect(part('roles')).toBe('Roles in SysadminSystem Administrator1')
     await click(document.querySelector<HTMLElement>('[role="switch"]')!)
     const all = await positions()
-    expect(all).toHaveLength(35)
+    expect(all).toHaveLength(36)
+    expect(all[0]).toBe('All positions · 4')
     expect(all).toContain('Payables (AP) · 0')
   })
 
@@ -142,7 +143,7 @@ describe('TrendsPage', () => {
   it('shows a person with every field all positions, without the toggle', async () => {
     useServices(sampleProfile({ domains: [] }))
     await mountPage(TrendsPage, { at: '/trends' })
-    expect(await positions()).toHaveLength(35)
+    expect(await positions()).toHaveLength(36)
     expect(document.querySelector('[role="switch"]')).toBeNull()
   })
 
@@ -176,15 +177,15 @@ describe('TrendsPage', () => {
     const { jobs } = useServices()
     jobs.trend.push(...days(8))
     await mountPage(TrendsPage, { at: '/trends' })
-    expect(part('trend')).toMatch(/^Job trends/)
+    expect(part('trend')).toMatch(/^Job trends · DevOps/)
     expect(rows('trend-legend')).toEqual(['Open jobs', 'New postings'])
     expect(document.querySelector('[data-test="open-soon"]')).toBeNull()
     expect(document.querySelector('[data-test="open-panel"] path')).not.toBeNull()
-    expect(document.querySelectorAll('[data-test="new-panel"] rect')).toHaveLength(2)
+    expect(document.querySelectorAll('[data-test="new-panel"] [data-test="bar"]')).toHaveLength(2)
     expect(document.querySelectorAll('[data-test="tick"]')).toHaveLength(5)
     expect([...document.querySelectorAll('[data-test="tick"]')].map(item => item.textContent).at(0)).toBe('31 Aug')
     expect([...document.querySelectorAll('[data-test="tick"]')].map(item => item.textContent).at(-1)).toBe('28 Nov')
-    expect(text()).toContain('No. of jobs')
+    expect(text()).not.toContain('No. of jobs')
     expect(document.querySelectorAll('[data-test="trend"] tbody tr')).toHaveLength(90)
     expect(document.querySelector('[data-test="trend"] div.sr-only > table')).not.toBeNull()
     expect(part('trend-readout')).toBe('28 Nov: 770 open jobs · 0 new postings')
@@ -197,10 +198,47 @@ describe('TrendsPage', () => {
     chart.dispatchEvent(new PointerEvent('pointermove', { clientX: 0, bubbles: true }))
     await settle()
     expect(part('trend-readout')).toBe('31 Aug: 0 new postings')
-    expect(document.querySelectorAll('[data-test="new-panel"] line')).toHaveLength(2)
+    expect(document.querySelectorAll('[data-test="new-panel"] rect')).toHaveLength(1)
     chart.dispatchEvent(new PointerEvent('pointerleave'))
     await settle()
     expect(part('trend-readout')).toBe('28 Nov: 770 open jobs · 0 new postings')
+  })
+
+  it('sums the postings by week, and asks for another period', async () => {
+    const { jobs } = useServices()
+    jobs.trend.push(...days(8))
+    const asked = track('get', /\/api\/jobs\/v1\/insights$/)
+    await mountPage(TrendsPage, { at: '/trends' })
+    const daily = document.querySelectorAll('[data-test="trend"] tbody tr').length
+    await click(button('Weeks'))
+    const weeks = document.querySelectorAll('[data-test="trend"] tbody tr')
+    expect(weeks.length).toBeLessThan(daily)
+    expect(weeks.length).toBeGreaterThanOrEqual(13)
+    expect(part('trend-readout')).toMatch(/^Week of \d{1,2} [A-Z][a-z]{2}: 770 open jobs · \d+ new postings$/)
+    expect(rows('trend-legend')).toEqual(['New postings a week'])
+    expect(document.querySelector('[data-test="open-panel"]')).toBeNull()
+    expect(button('Weeks').getAttribute('aria-pressed')).toBe('true')
+
+    await click(button('30 days'))
+    await vi.waitFor(() => expect(asked.seen.length).toBeGreaterThan(0))
+    expect(button('30 days').getAttribute('aria-pressed')).toBe('true')
+    asked.stop()
+  })
+
+  it('shows the whole market under All positions', async () => {
+    useServices()
+    const { router } = await mountPage(TrendsPage, { at: '/trends' })
+    await choose('Position', 'All positions · 4')
+    expect(router.currentRoute.value.query.area).toBe('all')
+    expect(part('trend')).toMatch(/^Job trends · All positions/)
+    expect(part('all-hint')).toContain('The whole market crashr imports')
+    expect(part('kpi-open')).toBe('Open jobs4')
+    expect(part('kpi-positions')).toMatch(/^Positions with open jobs\d+in \d+ fields?$/)
+    expect(document.querySelector('[data-test="kpi-share"]')).toBeNull()
+    expect(part('skills-tools')).toMatch(/^Skills the jobs ask for/)
+    expect(document.querySelector('[data-test="learn"]')).toBeNull()
+    await click(button('See all jobs'))
+    expect(router.currentRoute.value.name).toBe('crashr-jobs')
   })
 
   it('shows only the postings until the open jobs line has seven days, and leaves out postings the service does not send', async () => {

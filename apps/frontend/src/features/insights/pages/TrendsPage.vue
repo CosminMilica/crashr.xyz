@@ -18,6 +18,8 @@ import { defaultArea, domainOf, fieldAreas, learnNext, withCounts } from '../pos
 import { hasSkill, splitSkills } from '../practices'
 
 const TOP_TOOLS = 15
+/** The position that stands for the whole market. */
+const ALL = 'all'
 
 const route = useRoute()
 const router = useRouter()
@@ -32,21 +34,24 @@ const query = computed(() => [route.query.area].flat().find((area): area is stri
 const area = computed(() => (market.data.value && !profile.isPending.value
   ? defaultArea({ query: query.value, searchAreas: search.areas, fields: fields.value, areas: market.data.value.areas })
   : ''))
-const position = useInsightsQuery(() => [area.value], { enabled: () => Boolean(area.value) })
-const name = computed(() => areaLabel(area.value))
+const isAll = computed(() => area.value === ALL)
+const days = ref(90)
+const position = useInsightsQuery(() => (isAll.value ? [] : [area.value]), { enabled: () => Boolean(area.value), days })
+const name = computed(() => (isAll.value ? t.value.insights.allPositions : areaLabel(area.value)))
 
 const showAllPicked = ref(false)
 /** Every field's areas, when the person asks or the position is in a field they did not pick. */
-const showAll = computed(() => showAllPicked.value || Boolean(area.value && !fields.value.includes(area.value)))
+const showAll = computed(() => showAllPicked.value || Boolean(area.value && !isAll.value && !fields.value.includes(area.value)))
 const narrowed = computed(() => fields.value.length < fieldAreas([]).length)
 const option = (item: { name: string, open: number }) => ({ label: `${areaLabel(item.name)} · ${item.open}`, value: item.name })
 const options = computed(() => {
   const areas = market.data.value?.areas ?? []
-  if (!showAll.value) return withCounts(fields.value, areas).map(option)
-  return (Object.keys(DOMAIN_AREAS) as Domain[]).map(domain => [
+  const all = [{ label: `${t.value.insights.allPositions} · ${number(total.value)}`, value: ALL, icon: 'i-lucide-globe' }]
+  if (!showAll.value) return [all, withCounts(fields.value, areas).map(option)]
+  return [all, ...(Object.keys(DOMAIN_AREAS) as Domain[]).map(domain => [
     { type: 'label' as const, label: t.value.common.domains[domain] },
     ...withCounts(DOMAIN_AREAS[domain], areas).map(option),
-  ])
+  ])]
 })
 
 const data = computed(() => position.data.value)
@@ -57,9 +62,14 @@ const kpis = computed(() => (data.value
       { id: 'open', label: t.value.insights.kpis.open, value: number(data.value.open), hint: '' },
       { id: 'new', label: t.value.insights.kpis.new, value: number(data.value.new_7d), hint: '' },
       { id: 'closed', label: t.value.insights.kpis.closed, value: number(data.value.closed_7d), hint: '' },
-      { id: 'share', label: t.value.insights.kpis.share, value: `${percent(data.value.open / Math.max(1, total.value))}%`, hint: t.value.insights.shareOf(number(data.value.open), number(total.value)) },
+      isAll.value
+        ? { id: 'positions', label: t.value.insights.positionsKpi, value: number(openPositions.value), hint: t.value.insights.positionsOf(openFields.value) }
+        : { id: 'share', label: t.value.insights.kpis.share, value: `${percent(data.value.open / Math.max(1, total.value))}%`, hint: t.value.insights.shareOf(number(data.value.open), number(total.value)) },
     ]
   : []))
+const openPositions = computed(() => (market.data.value?.areas ?? []).filter(item => item.open > 0).length)
+const openFields = computed(() => (Object.keys(DOMAIN_AREAS) as Domain[])
+  .filter(domain => withCounts(DOMAIN_AREAS[domain], market.data.value?.areas ?? []).some(item => item.open > 0)).length)
 const split = computed(() => splitSkills(data.value?.skills ?? []))
 const tools = computed(() => split.value.tools.slice(0, TOP_TOOLS).map(skill => ({ ...skill, have: hasSkill(skill.name, skills.value) })))
 const have = computed(() => tools.value.filter(skill => skill.have).length)
@@ -86,6 +96,13 @@ function pick(next: string) {
 
 /** Find jobs, filtered to this position. */
 function findJobs() {
+  if (isAll.value) {
+    search.pickDomain('')
+    search.areas = []
+    search.stage = 'deck'
+    router.push({ name: 'crashr-jobs' })
+    return
+  }
   search.pickDomain(domainOf(area.value))
   search.areas = [area.value]
   search.stage = 'deck'
@@ -119,9 +136,11 @@ function findJobs() {
         <USwitch v-if="narrowed" :model-value="showAll" :disabled="showAll && !showAllPicked" :label="t.insights.showAllFields" @update:model-value="value => showAllPicked = Boolean(value)" />
       </div>
 
-      <section class="flex flex-col gap-3 rounded-[14px] border border-default bg-elevated p-4" data-test="trend">
-        <h2 class="m-0 text-lg font-extrabold">{{ t.insights.jobTrends }}</h2>
-        <JobTrends :trend="data.trend" :postings="data.postings" />
+      <p v-if="isAll" class="-mt-2 m-0 text-sm font-medium text-muted" data-test="all-hint">{{ t.insights.allPositionsHint }}</p>
+
+      <section class="flex flex-col gap-3 rounded-[14px] border border-default bg-elevated p-4 sm:p-5" data-test="trend">
+        <h2 class="m-0 text-lg font-extrabold">{{ t.insights.jobTrends }} · {{ name }}</h2>
+        <JobTrends v-model:days="days" :trend="data.trend" :postings="data.postings" />
       </section>
 
       <dl class="m-0 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" data-test="kpis">
@@ -140,7 +159,7 @@ function findJobs() {
           <div class="contents md:flex md:flex-col md:gap-4">
             <section class="order-1 flex max-h-[30rem] flex-col gap-3 rounded-[14px] border border-default bg-elevated p-4 md:h-[27rem] md:max-h-none" data-test="skills-tools">
               <div class="flex shrink-0 flex-col gap-1">
-                <h2 class="m-0 text-lg font-extrabold">{{ t.insights.skillsFor(name) }}</h2>
+                <h2 class="m-0 text-lg font-extrabold">{{ isAll ? t.insights.skillsForAll : t.insights.skillsFor(name) }}</h2>
                 <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-semibold text-muted">
                   <span class="text-sm font-bold text-toned" data-test="have-of">{{ t.insights.haveOf(have, tools.length) }}</span>
                   <span class="flex items-center gap-3">
@@ -150,7 +169,7 @@ function findJobs() {
                   </span>
                 </div>
               </div>
-              <ul class="m-0 -mr-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-0 pr-2" tabindex="0" :aria-label="t.insights.skillsFor(name)" data-test="skills-scroll">
+              <ul class="m-0 -mr-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-0 pr-2" tabindex="0" :aria-label="isAll ? t.insights.skillsForAll : t.insights.skillsFor(name)" data-test="skills-scroll">
                 <li
                   v-for="skill in tools"
                   :key="skill.name"
@@ -199,7 +218,7 @@ function findJobs() {
             <section class="order-2 flex flex-col gap-2.5 rounded-[14px] border border-crashr-800 bg-crashr-950 p-4" data-test="learn-next">
               <h2 class="m-0 flex items-center gap-2 text-lg font-extrabold"><UIcon name="i-lucide-sparkles" class="text-crashr-400" />{{ t.insights.learnNext }}</h2>
               <template v-if="next.length">
-                <p class="m-0 text-sm font-medium text-toned">{{ t.insights.learnNextIntro(name) }}</p>
+                <p class="m-0 text-sm font-medium text-toned">{{ isAll ? t.insights.learnNextIntroAll : t.insights.learnNextIntro(name) }}</p>
                 <ol class="m-0 flex flex-col gap-1.5 p-0">
                   <li v-for="skill in next" :key="skill.name" class="flex list-none items-baseline justify-between gap-3">
                     <span class="text-[15px] font-extrabold">{{ skill.name }}</span>
@@ -207,13 +226,13 @@ function findJobs() {
                   </li>
                 </ol>
               </template>
-              <p v-else class="m-0 text-sm font-medium text-toned">{{ t.insights.allTools(name) }}</p>
-              <UButton :to="{ name: 'crashr-learn', query: { area } }" :label="t.insights.learnCta" icon="i-lucide-graduation-cap" block class="justify-center" data-test="learn" />
-              <UButton :label="t.insights.seeJobs(name)" icon="i-lucide-search" color="neutral" variant="link" class="self-center" data-test="see-jobs" @click="findJobs" />
+              <p v-else class="m-0 text-sm font-medium text-toned">{{ isAll ? t.insights.allToolsAll : t.insights.allTools(name) }}</p>
+              <UButton v-if="!isAll" :to="{ name: 'crashr-learn', query: { area } }" :label="t.insights.learnCta" icon="i-lucide-graduation-cap" block class="justify-center" data-test="learn" />
+              <UButton :label="isAll ? t.insights.seeAllJobs : t.insights.seeJobs(name)" icon="i-lucide-search" color="neutral" variant="link" class="self-center" data-test="see-jobs" @click="findJobs" />
             </section>
 
             <section v-if="data.roles.length || data.titles.length" class="order-4 md:flex-1 flex flex-col gap-2.5 rounded-[14px] border border-default bg-elevated p-4" data-test="roles">
-              <h2 class="m-0 shrink-0 text-lg font-extrabold">{{ t.insights.rolesIn(name) }}</h2>
+              <h2 class="m-0 shrink-0 text-lg font-extrabold">{{ isAll ? t.insights.titlesAll : t.insights.rolesIn(name) }}</h2>
               <div class="flex flex-1 flex-col gap-2.5" data-test="roles-list">
                 <ol v-if="families.length" class="m-0 flex flex-col gap-1.5 p-0" data-test="families">
                   <li v-for="role in families" :key="role.name" class="grid list-none grid-cols-[minmax(0,1fr)_4.5rem_2.5rem] items-center gap-3 text-sm">
