@@ -281,7 +281,7 @@ test('a phone reads the market for its position and opens what to learn', async 
   await expect(page.getByRole('heading', { name: 'Roles in DevOps' })).toBeVisible();
   await expect(page.getByText('You have 5 of the top 10')).toBeVisible();
   await expect(page.locator('[data-test="open-panel"] path').first()).toBeVisible();
-  await expect(page.locator('[data-test="new-panel"] rect').first()).toBeVisible();
+  await expect(page.locator('[data-test="new-panel"] [data-test="bar"]').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Level and location' })).toBeVisible();
   const bar = await page.locator('[data-test="skill"] svg rect').nth(1).boundingBox();
   expect(bar!.width).toBeGreaterThan(0);
