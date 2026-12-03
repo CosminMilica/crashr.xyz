@@ -37,7 +37,7 @@ func ExampleFor(skill string) string {
 // the ones it shows only a close equivalent of, and the job's key responsibilities.
 // Its base score is the one Find jobs shows for the job (ScoreJob).
 func Questions(job Job, profile models.Profile, now time.Time) models.PrepQuestions {
-	known := KnownSkills(profile)
+	known := MatchingSkills(profile)
 	match := MatchJob(job, known)
 	gaps := make([]models.Gap, 0, len(match.Missing))
 	for _, skill := range match.Missing {

@@ -11,7 +11,7 @@ import (
 var commonWords = map[string]bool{
 	"go": true, "node": true, "flux": true, "react": true, "helm": true, "tempo": true, "vault": true, "chef": true,
 	"puppet": true, "oracle": true, "envoy": true, "alloy": true, "jest": true, "mocha": true, "svelte": true,
-	"angular": true, "nomad": true, "bash": true, "python": true,
+	"angular": true, "nomad": true, "bash": true, "python": true, "windows": true, "claude": true, "gemini": true, "sass": true,
 }
 
 // tools are the tools skillmap.json names: those that prove an umbrella requirement and those of a family.

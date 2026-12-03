@@ -143,6 +143,29 @@ func KnownSkills(profile models.Profile) []string {
 	return known
 }
 
+// MatchingSkills is what answers whether the person has a requirement: KnownSkills, the languages they speak and
+// the fields they studied ("English", "Cybersecurity"). The CV's own skills list stays KnownSkills.
+func MatchingSkills(profile models.Profile) []string {
+	all := KnownSkills(profile)
+	for _, language := range profile.Languages {
+		all = append(all, language.Name)
+	}
+	for _, item := range profile.Education {
+		all = append(all, item.Field)
+	}
+	seen := map[string]bool{}
+	matching := []string{}
+	for _, skill := range all {
+		key := lc(strings.TrimSpace(skill))
+		if key == "" || seen[key] {
+			continue
+		}
+		seen[key] = true
+		matching = append(matching, strings.TrimSpace(skill))
+	}
+	return matching
+}
+
 var trailingDots = regexp.MustCompile(`[.]+$`)
 
 // BulletLine is a highlight as one line: its text, then its result.

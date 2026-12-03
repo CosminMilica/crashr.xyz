@@ -7,7 +7,7 @@ import { DOMAIN_AREAS } from '@/features/jobs/api/jobs.schema'
 import { useJobSearchStore } from '@/features/jobs/stores/search'
 import type { Domain } from '@/features/profile/api/profile.schema'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
-import { knownSkills } from '@/features/profile/skills'
+import { matchingSkills } from '@/features/profile/skills'
 import { levelSegments, modeSegments } from '../breakdown'
 import ShareBar from '../components/ShareBar.vue'
 import StackBar from '../components/StackBar.vue'
@@ -24,7 +24,7 @@ const router = useRouter()
 const search = useJobSearchStore()
 const profile = useProfileQuery()
 const market = useInsightsQuery([])
-const skills = computed(() => (profile.data.value ? knownSkills(profile.data.value) : []))
+const skills = computed(() => (profile.data.value ? matchingSkills(profile.data.value) : []))
 const domains = computed(() => profile.data.value?.domains ?? [])
 const fields = computed(() => fieldAreas(domains.value))
 

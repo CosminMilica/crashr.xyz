@@ -7,7 +7,7 @@ import { jobsApi } from '@/features/jobs/api/jobsApi'
 import { jobKeys, pollWhileMissing, useTargetRoles } from '@/features/jobs/composables/useJobs'
 import { matchJob, personOf } from '@/features/jobs/match'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
-import { knownSkills } from '@/features/profile/skills'
+import { matchingSkills } from '@/features/profile/skills'
 import { statusSince } from '../api/applications.schema'
 import { useApplicationMutations, useApplicationsQuery } from './useApplications'
 
@@ -32,7 +32,7 @@ export function useTrackedJobs() {
     refetchInterval: query => pollWhileMissing(query, query.state.data, roles.value.length > 0),
   })
   const profile = useProfileQuery()
-  const skills = computed(() => (profile.data.value ? knownSkills(profile.data.value) : []))
+  const skills = computed(() => (profile.data.value ? matchingSkills(profile.data.value) : []))
   const person = computed(() => (profile.data.value ? personOf(profile.data.value) : undefined))
 
   const tracked = computed(() => {

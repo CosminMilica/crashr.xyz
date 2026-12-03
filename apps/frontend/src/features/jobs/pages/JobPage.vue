@@ -7,7 +7,7 @@ import KeywordChips from '@/features/common/components/KeywordChips.vue'
 import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
-import { knownSkills } from '@/features/profile/skills'
+import { matchingSkills } from '@/features/profile/skills'
 import FollowCompanyCard from '../components/FollowCompanyCard.vue'
 import { analyzeImported, useJobQuery } from '../composables/useJobs'
 import { lookFor, matchBasis, matchJob, matchNotes, personOf, placeOf, sourceLine, tagline } from '../match'
@@ -19,7 +19,7 @@ const { statuses } = useApplicationStatuses()
 const { setStatus, remove } = useApplicationMutations()
 
 const match = computed(() => (job.value
-  ? matchJob(job.value, profile.data.value ? knownSkills(profile.data.value) : [], profile.data.value ? personOf(profile.data.value) : undefined)
+  ? matchJob(job.value, profile.data.value ? matchingSkills(profile.data.value) : [], profile.data.value ? personOf(profile.data.value) : undefined)
   : null))
 const status = computed(() => statuses.value.get(props.id))
 const lists = computed(() => (job.value
