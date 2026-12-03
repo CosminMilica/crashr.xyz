@@ -202,9 +202,10 @@ centres on Workday.
 | NN, Hellas Direct | Workday, Workable | underwriting, claims, bancassurance |
 | Mondelez, Broadridge, Airbus, MKS Instruments, Samsung, Abbott, Mars | Workday | recruitment, payroll, rewards, HR business partners |
 
-Out of reach for now: SuccessFactors (Allianz, Generali, Groupama, Swiss Re, ERGO, Capgemini), Oracle HCM (Chubb,
-Crawford), iCIMS (Aon, Gallagher), Avature (MetLife), Yello (WTW), Phenom (Conduent), mingle.ro (Omniasig), and the
-insurers that post only on their own site or job portals (Signal Iduna, Grawe, Asirom, Uniqa, Euroins).
+Out of reach for now: SuccessFactors (Allianz, Groupama, Swiss Re, ERGO, Capgemini), Oracle HCM (Chubb, Crawford),
+iCIMS (Aon, Gallagher), Avature (MetLife), Yello (WTW), Phenom (Conduent), and the insurers that post only on their own
+site or job portals (Signal Iduna, Grawe, Euroins). Generali, Omniasig, Asirom, VIG and Uniqa's group services have
+since been found on mingle.ro (added 2026-12-03).
 
 ## Finance employers (checked 2026-11-28)
 
@@ -221,3 +222,30 @@ Hitachi, Renault (Workday) and Envipco (Recruitee). Most Romanian banks, insurer
 | Own sites | Banca Transilvania 7, Libra Bank 14, Signal Iduna 7, Netopia 5 |
 
 A SuccessFactors or Avature reader would bring the largest banking and insurance pools.
+
+## More employers (checked 2026-12-03)
+
+Three research passes (tech, finance and shared-service centres, Romanian startups) found about 110 candidates; each was
+listed with the importer's own readers and kept when the import would keep at least one Romanian job in the domains.
+83 boards were added: 17 on mingle (insurers Generali, Omniasig, Asirom, VIG; Crowe, Accace; mindit.io, Piaxo, UNIQA
+Group Services, Sanador and others), 24 on SmartRecruiters (Eurofins, Inetum, WNS, SAP IT Business Systeme, LEONI and
+others), 4 Greenhouse, 2 Ashby, 7 Lever, 4 career-site sitemaps (BearingPoint and EveryMatrix on Teamtailor, BAT, JTI),
+22 Workable and 3 Workday. The Workable and Workday boards were checked through those platforms' public search
+endpoints, not the importer's readers, because both rate-limited the checks (429) that day.
+
+Useful for finding more:
+
+- Workable lists every Romanian job across accounts at `jobs.workable.com/api/v1/jobs?location=Romania` (paged with
+  `pageToken`); the account slug is not in the answer, so it is found by searching for `apply.workable.com <company>`.
+- SmartRecruiters searches across companies at `jobs.smartrecruiters.com/sr-jobs/search?keyword=<city>&limit=100`;
+  filter on `location.country == "ro"`.
+- Guessing Workable slugs gets the IP rate-limited for about 40 minutes; Workday answers 429, then a captcha, after a burst.
+
+Left out: no job in the domains now (Caroli Foods, Heimdal Security, Octus, IDnow, OKX, Zowie, Systematic), a
+sitemap that timed out (Tenneco), and Romanian startups with no Romanian opening today (Tremend, Superbet, Kinderpedia,
+Questo, Frisbo, LASTING on mingle): worth checking again.
+
+Not readable yet, by platform: NXP (Workday on a host without `wdN`, 27 Romanian jobs: a small change to the Workday
+reader), Engie, EY, Vodafone/VOIS and Worldline (SuccessFactors), SCOR, Garrett Motion, Emerson and onsemi (Oracle
+Recruiting Cloud), Booking Holdings, Mambu, Aon and Teleperformance (iCIMS), Honeywell, Signify and Conduent (Phenom),
+KPMG and Forvis Mazars (TalentLyft), Pragmatic Play (Jobvite), TotalEnergies Global Services (an Avature variant).

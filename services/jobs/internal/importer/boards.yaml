@@ -231,3 +231,86 @@ boards:
   - {company: Rompetrol, platform: sitemap, board: careers.rompetrol.com/job/}
   - {company: Schaeffler, platform: sitemap, board: jobs.schaeffler.com/job/}
   - {company: Atos, platform: sitemap, board: jobs.atos.net/job/}
+  - {company: mindit.io, platform: mingle, board: mindit}
+  - {company: UNIQA Group Services, platform: mingle, board: uniqasoftware}
+  - {company: Acrom, platform: mingle, board: acrom}
+  - {company: Piaxo, platform: mingle, board: piaxo}
+  - {company: SSI Schäfer, platform: mingle, board: schaefer}
+  - {company: Sameday, platform: mingle, board: sameday}
+  - {company: Euromaster, platform: mingle, board: euromaster}
+  - {company: Asirom, platform: mingle, board: asirom}
+  - {company: Omniasig, platform: mingle, board: omniasig}
+  - {company: Generali Romania, platform: mingle, board: generali}
+  - {company: Sanador, platform: mingle, board: sanador}
+  - {company: Marquardt Romania, platform: mingle, board: marquardt-ro}
+  - {company: Flanco, platform: mingle, board: flanco}
+  - {company: Instore Power Provider, platform: mingle, board: ipp}
+  - {company: Crowe Romania, platform: mingle, board: crowe}
+  - {company: Accace, platform: mingle, board: accace}
+  - {company: VIG Romania, platform: mingle, board: vig}
+  - {company: EEU Software, platform: smartrecruiters, board: EEUSoftware}
+  - {company: Computaris, platform: smartrecruiters, board: Computaris}
+  - {company: EVERIENCE, platform: smartrecruiters, board: EVERIENCE}
+  - {company: Inetum, platform: smartrecruiters, board: Inetum2}
+  - {company: Eurofins, platform: smartrecruiters, board: Eurofins}
+  - {company: WNS, platform: smartrecruiters, board: WNSGlobalServices144}
+  - {company: SAP IT Business Systeme, platform: smartrecruiters, board: SAPITBusinessSysteme}
+  - {company: Haufe Group, platform: smartrecruiters, board: Haufe-Lexware}
+  - {company: Generix Group, platform: smartrecruiters, board: GenerixGroup}
+  - {company: Miratech, platform: smartrecruiters, board: Miratech1}
+  - {company: Sigma Software, platform: smartrecruiters, board: SigmaSoftware2}
+  - {company: LEONI, platform: smartrecruiters, board: LEONI1}
+  - {company: lastminute.com, platform: smartrecruiters, board: lastminutecom}
+  - {company: TotalEnergies, platform: smartrecruiters, board: TOTAL2}
+  - {company: Expeditors, platform: smartrecruiters, board: Expeditors}
+  - {company: Roland Berger, platform: smartrecruiters, board: rolandberger}
+  - {company: Manpower Romania, platform: smartrecruiters, board: ManpowerRomania}
+  - {company: Dachser Romania, platform: smartrecruiters, board: DachserRomania}
+  - {company: NielsenIQ, platform: smartrecruiters, board: NielsenIQ}
+  - {company: AbbVie, platform: smartrecruiters, board: AbbVie}
+  - {company: Arista Networks, platform: smartrecruiters, board: aristanetworks}
+  - {company: Sutherland, platform: smartrecruiters, board: sutherland}
+  - {company: Talan, platform: smartrecruiters, board: Talan}
+  - {company: Tenaris, platform: smartrecruiters, board: Tenaris1}
+  - {company: Explora Solutions, platform: greenhouse, board: explorasolutions}
+  - {company: OPSWAT, platform: greenhouse, board: opswat}
+  - {company: Onapsis, platform: greenhouse, board: onapsis}
+  - {company: ComplyAdvantage, platform: greenhouse, board: complyadvantage}
+  - {company: EverAI, platform: ashby, board: everai}
+  - {company: Alchemy, platform: ashby, board: alchemy}
+  - {company: Aleph, platform: lever, board: aleph}
+  - {company: Civitta, platform: lever, board: Civitta}
+  - {company: Westernacher Consulting, platform: lever-eu, board: westernacher}
+  - {company: Symphony, platform: lever-eu, board: symphony}
+  - {company: Numan, platform: lever-eu, board: numan}
+  - {company: Finom, platform: lever-eu, board: pnlfin}
+  - {company: AscentCore, platform: lever-eu, board: ascentcore}
+  - {company: BearingPoint Romania, platform: sitemap, board: bearingpointromania.teamtailor.com/jobs/}
+  - {company: EveryMatrix, platform: sitemap, board: everymatrix.teamtailor.com/jobs/}
+  - {company: BAT, platform: sitemap, board: careers.bat.com/en/job/}
+  - {company: JTI, platform: sitemap, board: jobs.jti.com/job/}
+  - {company: Runware, platform: workable, board: runware}
+  - {company: Tecknoworks, platform: workable, board: tecknoworks}
+  - {company: FlowX.AI, platform: workable, board: flowxai}
+  - {company: FME Romania, platform: workable, board: fme-romania}
+  - {company: Garmin Cluj, platform: workable, board: garmin-cluj}
+  - {company: Mindera, platform: workable, board: minderacraft}
+  - {company: Winnow, platform: workable, board: winnow}
+  - {company: Logifuture, platform: workable, board: logifuture}
+  - {company: Sperasoft, platform: workable, board: sperasoft}
+  - {company: Nuvei, platform: workable, board: nuvei}
+  - {company: SAP Fioneer, platform: workable, board: fioneer}
+  - {company: CoverGo, platform: workable, board: covergo}
+  - {company: Flosum, platform: workable, board: flosum}
+  - {company: Jolera, platform: workable, board: jolera}
+  - {company: iPiD, platform: workable, board: ipid}
+  - {company: Zyte, platform: workable, board: zyte}
+  - {company: D-ploy, platform: workable, board: d-ploy}
+  - {company: Sedona Digital, platform: workable, board: sedona-digital}
+  - {company: GoReel, platform: workable, board: goreel}
+  - {company: Action1, platform: workable, board: action1}
+  - {company: European Dynamics, platform: workable, board: european-dynamics}
+  - {company: Modash, platform: workable, board: modash}
+  - {company: Marvell, platform: workday, board: marvell.wd1.myworkdayjobs.com/MarvellCareers}
+  - {company: PTC, platform: workday, board: ptc.wd1.myworkdayjobs.com/PTC}
+  - {company: SS&C Technologies, platform: workday, board: ssctech.wd1.myworkdayjobs.com/SSCTechnologies}
