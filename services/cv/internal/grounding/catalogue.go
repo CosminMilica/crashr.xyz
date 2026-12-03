@@ -68,7 +68,7 @@ type Catalogue struct {
 // education, the headline, the about text and the years of experience.
 func Build(profile models.Profile, job cvdoc.Job, request models.CvRequest, now time.Time) Catalogue {
 	known := cvdoc.KnownSkills(profile)
-	match := cvdoc.MatchJob(job, known)
+	match := cvdoc.MatchJob(job, cvdoc.MatchingSkills(profile))
 	c := Catalogue{Facts: map[string]Fact{}, Known: known, Missing: match.Missing, Matched: match.Matched, Related: match.Related, Company: job.Company,
 		PageLimit: cvdoc.PageLimit(profile, now), Language: cvdoc.LanguageOf(request.Language)}
 	add := func(id, text, owner string, tools []string) {

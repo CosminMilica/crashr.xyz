@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { knownSkills } from '@/features/profile/skills'
+import { matchingSkills } from '@/features/profile/skills'
 import jobs from '@/test/match-eval/jobs.json' with { type: 'json' }
 import profile from '@/test/match-eval/profile.json' with { type: 'json' }
 import ratings from '@/test/match-eval/ratings.json' with { type: 'json' }
@@ -16,7 +16,7 @@ import { matchJob, personOf, requirementsOf, SCORE_VERSION } from './match'
 const NOW = new Date('2026-11-29T12:00:00Z')
 
 type EvalJob = Parameters<typeof matchJob>[0] & { id: string }
-type EvalProfile = Parameters<typeof knownSkills>[0] & Parameters<typeof personOf>[0]
+type EvalProfile = Parameters<typeof matchingSkills>[0] & Parameters<typeof personOf>[0]
 
 const cosine = (a: number[], b: number[]) => {
   const dot = a.reduce((sum, value, index) => sum + value * b[index]!, 0)
@@ -28,7 +28,7 @@ const similarityOf = (id: string) => Math.max(...Object.values(vectors.roles as 
 
 function scored(withMeaning = false): Rated[] {
   const owner = profile as unknown as EvalProfile
-  const skills = knownSkills(owner)
+  const skills = matchingSkills(owner)
   const person = personOf(owner, NOW)
   const rating = new Map(ratings.map(entry => [entry.id, entry.rating as number | null]))
   return (jobs as unknown as EvalJob[]).map(job => ({
@@ -98,7 +98,7 @@ describe('match cases shared with the cv service', () => {
     const scores: Record<string, Record<string, number>> = {}
     for (const { name, patch } of cases.profiles) {
       const person = { ...profile, ...patch } as unknown as EvalProfile
-      scores[name] = Object.fromEntries(all.map(job => [job.id, matchJob(job, knownSkills(person), personOf(person, new Date(cases.now))).score]))
+      scores[name] = Object.fromEntries(all.map(job => [job.id, matchJob(job, matchingSkills(person), personOf(person, new Date(cases.now))).score]))
     }
     if (process.env.UPDATE_MATCH_CASES === '1') {
       const file = resolve(process.cwd(), 'src/test/match-eval/match-cases.json')

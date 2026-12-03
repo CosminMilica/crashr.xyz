@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { areaLabel, locale, t } from '@/features/common/i18n'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
-import { knownSkills } from '@/features/profile/skills'
+import { matchingSkills } from '@/features/profile/skills'
 import RoadmapNode from '../components/RoadmapNode.vue'
 import { useInsightsQuery } from '../composables/useInsights'
 import { roadmapOf } from '../learn/roadmap'
@@ -16,7 +16,7 @@ const track = computed(() => trackFor(typeof route.query.track === 'string' ? ro
 const title = (words: { en: string, ro: string }) => words[locale.value]
 
 const profile = useProfileQuery()
-const skills = computed(() => (profile.data.value ? knownSkills(profile.data.value) : []))
+const skills = computed(() => (profile.data.value ? matchingSkills(profile.data.value) : []))
 const insights = useInsightsQuery(() => track.value.areas)
 const roadmap = computed(() => roadmapOf(track.value, skills.value, insights.data.value?.skills ?? []))
 const counts = computed(() => roadmap.value.counts)

@@ -1,7 +1,7 @@
 import type { EngineJob as Job } from './job'
 import { matchJob, personOf } from '@/features/jobs/match'
 import type { Profile } from '@/features/profile/api/profile.schema'
-import { knownSkills } from '@/features/profile/skills'
+import { matchingSkills } from '@/features/profile/skills'
 import type { PrepQuestions } from '@/features/cv/api/cv.schema'
 import { capitalize, joinList, pastPhrase } from './text'
 
@@ -30,10 +30,10 @@ export const exampleFor = (skill: string) => EXAMPLES[skill.toLowerCase()] ?? `U
  * tools or a highlight that proves one), and the job's key responsibilities.
  */
 export function prepQuestions(job: Job, profile: Profile, now = new Date()): PrepQuestions {
-  const { matched, related, missing } = matchJob(job, knownSkills(profile))
+  const { matched, related, missing } = matchJob(job, matchingSkills(profile))
   return {
     job_id: job.id,
-    base_score: matchJob(job, knownSkills(profile), personOf(profile, now)).score,
+    base_score: matchJob(job, matchingSkills(profile), personOf(profile, now)).score,
     covered: matched,
     related: related.map(({ skill, via, category }) => ({
       skill,

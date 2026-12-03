@@ -48,7 +48,7 @@ func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 			t.Fatal(err)
 		}
 		reader := cvdoc.PersonOf(person, cases.Now)
-		known := cvdoc.KnownSkills(person)
+		known := cvdoc.MatchingSkills(person)
 		for _, job := range all {
 			got := cvdoc.ScoreJob(cvdoc.ReadJob(job), known, reader)
 			if want := cases.Scores[variant.Name][job.ID.String()]; got != want {

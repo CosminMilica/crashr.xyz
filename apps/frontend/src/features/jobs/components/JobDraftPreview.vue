@@ -5,7 +5,7 @@ import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import ToggleChip from '@/features/common/components/ToggleChip.vue'
 import type { Profile } from '@/features/profile/api/profile.schema'
-import { knownSkills } from '@/features/profile/skills'
+import { matchingSkills } from '@/features/profile/skills'
 import type { JobDraft } from '../api/jobs.schema'
 import { knockoutFor, matchJob, matchNotes, personOf } from '../match'
 import { readFromLine } from '../reading'
@@ -18,7 +18,7 @@ const emit = defineEmits<{ save: [tailor: boolean] }>()
 const requirement = ref('')
 const label = { label: 'text-xs font-bold text-muted' }
 
-const skills = computed(() => (props.profile ? knownSkills(props.profile) : []))
+const skills = computed(() => (props.profile ? matchingSkills(props.profile) : []))
 const have = computed(() => new Set(skills.value.map(skill => skill.toLowerCase())))
 const match = computed(() => matchJob(draft.value, skills.value, props.profile ? personOf(props.profile) : undefined))
 const knockout = computed(() => (props.profile ? knockoutFor(draft.value, props.profile) : ''))

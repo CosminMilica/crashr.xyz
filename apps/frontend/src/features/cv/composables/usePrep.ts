@@ -4,7 +4,7 @@ import type { Job } from '@/features/jobs/api/jobs.schema'
 import { claimedIn, keywordsIn, matchJob, matchNotes, personOf, requirementsOf, saysNo } from '@/features/jobs/match'
 import type { Bullet, Profile } from '@/features/profile/api/profile.schema'
 import { monthRange } from '@/features/profile/format'
-import { bulletLine, knownSkills } from '@/features/profile/skills'
+import { bulletLine, matchingSkills } from '@/features/profile/skills'
 import type { CvRequest, PrepQuestions, ProbeQuestion } from '../api/cv.schema'
 import { adLanguage, type CvLanguage } from '../language'
 import { useAnswers } from './useAnswers'
@@ -54,7 +54,7 @@ export function usePrep({ job, profile, questions, probe }: PrepInputs) {
 
   const current = () => toValue(profile)
   const keywords = computed(() => { const current = toValue(job); return current ? requirementsOf(current) : [] })
-  const known = computed(() => (current() ? knownSkills(current()!) : []))
+  const known = computed(() => (current() ? matchingSkills(current()!) : []))
   const match = computed(() => matchJob(toValue(job) ?? { must_have: [], nice_to_have: [] }, known.value))
   // The score Find jobs shows, with the person's answers counted: the cv service's base_score is the same before them.
   const scored = computed(() => matchJob(toValue(job) ?? { must_have: [], nice_to_have: [] }, known.value, current() ? personOf(current()!) : undefined))
