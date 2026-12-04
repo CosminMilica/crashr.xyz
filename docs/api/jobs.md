@@ -12,7 +12,7 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
 
 | Method | Path (service side) | Body | Response |
 | --- | --- | --- | --- |
-| GET | `/api/v1/jobs` | query: `q`, `city`, `country`, `include_remote`, `area`, `domain`, `level`, `ids`, `limit`, `role` | 200 `{ items: [JobCard], total }` |
+| GET | `/api/v1/jobs` | query: `q`, `city`, `country`, `include_remote`, `area`, `domain`, `level`, `romanian`, `ids`, `limit`, `role` | 200 `{ items: [JobCard], total }` |
 | GET | `/api/v1/jobs/{id}` | query: `role` | 200 `Job` |
 | POST | `/api/v1/jobs/read` | `{ url }` or `{ text, title?, company?, url? }` | 200 `JobDraft` |
 | POST | `/api/v1/jobs/skills` | `{ texts }`: at most 400 texts of at most 4000 characters | 200 `{ mentions: [{ skill, text }] }`; 422 past the limits |
@@ -30,7 +30,8 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
   (case- and diacritics-insensitive: `Iasi` finds `Iași`); `include_remote=true` also keeps remote jobs when `city` is
   set; `country` matches the country; `area` may repeat; `domain` may repeat, each one of `it`, `banking`, `accounting`,
   `finance`, `insurance`, `hr`, and keeps the jobs in any of them plus the caller's added jobs in none; `level` is one of
-  the level values. `ids` (comma-separated, at
+  the level values; `romanian=true` keeps the jobs imported from the companies `boards.yaml` marks `romanian` (founded in
+  Romania, whoever owns them now). `ids` (comma-separated, at
   most 200) returns those jobs only, closed ones included: Saved uses it. `total` is how many jobs the filters find,
   also when `items` stops at `limit`. Each item is a `JobCard`: a `Job` without the whole ad (`qualifications`,
   `bonuses`, `about_company`, `product`, `perks`, `read_from`), with its first 3 `responsibilities` and the first 300

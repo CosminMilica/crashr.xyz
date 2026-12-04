@@ -20,6 +20,7 @@ import (
 	"jobs/internal/extract"
 	"jobs/internal/fetch"
 	"jobs/internal/identity"
+	"jobs/internal/importer"
 	"jobs/internal/models"
 )
 
@@ -86,6 +87,7 @@ type JobQuery struct {
 	Areas         []string
 	Domains       []string
 	Level         string
+	Romanian      string
 	IDs           string
 	Limit         string
 	// Roles are the roles the person wants; each job comes back with how close its ad reads to them.
@@ -330,6 +332,15 @@ func CleanQuery(q JobQuery) (models.JobFilter, error) {
 			return filter, invalid("include_remote", "'include_remote' must be true or false")
 		}
 		filter.IncludeRemote = value
+	}
+	if raw := strings.TrimSpace(q.Romanian); raw != "" {
+		value, err := strconv.ParseBool(raw)
+		if err != nil {
+			return filter, invalid("romanian", "'romanian' must be true or false")
+		}
+		if value {
+			filter.Platforms, filter.Boards = importer.RomanianBoards()
+		}
 	}
 	for _, area := range q.Areas {
 		if area = strings.TrimSpace(extract.Fold(area)); area != "" && !slices.Contains(filter.Areas, area) {

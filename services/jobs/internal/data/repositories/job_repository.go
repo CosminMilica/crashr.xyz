@@ -147,6 +147,10 @@ func filtered(ident identity.IdentityContext, filter models.JobFilter) (string, 
 	if filter.Level != "" {
 		where = append(where, "level = "+arg(filter.Level))
 	}
+	if filter.Platforms != nil {
+		where = append(where, "source = 'import' AND (origin, board) IN (SELECT * FROM unnest("+arg(filter.Platforms)+"::text[], "+
+			arg(nonNil(filter.Boards))+"::text[]))")
+	}
 	if len(filter.IDs) > 0 {
 		where = append(where, "id = ANY("+arg(filter.IDs)+")")
 	} else {

@@ -35,7 +35,24 @@ type Board struct {
 	Company  string `yaml:"company"`
 	Platform string `yaml:"platform"`
 	Board    string `yaml:"board"`
+	// Romanian marks a company founded in Romania, whoever owns it now.
+	Romanian bool `yaml:"romanian"`
 }
+
+// RomanianBoards are the platform and board of every listed company marked romanian, as two lists.
+var RomanianBoards = sync.OnceValues(func() ([]string, []string) {
+	boards, err := ParseBoards(boardsYAML)
+	if err != nil {
+		panic(err)
+	}
+	platforms, names := []string{}, []string{}
+	for _, b := range boards {
+		if b.Romanian {
+			platforms, names = append(platforms, b.Platform), append(names, b.Board)
+		}
+	}
+	return platforms, names
+})
 
 // Lister reads every job a board lists, and the description of a job whose
 // list has none; *fetch.Reader implements it.

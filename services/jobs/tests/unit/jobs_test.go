@@ -20,6 +20,7 @@ import (
 	"jobs/internal/apperrors"
 	"jobs/internal/fetch"
 	"jobs/internal/identity"
+	"jobs/internal/importer"
 	"jobs/internal/middleware"
 	"jobs/internal/models"
 	"jobs/internal/routes"
@@ -300,9 +301,17 @@ func TestCleanQuery(t *testing.T) {
 	if filter, _ := services.CleanQuery(services.JobQuery{}); filter.Limit != services.MaxList || filter.IDs != nil {
 		t.Fatalf("defaults: %+v", filter)
 	}
+	platforms, boards := importer.RomanianBoards()
+	if filter, err := services.CleanQuery(services.JobQuery{Romanian: "true"}); err != nil ||
+		!slices.Equal(filter.Platforms, platforms) || !slices.Equal(filter.Boards, boards) {
+		t.Fatalf("romanian: %+v %v", filter, err)
+	}
+	if filter, _ := services.CleanQuery(services.JobQuery{Romanian: "false"}); filter.Platforms != nil {
+		t.Fatalf("not romanian: %+v", filter)
+	}
 	tooMany := strings.Repeat(id.String()+",", services.MaxIDs+1)
 	for field, query := range map[string]services.JobQuery{
-		"include_remote": {IncludeRemote: "maybe"}, "level": {Level: "Senior"}, "ids": {IDs: "not-an-id"}, "limit": {Limit: "0"},
+		"include_remote": {IncludeRemote: "maybe"}, "romanian": {Romanian: "yes"}, "level": {Level: "Senior"}, "ids": {IDs: "not-an-id"}, "limit": {Limit: "0"},
 		"domain": {Domains: []string{"IT"}},
 	} {
 		if _, err := services.CleanQuery(query); apperrors.As(err).Context["field"] != field {

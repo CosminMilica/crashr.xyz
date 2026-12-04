@@ -199,9 +199,14 @@ func TestClassifyTheTitle(t *testing.T) {
 }
 
 func TestBoardsFile(t *testing.T) {
-	boards, err := importer.ParseBoards([]byte("boards:\n  - {company: Northwind, platform: greenhouse, board: northwind}\n  - {company: Northwind, platform: ashby, board: northwind}\n"))
-	if err != nil || len(boards) != 2 || boards[1] != (importer.Board{Company: "Northwind", Platform: "ashby", Board: "northwind"}) {
+	boards, err := importer.ParseBoards([]byte("boards:\n  - {company: Northwind, platform: greenhouse, board: northwind}\n  - {company: Northwind, platform: ashby, board: northwind, romanian: true}\n"))
+	if err != nil || len(boards) != 2 || boards[1] != (importer.Board{Company: "Northwind", Platform: "ashby", Board: "northwind", Romanian: true}) || boards[0].Romanian {
 		t.Fatalf("boards: %+v %v", boards, err)
+	}
+	platforms, names := importer.RomanianBoards()
+	at := slices.Index(names, "scbitdefendersrl")
+	if len(platforms) != len(names) || at < 0 || platforms[at] != "greenhouse" || slices.Contains(platforms, "anofm") {
+		t.Fatalf("romanian boards: %v %v", platforms, names)
 	}
 	for _, bad := range []string{
 		"boards: [",

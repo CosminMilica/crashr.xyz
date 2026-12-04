@@ -67,6 +67,23 @@ describe('Find jobs, its requests', () => {
     expect(rows()).toBe(1)
   })
 
+  it('asks for the jobs of Romanian companies only, and back', async () => {
+    useServices(person())
+    await mountPage(JobSearch)
+    await settle()
+    const sent = searches()
+    await click(button('Romanian companies'))
+    await settle()
+    expect(sent.map(params => params.get('romanian'))).toEqual(['true'])
+    expect(button('Romanian companies').getAttribute('aria-pressed')).toBe('true')
+    expect(rows()).toBe(1)
+    expect(document.querySelector('[data-test="job-tile"]')!.getAttribute('aria-label')).toContain('Bitdefender')
+    await click(button('Romanian companies'))
+    await settle()
+    expect(sent.at(-1)!.has('romanian')).toBe(false)
+    expect(rows()).toBe(4)
+  })
+
   it('still searches a location typed just before the filters close', async () => {
     localStorage.setItem('hoply.jobs.view', 'swipe')
     useServices(person())

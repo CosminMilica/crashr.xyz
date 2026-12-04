@@ -13,6 +13,7 @@ describe('jobsApi', () => {
     expect((await jobsApi.list()).total).toBe(4)
     expect((await jobsApi.list({ city: 'Iasi', country: 'Romania' })).items.map(job => job.id)).toEqual([seedId(1)])
     expect((await jobsApi.list({ level: 'Senior' })).items.map(job => job.id)).toEqual([seedId(1)])
+    expect((await jobsApi.list({ romanian: true })).items.map(job => job.company)).toEqual(['Bitdefender'])
     expect((await jobsApi.get(seedId(2))).company).toBe('Bitdefender')
     await expect(jobsApi.get('nope')).rejects.toThrow()
     const draft = await jobsApi.read({ url: 'https://careers.northwind.example/jobs/1' })
@@ -54,7 +55,8 @@ describe('jobsApi', () => {
     expect(jobSearchParams({}).toString()).toBe('')
     expect(jobSearchParams({ q: ' sql ', city: 'Iași', country: 'Romania', includeRemote: false, areas: ['Data', 'DevOps'], level: 'Mid' }).toString())
       .toBe('q=sql&city=Ia%C8%99i&country=Romania&include_remote=false&area=Data&area=DevOps&level=mid')
-    expect(jobSearchParams({ level: 'Any', city: ' ' }).toString()).toBe('')
+    expect(jobSearchParams({ level: 'Any', city: ' ', romanian: false }).toString()).toBe('')
+    expect(jobSearchParams({ romanian: true }).toString()).toBe('romanian=true')
   })
 
   it('tells why a page was unreadable, and nothing for other errors', async () => {

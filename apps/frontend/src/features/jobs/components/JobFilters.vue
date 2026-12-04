@@ -48,7 +48,12 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
     </div>
 
     <UFormField :label="t.jobs.search.company" :ui="{ label: 'text-xs font-extrabold tracking-wider text-muted uppercase' }">
-      <CompanyFilter :options="companies" size="lg" class="w-full" />
+      <div class="flex flex-col gap-2">
+        <CompanyFilter :options="companies" size="lg" class="w-full" />
+        <div>
+          <ToggleChip :label="t.jobs.search.romanian" :pressed="search.romanian" data-test="romanian" @toggle="search.romanian = !search.romanian" />
+        </div>
+      </div>
     </UFormField>
 
     <div v-if="search.domains.length" class="flex flex-col gap-2">

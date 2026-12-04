@@ -37,6 +37,8 @@ const note = computed(() => (profile.data.value ? marketNote(profile.data.value)
       <div role="group" :aria-label="t.jobs.search.level" class="flex flex-wrap gap-2">
         <ToggleChip v-for="level in search.levelOptions" :key="level.value" :label="level.label" :pressed="level.pressed" @toggle="search.level = level.value" />
       </div>
+      <span aria-hidden="true" class="mx-1 hidden h-5 w-px bg-(--ui-border) sm:block" />
+      <ToggleChip :label="t.jobs.search.romanian" :pressed="search.romanian" data-test="romanian" @toggle="search.romanian = !search.romanian" />
     </div>
     <DomainFilter />
     <div class="flex flex-wrap items-center justify-between gap-2">
