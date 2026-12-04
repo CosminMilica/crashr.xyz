@@ -111,6 +111,9 @@ type JobFilter struct {
 	Areas         []string
 	Domains       []string
 	Level         string
+	// Platforms and Boards, when set, keep the jobs imported from these boards, pair by pair.
+	Platforms []string
+	Boards    []string
 	// IDs asks for these jobs only, closed ones included.
 	IDs   []uuid.UUID
 	Limit int

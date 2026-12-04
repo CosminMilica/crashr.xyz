@@ -18,6 +18,16 @@ describe('the job search store', () => {
     expect(search.summary).toBe('All areas · Anywhere')
   })
 
+  it('sends Romanian companies only to the service, names it in the summary, and resets it', () => {
+    const search = useJobSearchStore()
+    expect(search.filters.romanian).toBe(false)
+    search.romanian = true
+    expect(search.filters.romanian).toBe(true)
+    expect(search.summary).toBe('All areas · Anywhere · Romanian companies')
+    search.reset()
+    expect(search.romanian).toBe(false)
+  })
+
   it('names the posted window in the summary, applies it in the browser, and resets it', () => {
     const search = useJobSearchStore()
     expect(search.postedFilter).toEqual({ window: 'any', from: '', to: '' })

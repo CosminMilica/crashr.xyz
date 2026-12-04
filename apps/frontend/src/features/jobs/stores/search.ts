@@ -25,6 +25,8 @@ export const useJobSearchStore = defineStore('job-search', () => {
   const includeRemote = ref(true)
   const areas = ref<string[]>([])
   const level = ref('Any')
+  /** Only the jobs of Romanian companies. */
+  const romanian = ref(false)
   /** The companies picked; Find jobs applies them to the jobs it loaded, the service never sees them. */
   const companies = ref<string[]>([])
   /** When the jobs were posted; like the companies, applied in the browser. */
@@ -58,6 +60,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
     areas: areas.value,
     domains: domain.value ? [domain.value] : domains.value,
     level: level.value,
+    romanian: romanian.value,
   }))
 
   const anywhere = computed(() => (country.value ? t.value.jobs.search.anywhereIn(country.value) : t.value.jobs.search.anywhere))
@@ -88,6 +91,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
       : shownDomain.value ? t.value.common.domains[shownDomain.value] : t.value.jobs.search.allAreas,
     location.value.trim() ? `${location.value.trim()}${includeRemote.value ? t.value.jobs.search.plusRemote : ''}` : anywhere.value,
     level.value !== 'Any' ? t.value.jobs.levels[level.value as (typeof LEVELS)[number]] : '',
+    romanian.value ? t.value.jobs.search.romanian : '',
     companies.value.length === 1 ? companies.value[0]! : companies.value.length ? t.value.jobs.search.companiesPicked(companies.value.length) : '',
     postedSummary(),
   ].filter(Boolean).join(' · '))
@@ -114,6 +118,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
     includeRemote.value = true
     pickDomain('')
     level.value = 'Any'
+    romanian.value = false
     companies.value = []
     posted.value = 'any'
     postedFrom.value = ''
@@ -132,7 +137,7 @@ export const useJobSearchStore = defineStore('job-search', () => {
   }
 
   return {
-    query, location, includeRemote, areas, level, companies, posted, postedFrom, postedTo, postedFilter, postedOptions, postedText, country, domains, domain, shownDomain, stage, view, prefilled, filters, anywhere,
+    query, location, includeRemote, areas, level, romanian, companies, posted, postedFrom, postedTo, postedFilter, postedOptions, postedText, country, domains, domain, shownDomain, stage, view, prefilled, filters, anywhere,
     cityOptions, domainOptions, areaOptions, levelOptions, summary, pickDomain, toggleArea, reset, prefill,
   }
 })

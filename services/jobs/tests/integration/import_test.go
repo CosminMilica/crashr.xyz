@@ -109,6 +109,13 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 	if _, err := repo.Import(ctx, other, time.Now()); err != nil {
 		t.Fatal(err)
 	}
+	fromBoards, err := repo.List(ctx, me, models.JobFilter{Platforms: []string{"lever", "greenhouse"}, Boards: []string{"elsewhere", "another"}})
+	if err != nil || !slices.Equal(titles(fromBoards), []string{"Data Engineer"}) {
+		t.Fatalf("the jobs of these boards only, pair by pair: %q %v", titles(fromBoards), err)
+	}
+	if none, err := repo.List(ctx, me, models.JobFilter{Platforms: []string{}, Boards: []string{}}); err != nil || len(none) != 0 {
+		t.Fatalf("no boards keep no jobs: %q %v", titles(none), err)
+	}
 	followedMeanwhile := importedJob("10", "Platform Engineer")
 	followedMeanwhile.Origin, followedMeanwhile.Board = "ashby", "followed"
 	if _, err := repo.Import(ctx, followedMeanwhile, time.Now()); err != nil {

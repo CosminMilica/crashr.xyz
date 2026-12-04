@@ -88,6 +88,9 @@ function postingDays(days: number, posted: string[]) {
 /** When the fake service sums up the catalog. */
 export const INSIGHTS_AS_OF = '2026-11-28T17:00:00Z'
 
+/** The catalog's companies the fake service counts as Romanian, as boards.yaml marks them for the real one. */
+export const ROMANIAN_COMPANIES = ['Bitdefender']
+
 /** How many boards a person can follow. */
 export const BOARD_LIMIT = 20
 
@@ -171,6 +174,7 @@ export function createJobsBackend() {
       const areas = params.getAll('area')
       const domains = params.getAll('domain')
       const level = params.get('level') ?? ''
+      const romanian = params.get('romanian') === 'true'
       const ids = (params.get('ids') ?? '').split(',').filter(Boolean)
       const limit = Math.min(2000, Math.max(1, Number(params.get('limit') ?? 2000) || 2000))
       if (ids.length) {
@@ -185,6 +189,7 @@ export function createJobsBackend() {
           && (!areas.length || job.areas.some(area => areas.includes(area)))
           && (!domains.length || job.domains.some(domain => domains.includes(domain)) || (job.added_by_me && !job.domains.length))
           && (!level || job.level === level)
+          && (!romanian || ROMANIAN_COMPANIES.includes(job.company))
       }).sort((a, b) => b.created_at.localeCompare(a.created_at))
       return { status: 200, body: { items: items.slice(0, limit).map(card), total: items.length } }
     },

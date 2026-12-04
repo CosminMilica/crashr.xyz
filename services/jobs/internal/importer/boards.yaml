@@ -20,15 +20,17 @@
 #   libra             Libra Internet Bank's careers page (www.librabank.ro/Cariere), one board: libra
 #   dedeman           Dedeman's recruitment site (recrutare.dedeman.ro), one board: dedeman
 #   digi              Digi's careers search (www.digi.ro/cariere), county by county, one board: digi
+# romanian: true marks a company founded in Romania, whoever owns it now, state companies included; Find jobs can keep
+# to them. The public institutions of posturi.gov.ro and the employers of ANOFM, of every kind, are left unmarked.
 boards:
-  - {company: Bitdefender, platform: greenhouse, board: scbitdefendersrl}
+  - {company: Bitdefender, platform: greenhouse, board: scbitdefendersrl, romanian: true}
   - {company: IONOS, platform: greenhouse, board: ionos2}
   - {company: Awin, platform: greenhouse, board: awin}
   - {company: Elastic, platform: greenhouse, board: elastic}
-  - {company: UiPath, platform: ashby, board: uipath}
+  - {company: UiPath, platform: ashby, board: uipath, romanian: true}
   - {company: Snyk, platform: ashby, board: snyk}
   - {company: n8n, platform: ashby, board: n8n}
-  - {company: eMAG, platform: greenhouse, board: emag}
+  - {company: eMAG, platform: greenhouse, board: emag, romanian: true}
   - {company: Hootsuite, platform: greenhouse, board: hootsuite}
   - {company: OLX, platform: lever-eu, board: olx}
   - {company: CrowdStrike, platform: workday, board: crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers}
@@ -57,14 +59,14 @@ boards:
   - {company: Kraken, platform: ashby, board: kraken.com}
   - {company: Ashby, platform: ashby, board: ashby}
   - {company: voize, platform: ashby, board: voize}
-  - {company: Romanian Software, platform: smartrecruiters, board: ROMANIANSOFTWARE}
+  - {company: Romanian Software, platform: smartrecruiters, board: ROMANIANSOFTWARE, romanian: true}
   - {company: Deloitte Romania, platform: smartrecruiters, board: DeloitteRomania}
   - {company: Frequentis, platform: smartrecruiters, board: Frequentis}
   - {company: P3 Digital Services, platform: smartrecruiters, board: P3DigitalServices}
-  - {company: Greppy Systems, platform: smartrecruiters, board: GreppySystems}
+  - {company: Greppy Systems, platform: smartrecruiters, board: GreppySystems, romanian: true}
   - {company: Deutsche Bank, platform: workday, board: db.wd3.myworkdayjobs.com/DBWebsite}
   - {company: CGM, platform: workday, board: cgm.wd3.myworkdayjobs.com/cgm}
-  - {company: Accesa, platform: smartrecruiters, board: ACCESA}
+  - {company: Accesa, platform: smartrecruiters, board: ACCESA, romanian: true}
   - {company: Aumovio, platform: smartrecruiters, board: Aumovio}
   - {company: Software Mind, platform: smartrecruiters, board: SoftwareMind}
   - {company: Grab, platform: smartrecruiters, board: Grab}
@@ -99,9 +101,9 @@ boards:
   - {company: Coface, platform: smartrecruiters, board: coface}
   - {company: Steelcase, platform: smartrecruiters, board: steelcaseinc}
   - {company: Swissquote, platform: smartrecruiters, board: swissquote}
-  - {company: Pitech, platform: smartrecruiters, board: pitechplus}
-  - {company: Softex, platform: smartrecruiters, board: SoftexCompany}
-  - {company: FintechOS, platform: bamboohr, board: fintechos}
+  - {company: Pitech, platform: smartrecruiters, board: pitechplus, romanian: true}
+  - {company: Softex, platform: smartrecruiters, board: SoftexCompany, romanian: true}
+  - {company: FintechOS, platform: bamboohr, board: fintechos, romanian: true}
   - {company: Wiley, platform: workday, board: wiley.wd1.myworkdayjobs.com/wiley_careers}
   - {company: Magna, platform: workday, board: magna.wd3.myworkdayjobs.com/magna}
   - {company: PHINIA, platform: workday, board: phinia.wd5.myworkdayjobs.com/PHINIA_CAREERS}
@@ -180,25 +182,25 @@ boards:
   - {company: Posturi.gov.ro, platform: posturi-gov, board: valcea}
   - {company: Posturi.gov.ro, platform: posturi-gov, board: vaslui}
   - {company: Posturi.gov.ro, platform: posturi-gov, board: vrancea}
-  - {company: Poșta Română, platform: posta-romana, board: posta-romana}
-  - {company: Banca Națională a României, platform: bnr, board: bnr}
+  - {company: Poșta Română, platform: posta-romana, board: posta-romana, romanian: true}
+  - {company: Banca Națională a României, platform: bnr, board: bnr, romanian: true}
   - {company: Citi, platform: workday, board: citi.wd5.myworkdayjobs.com/2}
   - {company: Trade Republic, platform: greenhouse, board: traderepublicbank}
   - {company: Société Générale, platform: sitemap, board: careers.societegenerale.com/en/job-offers/}
-  - {company: BCR, platform: sitemap, board: erstegroup-careers.com/bcr/job/}
+  - {company: BCR, platform: sitemap, board: erstegroup-careers.com/bcr/job/, romanian: true}
   - {company: UniCredit Bank, platform: avature, board: careers.unicredit.eu/en_GB/jobsuche}
-  - {company: CEC Bank, platform: mingle, board: cec}
-  - {company: Banca Transilvania, platform: banca-transilvania, board: banca-transilvania}
+  - {company: CEC Bank, platform: mingle, board: cec, romanian: true}
+  - {company: Banca Transilvania, platform: banca-transilvania, board: banca-transilvania, romanian: true}
   - {company: BNP Paribas, platform: sitemap, board: www.romania.bnpparibas.com/en/jobs/}
-  - {company: Libra Internet Bank, platform: libra, board: libra}
-  - {company: Dedeman, platform: dedeman, board: dedeman}
-  - {company: Digi, platform: digi, board: digi}
+  - {company: Libra Internet Bank, platform: libra, board: libra, romanian: true}
+  - {company: Dedeman, platform: dedeman, board: dedeman, romanian: true}
+  - {company: Digi, platform: digi, board: digi, romanian: true}
   - {company: Medicover, platform: smartrecruiters, board: Medicover}
   - {company: Nagarro, platform: smartrecruiters, board: Nagarro1}
   - {company: Gameloft, platform: smartrecruiters, board: Gameloft}
   - {company: Sopra Steria, platform: smartrecruiters, board: SopraSteria1}
   - {company: Brainient, platform: smartrecruiters, board: brainient}
-  - {company: Assist Software, platform: smartrecruiters, board: assistsoftware}
+  - {company: Assist Software, platform: smartrecruiters, board: assistsoftware, romanian: true}
   - {company: Delivery Hero, platform: smartrecruiters, board: deliveryhero}
   - {company: Evolution, platform: smartrecruiters, board: evolution}
   - {company: Procter & Gamble, platform: workday, board: pg.wd5.myworkdayjobs.com/1000}
@@ -216,7 +218,7 @@ boards:
   - {company: Cyberhaven, platform: ashby, board: cyberhaven}
   - {company: Hostinger, platform: ashby, board: hostinger}
   - {company: Tether, platform: recruitee, board: tether}
-  - {company: Yopeso, platform: recruitee, board: yopeso}
+  - {company: Yopeso, platform: recruitee, board: yopeso, romanian: true}
   - {company: Ding, platform: bamboohr, board: ding}
   - {company: Paradine, platform: bamboohr, board: paradine}
   - {company: MetaWealth, platform: lever, board: metawealth}
@@ -227,29 +229,29 @@ boards:
   - {company: Ebury, platform: greenhouse, board: ebury}
   - {company: BMW TechWorks Romania, platform: sitemap, board: careers.bmwtechworks.ro/jobs/}
   - {company: METRO.digital, platform: sitemap, board: careers.metro.digital/job/}
-  - {company: OMV Petrom, platform: sitemap, board: careers.omv.com/Petrom/job/}
-  - {company: Rompetrol, platform: sitemap, board: careers.rompetrol.com/job/}
+  - {company: OMV Petrom, platform: sitemap, board: careers.omv.com/Petrom/job/, romanian: true}
+  - {company: Rompetrol, platform: sitemap, board: careers.rompetrol.com/job/, romanian: true}
   - {company: Schaeffler, platform: sitemap, board: jobs.schaeffler.com/job/}
   - {company: Atos, platform: sitemap, board: jobs.atos.net/job/}
-  - {company: mindit.io, platform: mingle, board: mindit}
+  - {company: mindit.io, platform: mingle, board: mindit, romanian: true}
   - {company: UNIQA Group Services, platform: mingle, board: uniqasoftware}
   - {company: Acrom, platform: mingle, board: acrom}
-  - {company: Piaxo, platform: mingle, board: piaxo}
+  - {company: Piaxo, platform: mingle, board: piaxo, romanian: true}
   - {company: SSI Schäfer, platform: mingle, board: schaefer}
-  - {company: Sameday, platform: mingle, board: sameday}
+  - {company: Sameday, platform: mingle, board: sameday, romanian: true}
   - {company: Euromaster, platform: mingle, board: euromaster}
-  - {company: Asirom, platform: mingle, board: asirom}
-  - {company: Omniasig, platform: mingle, board: omniasig}
+  - {company: Asirom, platform: mingle, board: asirom, romanian: true}
+  - {company: Omniasig, platform: mingle, board: omniasig, romanian: true}
   - {company: Generali Romania, platform: mingle, board: generali}
-  - {company: Sanador, platform: mingle, board: sanador}
+  - {company: Sanador, platform: mingle, board: sanador, romanian: true}
   - {company: Marquardt Romania, platform: mingle, board: marquardt-ro}
-  - {company: Flanco, platform: mingle, board: flanco}
-  - {company: Instore Power Provider, platform: mingle, board: ipp}
+  - {company: Flanco, platform: mingle, board: flanco, romanian: true}
+  - {company: Instore Power Provider, platform: mingle, board: ipp, romanian: true}
   - {company: Crowe Romania, platform: mingle, board: crowe}
   - {company: Accace, platform: mingle, board: accace}
   - {company: VIG Romania, platform: mingle, board: vig}
   - {company: EEU Software, platform: smartrecruiters, board: EEUSoftware}
-  - {company: Computaris, platform: smartrecruiters, board: Computaris}
+  - {company: Computaris, platform: smartrecruiters, board: Computaris, romanian: true}
   - {company: EVERIENCE, platform: smartrecruiters, board: EVERIENCE}
   - {company: Inetum, platform: smartrecruiters, board: Inetum2}
   - {company: Eurofins, platform: smartrecruiters, board: Eurofins}
@@ -290,8 +292,8 @@ boards:
   - {company: BAT, platform: sitemap, board: careers.bat.com/en/job/}
   - {company: JTI, platform: sitemap, board: jobs.jti.com/job/}
   - {company: Runware, platform: workable, board: runware}
-  - {company: Tecknoworks, platform: workable, board: tecknoworks}
-  - {company: FlowX.AI, platform: workable, board: flowxai}
+  - {company: Tecknoworks, platform: workable, board: tecknoworks, romanian: true}
+  - {company: FlowX.AI, platform: workable, board: flowxai, romanian: true}
   - {company: FME Romania, platform: workable, board: fme-romania}
   - {company: Garmin Cluj, platform: workable, board: garmin-cluj}
   - {company: Mindera, platform: workable, board: minderacraft}

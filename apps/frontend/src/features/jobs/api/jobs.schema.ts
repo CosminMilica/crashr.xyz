@@ -119,6 +119,8 @@ export interface JobFilters {
   domains?: string[]
   /** One of the filter's levels, `Any` for none. */
   level?: string
+  /** The jobs of companies founded in Romania only. */
+  romanian?: boolean
   /** These jobs only, closed ones included. */
   ids?: string[]
   /** At most this many jobs, the newest; the service sends up to 2000 without it. */

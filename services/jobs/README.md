@@ -22,7 +22,7 @@ The server starts on [http://localhost:5020](http://localhost:5020).
 | GET | `/api/v1/info` | Service info |
 | GET | `/api/v1/health/live` | Liveness probe |
 | GET | `/api/v1/health/ready` | Readiness probe |
-| GET | `/api/v1/jobs` | The catalog plus the caller's own jobs, newest first; filters `q`, `city`, `country`, `include_remote`, `area`, `level` |
+| GET | `/api/v1/jobs` | The catalog plus the caller's own jobs, newest first; filters `q`, `city`, `country`, `include_remote`, `area`, `level`, `romanian` |
 | GET | `/api/v1/jobs/{id}` | One visible job |
 | POST | `/api/v1/jobs/read` | Read a link or pasted text into a draft (saves nothing) |
 | POST | `/api/v1/jobs` | Add a job |
