@@ -124,6 +124,8 @@ export const en = {
     countryPlaceholder: 'Country, e.g. Romania',
   },
   preferences: {
+    fitBar: 'Your fit bar',
+    fitBarHint: 'Find jobs suggests a skip for a job with a fit under this, out of 5. You can keep any job anyway.',
     workModes: 'Work modes',
     relocation: 'Open to relocation',
     workAuthorization: 'Work authorization',
@@ -414,6 +416,8 @@ export const ro: typeof en = {
     countryPlaceholder: 'Țară, de ex. România',
   },
   preferences: {
+    fitBar: 'Pragul tău de potrivire',
+    fitBarHint: 'Găsește joburi îți sugerează să sari peste un job cu potrivirea sub acest prag, din 5. Poți păstra oricum orice job.',
     workModes: 'Moduri de lucru',
     relocation: 'Deschis la relocare',
     workAuthorization: 'Drept de muncă',

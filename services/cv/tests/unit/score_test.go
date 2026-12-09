@@ -13,8 +13,8 @@ import (
 
 const matchEval = "../../../../apps/frontend/src/test/match-eval/"
 
-// The web app's matchJob and ScoreJob read the same cases (match.eval.test.ts): 59 jobs, each scored for four
-// profiles, must come out the same in both.
+// The web app's matchJob and fitOf, and ScoreJob and FitOf, read the same cases (match.eval.test.ts): 59 jobs, each
+// scored for five profiles, must come out the same in both.
 func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 	var jobs []models.Job
 	readJSON(t, matchEval+"jobs.json", &jobs)
@@ -26,12 +26,13 @@ func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 			Name  string                     `json:"name"`
 			Patch map[string]json.RawMessage `json:"patch"`
 		} `json:"profiles"`
-		Jobs   []models.Job              `json:"jobs"`
-		Scores map[string]map[string]int `json:"scores"`
+		Jobs   []models.Job                  `json:"jobs"`
+		Scores map[string]map[string]int     `json:"scores"`
+		Fits   map[string]map[string]float64 `json:"fits"`
 	}
 	readJSON(t, matchEval+"match-cases.json", &cases)
 	all := append(jobs, cases.Jobs...)
-	if len(all) != 59 || len(cases.Profiles) != 4 {
+	if len(all) != 59 || len(cases.Profiles) != 5 {
 		t.Fatalf("%d jobs and %d profiles in the cases", len(all), len(cases.Profiles))
 	}
 	for _, variant := range cases.Profiles {
@@ -53,6 +54,10 @@ func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 			got := cvdoc.ScoreJob(cvdoc.ReadJob(job), known, reader)
 			if want := cases.Scores[variant.Name][job.ID.String()]; got != want {
 				t.Errorf("%s, %s %q: got %d, the web app %d", variant.Name, job.ID, job.Title, got, want)
+			}
+			fit := cvdoc.FitOf(cvdoc.ReadJob(job), known, reader).Fit
+			if want := cases.Fits[variant.Name][job.ID.String()]; fit != want {
+				t.Errorf("%s, %s %q: fit %v, the web app %v", variant.Name, job.ID, job.Title, fit, want)
 			}
 		}
 	}

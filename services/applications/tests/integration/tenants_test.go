@@ -112,6 +112,51 @@ func TestRLSKeepsEachTenantsInterviews(t *testing.T) {
 	}
 }
 
+// Keep anyway overrides are each tenant's own: another tenant can neither read, change nor delete them.
+func TestRLSKeepsEachTenantsFitOverrides(t *testing.T) {
+	ctx := context.Background()
+	pool := asAppRole(t, migrated(t))
+	repo := repositories.NewPgApplicationRepository(pool).WithScope(bindTenant(pool))
+	ana, bob := identity.New(uuid.New(), "ana"), identity.New(uuid.New(), "bob")
+	job := uuid.New()
+
+	if _, err := repo.PutFitOverride(ctx, ana, job, 3.2, 4); err != nil {
+		t.Fatal(err)
+	}
+	if items, err := repo.FitOverrides(ctx, bob); err != nil || len(items) != 0 {
+		t.Fatalf("bob sees none of ana's overrides: %v %v", items, err)
+	}
+	if err := repo.DeleteFitOverride(ctx, bob, job); err != nil {
+		t.Fatal(err)
+	}
+	if theirs, err := repo.PutFitOverride(ctx, bob, job, 1.5, 5); err != nil || theirs.Fit != 1.5 {
+		t.Fatalf("bob's PUT keeps his own override for the same job: %+v %v", theirs, err)
+	}
+	if items, err := repo.FitOverrides(ctx, ana); err != nil || len(items) != 1 || items[0].Fit != 3.2 || items[0].ScoreVersion != 4 {
+		t.Fatalf("ana's override is untouched: %+v %v", items, err)
+	}
+	if !refused(t, pool, bob.TenantID, "INSERT INTO fit_overrides (customer_id, subject, job_id, fit, score_version) VALUES ($1, 'bob', $2, 4.0, 4)",
+		ana.TenantID, uuid.New()) {
+		t.Fatal("the database refuses an override for another tenant")
+	}
+	var touched int64
+	err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, "SELECT set_config('app.current_tenant', $1, true)", bob.TenantID.String()); err != nil {
+			return err
+		}
+		tag, err := tx.Exec(ctx, "UPDATE fit_overrides SET fit = 5.0 WHERE customer_id = $1", ana.TenantID)
+		touched = tag.RowsAffected()
+		return err
+	})
+	if err != nil || touched != 0 {
+		t.Fatalf("bob's update reaches none of ana's rows: %d %v", touched, err)
+	}
+	var seen int
+	if err := pool.QueryRow(ctx, "SELECT count(*) FROM fit_overrides").Scan(&seen); err != nil || seen != 0 {
+		t.Fatalf("without a tenant no override is visible: %d %v", seen, err)
+	}
+}
+
 // asAppRole connects to the schema as a new role row-level security applies to (NOSUPERUSER NOBYPASSRLS, owning
 // nothing), with the grants deploy/compose/db-app-role.sh gives a service's runtime role.
 func asAppRole(t *testing.T, schema testutil.TestSchema) *pgxpool.Pool {

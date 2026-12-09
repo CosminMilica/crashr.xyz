@@ -41,10 +41,13 @@ export interface ApplicationRow {
   note: string | null
   score: number | null
   score_version: number | null
+  fit: number | null
 }
 
+export interface FitOverrideRow { job_id: string, fit: number, score_version: number, kept_at: string }
+
 /** The score a save or a skip carries, as the web app sends it. */
-export interface Shown { score?: number, score_version?: number }
+export interface Shown { score?: number, score_version?: number, fit?: number }
 /** What a status change may carry besides the status and the score. */
 export interface StatusBody extends Shown { status?: string, outcome?: string, channel?: string, contact_note?: string, at?: string }
 interface Answer { status: number, body?: unknown }
@@ -56,6 +59,7 @@ const invalid = (field: string, message: string): Answer => ({
 })
 const notFound = (what: string): Answer => ({ status: 404, body: { error: { code: 'NOT_FOUND', message: `${what} not found` } } })
 const rank = (status: Status) => STATUSES.indexOf(status)
+const validFit = (fit: unknown) => typeof fit === 'number' && fit >= 1 && fit <= 5 && Math.abs(fit * 10 - Math.round(fit * 10)) < 1e-9
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)
 
 /**
@@ -67,6 +71,7 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
   const interviews = new Map<string, InterviewRow[]>()
   const skips: string[] = []
   const skipScores = new Map<string, Shown>()
+  const fitOverrides = new Map<string, FitOverrideRow>()
   let tick = 0
   let ids = 0
   const now = () => new Date(Date.parse(start) + 1000 * (tick += 1)).toISOString()
@@ -89,9 +94,11 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
       : {
           job_id: jobId, status: status as Status, saved_at: null, cv_ready_at: null, applied_at: null, contacted_at: null, interview_at: null,
           offer_at: null, closed_at: null, created_at: at, updated_at: at, outcome: null, contact_channel: null, contact_note: null, note: null,
-          score: null, score_version: null,
+          score: null, score_version: null, fit: null,
         }
-    if (status === 'saved' && body.score !== undefined) Object.assign(row, { score: body.score, score_version: body.score_version ?? null })
+    if (body.fit !== undefined && body.score === undefined) return invalid('fit', "'fit' is only sent with 'score' and 'score_version'")
+    if (body.fit !== undefined && !validFit(body.fit)) return invalid('fit', "'fit' must be a number from 1.0 to 5.0 with at most one decimal")
+    if (status === 'saved' && body.score !== undefined) Object.assign(row, { score: body.score, score_version: body.score_version ?? null, fit: body.fit ?? null })
     row.status = status === 'cv_ready' && current && rank(current.status) >= rank('applied') ? current.status : status as Status
     if (!current || current.status !== status) row[`${status as Status}_at`] = body.at ?? at
     row.outcome = row.status === 'closed' ? body.outcome ?? current?.outcome ?? null : null
@@ -119,6 +126,7 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
     interviews,
     skipScores,
     skips,
+    fitOverrides,
     /** Puts a job in a status, as the person would have before the test starts. */
     track(jobId: string, ...statuses: Status[]) {
       for (const status of statuses) put(jobId, status, status === 'closed' ? { outcome: 'rejected' } : {})
@@ -184,11 +192,29 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
       skips.splice(0)
       return { status: 204 }
     },
+    listFitOverrides: (): Answer => ({ status: 200, body: { items: [...fitOverrides.values()].sort((a, b) => b.kept_at.localeCompare(a.kept_at)) } }),
+    keep(jobId: string, body: Record<string, unknown>): Answer {
+      if (!UUID.test(jobId)) return invalid('job_id', 'job_id must be a UUID')
+      if (!validFit(body.fit)) return invalid('fit', "'fit' must be a number from 1.0 to 5.0 with at most one decimal")
+      if (!Number.isInteger(body.score_version) || (body.score_version as number) < 1) return invalid('score_version', "'score_version' must be a positive number")
+      const row = { job_id: jobId, fit: body.fit as number, score_version: body.score_version as number, kept_at: now() }
+      fitOverrides.set(jobId, row)
+      return { status: 200, body: row }
+    },
+    unkeep(jobId: string): Answer {
+      if (!UUID.test(jobId)) return invalid('job_id', 'job_id must be a UUID')
+      fitOverrides.delete(jobId)
+      return { status: 204 }
+    },
     /** Answers one request by its method and its path after `/api/applications/v1/`. */
     answer(method: string, path: string, body: unknown): Answer {
       const json = (body ?? {}) as Record<string, unknown>
       const [kind, jobId = '', part, id = ''] = path.split('/').filter(Boolean)
       const verb = method.toUpperCase()
+      if (kind === 'fit-overrides') {
+        if (verb === 'GET') return backend.listFitOverrides()
+        return verb === 'PUT' ? backend.keep(jobId, json) : backend.unkeep(jobId)
+      }
       if (kind === 'skips') {
         if (verb === 'GET') return backend.listSkips()
         if (verb === 'PUT') return backend.skip(jobId, json as Shown)

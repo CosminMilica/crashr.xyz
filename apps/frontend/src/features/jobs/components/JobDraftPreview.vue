@@ -7,7 +7,8 @@ import ToggleChip from '@/features/common/components/ToggleChip.vue'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import { matchingSkills } from '@/features/profile/skills'
 import type { JobDraft } from '../api/jobs.schema'
-import { knockoutFor, matchJob, matchNotes, personOf } from '../match'
+import { scoreJob } from '../fit'
+import { knockoutFor, matchNotes, personOf } from '../match'
 import { readFromLine } from '../reading'
 
 const MAX_REQUIREMENTS = 40
@@ -20,7 +21,7 @@ const label = { label: 'text-xs font-bold text-muted' }
 
 const skills = computed(() => (props.profile ? matchingSkills(props.profile) : []))
 const have = computed(() => new Set(skills.value.map(skill => skill.toLowerCase())))
-const match = computed(() => matchJob(draft.value, skills.value, props.profile ? personOf(props.profile) : undefined))
+const match = computed(() => scoreJob(draft.value, skills.value, props.profile ? personOf(props.profile) : undefined))
 const knockout = computed(() => (props.profile ? knockoutFor(draft.value, props.profile) : ''))
 const years = computed(() => matchNotes(match.value).filter(note => note !== knockout.value).join(' '))
 
@@ -48,7 +49,7 @@ const set = (patch: Partial<JobDraft>) => {
 
     <div class="flex flex-col gap-2.5 rounded-[14px] bg-accented p-3.5" data-test="draft-match">
       <div class="flex items-center gap-3">
-        <ScoreTile :score="match.score" :rough="match.rough" label />
+        <ScoreTile :fit="match.fit" :rough="match.rough" label />
         <span class="text-sm leading-snug font-bold">{{ match.verdict }}</span>
       </div>
       <p v-if="knockout" role="note" class="m-0 flex items-start gap-2 rounded-[10px] bg-ember-950 px-3 py-2.5 text-[13px] leading-snug font-semibold text-ember-100" data-test="knockout">

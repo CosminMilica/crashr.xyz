@@ -69,6 +69,9 @@ type Person struct {
 	City           string
 	WorkModes      []string
 	Relocates      bool
+	// Levels and Domains are the levels and fields of work the person wants; the fit reads them.
+	Levels  []string
+	Domains []string
 }
 
 const recentYears = 3
@@ -133,7 +136,8 @@ func PersonOf(profile models.Profile, now time.Time) Person {
 		}
 	}
 	person := Person{Years: years, Areas: areas, Recent: recent, Titles: titles, City: profile.City,
-		WorkModes: profile.WorkModes, Relocates: profile.OpenToRelocation, Languages: []string{}, Certifications: []string{}}
+		WorkModes: profile.WorkModes, Relocates: profile.OpenToRelocation, Languages: []string{}, Certifications: []string{},
+		Levels: profile.TargetSeniority, Domains: profile.Domains}
 	for _, language := range profile.Languages {
 		person.Languages = append(person.Languages, language.Name)
 	}

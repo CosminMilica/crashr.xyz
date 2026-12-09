@@ -519,4 +519,5 @@ func TestQuestionsSayTheSimilarityTheBaseScoreWasMadeWith(t *testing.T) {
 	asked := cvdoc.Questions(job, person, now)
 	equal(t, *asked.RoleSimilarity, 0.55)
 	equal(t, asked.BaseScore, cvdoc.ScoreJob(job, cvdoc.MatchingSkills(person), cvdoc.PersonOf(person, now)))
+	equal(t, asked.BaseFit, cvdoc.FitOf(job, cvdoc.MatchingSkills(person), cvdoc.PersonOf(person, now)).Fit)
 }

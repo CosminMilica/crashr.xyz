@@ -30,10 +30,11 @@ type Application struct {
 }
 
 // Score is the match score the person saw when they saved or skipped the job, and the version of the formula that
-// gave it; both are nil when the client sent none.
+// gave it; both are nil when the client sent none. Fit is the fit score shown beside it, sent only with both.
 type Score struct {
-	Score        *int `json:"score"`
-	ScoreVersion *int `json:"score_version"`
+	Score        *int     `json:"score"`
+	ScoreVersion *int     `json:"score_version"`
+	Fit          *float64 `json:"fit"`
 }
 
 type StatusInput struct {
@@ -101,4 +102,22 @@ type ApplicationList struct {
 
 type SkipList struct {
 	JobIDs []uuid.UUID `json:"job_ids"`
+}
+
+// FitOverride is a job the person kept anyway although its fit was under their bar, with the fit and the version of
+// the formula at that moment.
+type FitOverride struct {
+	JobID        uuid.UUID `json:"job_id"`
+	Fit          float64   `json:"fit"`
+	ScoreVersion int       `json:"score_version"`
+	KeptAt       time.Time `json:"kept_at"`
+}
+
+type FitOverrideInput struct {
+	Fit          *float64 `json:"fit"`
+	ScoreVersion *int     `json:"score_version"`
+}
+
+type FitOverrideList struct {
+	Items []FitOverride `json:"items"`
 }

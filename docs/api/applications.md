@@ -5,24 +5,28 @@ rewrite it to `/api/v1/...` on the service. JSON is `snake_case`. Errors use the
 with `context.field` on validation errors. Every request is signed in through the gatekeeper (Keycloak); a person is a tenant, and row-level security keeps each tenant's rows from every other.
 
 The service tracks what a person does with each job, from saving it to how the application ended, with its
-interviews and a note, and the jobs they skipped. It stores only the job's id; the job itself lives in the jobs
-service (`docs/api/jobs.md`), and the web app joins the two.
+interviews and a note, the jobs they skipped, and the jobs they kept anyway although their fit was under their bar.
+It stores only the job's id; the job itself lives in the jobs service (`docs/api/jobs.md`), and the web app joins the
+two.
 
 ## Endpoints
 
 | Method | Path (service side) | Body | Response |
 | --- | --- | --- | --- |
 | GET | `/api/v1/applications` | | 200 `{ items: [Application] }`, most recently changed first |
-| PUT | `/api/v1/applications/{job_id}` | `{ status, score?, score_version?, outcome?, channel?, contact_note?, at? }` | 200 `Application`: creates or updates |
+| PUT | `/api/v1/applications/{job_id}` | `{ status, score?, score_version?, fit?, outcome?, channel?, contact_note?, at? }` | 200 `Application`: creates or updates |
 | DELETE | `/api/v1/applications/{job_id}` | | 204; 404 when there is none; its interviews go with it |
 | PUT | `/api/v1/applications/{job_id}/note` | `{ note }` | 200 `Application`; 404 when there is none |
 | POST | `/api/v1/applications/{job_id}/interviews` | `InterviewInput` | 201 `Interview`; 404 when there is no application; 409 past 20 |
 | PUT | `/api/v1/applications/{job_id}/interviews/{id}` | `InterviewInput` | 200 `Interview`: replaces every field; 404 when there is none |
 | DELETE | `/api/v1/applications/{job_id}/interviews/{id}` | | 204; 404 when there is none |
 | GET | `/api/v1/skips` | | 200 `{ job_ids: [string] }`, most recently skipped first |
-| PUT | `/api/v1/skips/{job_id}` | none, or `{ score, score_version }` | 204; skipping twice is fine |
+| PUT | `/api/v1/skips/{job_id}` | none, or `{ score, score_version, fit? }` | 204; skipping twice is fine |
 | DELETE | `/api/v1/skips/{job_id}` | | 204, also when it was not skipped |
 | DELETE | `/api/v1/skips` | | 204: brings back every skipped job |
+| GET | `/api/v1/fit-overrides` | | 200 `{ items: [FitOverride] }`, most recently kept first |
+| PUT | `/api/v1/fit-overrides/{job_id}` | `{ fit, score_version }` | 200 `FitOverride`; keeping again replaces `fit` and `score_version` and moves `kept_at` |
+| DELETE | `/api/v1/fit-overrides/{job_id}` | | 204, also when it was not kept |
 
 `{job_id}` and `{id}` must be UUIDs (422 with `context.field: "job_id"` or `"id"` otherwise). The service does not check that the job
 exists. Every row belongs to the caller; another person's rows are never visible or changed.
@@ -31,10 +35,11 @@ exists. Every row belongs to the caller; another person's rows are never visible
 
 ```text
 Application { job_id, status, saved_at, cv_ready_at, applied_at, contacted_at, interview_at, offer_at, closed_at,
-              outcome, contact_channel, contact_note, note, created_at, updated_at, score, score_version,
+              outcome, contact_channel, contact_note, note, created_at, updated_at, score, score_version, fit,
               interviews: [Interview] }
 Interview { id, job_id, round, format, starts_at, minutes, place, with_whom, notes, created_at, updated_at }
 InterviewInput { round, format, starts_at, minutes, place?, with_whom?, notes? }
+FitOverride { job_id, fit, score_version, kept_at }
 ```
 
 | Field | Rule |
@@ -47,6 +52,9 @@ InterviewInput { round, format, starts_at, minutes, place?, with_whom?, notes? }
 | `at` | optional RFC 3339 time for the timestamp of the status entered ("they contacted me yesterday"); from 2000-01-01 to a day from now (422 otherwise) |
 | `note` | the person's own note, at most 4,000 characters |
 | `score`, `score_version` | the match score the person saw when they saved the job (0 to 100) and the version of the formula that gave it (`SCORE_VERSION` in `apps/frontend/src/features/jobs/match.ts`, 1 or more); both or neither (422 on `score` or `score_version` otherwise); `null` when none was sent |
+| `fit` (decision) | the fit score shown beside the score (`docs/plans/2026-12-09-fit-score.md`): a number from 1.0 to 5.0 with at most one decimal, sent only with `score` and `score_version` (422 on `fit` otherwise); `null` when none was sent |
+| `fit`, `score_version` (`FitOverride`) | both required: the fit the job had when the person kept it anyway (1.0 to 5.0, at most one decimal) and the version of the formula that gave it (1 or more); 422 on the field otherwise |
+| `kept_at` | when the job was last kept anyway |
 | `interviews` | always a list, sorted by `starts_at`, then `id` |
 | `round` | `hr`, `technical`, `manager`, `final` or `other` |
 | `format` | `video`, `phone` or `onsite` |
@@ -78,3 +86,7 @@ its name in `context.field`.
 - DELETE removes the application, its timestamps and interviews; saving the job again starts over.
 - A score is kept only with `saved`: a later status keeps the score of the save, and saving again with a score
   replaces it. A skip keeps its score the same way; skipping again without one keeps the earlier score.
+- `fit` goes with the score: it is taken and kept exactly when the score is, so saving or skipping again with a score
+  and no `fit` leaves `fit` `null`.
+- A fit override is independent of applications and skips: saving, skipping or deleting the job leaves it, and
+  deleting the override changes nothing else.

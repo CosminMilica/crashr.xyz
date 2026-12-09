@@ -46,6 +46,7 @@ func Register(router chi.Router, deps Deps) {
 		api.Route("/health", func(health chi.Router) { registerHealth(health, deps.DB) })
 		api.Route("/applications", func(router chi.Router) { registerApplications(router, deps.Applications) })
 		api.Route("/skips", func(router chi.Router) { registerSkips(router, deps.Applications) })
+		api.Route("/fit-overrides", func(router chi.Router) { registerFitOverrides(router, deps.Applications) })
 		// FORGE:BEGIN enhanced_health:ROUTES_REGISTRATION fp:770d7b6d
 		registerDeepHealth(api)
 		// FORGE:END enhanced_health:ROUTES_REGISTRATION

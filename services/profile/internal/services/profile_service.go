@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/mail"
 	"slices"
@@ -38,6 +39,12 @@ var (
 const (
 	minYear = 1950
 	maxYear = 2100
+)
+
+// The fit score's scale, which bounds fit_threshold.
+const (
+	MinFit = 1.0
+	MaxFit = 5.0
 )
 
 type ProfileService struct {
@@ -379,6 +386,19 @@ func (c *cleaner) nullable(field string, value *models.Nullable, maxValue int) {
 	c.count(field, value.Value, maxValue)
 }
 
+// fit accepts a number from MinFit to MaxFit with at most one decimal, and rounds it to that decimal.
+func (c *cleaner) fit(field string, value *float64) {
+	if c.err != nil || value == nil {
+		return
+	}
+	tenths := math.Round(*value * 10)
+	if *value < MinFit || *value > MaxFit || math.Abs(*value*10-tenths) > 1e-9 {
+		c.err = invalid(field, fmt.Sprintf("'%s' must be a number from %.1f to %.1f with at most one decimal", field, MinFit, MaxFit))
+		return
+	}
+	*value = tenths / 10
+}
+
 func (c *cleaner) bullets(values *[]models.Bullet) {
 	if c.err != nil {
 		return
@@ -461,6 +481,7 @@ func CleanPatch(patch models.ProfilePatch) (models.ProfilePatch, error) {
 	c.enum("salary_period", patch.SalaryPeriod, SalaryPeriods, false)
 	c.enum("app_language", patch.AppLanguage, AppLanguages, false)
 	c.enumList("domains", &patch.Domains, Domains)
+	c.fit("fit_threshold", patch.FitThreshold)
 	c.optionalList("additional_info", &patch.AdditionalInfo, 10, 300, false)
 	c.notes(&patch.Notes)
 	return patch, c.err

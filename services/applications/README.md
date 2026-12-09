@@ -29,6 +29,9 @@ The server starts on [http://localhost:5030](http://localhost:5030).
 | PUT | `/api/v1/skips/{job_id}` | Skip a job |
 | DELETE | `/api/v1/skips/{job_id}` | Bring one skipped job back |
 | DELETE | `/api/v1/skips` | Bring every skipped job back |
+| GET | `/api/v1/fit-overrides` | The jobs the caller kept anyway under their fit bar, most recently kept first |
+| PUT | `/api/v1/fit-overrides/{job_id}` | Keep a job anyway, with its fit and score version |
+| DELETE | `/api/v1/fit-overrides/{job_id}` | Drop a Keep anyway |
 
 The applications API contract (shapes, status rules, ownership) is
 [`docs/api/applications.md`](../../docs/api/applications.md). Rows belong to

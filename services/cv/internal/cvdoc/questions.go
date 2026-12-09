@@ -68,9 +68,11 @@ func Questions(job Job, profile models.Profile, now time.Time) models.PrepQuesti
 			Index: index, Text: text, Question: "Have you " + phrase + "?", Prefill: Capitalize(phrase),
 		})
 	}
+	person := PersonOf(profile, now)
 	return models.PrepQuestions{
 		JobID:            job.ID,
-		BaseScore:        ScoreJob(job, known, PersonOf(profile, now)),
+		BaseScore:        ScoreJob(job, known, person),
+		BaseFit:          FitOf(job, known, person).Fit,
 		RoleSimilarity:   job.RoleSimilarity,
 		Covered:          match.Matched,
 		Gaps:             gaps,

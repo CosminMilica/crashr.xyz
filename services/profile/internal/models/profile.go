@@ -42,6 +42,9 @@ type Profile struct {
 	// HasPhoto is whether the person uploaded a photo (GET /profiles/me/photo serves it).
 	HasPhoto bool `json:"has_photo"`
 
+	// FitThreshold is the person's bar on the fit score (1.0 to 5.0); a job under it is suggested for a skip.
+	FitThreshold float64 `json:"fit_threshold"`
+
 	AdditionalInfo []string        `json:"additional_info"`
 	Notes          []Note          `json:"notes"`
 	Skills         []string        `json:"skills"`
@@ -81,6 +84,7 @@ type ProfilePatch struct {
 	AppLanguage             *string  `json:"app_language"`
 	Domains                 []string `json:"domains"`
 	AskProfileQuestions     *bool    `json:"ask_profile_questions"`
+	FitThreshold            *float64 `json:"fit_threshold"`
 	AdditionalInfo          []string `json:"additional_info"`
 	Notes                   []Note   `json:"notes"`
 }
@@ -98,7 +102,8 @@ func (p ProfilePatch) Empty() bool {
 			return false
 		}
 	}
-	return p.Notes == nil && p.OpenToRelocation == nil && p.AskProfileQuestions == nil && !p.NoticePeriodWeeks.Set && !p.SalaryMin.Set
+	return p.Notes == nil && p.OpenToRelocation == nil && p.AskProfileQuestions == nil && !p.NoticePeriodWeeks.Set && !p.SalaryMin.Set &&
+		p.FitThreshold == nil
 }
 
 // Nullable is a patch field where an absent key, null and a value differ.

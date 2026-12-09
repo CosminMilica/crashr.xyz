@@ -3,6 +3,8 @@ import { SCORE_VERSION } from '@/features/jobs/match'
 import {
   applicationListSchema,
   applicationSchema,
+  fitOverrideListSchema,
+  fitOverrideSchema,
   interviewSchema,
   skipListSchema,
   type ApplicationStatus,
@@ -13,8 +15,11 @@ import {
 
 const BASE = '/api/applications/v1'
 
-/** The match score the person saw when they decided, with the version of the formula that gave it. */
-const shown = (score: number | undefined) => (score === undefined ? {} : { score, score_version: SCORE_VERSION })
+/** The match score and the fit the person saw when they decided. */
+export interface Seen { score: number, fit?: number }
+
+/** What the person saw, with the version of the formula that gave it. */
+const shown = (seen: Seen | undefined) => (seen === undefined ? {} : { ...seen, score_version: SCORE_VERSION })
 
 /** What a status change may carry besides the status: the outcome of a close, how they got in touch, and when. */
 export interface StatusDetails {
@@ -30,9 +35,9 @@ export const applicationsApi = {
   async list() {
     return applicationListSchema.parse(await getApiClient().get(`${BASE}/applications`).json()).items
   },
-  async setStatus(jobId: string, status: ApplicationStatus, score?: number, details: StatusDetails = {}) {
+  async setStatus(jobId: string, status: ApplicationStatus, seen?: Seen, details: StatusDetails = {}) {
     return applicationSchema.parse(
-      await getApiClient().put(application(jobId), { json: { status, ...shown(score), ...details } }).json(),
+      await getApiClient().put(application(jobId), { json: { status, ...shown(seen), ...details } }).json(),
     )
   },
   async saveNote(jobId: string, note: string) {
@@ -55,13 +60,24 @@ export const applicationsApi = {
   async skips() {
     return skipListSchema.parse(await getApiClient().get(`${BASE}/skips`).json()).job_ids
   },
-  async skip(jobId: string, score?: number) {
-    await getApiClient().put(`${BASE}/skips/${encodeURIComponent(jobId)}`, score === undefined ? {} : { json: shown(score) })
+  async skip(jobId: string, seen?: Seen) {
+    await getApiClient().put(`${BASE}/skips/${encodeURIComponent(jobId)}`, seen === undefined ? {} : { json: shown(seen) })
   },
   async unskip(jobId: string) {
     await getApiClient().delete(`${BASE}/skips/${encodeURIComponent(jobId)}`)
   },
   async clearSkips() {
     await getApiClient().delete(`${BASE}/skips`)
+  },
+  async fitOverrides() {
+    return fitOverrideListSchema.parse(await getApiClient().get(`${BASE}/fit-overrides`).json()).items
+  },
+  async keep(jobId: string, fit: number) {
+    return fitOverrideSchema.parse(
+      await getApiClient().put(`${BASE}/fit-overrides/${encodeURIComponent(jobId)}`, { json: { fit, score_version: SCORE_VERSION } }).json(),
+    )
+  },
+  async unkeep(jobId: string) {
+    await getApiClient().delete(`${BASE}/fit-overrides/${encodeURIComponent(jobId)}`)
   },
 }

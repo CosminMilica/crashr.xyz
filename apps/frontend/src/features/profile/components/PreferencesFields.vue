@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { t } from '@/features/common/i18n'
+import { formatFit } from '@/features/jobs/fit'
 import ToggleChip from '@/features/common/components/ToggleChip.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import {
@@ -24,6 +25,8 @@ const options = (values: readonly string[], labels: Record<string, string>) => v
 const NONE = 'none'
 const clearable = (values: readonly string[], labels: Record<string, string>) => [{ label: t.value.profile.preferences.notSet, value: NONE }, ...options(values, labels)]
 const orEmpty = (value: unknown) => (value === NONE ? '' : value)
+/** The fit bars offered: 1.0 to 5.0 in steps of 0.5. */
+const fitBars = () => Array.from({ length: 9 }, (_, index) => 1 + index / 2).map(value => ({ label: formatFit(value), value }))
 
 const text = (profile: Profile) => ({
   region: profile.work_authorization_region,
@@ -110,6 +113,15 @@ function toggle<T extends string>(list: string[], value: T): T[] {
       />
     </div>
   </div>
+  <UFormField :label="t.profile.preferences.fitBar" :description="t.profile.preferences.fitBarHint" :error="errors.fit_threshold" :ui="label">
+    <USelect
+      :model-value="profile.fit_threshold"
+      :items="fitBars()"
+      class="w-28"
+      data-test="fit-bar"
+      @update:model-value="value => save({ fit_threshold: Number(value) })"
+    />
+  </UFormField>
   <div class="flex flex-col gap-1.5" role="group" aria-labelledby="employment">
     <SectionLabel id="employment" as="span">{{ t.profile.preferences.employmentTypes }}</SectionLabel>
     <div class="flex flex-wrap gap-1.5">

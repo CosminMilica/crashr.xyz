@@ -40,6 +40,15 @@ const note = computed(() => (profile.data.value ? marketNote(profile.data.value)
       <span aria-hidden="true" class="mx-1 hidden h-5 w-px bg-(--ui-border) sm:block" />
       <ToggleChip :label="t.jobs.search.romanian" :pressed="search.romanian" data-test="romanian" @toggle="search.romanian = !search.romanian" />
     </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div role="group" :aria-label="t.jobs.fit.filter" class="flex flex-wrap gap-2" data-test="fit-filter">
+        <ToggleChip v-for="option in search.fitOptions" :key="option.value" :label="option.label" :pressed="option.pressed" @toggle="search.fitFloor = option.value" />
+      </div>
+      <span aria-hidden="true" class="mx-1 hidden h-5 w-px bg-(--ui-border) sm:block" />
+      <div role="group" :aria-label="t.jobs.fit.sort" class="flex flex-wrap gap-2" data-test="fit-sort">
+        <ToggleChip v-for="option in search.sortOptions" :key="option.value" :label="option.label" :pressed="option.pressed" @toggle="search.sort = option.value" />
+      </div>
+    </div>
     <DomainFilter />
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span v-if="note" class="text-xs font-semibold text-muted" data-test="market-note">

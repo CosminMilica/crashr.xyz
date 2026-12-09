@@ -5,6 +5,7 @@ import KeywordChips from '@/features/common/components/KeywordChips.vue'
 import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import CaughtUp from './CaughtUp.vue'
+import FitVerdict from './FitVerdict.vue'
 import type { Decision, ScoredJob } from '../composables/useDeck'
 import { matchNotes, placeOf, sourceLine, tagline } from '../match'
 
@@ -101,13 +102,14 @@ function onUp() {
 
         <div class="flex items-center justify-between gap-3">
           <span class="text-[13px] font-bold">{{ sourceLine(current) }}</span>
-          <ScoreTile :score="current.score" :rough="current.rough" size="lg" label />
+          <ScoreTile :fit="current.fit" :rough="current.rough" size="lg" label />
         </div>
         <div class="flex flex-col gap-1">
           <h2 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ current.title }}</h2>
           <span class="text-base font-medium text-muted">{{ [current.company, placeOf(current)].filter(Boolean).join(' · ') }}</span>
           <span class="text-[13px] font-bold text-toned">{{ tagline(current) }}</span>
           <span v-for="note in matchNotes(current)" :key="note" class="text-[13px] font-semibold text-warning" data-test="match-note">{{ note }}</span>
+          <FitVerdict :job-id="current.id" :fit="current.fit" :reasons="current.reasons" @pointerdown.stop />
         </div>
         <p class="m-0 line-clamp-4 text-[15px] leading-normal font-medium">{{ current.about }}</p>
         <div class="flex flex-col gap-1.5">

@@ -1,21 +1,22 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { setLocale } from '@/features/common/i18n'
 import { button, click, testRouter } from '@/test/crashr'
 import { catalogJob } from '@/test/jobs'
-import { matchJob } from '../match'
+import { scoreJob } from '../fit'
 import JobGrid from './JobGrid.vue'
 import SwipeDeck from './SwipeDeck.vue'
 
 const text = () => document.body.textContent ?? ''
 const deck = (count: number) => Array.from({ length: count }, (_, index) => {
   const job = catalogJob(index % 2, { id: `job-${index}` })
-  return { ...job, ...matchJob(job, ['Linux']) }
+  return { ...job, ...scoreJob(job, ['Linux']), reasons: ['1 din 3 cerințe obligatorii'] }
 })
 
 const mounted: VueWrapper[] = []
 function show(component: typeof JobGrid | typeof SwipeDeck, count: number, toast: string) {
-  const wrapper = mount(component, { props: { deck: deck(count), toast }, attachTo: document.body, global: { plugins: [testRouter()] } })
+  const wrapper = mount(component, { props: { deck: deck(count), toast }, attachTo: document.body, global: { plugins: [testRouter(), [VueQueryPlugin, { queryClient: new QueryClient() }]] } })
   mounted.push(wrapper)
   return wrapper
 }
@@ -33,6 +34,8 @@ describe('the jobs in Romanian', () => {
     expect(tile.getAttribute('aria-label')).toBe(`${catalogJob(0).title} la ${catalogJob(0).company}`)
     expect(tile.textContent).toContain('Iași, la birou')
     expect(tile.textContent).toContain('DevOps, Date · Senior · de pe www.linkedin.com')
+    expect(tile.querySelector('[data-test="fit-reasons"]')!.textContent).toBe('1 din 3 cerințe obligatorii')
+    expect(tile.querySelector('[data-test="fit"]')!.getAttribute('aria-label')).toMatch(/^potrivire (aproximativă )?de \d,\d din 5$/)
     for (const label of ['Salvează', 'Adaptează CV-ul', 'Detalii', 'Sari peste', 'Anulează']) expect(button(label)).toBeTruthy()
     await click(button('Arată încă 2'))
     expect(document.querySelectorAll('[data-test="job-tile"]')).toHaveLength(26)

@@ -11,7 +11,8 @@ import { jobInputSchema, type Job, type JobDraft, type ReadRequest, type Unreada
 import JobDraftPreview from '../components/JobDraftPreview.vue'
 import SendToCrashrCard from '../components/SendToCrashrCard.vue'
 import { useAddJob } from '../composables/useJobs'
-import { matchJob, personOf } from '../match'
+import { scoreJob } from '../fit'
+import { personOf } from '../match'
 import { isLink, MIN_AD_LENGTH, unreadableMessage } from '../reading'
 import { sentJob } from '../sendToCrashr'
 
@@ -126,8 +127,8 @@ async function save(tailor: boolean) {
     // A retry after saving the job but not its status saves only the status: the job is not added twice.
     const saved = created.value ?? await create.mutateAsync(parsed.data)
     created.value = saved
-    const shown = person.value ? matchJob(draft.value, matchingSkills(person.value), personOf(person.value)).score : undefined
-    await setStatus.mutateAsync({ jobId: saved.id, status: 'saved', score: shown })
+    const scored = person.value ? scoreJob(draft.value, matchingSkills(person.value), personOf(person.value)) : undefined
+    await setStatus.mutateAsync({ jobId: saved.id, status: 'saved', seen: scored && { score: scored.score, fit: scored.fit } })
     await router.push(tailor ? { name: 'crashr-prep', params: { id: saved.id } } : { name: 'crashr-saved' })
   }
   catch (problem) {

@@ -68,6 +68,13 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
       </div>
     </div>
 
+    <div class="flex flex-col gap-2" role="group" aria-labelledby="fit-label">
+      <SectionLabel id="fit-label" as="span">{{ t.jobs.fit.filter }}</SectionLabel>
+      <div class="flex flex-wrap gap-2" data-test="fit-filter">
+        <ToggleChip v-for="option in search.fitOptions" :key="option.value" :label="option.label" :pressed="option.pressed" @toggle="search.fitFloor = option.value" />
+      </div>
+    </div>
+
     <div class="flex flex-col gap-2">
       <SectionLabel as="span">{{ t.jobs.search.postedLabel }}</SectionLabel>
       <PostedFilter size="lg" class="w-full" />

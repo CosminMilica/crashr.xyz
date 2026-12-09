@@ -37,11 +37,13 @@ type memoryApplications struct {
 	applications map[string][]models.Application
 	skips        map[string][]uuid.UUID
 	skipScores   map[uuid.UUID]models.Score
+	overrides    map[string][]models.FitOverride
 	fail         error
 }
 
 func newMemoryApplications() *memoryApplications {
-	return &memoryApplications{applications: map[string][]models.Application{}, skips: map[string][]uuid.UUID{}, skipScores: map[uuid.UUID]models.Score{}}
+	return &memoryApplications{applications: map[string][]models.Application{}, skips: map[string][]uuid.UUID{},
+		skipScores: map[uuid.UUID]models.Score{}, overrides: map[string][]models.FitOverride{}}
 }
 
 func ownerKey(ident identity.IdentityContext) string {
@@ -292,6 +294,9 @@ func everyApplicationRoute() []struct {
 		{http.MethodPut, skipsPath + "/" + job, nil},
 		{http.MethodDelete, skipsPath + "/" + job, nil},
 		{http.MethodDelete, skipsPath, nil},
+		{http.MethodGet, fitOverridesPath, nil},
+		{http.MethodPut, fitOverridesPath + "/" + job, map[string]any{"fit": 3.2, "score_version": 4}},
+		{http.MethodDelete, fitOverridesPath + "/" + job, nil},
 		{http.MethodPut, applicationsPath + "/" + job + "/note", map[string]any{"note": "call back"}},
 		{http.MethodPost, applicationsPath + "/" + job + "/interviews", validInterview()},
 		{http.MethodPut, applicationsPath + "/" + job + "/interviews/" + uuid.NewString(), validInterview()},

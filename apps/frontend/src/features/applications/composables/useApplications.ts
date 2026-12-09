@@ -1,12 +1,13 @@
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query'
 import { createKeyedSerial } from '@/features/common/serial'
-import { applicationsApi, type StatusDetails } from '../api/applicationsApi'
-import { atLeast, type Application, type ApplicationStatus, type Interview, type InterviewInput } from '../api/applications.schema'
+import { applicationsApi, type Seen, type StatusDetails } from '../api/applicationsApi'
+import { atLeast, type Application, type ApplicationStatus, type FitOverride, type Interview, type InterviewInput } from '../api/applications.schema'
 
 export const applicationKeys = {
   list: ['applications', 'list'] as const,
   skips: ['applications', 'skips'] as const,
+  fitOverrides: ['applications', 'fit-overrides'] as const,
 }
 
 export function useApplicationsQuery() {
@@ -24,12 +25,22 @@ export function useSkipsQuery() {
   return useQuery({ queryKey: applicationKeys.skips, queryFn: applicationsApi.skips })
 }
 
+export function useFitOverridesQuery() {
+  return useQuery({ queryKey: applicationKeys.fitOverrides, queryFn: applicationsApi.fitOverrides })
+}
+
+/** The ids of the jobs the person kept although their fit was under the bar. */
+export function useKeptJobs() {
+  const query = useFitOverridesQuery()
+  return computed(() => new Set((query.data.value ?? []).map(item => item.job_id)))
+}
+
 /** A new application, before the service answers. */
 function blank(jobId: string, status: ApplicationStatus, now: string): Application {
   return {
     job_id: jobId, status, saved_at: null, cv_ready_at: null, applied_at: null, contacted_at: null, interview_at: null, offer_at: null,
     closed_at: null, created_at: now, updated_at: now, outcome: null, contact_channel: null, contact_note: null, note: null, interviews: [],
-    score: null, score_version: null,
+    score: null, score_version: null, fit: null,
   }
 }
 
@@ -62,8 +73,8 @@ const perJob = createKeyedSerial()
 const inOrder = <V, R>(lane: string, jobOf: (variables: V) => string, work: (variables: V) => Promise<R>) =>
   (variables: V): Promise<R> => perJob(`${lane}-${jobOf(variables)}`, () => work(variables))
 
-/** A status change; a save carries the match score the person saw. */
-export interface StatusChange { jobId: string, status: ApplicationStatus, score?: number, details?: StatusDetails }
+/** A status change; a save carries the match score and the fit the person saw. */
+export interface StatusChange { jobId: string, status: ApplicationStatus, seen?: Seen, details?: StatusDetails }
 
 /** How many changes to each list are on their way, per query client. */
 const inFlight = new WeakMap<QueryClient, Map<string, number>>()
@@ -101,10 +112,10 @@ export function useApplicationMutations() {
   const settle = (key: readonly unknown[]) => () =>
     count(key, -1) === 0 ? client.invalidateQueries({ queryKey: key }) : undefined
 
-  // A save carries the match score the person saw (score), kept with the application for the score's calibration.
+  // A save carries the match score and the fit the person saw, kept with the application for the score's calibration.
   const setStatus = useMutation<Application, Error, StatusChange, { previous?: Application[] }>({
     mutationFn: inOrder('application', ({ jobId }: StatusChange) => jobId,
-      ({ jobId, status, score, details }: StatusChange) => applicationsApi.setStatus(jobId, status, score, details)),
+      ({ jobId, status, seen, details }: StatusChange) => applicationsApi.setStatus(jobId, status, seen, details)),
     onMutate: ({ jobId, status, details }) => optimistic<Application[]>(applicationKeys.list, list => [
       changed(list.find(item => item.job_id === jobId), jobId, status, details),
       ...list.filter(item => item.job_id !== jobId),
@@ -118,8 +129,8 @@ export function useApplicationMutations() {
     onError: rollback<Application[]>(applicationKeys.list),
     onSettled: settle(applicationKeys.list),
   })
-  const skip = useMutation<void, Error, { jobId: string, score?: number }, { previous?: string[] }>({
-    mutationFn: inOrder('skip', ({ jobId }: { jobId: string }) => jobId, ({ jobId, score }: { jobId: string, score?: number }) => applicationsApi.skip(jobId, score)),
+  const skip = useMutation<void, Error, { jobId: string, seen?: Seen }, { previous?: string[] }>({
+    mutationFn: inOrder('skip', ({ jobId }: { jobId: string }) => jobId, ({ jobId, seen }: { jobId: string, seen?: Seen }) => applicationsApi.skip(jobId, seen)),
     onMutate: ({ jobId }) => optimistic<string[]>(applicationKeys.skips, ids => [...ids.filter(id => id !== jobId), jobId])(),
     onError: rollback<string[]>(applicationKeys.skips),
     onSettled: settle(applicationKeys.skips),
@@ -129,6 +140,21 @@ export function useApplicationMutations() {
     onMutate: jobId => optimistic<string[]>(applicationKeys.skips, ids => ids.filter(id => id !== jobId))(),
     onError: rollback<string[]>(applicationKeys.skips),
     onSettled: settle(applicationKeys.skips),
+  })
+  const keep = useMutation<FitOverride, Error, { jobId: string, fit: number }, { previous?: FitOverride[] }>({
+    mutationFn: inOrder('keep', ({ jobId }: { jobId: string }) => jobId, ({ jobId, fit }: { jobId: string, fit: number }) => applicationsApi.keep(jobId, fit)),
+    onMutate: ({ jobId, fit }) => optimistic<FitOverride[]>(applicationKeys.fitOverrides, list => [
+      { job_id: jobId, fit, score_version: 0, kept_at: new Date().toISOString() },
+      ...list.filter(item => item.job_id !== jobId),
+    ])(),
+    onError: rollback<FitOverride[]>(applicationKeys.fitOverrides),
+    onSettled: settle(applicationKeys.fitOverrides),
+  })
+  const unkeep = useMutation<void, Error, string, { previous?: FitOverride[] }>({
+    mutationFn: inOrder('keep', (jobId: string) => jobId, (jobId: string) => applicationsApi.unkeep(jobId)),
+    onMutate: jobId => optimistic<FitOverride[]>(applicationKeys.fitOverrides, list => list.filter(item => item.job_id !== jobId))(),
+    onError: rollback<FitOverride[]>(applicationKeys.fitOverrides),
+    onSettled: settle(applicationKeys.fitOverrides),
   })
   const clearSkips = useMutation({
     mutationFn: () => applicationsApi.clearSkips(),
@@ -161,5 +187,5 @@ export function useApplicationMutations() {
     ({ jobId, id }) => applicationsApi.removeInterview(jobId, id),
     (_answer, { jobId, id }) => replace(jobId, current => ({ ...current, interviews: current.interviews.filter(item => item.id !== id) })))
 
-  return { setStatus, saveNote, addInterview, updateInterview, removeInterview, remove, skip, unskip, clearSkips }
+  return { setStatus, saveNote, addInterview, updateInterview, removeInterview, remove, skip, unskip, clearSkips, keep, unkeep }
 }

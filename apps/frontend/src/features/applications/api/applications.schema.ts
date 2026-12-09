@@ -69,6 +69,7 @@ export const applicationSchema = z.object({
   interviews: z.array(interviewSchema).nullish().transform(value => value ?? []),
   score: z.number().nullish().transform(value => value ?? null),
   score_version: z.number().nullish().transform(value => value ?? null),
+  fit: z.number().nullish().transform(value => value ?? null),
 })
 
 export type Application = z.infer<typeof applicationSchema>
@@ -94,3 +95,8 @@ export function statusSince(application: Pick<Application, 'status'> & StatusTim
 }
 
 export const skipListSchema = z.object({ job_ids: z.array(z.string()) })
+
+/** A job the person kept although its fit was under their bar, with the fit it had then. */
+export const fitOverrideSchema = z.object({ job_id: z.string(), fit: z.number(), score_version: z.number(), kept_at: z.string() })
+export type FitOverride = z.infer<typeof fitOverrideSchema>
+export const fitOverrideListSchema = z.object({ items: z.array(fitOverrideSchema) })

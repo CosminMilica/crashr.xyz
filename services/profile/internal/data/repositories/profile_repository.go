@@ -54,7 +54,7 @@ const (
 	profileColumns = "id, name, headline, about, email, phone, github, linkedin, city, country, work_modes, " +
 		"open_to_relocation, work_authorization, work_authorization_region, notice_period_weeks, available_from, " +
 		"target_roles, target_seniority, employment_types, salary_min, salary_currency, salary_period, " +
-		"app_language, domains, ask_profile_questions, photo IS NOT NULL, additional_info, notes, skills, created_at, updated_at"
+		"app_language, domains, ask_profile_questions, photo IS NOT NULL, fit_threshold, additional_info, notes, skills, created_at, updated_at"
 	// ownedProfile selects the profile id of the $1 tenant.
 	ownedProfile = "(SELECT id FROM profiles WHERE customer_id = $1)"
 )
@@ -219,6 +219,9 @@ func (r *PgProfileRepository) Patch(ctx context.Context, ident identity.Identity
 	}
 	if patch.AskProfileQuestions != nil {
 		set("ask_profile_questions", *patch.AskProfileQuestions)
+	}
+	if patch.FitThreshold != nil {
+		set("fit_threshold", *patch.FitThreshold)
 	}
 	if patch.NoticePeriodWeeks.Set {
 		set("notice_period_weeks", patch.NoticePeriodWeeks.Value)
@@ -527,7 +530,7 @@ func scanProfile(row pgx.CollectableRow) (models.Profile, error) {
 	err := row.Scan(&p.ID, &p.Name, &p.Headline, &p.About, &p.Email, &p.Phone, &p.GitHub, &p.LinkedIn, &p.City,
 		&p.Country, &p.WorkModes, &p.OpenToRelocation, &p.WorkAuthorization, &p.WorkAuthorizationRegion,
 		&p.NoticePeriodWeeks, &p.AvailableFrom, &p.TargetRoles, &p.TargetSeniority, &p.EmploymentTypes, &p.SalaryMin,
-		&p.SalaryCurrency, &p.SalaryPeriod, &p.AppLanguage, &p.Domains, &p.AskProfileQuestions, &p.HasPhoto, &p.AdditionalInfo, &p.Notes, &p.Skills, &p.CreatedAt, &p.UpdatedAt)
+		&p.SalaryCurrency, &p.SalaryPeriod, &p.AppLanguage, &p.Domains, &p.AskProfileQuestions, &p.HasPhoto, &p.FitThreshold, &p.AdditionalInfo, &p.Notes, &p.Skills, &p.CreatedAt, &p.UpdatedAt)
 	p.Notes = notes(p.Notes)
 	for _, list := range []*[]string{&p.WorkModes, &p.TargetRoles, &p.TargetSeniority, &p.EmploymentTypes,
 		&p.AdditionalInfo, &p.Skills, &p.Domains} {

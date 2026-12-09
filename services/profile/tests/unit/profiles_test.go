@@ -76,7 +76,7 @@ func (m *memoryProfiles) own(ident identity.IdentityContext) *models.Profile {
 	p := &models.Profile{ID: uuid.New(), WorkModes: []string{}, TargetRoles: []string{}, TargetSeniority: []string{},
 		EmploymentTypes: []string{}, AdditionalInfo: []string{}, Skills: []string{}, Experience: []models.Experience{},
 		Projects: []models.Project{}, Education: []models.Education{}, Certifications: []models.Certification{},
-		Languages: []models.Language{}, AskProfileQuestions: true, CreatedAt: now, UpdatedAt: now}
+		Languages: []models.Language{}, AskProfileQuestions: true, FitThreshold: 4, CreatedAt: now, UpdatedAt: now}
 	m.profiles[key(ident)] = p
 	return p
 }
@@ -120,6 +120,9 @@ func (m *memoryProfiles) Patch(ctx context.Context, ident identity.IdentityConte
 	}
 	if patch.AskProfileQuestions != nil {
 		p.AskProfileQuestions = *patch.AskProfileQuestions
+	}
+	if patch.FitThreshold != nil {
+		p.FitThreshold = *patch.FitThreshold
 	}
 	if patch.NoticePeriodWeeks.Set {
 		p.NoticePeriodWeeks = patch.NoticePeriodWeeks.Value
@@ -432,11 +435,15 @@ func TestCleanPatchEnumsListsAndNumbers(t *testing.T) {
 	if cleaned, err := services.CleanPatch(models.ProfilePatch{}); err != nil || !cleaned.Empty() || cleaned.WorkModes != nil {
 		t.Fatalf("absent arrays stay absent: %+v %v", cleaned, err)
 	}
+	if cleaned, err := services.CleanPatch(models.ProfilePatch{FitThreshold: ptr(3.5000000000001)}); err != nil || *cleaned.FitThreshold != 3.5 || cleaned.Empty() {
+		t.Fatalf("fit_threshold alone is a change, rounded to one decimal: %+v %v", cleaned, err)
+	}
 	for _, edge := range []models.ProfilePatch{
 		{NoticePeriodWeeks: nullable("0")}, {NoticePeriodWeeks: nullable("52")},
 		{SalaryMin: nullable("100000000")}, {AvailableFrom: ptr("1950-01")}, {AvailableFrom: ptr("2100-12")},
 		{WorkAuthorization: ptr("")}, {SalaryPeriod: ptr("")}, {OpenToRelocation: ptr(true)},
 		{AppLanguage: ptr("ro")}, {AppLanguage: ptr("")}, {AskProfileQuestions: ptr(false)}, {Domains: strs("it", "hr", "insurance")},
+		{FitThreshold: ptr(1.0)}, {FitThreshold: ptr(5.0)}, {FitThreshold: ptr(3.5)}, {FitThreshold: ptr(4.1)},
 	} {
 		if _, err := services.CleanPatch(edge); err != nil {
 			t.Fatalf("edge %+v: %v", edge, err)
@@ -462,6 +469,10 @@ func TestCleanPatchEnumsListsAndNumbers(t *testing.T) {
 		{models.ProfilePatch{SalaryPeriod: ptr("week")}, "salary_period"},
 		{models.ProfilePatch{AppLanguage: ptr("de")}, "app_language"},
 		{models.ProfilePatch{Domains: strs("IT")}, "domains"},
+		{models.ProfilePatch{FitThreshold: ptr(0.9)}, "fit_threshold"},
+		{models.ProfilePatch{FitThreshold: ptr(5.1)}, "fit_threshold"},
+		{models.ProfilePatch{FitThreshold: ptr(3.55)}, "fit_threshold"},
+		{models.ProfilePatch{FitThreshold: ptr(-4.0)}, "fit_threshold"},
 		{models.ProfilePatch{NoticePeriodWeeks: nullable("53")}, "notice_period_weeks"},
 		{models.ProfilePatch{NoticePeriodWeeks: nullable("-1")}, "notice_period_weeks"},
 		{models.ProfilePatch{NoticePeriodWeeks: nullable("2.5")}, "notice_period_weeks"},
@@ -645,23 +656,24 @@ func TestProfilePatchThroughRoutes(t *testing.T) {
 	handler := devHandler(newMemoryProfiles())
 	status, profile := testutil.Do(t, handler, http.MethodGet, mePath, nil)
 	if status != http.StatusOK || profile["name"] != "" || profile["notice_period_weeks"] != nil ||
-		profile["open_to_relocation"] != false || profile["ask_profile_questions"] != true || fmt.Sprint(profile["work_modes"]) != "[]" ||
+		profile["open_to_relocation"] != false || profile["ask_profile_questions"] != true || profile["fit_threshold"] != float64(4) || fmt.Sprint(profile["work_modes"]) != "[]" ||
 		fmt.Sprint(profile["projects"]) != "[]" || fmt.Sprint(profile["certifications"]) != "[]" || profile["id"] == nil {
 		t.Fatalf("empty profile: %d %v", status, profile)
 	}
 	status, patched := testutil.Do(t, handler, http.MethodPatch, mePath, map[string]any{
 		"name": " Ana Pop ", "headline": " Go developer ", "email": "ana@example.com", "work_modes": strs("remote", "remote"),
 		"open_to_relocation": true, "notice_period_weeks": 4, "salary_min": 5000, "salary_currency": "ron",
-		"target_roles": strs("Backend", "backend"), "ask_profile_questions": false,
+		"target_roles": strs("Backend", "backend"), "ask_profile_questions": false, "fit_threshold": 3.5,
 	})
 	if status != http.StatusOK || patched["name"] != "Ana Pop" || patched["headline"] != "Go developer" ||
 		fmt.Sprint(patched["work_modes"]) != "[remote]" || patched["open_to_relocation"] != true ||
 		patched["notice_period_weeks"] != float64(4) || patched["salary_currency"] != "RON" ||
-		fmt.Sprint(patched["target_roles"]) != "[Backend]" || patched["ask_profile_questions"] != false {
+		fmt.Sprint(patched["target_roles"]) != "[Backend]" || patched["ask_profile_questions"] != false || patched["fit_threshold"] != 3.5 {
 		t.Fatalf("patch: %d %v", status, patched)
 	}
 	status, kept := testutil.Do(t, handler, http.MethodPatch, mePath, map[string]any{"city": "Cluj"})
-	if status != http.StatusOK || kept["notice_period_weeks"] != float64(4) || kept["salary_min"] != float64(5000) || kept["name"] != "Ana Pop" {
+	if status != http.StatusOK || kept["notice_period_weeks"] != float64(4) || kept["salary_min"] != float64(5000) || kept["name"] != "Ana Pop" ||
+		kept["fit_threshold"] != 3.5 {
 		t.Fatalf("absent fields stay: %d %v", status, kept)
 	}
 	status, cleared := testutil.Do(t, handler, http.MethodPatch, mePath, `{"notice_period_weeks": null, "work_modes": []}`)
@@ -792,6 +804,9 @@ func TestProfileRequestValidation(t *testing.T) {
 		{http.MethodPatch, mePath, map[string]any{"work_modes": strs("office")}, "work_modes"},
 		{http.MethodPatch, mePath, map[string]any{"open_to_relocation": "yes"}, "open_to_relocation"},
 		{http.MethodPatch, mePath, map[string]any{"headline": 5}, "headline"},
+		{http.MethodPatch, mePath, map[string]any{"fit_threshold": 6}, "fit_threshold"},
+		{http.MethodPatch, mePath, map[string]any{"fit_threshold": 3.25}, "fit_threshold"},
+		{http.MethodPatch, mePath, map[string]any{"fit_threshold": "4.0"}, "fit_threshold"},
 		{http.MethodPut, mePath + "/skills", map[string]any{"skills": strs(repeat(61))}, "skills"},
 		{http.MethodPut, mePath + "/skills", map[string]any{"skills": "Go"}, "skills"},
 		{http.MethodPost, mePath + "/experience", map[string]any{"company": "Acme"}, "role"},
