@@ -153,3 +153,31 @@ export const CITIES = ['Iași', 'Bucharest', 'Cluj-Napoca'] as const
 
 export const UNREADABLE_REASONS = ['login_required', 'no_job_data', 'fetch_failed', 'too_large', 'blocked_address'] as const
 export type UnreadableReason = (typeof UNREADABLE_REASONS)[number]
+
+/** The most links one batch reads. */
+export const BATCH_LIMIT = 50
+export const BATCH_LINK_STATUSES = ['queued', 'reading', 'added', 'exists', 'failed'] as const
+export type BatchLinkStatus = (typeof BATCH_LINK_STATUSES)[number]
+
+/** One link of a batch: waiting, being read, the job it added or found already in crashr, or why it was not read. */
+export const batchLinkSchema = z.object({
+  position: z.number().int(),
+  url: z.string(),
+  status: z.enum(BATCH_LINK_STATUSES),
+  reason: z.string().nullish().transform(value => value ?? null),
+  job_id: z.union([z.string(), z.number()]).nullish().transform(value => (value == null ? null : String(value))),
+})
+
+export type BatchLink = z.infer<typeof batchLinkSchema>
+
+/** The links the person pasted, read in the background (GET /jobs/batch). */
+export const batchSchema = z.object({
+  id: z.string(),
+  status: z.enum(['running', 'done']),
+  created_at: z.string(),
+  finished_at: z.string().nullish().transform(value => value ?? null),
+  counts: z.object({ queued: z.number(), reading: z.number(), added: z.number(), exists: z.number(), failed: z.number() }),
+  links: z.array(batchLinkSchema),
+})
+
+export type Batch = z.infer<typeof batchSchema>

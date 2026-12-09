@@ -434,3 +434,94 @@ for (const language of ['en', 'ro'] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const language of ['en', 'ro'] as const) {
+  test(`an applied job gets an interview prep from the profile, with a missing fact answered, edited and downloaded (${language})`, async ({ page }) => {
+    const words = {
+      en: { prepare: 'Prepare for the interview', write: 'Write my interview prep', questions: 'Likely questions', situation: 'Situation', production: 'broke in production', save: 'Save to my profile', saved: 'Saved to DevOps Engineer at Verde Cloud', edit: 'Edit', question: 'Question 1', done: 'Save', pdf: 'Download the interview prep as PDF' },
+      ro: { prepare: 'Pregătește-te de interviu', write: 'Scrie pregătirea pentru interviu', questions: 'Întrebări probabile', situation: 'Situația', production: 'stricat în producție', save: 'Salvează în profil', saved: 'Salvat la DevOps Engineer la Verde Cloud', edit: 'Editează', question: 'Întrebarea 1', done: 'Salvează', pdf: 'Descarcă pregătirea pentru interviu ca PDF' },
+    }[language];
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const profile = await mockProfileService(page, { ...sampleProfile(), app_language: language });
+    const jobs = await mockJobsService(page);
+    const applications = await mockApplicationsService(page);
+    const cv = await mockCvService(page, profile, jobs);
+    const job = jobs.jobs.find(item => item.id === seedId(3))!;
+    applications.track(seedId(3), 'cv_ready', 'applied');
+    await page.goto('/applications');
+    await page.locator('[data-test="stage-applied"]').getByRole('button', { name: job.title }).click();
+    await page.getByRole('link', { name: words.prepare }).click();
+    await expect(page).toHaveURL(new RegExp(`/jobs/${seedId(3)}/interview$`));
+
+    await page.getByRole('button', { name: words.write }).click();
+    await expect(page.getByRole('heading', { name: words.questions })).toBeVisible();
+    await expect(page.locator('[data-test="interview-question"]').first()).toBeVisible();
+    const story = page.locator('[data-test="interview-story"]').first();
+    await expect(story).toContainText(words.situation);
+    await expect(story).toContainText('cut release time from 2 hours to 15 minutes');
+
+    const missing = page.locator('[data-test="missing-fact"]').filter({ hasText: words.production });
+    await missing.locator('textarea').fill('Restored the billing database from backup after a failed migration.');
+    await missing.getByRole('button', { name: words.save }).click();
+    await expect(missing.locator('[data-test="missing-saved"]')).toContainText(words.saved);
+    await expect.poll(() => ((profile.experience[0] as { notes?: { text: string }[] }).notes ?? []).map(note => note.text)).toContain('Restored the billing database from backup after a failed migration.');
+
+    await page.getByRole('button', { name: words.edit, exact: true }).click();
+    await page.getByLabel(words.question, { exact: true }).fill('Why this role, and why now?');
+    await page.getByRole('button', { name: words.done, exact: true }).click();
+    await expect(page.locator('[data-test="interview-question"]').first()).toContainText('Why this role, and why now?');
+    expect(cv.preps.get(`${seedId(3)}:${language}`)!.prep.edited_at).not.toBeNull();
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: words.pdf }).click();
+    expect((await download).suggestedFilename()).toMatch(/Interview\.pdf$/);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const language of ['en', 'ro'] as const) {
+  test(`several pasted links are read in the background, one per row, and one of them is saved (${language})`, async ({ page }) => {
+    const words = {
+      en: { tab: 'Several links', field: 'Job links', found: '5 links found', read: 'Read 5 links', reading: 'Reading your links', done: 'Your links',
+        summary: '5 of 5 read · 2 added · 1 already in crashr · 2 not read', exists: 'Already in crashr', login: 'LinkedIn shows job pages only to signed-in members',
+        save: 'Save Platform Engineer', saved: 'Saved', paste: 'Paste the ad', text: 'Text', link: 'Link to the ad (optional, to find it again)' },
+      ro: { tab: 'Mai multe linkuri', field: 'Linkurile joburilor', found: '5 linkuri găsite', read: 'Citește 5 linkuri', reading: 'Citim linkurile', done: 'Linkurile tale',
+        summary: '5 din 5 citite · 2 adăugate · 1 era deja în crashr · 2 necitite', exists: 'Deja în crashr', login: 'LinkedIn arată anunțurile doar membrilor autentificați',
+        save: 'Salvează Platform Engineer', saved: 'Salvat', paste: 'Lipește anunțul', text: 'Text', link: 'Linkul anunțului (opțional, ca să-l regăsești)' },
+    }[language];
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const profile = await mockProfileService(page, { ...sampleProfile(), app_language: language });
+    const jobs = await mockJobsService(page);
+    const cv = await mockCvService(page, profile, jobs);
+    const applications = await mockApplicationsService(page);
+    await page.goto('/jobs/add');
+    await page.getByRole('tab', { name: words.tab }).click();
+    await page.getByLabel(words.field).fill([
+      'From the newsletter: https://careers.northwind.example/jobs/platform-engineer.',
+      'https://careers.northwind.example/jobs/site-reliability',
+      'https://www.linkedin.com/jobs/view/4300000001',
+      'https://www.linkedin.com/jobs/view/99',
+      'https://down.example.org/jobs/x',
+    ].join('\n'));
+    await expect(page.locator('[data-test="links-found"]')).toHaveText(words.found);
+    await page.getByRole('button', { name: words.read }).click();
+    await expect(page.getByRole('heading', { name: words.reading, exact: true })).toBeVisible();
+    await expect(page.locator('[data-test="batch-link"]')).toHaveCount(5);
+    await expect(page.getByRole('heading', { name: words.done, exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('[data-test="batch-progress"]')).toHaveText(words.summary);
+    const rows = page.locator('[data-test="batch-link"]');
+    await expect(rows.nth(2)).toContainText(words.exists);
+    await expect(rows.nth(3)).toContainText(words.login);
+    await page.getByRole('button', { name: words.save }).click();
+    await expect(rows.nth(0).locator('[data-test="batch-state"]')).toHaveText(words.saved);
+    const saved = jobs.jobs.find(job => job.added_by_me && job.title === 'Platform Engineer')!;
+    await expect.poll(() => applications.applications.get(saved.id)?.status).toBe('saved');
+    await expect.poll(() => cv.analyses).toEqual([saved.id]);
+    await rows.nth(3).getByRole('button', { name: words.paste }).click();
+    await expect(page.getByRole('tab', { name: words.text, exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByLabel(words.link)).toHaveValue('https://www.linkedin.com/jobs/view/99');
+    expect(errors).toEqual([]);
+  });
+}

@@ -18,8 +18,14 @@ import (
 // /api/v1 base url; the server is stopped when the test ends.
 func startServer(t *testing.T, schema testutil.TestSchema) string {
 	t.Helper()
+	return startServerWith(t, asPerson(t, schema))
+}
+
+// startServerWith runs the service binary with the environment asPerson returned.
+func startServerWith(t *testing.T, person []string) string {
+	t.Helper()
 	port := freePort(t)
-	server := command(t, "server", append(append(serverEnv(t), asPerson(t, schema)...), "ENV=testing", "PORT="+strconv.Itoa(port))...)
+	server := command(t, "server", append(append(serverEnv(t), person...), "ENV=testing", "PORT="+strconv.Itoa(port))...)
 	if err := server.Start(); err != nil {
 		t.Fatal(err)
 	}

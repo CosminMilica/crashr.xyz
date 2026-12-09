@@ -25,6 +25,7 @@ export function limitMessage(error: unknown): string | null {
     case 'cv_queue_full': return t.value.cv.prep.queueFull(limit)
     case 'too_many_entries': return t.value.profile.entry.tooMany(limit)
     case 'too_many_boards': return t.value.jobs.followCompany.tooMany(limit)
+    case 'batch_running': return t.value.jobs.addJob.batchRunning
     default: return null
   }
 }

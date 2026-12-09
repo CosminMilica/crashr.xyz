@@ -1,8 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import { setLocale } from '@/features/common/i18n'
-import { isLink, readFromLine, siteName, unreadableMessage } from './reading'
+import { isLink, linksIn, readFromLine, sameLink, siteName, unreadableMessage } from './reading'
 
 describe('reading an ad', () => {
+  it('finds the links in pasted text, in order and each once, without the punctuation around them', () => {
+    const pasted = [
+      'See https://jobs.example.org/a, and (https://jobs.example.org/b).',
+      '<https://jobs.example.org/c?ref=mail#apply> "https://jobs.example.org/d"',
+      'again: https://jobs.example.org/a/ and https://jobs.example.org/c?ref=mail',
+      'not these: jobs.example.org/e, ftp://jobs.example.org/f, https://localhost/g, HTTP://JOBS.EXAMPLE.ORG/H!',
+    ].join('\n')
+    expect(linksIn(pasted)).toEqual([
+      'https://jobs.example.org/a', 'https://jobs.example.org/b', 'https://jobs.example.org/c?ref=mail#apply', 'https://jobs.example.org/d',
+      'HTTP://JOBS.EXAMPLE.ORG/H',
+    ])
+    expect(linksIn('')).toEqual([])
+    expect(sameLink('https://jobs.example.org/a/#top')).toBe('https://jobs.example.org/a')
+  })
+
   it('names known sites and accepts only full links', () => {
     expect(siteName('https://www.linkedin.com/jobs/view/1')).toBe('LinkedIn')
     expect(siteName('https://ro.glassdoor.com/job')).toBe('Glassdoor')

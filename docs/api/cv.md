@@ -16,7 +16,7 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | Method | Path (service side) | Body | Response |
 | --- | --- | --- | --- |
 | GET | `/api/v1/jobs/{job_id}/questions` | | 200 `PrepQuestions`; 404 unknown job; 503 profile or jobs unavailable |
-| POST | `/api/v1/jobs/{job_id}/analysis` | | 202 `{ status: pending \| unavailable }`; 404 unknown job; 503 jobs unavailable |
+| POST | `/api/v1/jobs/{job_id}/analysis` | | 202 `{ status: pending \| unavailable \| incomplete \| limited, until?, questions: [] }`; 404 unknown job; 503 jobs unavailable |
 | GET | `/api/v1/jobs/{job_id}/probe` | | 200 `Probe`; 404 unknown job; 503 profile or jobs unavailable |
 | GET | `/api/v1/probe` | | 200 `Probe` for the whole profile; 503 profile unavailable |
 | POST | `/api/v1/cvs` | `CvRequest` | 202 `Cv` with `status: queued`, or the CV already waiting for the job and language; 404 unknown job; 409 profile incomplete or too many CVs waiting; 422 invalid body; 503 profile or jobs unavailable |
@@ -101,6 +101,17 @@ version existed, and without requirements, is read again. When a kept analysis i
 `requirements_from: rules`, its requirements are written back once more (once per job while the service runs), so a
 job whose first write-back failed catches up. The key responsibilities asked about are the
 job's first four `responsibilities`. A job without a `product` is "products" in the summary.
+
+Analyses asked for through `POST /jobs/{job_id}/analysis` wait in one queue, in the order they were asked: at most 1
+runs at a time for a person and 2 in the whole service; the others wait (a person's next one waits for their own, and
+other people's go first meanwhile). A request for a job whose analysis is already waiting or running answers
+`pending` and is not counted again. A person may ask for at most 30 analyses in any 24 hours; past that the answer is
+`{ status: "limited", until, questions: [] }`, where `until` (RFC 3339, UTC) is when the oldest request of the window
+turns 24 hours old, and nothing starts. Only requests that start an analysis count: not `unavailable`, `incomplete`,
+a job already waiting, or a job already on `requirements_from: analysis` (its analysis is kept, so no Claude call is
+made). The count is kept in `analysis_requests` (migration `00110_analysis_requests.sql`, one row per request, the
+person's rows older than 24 hours pruned on the next request), so a restart does not reset it. CVs, questions,
+letters and interview preps are not counted.
 
 The person's skills are the profile's `skills`, the `tools` of every role and project, and the `skills` of every
 highlight and note. A requirement is matched against them through `services/cv/internal/cvdoc/skillmap.json` (the web

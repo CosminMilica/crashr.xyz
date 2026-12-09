@@ -74,6 +74,13 @@ func run() int {
 	if service.Importer != nil {
 		go service.Importer.Run(ctx, service.Interval)
 	}
+	if err := service.Batches.Resume(ctx); err != nil {
+		slog.Error("batches of links not resumed", "error", err)
+	}
+	defer func() {
+		stop()
+		service.Batches.Wait()
+	}()
 
 	listener, err := app.Listen(cfg.Server.Port)
 	if err != nil {

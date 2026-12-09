@@ -35,6 +35,7 @@ type Deps struct {
 	Pool     *pgxpool.Pool
 	DB       Pinger
 	Jobs     *services.JobService
+	Batches  *services.BatchService
 	Boards   *services.BoardService
 	Insights *services.InsightService
 	Info     Info
@@ -48,7 +49,10 @@ func Register(router chi.Router, deps Deps) {
 	router.Route("/api/v1", func(api chi.Router) {
 		registerHome(api, deps.Info)
 		api.Route("/health", func(health chi.Router) { registerHealth(health, deps.DB) })
-		api.Route("/jobs", func(jobs chi.Router) { registerJobs(jobs, deps.Jobs) })
+		api.Route("/jobs", func(jobs chi.Router) {
+			registerBatches(jobs, deps.Batches)
+			registerJobs(jobs, deps.Jobs)
+		})
 		api.Route("/boards", func(boards chi.Router) { registerBoards(boards, deps.Boards) })
 		api.Route("/insights", func(insights chi.Router) { registerInsights(insights, deps.Insights) })
 		// FORGE:BEGIN enhanced_health:ROUTES_REGISTRATION fp:770d7b6d

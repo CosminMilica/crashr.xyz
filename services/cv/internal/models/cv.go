@@ -280,12 +280,15 @@ const (
 	ProbeUnavailable = "unavailable"
 	// ProbeIncomplete: the profile is not complete enough to ask Claude anything (cvdoc.ReadyForClaude).
 	ProbeIncomplete = "incomplete"
+	// ProbeLimited: the person asked for as many analyses as a day allows; Until says when they may ask again.
+	ProbeLimited = "limited"
 )
 
 // Probe is the questions for one job: ready, still being asked for, or
 // unavailable (Claude cannot answer now; Prepare your CV goes on without them).
 type Probe struct {
 	Status    string          `json:"status"`
+	Until     *time.Time      `json:"until,omitempty"`
 	Questions []ProbeQuestion `json:"questions"`
 }
 

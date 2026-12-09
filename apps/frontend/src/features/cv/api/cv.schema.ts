@@ -186,8 +186,11 @@ export const probeSchema = z.object({
 
 export type Probe = z.infer<typeof probeSchema>
 
-/** Whether Claude started reading a job's ad. */
-export const analysisStartSchema = z.object({ status: z.enum(['pending', 'unavailable', 'incomplete']) })
+/** Whether Claude started reading a job's ad; `limited` past the person's analyses for a day, until `until`. */
+export const analysisStartSchema = z.object({
+  status: z.enum(['pending', 'unavailable', 'incomplete', 'limited']),
+  until: z.string().nullish().transform(value => value ?? null),
+})
 
 /** The looks a CV is shown and exported in, the default first (render.Templates in the cv service). */
 export const CV_TEMPLATES = { classic: 'Classic', modern: 'Modern', elegant: 'Elegant' } as const

@@ -30,15 +30,18 @@ const Description = "crashr: job search with a CV tailored to each job"
 // New builds the HTTP handler without an importer: following a board stores
 // it until an importer runs (see Build).
 func New(cfg *config.Config, pool *pgxpool.Pool) http.Handler {
-	return newHandler(cfg, pool, nil)
+	handler, _ := newHandler(cfg, pool, nil)
+	return handler
 }
 
 // Service is the HTTP API and the importer JOBS_IMPORT asks for; Importer is
-// nil without it, and runs every Interval once its Run is called.
+// nil without it, and runs every Interval once its Run is called. Batches reads
+// the batches of links; its Resume picks up the ones a stopped service left.
 type Service struct {
 	Handler  http.Handler
 	Importer *importer.Importer
 	Interval time.Duration
+	Batches  *services.BatchService
 }
 
 // Build wires the API and the importer.
@@ -51,12 +54,13 @@ func Build(cfg *config.Config, pool *pgxpool.Pool) (Service, error) {
 	if im != nil {
 		boards = im
 	}
-	return Service{Handler: newHandler(cfg, pool, boards), Importer: im, Interval: interval}, nil
+	handler, batches := newHandler(cfg, pool, boards)
+	return Service{Handler: handler, Importer: im, Interval: interval, Batches: batches}, nil
 }
 
 // newHandler builds the HTTP handler. Middlewares run in list order: the
 // first entry is the outermost.
-func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImporter) http.Handler {
+func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImporter) (http.Handler, *services.BatchService) {
 	useErrorPort()
 	router := chi.NewRouter()
 	middlewares := []middleware.Middleware{
@@ -97,15 +101,17 @@ func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImp
 	if fitter := newFit(repositories.NewPgEmbeddingRepository(pool).WithScope(tenantScope(pool))); fitter != nil {
 		jobs.WithFit(fitter)
 	}
+	batches := services.NewBatchService(repositories.NewPgBatchRepository(pool).WithScope(tenantScope(pool)), jobs)
 	routes.Register(router, routes.Deps{
 		Pool:     pool,
 		DB:       pool,
 		Jobs:     jobs,
+		Batches:  batches,
 		Boards:   services.NewBoardService(repositories.NewPgBoardRepository(pool), boards),
 		Insights: services.NewInsightService(insights),
 		Info:     routes.Info{Title: cfg.App.Name, Version: cfg.App.Version, Description: Description},
 	})
-	return router
+	return router, batches
 }
 
 // newFit reads ads against roles with the local embedding model through the agents service when AGENTS_SERVICE_URL
