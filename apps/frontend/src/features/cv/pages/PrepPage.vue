@@ -141,7 +141,7 @@ function addToProfile(skill: string) {
     :highlights="prep.matched.value"
     @back="stop"
   />
-  <div v-else class="mx-auto w-full max-w-[1080px]">
+  <div v-else class="w-full">
     <UAlert v-if="failed" color="error" variant="subtle" :title="t.cv.prep.failedTitle" :description="t.cv.prep.failedDescription" />
     <USkeleton v-else-if="!ready" class="h-64 w-full" />
     <div v-else-if="!enough && profile.data.value && job.data.value" class="mx-auto flex max-w-[720px] flex-col gap-4">

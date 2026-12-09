@@ -86,7 +86,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 <template>
   <JobFilters v-if="shownView === 'swipe' && search.stage === 'filters'" :count="deck.length" :companies="companies" @show="show" />
-  <div v-else class="mx-auto flex h-full w-full flex-col gap-2.5" :class="search.view === 'swipe' ? 'min-h-[560px] max-w-[560px]' : 'max-w-[1080px]'">
+  <div v-else class="mx-auto flex h-full w-full flex-col gap-2.5" :class="search.view === 'swipe' ? 'min-h-[560px] max-w-[560px]' : ''">
     <div class="flex items-center justify-between gap-2.5">
       <div class="flex min-w-0 flex-col gap-px">
         <h1 v-if="shownView === 'grid'" class="m-0 truncate text-[28px] leading-tight font-extrabold tracking-tight">{{ t.jobs.search.title }}</h1>

@@ -191,7 +191,7 @@ async function save(tailor: boolean) {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[620px] flex-col gap-4">
+  <div class="flex w-full flex-col gap-4">
     <UButton variant="ghost" color="neutral" icon="i-lucide-chevron-left" :label="t.common.actions.back" class="self-start px-1 text-toned" @click="back" />
     <div class="-mt-2 flex flex-col gap-1">
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.jobs.addJob.title }}</h1>

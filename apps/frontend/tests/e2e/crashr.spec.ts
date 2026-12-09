@@ -165,6 +165,7 @@ test('from Find jobs to a tailored CV for an added job, marked as applied', asyn
   await expect(page.getByRole('button', { name: 'Marked as applied ✓' })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Applications/ }).click();
+  await page.getByRole('tab', { name: /^All applications/ }).click();
   await expect(page.locator('[data-test="stage-applied"]').getByRole('heading', { name: 'Platform Engineer' })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -359,6 +360,7 @@ test('an application goes from applied to an interview, a note and a close', asy
   const job = jobs.jobs.find(item => item.id === seedId(3))!;
   applications.track(seedId(3), 'cv_ready', 'applied');
   await page.goto('/applications');
+  await page.getByRole('tab', { name: /^All applications/ }).click();
   const applied = page.locator('[data-test="stage-applied"]');
   await expect(applied.getByRole('heading', { name: job.title })).toBeVisible();
 
@@ -380,7 +382,10 @@ test('an application goes from applied to an interview, a note and a close', asy
   await panel.getByLabel('Notes on this application').fill('Ask about on-call');
   await page.getByRole('dialog', { name: job.title }).getByRole('button', { name: 'Close', exact: true }).click();
 
+  await page.getByRole('tab', { name: /^Up next/ }).click();
   await expect(page.locator('[data-test="up-next"]')).toContainText(`Technical interview · ${job.company}`);
+  await page.getByRole('tab', { name: /^All applications/ }).click();
+  await expect(page).toHaveURL(/\/applications\?view=board$/);
   const inTalks = page.locator('[data-test="stage-in_talks"]');
   await expect(inTalks.locator('[data-test="next-interview"]')).toContainText('Technical interview · Video');
   await expect.poll(() => applications.applications.get(seedId(3))).toMatchObject({ status: 'interview', contact_channel: 'email', note: 'Ask about on-call' });
@@ -388,18 +393,21 @@ test('an application goes from applied to an interview, a note and a close', asy
   await inTalks.getByRole('button', { name: 'More actions' }).click();
   await page.getByRole('menuitem', { name: 'Close application' }).hover();
   await page.getByRole('menuitem', { name: 'Rejected' }).click();
-  await page.getByRole('button', { name: 'Show closed (1)' }).click();
+  await page.locator('[data-test="filter-closed"]').click();
+  await expect(page).toHaveURL(/\/applications\?view=board&stage=closed$/);
   await expect(page.locator('[data-test="stage-closed"]').getByRole('heading', { name: job.title })).toBeVisible();
-  await expect(page.locator('[data-test="up-next"]')).toHaveCount(0);
   await expect.poll(() => applications.applications.get(seedId(3))).toMatchObject({ status: 'closed', outcome: 'rejected' });
+  await page.getByRole('tab', { name: /^Up next/ }).click();
+  await expect(page.locator('[data-test="up-next"]')).toHaveCount(0);
+  await expect(page.locator('[data-test="up-next-empty"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 for (const language of ['en', 'ro'] as const) {
   test(`an application a week old asks for a follow-up, which is recorded and counted in the stats (${language})`, async ({ page }) => {
     const words = {
-      en: { due: 'Follow-up due 1 day ago.', followedUp: 'I followed up', dialog: 'You followed up', note: 'Note (optional)', save: 'Save', history: 'Followed up · LinkedIn', close: 'Close', stats: 'Stats', title: 'Application stats', applied: 'Applied 1', followed: 'Followed up Yes Too few to tell' },
-      ro: { due: 'Trebuia să revii acum 1 zi.', followedUp: 'Am revenit', dialog: 'Ai revenit', note: 'Notă (opțional)', save: 'Salvează', history: 'Ai revenit · LinkedIn', close: 'Închide', stats: 'Statistici', title: 'Statistici aplicări', applied: 'Aplicate 1', followed: 'Ai revenit Da Prea puține ca să spunem' },
+      en: { due: 'Follow-up due 1 day ago.', followedUp: 'I followed up', dialog: 'You followed up', note: 'Note (optional)', save: 'Save', history: 'Followed up · LinkedIn', close: 'Close', stats: 'Stats', title: 'Application stats', applied: 'Applied 1', followed: 'Followed up Yes Too few to tell', board: /^All applications/ },
+      ro: { due: 'Trebuia să revii acum 1 zi.', followedUp: 'Am revenit', dialog: 'Ai revenit', note: 'Notă (opțional)', save: 'Salvează', history: 'Ai revenit · LinkedIn', close: 'Închide', stats: 'Statistici', title: 'Statistici aplicări', applied: 'Aplicate 1', followed: 'Ai revenit Da Prea puține ca să spunem', board: /^Toate aplicările/ },
     }[language];
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -411,10 +419,11 @@ for (const language of ['en', 'ro'] as const) {
     applications.applications.get(seedId(3))!.applied_at = new Date(Date.now() - 8 * 86_400_000).toISOString();
     await page.goto('/applications');
 
+    await expect(page.locator('[data-test="up-next-follow-up"]')).toContainText(job.company);
+    await page.getByRole('tab', { name: words.board }).click();
     const card = page.locator('[data-test="stage-applied"] [data-test="follow-up"]');
     await expect(card).toContainText(words.due);
-    await expect(page.locator('[data-test="up-next-follow-up"]')).toContainText(job.company);
-    await card.getByRole('button', { name: words.followedUp }).click();
+    await page.locator('[data-test="stage-applied"]').getByRole('button', { name: words.followedUp }).click();
     const dialog = page.getByRole('dialog', { name: words.dialog });
     await dialog.getByRole('button', { name: 'LinkedIn' }).click();
     await dialog.getByLabel(words.note).fill('Asked for an update');
@@ -449,7 +458,7 @@ for (const language of ['en', 'ro'] as const) {
     const cv = await mockCvService(page, profile, jobs);
     const job = jobs.jobs.find(item => item.id === seedId(3))!;
     applications.track(seedId(3), 'cv_ready', 'applied');
-    await page.goto('/applications');
+    await page.goto('/applications?view=board');
     await page.locator('[data-test="stage-applied"]').getByRole('button', { name: job.title }).click();
     await page.getByRole('link', { name: words.prepare }).click();
     await expect(page).toHaveURL(new RegExp(`/jobs/${seedId(3)}/interview$`));

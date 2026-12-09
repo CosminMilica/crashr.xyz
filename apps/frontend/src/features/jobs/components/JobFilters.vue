@@ -23,7 +23,7 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[620px] flex-col gap-4">
+  <div class="flex w-full flex-col gap-4">
     <div class="flex flex-col gap-1">
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.jobs.search.title }}</h1>
       <p class="m-0 text-[15px] leading-snug font-medium text-muted">{{ t.jobs.search.intro }}</p>

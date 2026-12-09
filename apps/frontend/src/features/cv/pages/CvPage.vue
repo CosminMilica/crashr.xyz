@@ -51,7 +51,7 @@ async function download(format: 'pdf' | 'docx') {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[1080px]">
+  <div class="w-full">
     <USkeleton v-if="isPending" class="h-64 w-full" />
     <div v-else-if="!cv || !document" class="flex flex-col gap-2.5 pt-6">
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.cv.cvPage.emptyTitle }}</h1>

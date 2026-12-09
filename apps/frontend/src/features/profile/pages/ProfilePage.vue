@@ -43,7 +43,7 @@ const summaries = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1080px] flex-col gap-3.5">
+  <div class="flex w-full flex-col gap-3.5">
     <div v-if="isPending" class="flex flex-col gap-3" aria-busy="true">
       <USkeleton class="h-40 w-full rounded-2xl" />
       <USkeleton class="h-13 w-full" />

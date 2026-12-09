@@ -36,7 +36,7 @@ const toggle = (name: string) => {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1120px] flex-col gap-5">
+  <div class="flex w-full flex-col gap-5">
     <div class="flex flex-col gap-1">
       <UButton v-if="area" :to="{ name: 'crashr-trends', query: { area } }" icon="i-lucide-arrow-left" :label="t.insights.backToTrends" variant="link" color="neutral" class="self-start px-0" />
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.insights.learnTitle }}</h1>

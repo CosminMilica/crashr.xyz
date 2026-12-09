@@ -32,7 +32,7 @@ function keywordLine(entry: { missing: string[], related: { skill: string }[] })
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1080px] flex-col gap-4">
+  <div class="flex w-full flex-col gap-4">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div class="flex flex-col gap-1">
         <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.applications.savedPage.title }}</h1>
