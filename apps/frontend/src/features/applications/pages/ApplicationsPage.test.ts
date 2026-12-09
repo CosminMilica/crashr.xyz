@@ -61,7 +61,8 @@ describe('ApplicationsPage', () => {
     applications.track(seedId(3), 'applied')
     const job = jobs.jobs.find(item => item.id === seedId(3))!
     await mountPage(ApplicationsPage)
-    expect(document.querySelector('[data-test="up-next"]')).toBeNull()
+    expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain(`Follow up · ${job.company}`)
+    expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain('1 day late')
 
     await click(button('They contacted me'))
     expect(document.querySelector('[data-test="contacted-dialog"]')).not.toBeNull()
@@ -83,6 +84,7 @@ describe('ApplicationsPage', () => {
     expect(applications.applications.get(seedId(3))?.status).toBe('interview')
 
     await vi.waitFor(() => expect(document.querySelector('[data-test="up-next"]')?.textContent).toContain(`Technical interview · ${job.company}`))
+    expect(document.querySelector('[data-test="up-next-follow-up"]')).toBeNull()
     expect(document.querySelector('[data-test="up-next"]')?.textContent).toContain('in 2 days')
     await vi.waitFor(() => expect(titles('in_talks')).toContain(job.title))
     expect(stage('in_talks').querySelector('[data-test="next-interview"]')?.textContent).toContain('Technical interview · Video')
@@ -110,21 +112,77 @@ describe('ApplicationsPage', () => {
     expect(button('Show closed (1)')).toBeTruthy()
   })
 
-  it('asks about an application with no answer for two weeks, and keeps closed ones aside', async () => {
+  it('asks for a follow-up a week after applying, records it with a reminder, and keeps closed ones aside', async () => {
     vi.setSystemTime(new Date('2026-12-10T10:00:00Z'))
-    const { applications } = useServices()
-    applications.track(seedId(3), 'applied')
+    const { applications, jobs } = useServices()
+    applications.track(seedId(3), 'cv_ready', 'applied')
     applications.track(seedId(4), 'applied', 'closed')
+    const job = jobs.jobs.find(item => item.id === seedId(3))!
     await mountPage(ApplicationsPage)
-    expect(stage('applied').querySelector('[data-test="quiet"]')?.textContent).toContain('No reply for 14 days.')
+    const due = () => stage('applied').querySelector<HTMLElement>('[data-test="follow-up"]')
+    expect(due()?.textContent).toContain('Follow-up due 8 days ago.')
+    expect(button('Open the message').getAttribute('href')).toBe(`/jobs/${seedId(3)}/cv?letter=follow_up`)
     expect(stage('closed').textContent).toContain('Rejected')
     await click(button('Show closed (1)'))
     expect(stage('closed').classList.contains('min-[900px]:flex')).toBe(true)
     await click(button('Hide closed'))
 
-    await click(button('No reply'))
+    await click(due()!.querySelector('button')!)
+    expect(document.querySelector('[data-test="follow-up-dialog"]')).not.toBeNull()
+    expect(text()).toContain(`${job.title} · ${job.company}`)
+    await click(button('LinkedIn'))
+    await type(document.querySelector<HTMLInputElement>('[data-test="follow-up-dialog"] input[type="date"]')!, '2026-12-09')
+    await type(document.querySelector<HTMLTextAreaElement>('[data-test="follow-up-dialog"] textarea')!, 'Asked Ana for an update')
+    await click(button('Save'))
+    await vi.waitFor(() => expect(applications.followUps.get(seedId(3))).toHaveLength(1))
+    expect(applications.followUps.get(seedId(3))![0]).toMatchObject({ channel: 'linkedin', sent_at: new Date('2026-12-09T12:00').toISOString(), note: 'Asked Ana for an update' })
+    await vi.waitFor(() => expect(due()).toBeNull())
+    expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain('in 6 days')
+
+    await click(button(job.title))
+    const panel = () => document.querySelector<HTMLElement>('[data-test="follow-ups"]')!
+    expect(panel().textContent).toContain('LinkedIn · 9 Dec')
+    expect(panel().textContent).toContain('Asked Ana for an update')
+    expect(panel().querySelector('[data-test="next-follow-up"]')?.textContent).toBe('Next follow-up: 16 Dec.')
+    expect(document.querySelector('[data-test="history"]')?.textContent).toContain('Followed up · LinkedIn · 9 Dec')
+
+    await type(field('remind-on'), '2026-12-20')
+    await vi.waitFor(() => expect(applications.applications.get(seedId(3))?.remind_on).toBe('2026-12-20'))
+    await vi.waitFor(() => expect(panel().querySelector('[data-test="next-follow-up"]')?.textContent).toBe('Next follow-up: 20 Dec.'))
+    await click(button('Back to every 7 days'))
+    await vi.waitFor(() => expect(applications.applications.get(seedId(3))?.remind_on).toBeNull())
+
+    await click(button('Remove follow-up'))
+    await vi.waitFor(() => expect(applications.followUps.get(seedId(3))).toHaveLength(0))
+    await vi.waitFor(() => expect(due()?.textContent).toContain('Follow-up due 8 days ago.'))
+    await click(button('Mark as no reply'))
     await vi.waitFor(() => expect(applications.applications.get(seedId(3))).toMatchObject({ status: 'closed', outcome: 'no_reply' }))
     await vi.waitFor(() => expect(button('Show closed (2)')).toBeTruthy())
+  })
+
+  it('offers No reply after two follow-ups, and says when a follow-up or a reminder cannot be saved', async () => {
+    vi.setSystemTime(new Date('2026-12-10T10:00:00Z'))
+    const { applications, jobs } = useServices()
+    applications.track(seedId(3), 'applied')
+    applications.followUps.set(seedId(3), ['2026-11-27T09:00:00Z', '2026-12-02T09:00:00Z'].map((sentAt, i) => ({
+      id: `00000000-0000-4000-9000-00000000000${i}`, job_id: seedId(3), sent_at: sentAt, channel: 'email', note: null, created_at: sentAt,
+    })))
+    const job = jobs.jobs.find(item => item.id === seedId(3))!
+    await mountPage(ApplicationsPage)
+    const due = () => stage('applied').querySelector<HTMLElement>('[data-test="follow-up"]')!
+    expect(due().textContent).toContain('No answer after 2 follow-ups. Mark it as no reply?')
+    expect(due().textContent).not.toContain('Open the message')
+
+    server.use(http.post('*/api/applications/v1/applications/:jobId/follow-ups', () => HttpResponse.json({ message: 'down' }, { status: 503 })))
+    await click(due().querySelector('button')!)
+    await click(button('Save'))
+    await vi.waitFor(() => expect(document.querySelector('[data-test="follow-up-dialog"] [role="alert"]')?.textContent).toBe('We could not save the follow-up.'))
+    await click(button('Cancel'))
+
+    server.use(http.put('*/api/applications/v1/applications/:jobId/remind', () => HttpResponse.json({ message: 'down' }, { status: 503 })))
+    await click(button(job.title))
+    await type(field('remind-on'), '2026-12-20')
+    await vi.waitFor(() => expect(document.querySelector('[data-test="follow-ups"] [role="alert"]')?.textContent).toBe('We could not save the reminder.'))
   })
 
   it('shows every card of a column in a box that scrolls on a wide screen', async () => {
@@ -160,6 +218,9 @@ describe('ApplicationsPage', () => {
     expect(button('Am aplicat')).toBeTruthy()
     expect(button('Vezi CV-ul')).toBeTruthy()
     expect(button('M-au contactat')).toBeTruthy()
+    expect(stage('applied').querySelector('[data-test="follow-up"]')?.textContent).toContain('Trebuia să revii acum 1 zi.')
+    expect(button('Am revenit')).toBeTruthy()
+    expect(button('Statistici').getAttribute('href')).toBe('/applications/stats')
     expect(stage('applied').getAttribute('aria-label')).toBe('Aplicat')
     setLocale('en')
     await vi.waitFor(() => expect(button('I applied')).toBeTruthy())

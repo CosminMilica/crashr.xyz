@@ -31,6 +31,7 @@ export const crashrRoutes: RouteRecordRaw[] = [
   { path: 'jobs/:id/cv/edit', name: 'crashr-cv-edit', component: () => import('@/features/cv/pages/CvEditPage.vue'), props: true, meta: titled('editCv', { menu: 'applications' }) },
   { path: 'saved', name: 'crashr-saved', component: () => import('@/features/applications/pages/SavedPage.vue'), meta: titled('saved', { menu: 'saved' }) },
   { path: 'applications', name: 'crashr-applications', component: () => import('@/features/applications/pages/ApplicationsPage.vue'), meta: titled('applications', { menu: 'applications' }) },
+  { path: 'applications/stats', name: 'crashr-stats', component: () => import('@/features/applications/pages/StatsPage.vue'), meta: titled('stats', { menu: 'applications' }) },
   { path: 'skills', name: 'crashr-skills', component: () => import('@/features/applications/pages/SkillGapsPage.vue'), meta: titled('skills', { menu: 'skills' }) },
   { path: 'trends', name: 'crashr-trends', component: () => import('@/features/insights/pages/TrendsPage.vue'), meta: titled('trends', { menu: 'trends' }) },
   { path: 'learn', name: 'crashr-learn', component: () => import('@/features/insights/pages/LearnPage.vue'), meta: titled('learn', { menu: 'learn' }) },

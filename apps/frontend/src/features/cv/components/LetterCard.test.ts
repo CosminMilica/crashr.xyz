@@ -86,6 +86,19 @@ describe('LetterCard', () => {
     expect(cvs.letters.get(id)?.recruiter).toBe('Ana Pop')
   })
 
+  it('opens on the follow-up and comes into view when the Applications card links to it', async () => {
+    const scrolled = vi.fn()
+    HTMLElement.prototype.scrollIntoView = scrolled
+    useServices()
+    await cvApi.generate(request)
+    const { queryClient } = await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv?letter=follow_up`, props: { id: seedId(1) } })
+    await click(button('Write them'))
+    await refetch(queryClient)
+    await vi.waitFor(() => expect(button('Follow-up').getAttribute('aria-pressed')).toBe('true'))
+    expect(field().value).toContain('I applied last week.')
+    expect(scrolled).toHaveBeenCalledWith({ block: 'start' })
+  })
+
   it('speaks Romanian when the app does', async () => {
     setLocale('ro')
     const { queryClient } = await openCv()

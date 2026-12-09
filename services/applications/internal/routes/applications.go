@@ -69,7 +69,7 @@ func registerApplications(router chi.Router, applications *services.ApplicationS
 		return writeJSON(w, http.StatusCreated, interview)
 	}))
 	router.Put("/{job_id}/interviews/{id}", handle(func(w http.ResponseWriter, r *http.Request) error {
-		jobID, id, err := pathInterview(r)
+		jobID, id, err := pathEntry(r)
 		if err != nil {
 			return err
 		}
@@ -83,16 +83,37 @@ func registerApplications(router chi.Router, applications *services.ApplicationS
 		}
 		return writeJSON(w, http.StatusOK, interview)
 	}))
-	router.Delete("/{job_id}/interviews/{id}", handle(func(w http.ResponseWriter, r *http.Request) error {
-		jobID, id, err := pathInterview(r)
+	router.Delete("/{job_id}/interviews/{id}", entryNoContent(applications.DeleteInterview))
+	router.Post("/{job_id}/follow-ups", handle(func(w http.ResponseWriter, r *http.Request) error {
+		jobID, err := pathJobID(r)
 		if err != nil {
 			return err
 		}
-		if err := applications.DeleteInterview(r.Context(), requestIdentity(r), jobID, id); err != nil {
+		var body models.FollowUpInput
+		if err := decode(r, &body); err != nil {
 			return err
 		}
-		w.WriteHeader(http.StatusNoContent)
-		return nil
+		followUp, err := applications.AddFollowUp(r.Context(), requestIdentity(r), jobID, body)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusCreated, followUp)
+	}))
+	router.Delete("/{job_id}/follow-ups/{id}", entryNoContent(applications.DeleteFollowUp))
+	router.Put("/{job_id}/remind", handle(func(w http.ResponseWriter, r *http.Request) error {
+		jobID, err := pathJobID(r)
+		if err != nil {
+			return err
+		}
+		var body models.RemindInput
+		if err := decode(r, &body); err != nil {
+			return err
+		}
+		application, err := applications.SetRemindOn(r.Context(), requestIdentity(r), jobID, body)
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, application)
 	}))
 }
 
@@ -147,6 +168,21 @@ func noContent(fn func(context.Context, identity.IdentityContext, uuid.UUID) err
 	})
 }
 
+// entryNoContent answers 204 after fn succeeds for the {job_id} and the entry's {id} in the path.
+func entryNoContent(fn func(context.Context, identity.IdentityContext, uuid.UUID, uuid.UUID) error) http.HandlerFunc {
+	return handle(func(w http.ResponseWriter, r *http.Request) error {
+		jobID, id, err := pathEntry(r)
+		if err != nil {
+			return err
+		}
+		if err := fn(r.Context(), requestIdentity(r), jobID, id); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	})
+}
+
 // requestIdentity returns the identity the auth (or dev) middleware bound.
 func requestIdentity(r *http.Request) identity.IdentityContext {
 	id, _ := identity.FromContext(r.Context())
@@ -158,8 +194,8 @@ func pathJobID(r *http.Request) (uuid.UUID, error) {
 	return pathUUID(r, "job_id")
 }
 
-// pathInterview parses {job_id} and the interview's {id}.
-func pathInterview(r *http.Request) (uuid.UUID, uuid.UUID, error) {
+// pathEntry parses {job_id} and the {id} of an interview or follow-up.
+func pathEntry(r *http.Request) (uuid.UUID, uuid.UUID, error) {
 	jobID, err := pathJobID(r)
 	if err != nil {
 		return uuid.Nil, uuid.Nil, err

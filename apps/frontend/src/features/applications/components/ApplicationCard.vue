@@ -6,10 +6,10 @@ import { placeOf } from '@/features/jobs/match'
 import { OUTCOMES, enteredAt, shortDate, statusLabel } from '../api/applications.schema'
 import { useApplicationMutations } from '../composables/useApplications'
 import type { TrackedJob } from '../composables/useTrackedJobs'
-import { QUIET_DAYS, columnOf, nextInterview, quiet, startOf } from '../stages'
+import { columnOf, daysUntil, followUpDue, nextInterview, startOf } from '../stages'
 
 const props = defineProps<{ entry: TrackedJob, now: Date }>()
-const emit = defineEmits<{ open: [jobId: string, addInterview?: boolean], contacted: [jobId: string] }>()
+const emit = defineEmits<{ open: [jobId: string, addInterview?: boolean], contacted: [jobId: string], followUp: [jobId: string] }>()
 
 const router = useRouter()
 const { setStatus } = useApplicationMutations()
@@ -27,6 +27,11 @@ const contactLine = computed(() => {
   if (!at) return ''
   const channel = application.value.contact_channel
   return channel ? t.value.applications.applicationsPage.contactedVia(shortDate(at), t.value.applications.channels[channel]) : t.value.applications.since.contacted(shortDate(at))
+})
+const due = computed(() => {
+  const next = followUpDue(application.value, props.now)
+  const late = next ? -daysUntil(next.at, props.now) : -1
+  return next && late >= 0 ? { ...next, late } : null
 })
 const nextLine = computed(() => {
   if (!next.value) return null
@@ -77,10 +82,6 @@ const menu = computed(() => [
       <span class="flex items-center gap-1.5 text-xs font-extrabold text-muted" data-test="since">
         <UIcon name="i-lucide-clock" class="size-4" />{{ appliedOn ? t.applications.applicationsPage.waiting(appliedOn) : entry.since }}
       </span>
-      <div v-if="quiet(application, now)" class="flex flex-col gap-2 rounded-[10px] bg-warning/10 p-2.5" data-test="quiet">
-        <span class="text-xs leading-snug font-bold text-warning">{{ t.applications.applicationsPage.quiet(QUIET_DAYS) }}</span>
-        <UButton :label="t.applications.outcomes.no_reply" color="warning" variant="outline" size="xs" class="self-start" @click="close('no_reply')" />
-      </div>
     </template>
     <template v-else-if="column === 'in_talks'">
       <div class="flex flex-wrap gap-1.5">
@@ -101,6 +102,23 @@ const menu = computed(() => [
         variant="soft"
       />
       <span class="text-xs font-bold text-muted" data-test="since">{{ entry.since }}</span>
+    </div>
+    <div v-if="due && (column === 'applied' || column === 'in_talks')" class="flex flex-col gap-2 rounded-[10px] bg-warning/10 p-2.5" data-test="follow-up">
+      <span class="text-xs leading-snug font-bold text-warning">
+        {{ due.noReply ? t.applications.applicationsPage.noReplyNow(due.sent) : t.applications.applicationsPage.followUpDue(due.late) }}
+      </span>
+      <div class="flex flex-wrap gap-1.5">
+        <UButton :label="t.applications.applicationsPage.followedUp" icon="i-lucide-send" color="warning" variant="outline" size="xs" @click="emit('followUp', jobId)" />
+        <UButton
+          v-if="application.cv_ready_at"
+          :to="{ name: 'crashr-cv', params: { id: jobId }, query: { letter: 'follow_up' } }"
+          :label="t.applications.applicationsPage.openMessage"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+        />
+        <UButton :label="t.applications.applicationsPage.noReply" color="neutral" variant="ghost" size="xs" @click="close('no_reply')" />
+      </div>
     </div>
 
     <div class="flex items-center gap-2">

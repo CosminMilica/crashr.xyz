@@ -53,7 +53,7 @@ func (m *memoryApplications) AddInterview(_ context.Context, ident identity.Iden
 		return nil, nil
 	}
 	if len(application.Interviews) >= repositories.MaxInterviews {
-		return nil, repositories.TooManyEntries(repositories.MaxInterviews)
+		return nil, repositories.TooManyEntries("interviews", repositories.MaxInterviews)
 	}
 	now := time.Now()
 	interview := interviewOf(uuid.New(), jobID, fields, now)

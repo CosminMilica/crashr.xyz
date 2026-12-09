@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { t } from '@/features/common/i18n'
-import type { Channel } from '../api/applications.schema'
+import type { Channel, FollowUpInput } from '../api/applications.schema'
 import { downloadIcs } from '../calendar'
 import ApplicationCard from '../components/ApplicationCard.vue'
 import ApplicationPanel from '../components/ApplicationPanel.vue'
 import ContactedDialog from '../components/ContactedDialog.vue'
+import FollowUpDialog from '../components/FollowUpDialog.vue'
 import { eventOf } from '../components/events'
 import UpNext from '../components/UpNext.vue'
 import { useApplicationMutations } from '../composables/useApplications'
 import { useTrackedJobs } from '../composables/useTrackedJobs'
-import { COLUMNS, columnOf, upcoming, type Column } from '../stages'
+import { COLUMNS, columnOf, followUpsAhead, upcoming, type Column } from '../stages'
 
 const { tracked, loading, error } = useTrackedJobs()
-const { setStatus } = useApplicationMutations()
+const { setStatus, addFollowUp } = useApplicationMutations()
 
 const now = ref(new Date())
 const clock = setInterval(() => { now.value = new Date() }, 60_000)
@@ -39,6 +40,7 @@ const count = (id: Column) => columns.value.find(column => column.id === id)?.to
 const empty = computed(() => !onBoard.value.length)
 const summary = computed(() => t.value.applications.applicationsPage.summary(onBoard.value.length - count('closed'), count('in_talks')))
 const next = computed(() => upcoming(onBoard.value, now.value))
+const followUps = computed(() => followUpsAhead(onBoard.value, now.value))
 
 function downloadAll() {
   const all = upcoming(onBoard.value, now.value, 366)
@@ -56,6 +58,26 @@ function askContact(jobId: string) {
   Object.assign(contact, { open: true, jobId })
 }
 const contactEntry = computed(() => tracked.value.find(entry => entry.job.id === contact.jobId))
+const follow = reactive({ open: false, jobId: '', saving: false, error: '' })
+function askFollowUp(jobId: string) {
+  Object.assign(follow, { open: true, jobId, error: '' })
+}
+const followEntry = computed(() => tracked.value.find(entry => entry.job.id === follow.jobId))
+async function followedUp(input: FollowUpInput) {
+  follow.saving = true
+  follow.error = ''
+  try {
+    await addFollowUp.mutateAsync({ jobId: follow.jobId, input })
+    follow.open = false
+  }
+  catch {
+    follow.error = t.value.applications.followUpDialog.saveError
+  }
+  finally {
+    follow.saving = false
+  }
+}
+
 function contacted(details: { channel: Channel, contact_note?: string, at?: string }, planInterview: boolean) {
   const jobId = contact.jobId
   setStatus.mutate({ jobId, status: 'contacted', details })
@@ -73,6 +95,7 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
         </p>
       </div>
       <div v-if="!loading && !error && !empty" class="flex flex-wrap gap-2">
+        <UButton icon="i-lucide-chart-no-axes-column" :to="{ name: 'crashr-stats' }" :label="t.applications.applicationsPage.stats" color="neutral" variant="outline" />
         <UButton v-if="next.length" icon="i-lucide-calendar" :label="t.applications.applicationsPage.calendar" color="neutral" variant="outline" @click="downloadAll" />
         <UButton
           :label="showClosed ? t.applications.applicationsPage.hideClosed : t.applications.applicationsPage.showClosed(count('closed'))"
@@ -92,7 +115,7 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
       <UButton :to="{ name: 'crashr-saved' }" :label="t.applications.applicationsPage.goToSaved" size="lg" block class="justify-center" />
     </div>
     <template v-else>
-      <UpNext v-if="next.length" :items="next" :now="now" @open="open" />
+      <UpNext v-if="next.length || followUps.length" :items="next" :follow-ups="followUps" :now="now" @open="open" @follow-up="askFollowUp" />
 
       <div role="group" :aria-label="t.applications.applicationsPage.stage" class="flex gap-1.5 overflow-x-auto min-[900px]:hidden">
         <UButton
@@ -134,13 +157,20 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
             class="-me-1.5 flex flex-col gap-2.5 pe-1.5 [scrollbar-width:thin] min-[900px]:max-h-[calc(100dvh-18rem)] min-[900px]:min-h-64 min-[900px]:overflow-y-auto"
             :data-test="`cards-${column.id}`"
           >
-            <ApplicationCard v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" />
+            <ApplicationCard v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" @follow-up="askFollowUp" />
           </div>
         </section>
       </div>
     </template>
 
-    <ApplicationPanel v-model:open="panel.open" :entry="panelEntry" :add-interview="panel.addInterview" :now="now" />
+    <ApplicationPanel v-model:open="panel.open" :entry="panelEntry" :add-interview="panel.addInterview" :now="now" @follow-up="askFollowUp" />
+    <FollowUpDialog
+      v-model:open="follow.open"
+      :subtitle="followEntry ? `${followEntry.job.title} · ${followEntry.job.company}` : ''"
+      :saving="follow.saving"
+      :error="follow.error"
+      @save="followedUp"
+    />
     <ContactedDialog
       v-model:open="contact.open"
       :subtitle="contactEntry ? `${contactEntry.job.title} · ${contactEntry.job.company}` : ''"

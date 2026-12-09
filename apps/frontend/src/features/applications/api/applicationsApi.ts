@@ -5,10 +5,12 @@ import {
   applicationSchema,
   fitOverrideListSchema,
   fitOverrideSchema,
+  followUpSchema,
   interviewSchema,
   skipListSchema,
   type ApplicationStatus,
   type Channel,
+  type FollowUpInput,
   type InterviewInput,
   type Outcome,
 } from './applications.schema'
@@ -53,6 +55,16 @@ export const applicationsApi = {
   },
   async removeInterview(jobId: string, id: string) {
     await getApiClient().delete(`${application(jobId)}/interviews/${encodeURIComponent(id)}`)
+  },
+  async addFollowUp(jobId: string, input: FollowUpInput) {
+    return followUpSchema.parse(await getApiClient().post(`${application(jobId)}/follow-ups`, { json: input }).json())
+  },
+  async removeFollowUp(jobId: string, id: string) {
+    await getApiClient().delete(`${application(jobId)}/follow-ups/${encodeURIComponent(id)}`)
+  },
+  /** Sets the day to be reminded to follow up ("YYYY-MM-DD"); null goes back to the cadence. */
+  async remind(jobId: string, remindOn: string | null) {
+    return applicationSchema.parse(await getApiClient().put(`${application(jobId)}/remind`, { json: { remind_on: remindOn } }).json())
   },
   async remove(jobId: string) {
     await getApiClient().delete(application(jobId))

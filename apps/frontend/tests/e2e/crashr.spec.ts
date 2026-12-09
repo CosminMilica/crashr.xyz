@@ -394,3 +394,43 @@ test('an application goes from applied to an interview, a note and a close', asy
   await expect.poll(() => applications.applications.get(seedId(3))).toMatchObject({ status: 'closed', outcome: 'rejected' });
   expect(errors).toEqual([]);
 });
+
+for (const language of ['en', 'ro'] as const) {
+  test(`an application a week old asks for a follow-up, which is recorded and counted in the stats (${language})`, async ({ page }) => {
+    const words = {
+      en: { due: 'Follow-up due 1 day ago.', followedUp: 'I followed up', dialog: 'You followed up', note: 'Note (optional)', save: 'Save', history: 'Followed up · LinkedIn', close: 'Close', stats: 'Stats', title: 'Application stats', applied: 'Applied 1', followed: 'Followed up Yes Too few to tell' },
+      ro: { due: 'Trebuia să revii acum 1 zi.', followedUp: 'Am revenit', dialog: 'Ai revenit', note: 'Notă (opțional)', save: 'Salvează', history: 'Ai revenit · LinkedIn', close: 'Închide', stats: 'Statistici', title: 'Statistici aplicări', applied: 'Aplicate 1', followed: 'Ai revenit Da Prea puține ca să spunem' },
+    }[language];
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await mockProfileService(page, { ...sampleProfile(), app_language: language });
+    const jobs = await mockJobsService(page);
+    const applications = await mockApplicationsService(page);
+    const job = jobs.jobs.find(item => item.id === seedId(3))!;
+    applications.track(seedId(3), 'cv_ready', 'applied');
+    applications.applications.get(seedId(3))!.applied_at = new Date(Date.now() - 8 * 86_400_000).toISOString();
+    await page.goto('/applications');
+
+    const card = page.locator('[data-test="stage-applied"] [data-test="follow-up"]');
+    await expect(card).toContainText(words.due);
+    await expect(page.locator('[data-test="up-next-follow-up"]')).toContainText(job.company);
+    await card.getByRole('button', { name: words.followedUp }).click();
+    const dialog = page.getByRole('dialog', { name: words.dialog });
+    await dialog.getByRole('button', { name: 'LinkedIn' }).click();
+    await dialog.getByLabel(words.note).fill('Asked for an update');
+    await dialog.getByRole('button', { name: words.save }).click();
+    await expect.poll(() => applications.followUps.get(seedId(3))?.map(item => [item.channel, item.note])).toEqual([['linkedin', 'Asked for an update']]);
+    await expect(card).toHaveCount(0);
+
+    await page.locator('[data-test="stage-applied"]').getByRole('button', { name: job.title }).click();
+    await expect(page.locator('[data-test="history"]')).toContainText(words.history);
+    await page.getByRole('dialog', { name: job.title }).getByRole('button', { name: words.close, exact: true }).click();
+
+    await page.getByRole('link', { name: words.stats }).click();
+    await expect(page).toHaveURL(/\/applications\/stats$/);
+    await expect(page.getByRole('heading', { name: words.title })).toBeVisible();
+    await expect(page.locator('[data-test="funnel-applied"]')).toHaveText(new RegExp(words.applied.replace(' ', '\\s*')));
+    await expect(page.locator('[data-test="group-followed_up"]')).toHaveText(new RegExp(words.followed.split(' ').join('\\s*')));
+    expect(errors).toEqual([]);
+  });
+}

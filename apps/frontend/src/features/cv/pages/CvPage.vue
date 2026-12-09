@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { atLeast } from '@/features/applications/api/applications.schema'
 import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
 import { saveFile } from '@/features/common/download'
@@ -17,6 +17,7 @@ import { cvApi } from '../api/cvApi'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
+const route = useRoute()
 const { data: cv, isPending } = useLatestCvQuery(() => props.id)
 const { statuses } = useApplicationStatuses()
 const { setStatus } = useApplicationMutations()
@@ -118,7 +119,7 @@ async function download(format: 'pdf' | 'docx') {
           <mark class="rounded-md bg-crashr-200 px-1.5 py-px font-extrabold text-crashr-950">{{ t.cv.cvPage.highlighted }}</mark>
           {{ t.cv.cvPage.highlightNote }}
         </p>
-        <LetterCard class="order-7" :cv-id="cv.id" :template="template" />
+        <LetterCard class="order-7" :cv-id="cv.id" :template="template" :start="route.query.letter === 'follow_up' ? 'follow_up' : undefined" />
       </div>
     </div>
   </div>

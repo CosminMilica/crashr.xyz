@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query'
 import { createKeyedSerial } from '@/features/common/serial'
 import { applicationsApi, type Seen, type StatusDetails } from '../api/applicationsApi'
-import { atLeast, type Application, type ApplicationStatus, type FitOverride, type Interview, type InterviewInput } from '../api/applications.schema'
+import { atLeast, type Application, type ApplicationStatus, type FitOverride, type FollowUp, type FollowUpInput, type Interview, type InterviewInput } from '../api/applications.schema'
 
 export const applicationKeys = {
   list: ['applications', 'list'] as const,
@@ -40,7 +40,7 @@ function blank(jobId: string, status: ApplicationStatus, now: string): Applicati
   return {
     job_id: jobId, status, saved_at: null, cv_ready_at: null, applied_at: null, contacted_at: null, interview_at: null, offer_at: null,
     closed_at: null, created_at: now, updated_at: now, outcome: null, contact_channel: null, contact_note: null, note: null, interviews: [],
-    score: null, score_version: null, fit: null,
+    follow_ups: [], remind_on: null, score: null, score_version: null, fit: null,
   }
 }
 
@@ -51,6 +51,7 @@ function changed(current: Application | undefined, jobId: string, status: Applic
   next.status = status === 'cv_ready' && current && atLeast(current.status, 'applied') ? current.status : status
   if (!current || current.status !== next.status || status === 'cv_ready') next[`${status}_at`] = details.at ?? now
   next.outcome = next.status === 'closed' ? details.outcome ?? current?.outcome ?? null : null
+  if (next.status === 'closed') next.remind_on = null
   if (status === 'contacted') {
     next.contact_channel = details.channel ?? null
     next.contact_note = details.contact_note?.trim() || null
@@ -65,6 +66,12 @@ function withInterview(current: Application, interview: Interview): Application 
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.id.localeCompare(b.id))
   const moves = !atLeast(current.status, 'interview')
   return { ...current, interviews, ...(moves ? { status: 'interview' as const, interview_at: new Date().toISOString() } : {}) }
+}
+
+/** The application with a follow-up recorded: it is kept in order and the reminder day goes. */
+function withFollowUp(current: Application, followUp: FollowUp): Application {
+  const follow_ups = [...current.follow_ups, followUp].sort((a, b) => a.sent_at.localeCompare(b.sent_at) || a.id.localeCompare(b.id))
+  return { ...current, follow_ups, remind_on: null }
 }
 
 // The changes to one job's application, and to its skip, reach the service in the order they were made: an undo
@@ -187,5 +194,17 @@ export function useApplicationMutations() {
     ({ jobId, id }) => applicationsApi.removeInterview(jobId, id),
     (_answer, { jobId, id }) => replace(jobId, current => ({ ...current, interviews: current.interviews.filter(item => item.id !== id) })))
 
-  return { setStatus, saveNote, addInterview, updateInterview, removeInterview, remove, skip, unskip, clearSkips, keep, unkeep }
+  const addFollowUp = listChange('application', ({ jobId }: { jobId: string, input: FollowUpInput }) => jobId,
+    ({ jobId, input }) => applicationsApi.addFollowUp(jobId, input),
+    (followUp, { jobId }) => replace(jobId, current => withFollowUp(current, followUp)))
+  const removeFollowUp = listChange('application', ({ jobId }: { jobId: string, id: string }) => jobId,
+    ({ jobId, id }) => applicationsApi.removeFollowUp(jobId, id),
+    (_answer, { jobId, id }) => replace(jobId, current => ({ ...current, follow_ups: current.follow_ups.filter(item => item.id !== id) })))
+  const remind = listChange('application', ({ jobId }: { jobId: string, on: string | null }) => jobId,
+    ({ jobId, on }) => applicationsApi.remind(jobId, on),
+    (answer, { jobId }) => replace(jobId, () => answer))
+
+  return {
+    setStatus, saveNote, addInterview, updateInterview, removeInterview, addFollowUp, removeFollowUp, remind, remove, skip, unskip, clearSkips, keep, unkeep,
+  }
 }

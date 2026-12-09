@@ -25,6 +25,9 @@ The server starts on [http://localhost:5030](http://localhost:5030).
 | GET | `/api/v1/applications` | The caller's applications, most recently changed first |
 | PUT | `/api/v1/applications/{job_id}` | Create or move an application (`saved`, `cv_ready`, `applied`) |
 | DELETE | `/api/v1/applications/{job_id}` | Remove an application |
+| POST | `/api/v1/applications/{job_id}/follow-ups` | Record a follow-up sent on an application |
+| DELETE | `/api/v1/applications/{job_id}/follow-ups/{id}` | Remove a follow-up |
+| PUT | `/api/v1/applications/{job_id}/remind` | Set or clear the day to follow up on an application |
 | GET | `/api/v1/skips` | The caller's skipped job ids, most recently skipped first |
 | PUT | `/api/v1/skips/{job_id}` | Skip a job |
 | DELETE | `/api/v1/skips/{job_id}` | Bring one skipped job back |

@@ -7,14 +7,14 @@ import { OUTCOMES, shortDate, statusLabel, type ApplicationStatus, type Intervie
 import { useApplicationMutations } from '../composables/useApplications'
 import type { TrackedJob } from '../composables/useTrackedJobs'
 import { downloadIcs } from '../calendar'
-import { daysUntil, history, startOf } from '../stages'
+import { FOLLOW_UP_DAYS, daysUntil, followUpDue, history, startOf } from '../stages'
 import { eventOf } from './events'
 import InterviewForm from './InterviewForm.vue'
 
 const props = defineProps<{ open: boolean, entry: TrackedJob | null, addInterview?: boolean, now: Date }>()
-const emit = defineEmits<{ 'update:open': [value: boolean] }>()
+const emit = defineEmits<{ 'update:open': [value: boolean], followUp: [jobId: string] }>()
 
-const { setStatus, saveNote, addInterview: add, updateInterview, removeInterview, remove } = useApplicationMutations()
+const { setStatus, saveNote, addInterview: add, updateInterview, removeInterview, removeFollowUp, remind, remove } = useApplicationMutations()
 const application = computed(() => props.entry?.application ?? null)
 const jobId = computed(() => props.entry?.job.id ?? '')
 
@@ -75,6 +75,25 @@ async function saveInterview(input: InterviewInput) {
   }
 }
 
+const canFollowUp = computed(() => ['applied', 'contacted', 'interview', 'offer'].includes(application.value?.status ?? ''))
+const followUps = computed(() => (application.value?.follow_ups ?? []).map(followUp => ({
+  followUp,
+  title: `${t.value.applications.channels[followUp.channel]} · ${shortDate(new Date(followUp.sent_at))}`,
+})))
+const nextFollowUp = computed(() => {
+  const due = application.value ? followUpDue(application.value, props.now) : null
+  if (!due) return t.value.applications.panel.noReminder
+  return due.noReply ? t.value.applications.panel.noReplyFrom(shortDate(due.at)) : t.value.applications.panel.nextFollowUp(shortDate(due.at))
+})
+const pad = (n: number) => String(n).padStart(2, '0')
+const today = computed(() => `${props.now.getFullYear()}-${pad(props.now.getMonth() + 1)}-${pad(props.now.getDate())}`)
+const remindError = ref(false)
+watch(jobId, () => { remindError.value = false })
+function remindOn(day: string | null) {
+  remindError.value = false
+  remind.mutate({ jobId: jobId.value, on: day || null }, { onError: () => { remindError.value = true } })
+}
+
 const moments = computed(() => (application.value ? history(application.value) : []).map((moment) => {
   if (moment.kind === 'interview') {
     return {
@@ -82,6 +101,14 @@ const moments = computed(() => (application.value ? history(application.value) :
       title: `${t.value.applications.panel.historyInterview(t.value.applications.roundTitles[moment.interview.round], t.value.applications.formats[moment.interview.format])} · ${shortDate(moment.at)}`,
       detail: '',
       done: moment.at <= props.now,
+    }
+  }
+  if (moment.kind === 'follow_up') {
+    return {
+      key: `f-${moment.followUp.id}`,
+      title: `${t.value.applications.panel.historyFollowUp(t.value.applications.channels[moment.followUp.channel])} · ${shortDate(moment.at)}`,
+      detail: moment.followUp.note ?? '',
+      done: true,
     }
   }
   const app = application.value!
@@ -189,6 +216,37 @@ function removeApplication() {
           </template>
           <InterviewForm v-if="editing === 'new'" :saving="saving" :error="formError" @save="saveInterview" @cancel="editing = null" />
           <UButton v-else-if="application.status !== 'closed'" icon="i-lucide-plus" :label="t.applications.panel.addInterview" color="neutral" variant="outline" class="self-start" @click="editing = 'new'" />
+        </section>
+
+        <section v-if="canFollowUp || followUps.length" class="flex flex-col gap-3" aria-labelledby="panel-follow-ups" data-test="follow-ups">
+          <h3 id="panel-follow-ups" class="m-0 text-[13px] font-extrabold tracking-wider text-muted uppercase">{{ t.applications.panel.followUps }}</h3>
+          <p v-if="!followUps.length" class="m-0 text-sm font-medium text-muted">{{ t.applications.panel.noFollowUps }}</p>
+          <ul v-else class="m-0 flex list-none flex-col gap-2 p-0">
+            <li v-for="item in followUps" :key="item.followUp.id" class="flex items-start gap-3 rounded-[12px] border border-default bg-elevated p-3" data-test="follow-up-sent">
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <b class="text-sm">{{ item.title }}</b>
+                <span v-if="item.followUp.note" class="text-[13px] font-semibold whitespace-pre-line text-muted">{{ item.followUp.note }}</span>
+              </div>
+              <UButton icon="i-lucide-trash-2" :aria-label="t.applications.panel.removeFollowUp" color="neutral" variant="ghost" size="sm" @click="removeFollowUp.mutate({ jobId, id: item.followUp.id })" />
+            </li>
+          </ul>
+          <template v-if="canFollowUp">
+            <p class="m-0 text-sm font-semibold text-toned" data-test="next-follow-up">{{ nextFollowUp }}</p>
+            <div class="flex flex-wrap items-end gap-2.5">
+              <UFormField :label="t.applications.panel.remindOn">
+                <UInput
+                  type="date"
+                  :model-value="application.remind_on ?? ''"
+                  :min="today"
+                  data-test="remind-on"
+                  @update:model-value="(value: unknown) => remindOn(String(value ?? ''))"
+                />
+              </UFormField>
+              <UButton v-if="application.remind_on" :label="t.applications.panel.cadence(FOLLOW_UP_DAYS)" color="neutral" variant="ghost" size="sm" @click="remindOn(null)" />
+              <UButton icon="i-lucide-send" :label="t.applications.panel.followedUp" color="neutral" variant="outline" class="ms-auto" @click="emit('followUp', jobId)" />
+            </div>
+            <p v-if="remindError" role="alert" class="m-0 text-xs font-semibold text-error">{{ t.applications.panel.remindError }}</p>
+          </template>
         </section>
 
         <section class="flex flex-col gap-3" aria-labelledby="panel-history">
