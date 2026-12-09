@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { jobsServiceHandlers } from '@/test/jobs-service'
 import { setLocale } from '@/features/common/i18n'
-import { jobDraftSchema, jobInputSchema } from './jobs.schema'
+import { batchSchema, jobDraftSchema, jobInputSchema } from './jobs.schema'
 import { jobSearchParams, jobsApi, unreadableReason } from './jobsApi'
 import { seedId } from '@/test/jobs-seed'
 
@@ -24,6 +24,27 @@ describe('jobsApi', () => {
     expect((await jobsApi.list()).items[0]!.id).toBe(job.id)
     await jobsApi.remove(job.id)
     await expect(jobsApi.remove(seedId(1))).rejects.toThrow()
+  })
+
+  it('starts, reads and clears a batch of links by the contract', async () => {
+    const { backend, handlers } = jobsServiceHandlers()
+    server.use(...handlers)
+    expect(await jobsApi.batch()).toBeNull()
+    const started = await jobsApi.startBatch(['https://careers.northwind.example/jobs/a', 'https://careers.northwind.example/jobs/a/'])
+    expect(started).toMatchObject({ status: 'running', finished_at: null, counts: { queued: 1, reading: 0, added: 0, exists: 0, failed: 0 } })
+    expect(started.links).toEqual([{ position: 0, url: 'https://careers.northwind.example/jobs/a', status: 'queued', reason: null, job_id: null }])
+    await expect(jobsApi.startBatch(['https://careers.northwind.example/jobs/b'])).rejects.toThrow()
+    const read = await jobsApi.batch()
+    expect(read).toMatchObject({ status: 'done', counts: { added: 1 } })
+    expect(read!.finished_at).not.toBeNull()
+    expect(read!.links[0]!.job_id).toBe(backend.jobs[0]!.id)
+    await expect(jobsApi.startBatch([])).rejects.toThrow()
+    await expect(jobsApi.startBatch(['https://ok.example.org/1', 'ftp://bad.example.org'])).rejects.toThrow()
+    await jobsApi.clearBatch()
+    expect(await jobsApi.batch()).toBeNull()
+    server.use(http.get('*/api/jobs/v1/jobs/batch', () => HttpResponse.json({ error: { code: 'X' } }, { status: 500 })))
+    await expect(jobsApi.batch()).rejects.toThrow()
+    expect(batchSchema.parse({ ...started, job_id: undefined, links: [{ position: 0, url: 'x', status: 'added', job_id: 7 }] }).links[0]).toMatchObject({ job_id: '7', reason: null })
   })
 
   it('reads every documented read_from, and a new one as plain text', () => {

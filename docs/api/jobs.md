@@ -17,6 +17,9 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
 | POST | `/api/v1/jobs/read` | `{ url }` or `{ text, title?, company?, url? }` | 200 `JobDraft` |
 | POST | `/api/v1/jobs/skills` | `{ texts }`: at most 400 texts of at most 4000 characters | 200 `{ mentions: [{ skill, text }] }`; 422 past the limits |
 | POST | `/api/v1/jobs` | `JobInput` | 201 `Job` |
+| POST | `/api/v1/jobs/batch` | `{ urls: [string] }` | 202 `Batch`; 409 while one runs; 422 `urls` (see Batches of links) |
+| GET | `/api/v1/jobs/batch` | | 200 `Batch`, the caller's latest; 404 when there is none |
+| DELETE | `/api/v1/jobs/batch` | | 204, also when there is none |
 | PUT | `/api/v1/jobs/{id}/requirements` | `{ must_have, nice_to_have }` | 200 `Job`; 403 for any caller but the cv service |
 | DELETE | `/api/v1/jobs/{id}` | | 204 |
 | GET | `/api/v1/boards/of` | query: `url` | 200 `BoardOf`; 404 when the link is on no board crashr reads |
@@ -91,6 +94,8 @@ Job       { id, title, company, city, country, work_mode, level, years_required,
 JobInput  { title, company, city, country, work_mode, level, years_required, must_have, nice_to_have,
             responsibilities, qualifications?, bonuses?, about, about_company?, perks?, url, source, read_from }
 JobDraft  JobInput + { host }
+Batch     { id, status, created_at, finished_at, counts: { queued, reading, added, exists, failed }, links: [BatchLink] }
+BatchLink { position, url, status, reason, job_id }
 BoardOf   { platform, board, company, imported }
 Board     { company, platform, board, followed_at }
 Insights  { as_of, open, new_7d, closed_7d,
@@ -237,6 +242,35 @@ Failures are 422 with `code: PAGE_UNREADABLE` and `context.reason`:
   else a `Company:` / `Firma:` / `Angajator:` line.
 - `about`: the body lines before the first section, longer than 40 characters, joined, at most 4000 characters.
   `about_company`: the lines of the about-the-company section, joined, at most 4000 characters.
+
+## Batches of links (`/jobs/batch`)
+
+A person pastes many job links at once; the service reads them in the background, one row per link, and adds each
+job as `POST /jobs/read` and `POST /jobs` would. A person has at most one batch: starting one replaces the finished
+one, and it is kept until the next one or `DELETE`.
+
+- `POST /jobs/batch` trims each link, drops blank ones and repeats (the same link with another `#fragment` or a
+  trailing `/` counts once), and answers 202 with the batch, every link `queued`. 422 `VALIDATION_FAILED` with
+  `context.field: urls` when no link is left, more than 50 are, or a link is not an `http`/`https` link of at most 2000
+  characters (then `context.index` is its position in the request). 409 `CONSTRAINT_VIOLATION` with
+  `context: { reason: "batch_running" }` while the person's batch still has links `queued` or `reading`.
+- `DELETE /jobs/batch` deletes the batch. The links being read finish, but their outcome is dropped and they add no
+  job; a job already added stays.
+- Links are read in `position` order, at most 2 at once for a person and 4 in the whole service. Each link:
+  1. a job the person sees (the catalog, the imported jobs or their own) with the same link, compared without
+     `#fragment` and trailing `/`, makes it `exists` with that `job_id`, without reading it;
+  2. else it is read as `POST /jobs/read` reads a link: a page that does not read is `failed` with the read's `reason`
+     (`login_required`, `no_job_data`, `fetch_failed`, `too_large`, `blocked_address`), and a draft that breaks the
+     rules of `POST /jobs` is `failed` with `no_job_data`;
+  3. the same link is looked up again (a job added meanwhile is `exists`), else the draft is added as the person's
+     own job (`source: link`) and the link is `added` with its `job_id`. Any other failure is `failed` with
+     `fetch_failed`.
+- `status` is `running` while a link is `queued` or `reading`, then `done`; `finished_at` is when the last link
+  ended, else `null`. `reason` is set only on `failed`, `job_id` only on `added` and `exists`; both are `null`
+  otherwise. `links` are in `position` order (from 0); `counts` counts them by status.
+- A restart puts the links left `reading` back in the queue and reads every unfinished batch again
+  (`link_batches_recover()`, migration `00118_link_batches.sql`). Batches are kept in `link_batches` and
+  `batch_links`, each person's rows theirs alone under row-level security.
 
 ## Catalog
 

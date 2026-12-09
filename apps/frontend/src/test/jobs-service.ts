@@ -94,6 +94,14 @@ export const ROMANIAN_COMPANIES = ['Bitdefender']
 /** How many boards a person can follow. */
 export const BOARD_LIMIT = 20
 
+interface BatchLink { position: number, url: string, status: 'queued' | 'reading' | 'added' | 'exists' | 'failed', reason: string | null, job_id: string | null }
+interface LinkBatch { id: string, created_at: string, finished_at: string | null, links: BatchLink[] }
+const BATCH_LIMIT = 50
+const sameLink = (url: string) => url.replace(/#.*$/, '').replace(/\/+$/, '')
+/** A job link's last path segment as a title, so the jobs of one batch tell apart: `.../site-reliability` is Site Reliability. */
+const titleOf = (url: string) => (new URL(url).pathname.split('/').filter(Boolean).at(-1) ?? '').split('-').filter(Boolean)
+  .map(word => word[0]!.toUpperCase() + word.slice(1)).join(' ')
+
 /**
  * The jobs service in memory, by docs/api/jobs.md: the catalog, the jobs the person adds, and reading
  * an ad. A link's host decides how reading it fails: linkedin.com, empty., down., huge., or 10.0.0.1.
@@ -108,6 +116,14 @@ export function createJobsBackend() {
   const trend: { day: string, open: number, new: number, closed: number }[] = []
   /** Each skill's change against older snapshots, by name; none until a test sets one. */
   const skillChanges: Record<string, { change_7d?: number | null, change_30d?: number | null }> = {}
+  /** The person's batch of links: each read of it reads two more, as the service does a few at a time. */
+  const links: { batch: LinkBatch | null, batches: number } = { batch: null, batches: 0 }
+  const running = (batch: LinkBatch) => batch.links.some(link => link.status === 'queued' || link.status === 'reading')
+  const batchView = (batch: LinkBatch) => {
+    const counts = { queued: 0, reading: 0, added: 0, exists: 0, failed: 0 }
+    for (const link of batch.links) counts[link.status]++
+    return { ...batch, status: running(batch) ? 'running' : 'done', counts, links: batch.links.map(link => ({ ...link })) }
+  }
 
   return {
     jobs,
@@ -256,6 +272,54 @@ export function createJobsBackend() {
       boards.push(board)
       return { status: 201, body: board }
     },
+    links,
+    startBatch(body: { urls?: unknown }): Answer {
+      const urls = (Array.isArray(body.urls) ? body.urls : []).map(url => String(url).trim()).filter(Boolean)
+      if (!urls.length || urls.length > BATCH_LIMIT) return invalid('urls', `'urls' holds 1 to ${BATCH_LIMIT} links`)
+      const bad = urls.findIndex(url => !/^https?:\/\/\S+$/i.test(url) || url.length > 2000)
+      if (bad >= 0) {
+        return { status: 422, body: { error: { code: 'VALIDATION_ERROR', message: `'urls' item ${bad} is not an http(s) link`, type: 'ValidationError', context: { field: 'urls', index: bad } } } }
+      }
+      if (links.batch && running(links.batch)) {
+        return { status: 409, body: { error: { code: 'CONSTRAINT_VIOLATION', message: 'a batch is running', type: 'Error', context: { reason: 'batch_running' } } } }
+      }
+      const kept = urls.filter((url, index) => urls.findIndex(other => sameLink(other) === sameLink(url)) === index)
+      links.batches += 1
+      links.batch = {
+        id: `00000000-0000-4000-b000-${String(links.batches).padStart(12, '0')}`, created_at: new Date().toISOString(), finished_at: null,
+        links: kept.map((url, position) => ({ position, url, status: 'queued', reason: null, job_id: null })),
+      }
+      return { status: 202, body: batchView(links.batch) }
+    },
+    getBatch(): Answer {
+      const batch = links.batch
+      if (!batch) return { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Batch not found' } } }
+      for (const link of batch.links.filter(item => item.status === 'queued' || item.status === 'reading').slice(0, 2)) {
+        const known = jobs.find(job => job.url && sameLink(job.url) === sameLink(link.url))
+        if (known) {
+          Object.assign(link, { status: 'exists', job_id: known.id })
+          continue
+        }
+        const read = this.read({ url: link.url })
+        if (read.status !== 200) {
+          const reason = (read.body as { error?: { context?: { reason?: string } } }).error?.context?.reason ?? 'fetch_failed'
+          Object.assign(link, { status: 'failed', reason })
+          continue
+        }
+        const { host: _host, ...draft } = read.body as typeof LINK_DRAFT
+        const added = this.create({ ...draft, title: titleOf(link.url) || draft.title }).body as Job
+        Object.assign(link, { status: 'added', job_id: added.id })
+      }
+      batch.links.filter(item => item.status === 'queued').slice(0, 2).forEach((link) => {
+        link.status = 'reading'
+      })
+      if (!running(batch)) batch.finished_at ??= new Date().toISOString()
+      return { status: 200, body: batchView(batch) }
+    },
+    clearBatch(): Answer {
+      links.batch = null
+      return { status: 204 }
+    },
     remove(id: string): Answer {
       const job = find(id)
       if (!job || !job.added_by_me) return { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Job not found' } } }
@@ -299,6 +363,9 @@ export function jobsServiceHandlers(backend: JobsBackend = createJobsBackend()) 
       http.get(BASE, ({ request }) => reply(backend.list(new URL(request.url).searchParams))),
       http.post(`${BASE}/read`, async ({ request }) => reply(backend.read(await request.json() as never))),
       http.post(`${BASE}/skills`, async ({ request }) => reply(backend.findSkills(await request.json() as never))),
+      http.get(`${BASE}/batch`, () => reply(backend.getBatch())),
+      http.post(`${BASE}/batch`, async ({ request }) => reply(backend.startBatch(await request.json() as never))),
+      http.delete(`${BASE}/batch`, () => reply(backend.clearBatch())),
       http.get(`${BASE}/:id`, ({ params }) => reply(backend.get(String(params.id)))),
       http.post(BASE, async ({ request }) => reply(backend.create(await request.json() as never))),
       http.delete(`${BASE}/:id`, ({ params }) => reply(backend.remove(String(params.id)))),

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useApplicationMutations } from '@/features/applications/composables/useApplications'
 import { serviceErrorMessage } from '@/features/common/errors'
@@ -7,27 +7,31 @@ import { t } from '@/features/common/i18n'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { matchingSkills } from '@/features/profile/skills'
 import { unreadableReason } from '../api/jobsApi'
-import { jobInputSchema, type Job, type JobDraft, type ReadRequest, type UnreadableReason } from '../api/jobs.schema'
+import { BATCH_LIMIT, jobInputSchema, type Job, type JobDraft, type ReadRequest, type UnreadableReason } from '../api/jobs.schema'
 import JobDraftPreview from '../components/JobDraftPreview.vue'
+import LinkBatch from '../components/LinkBatch.vue'
 import SendToCrashrCard from '../components/SendToCrashrCard.vue'
 import { useAddJob } from '../composables/useJobs'
+import { useLinkBatch } from '../composables/useLinkBatch'
 import { scoreJob } from '../fit'
 import { personOf } from '../match'
-import { isLink, MIN_AD_LENGTH, unreadableMessage } from '../reading'
+import { isLink, linksIn, MIN_AD_LENGTH, unreadableMessage } from '../reading'
 import { sentJob } from '../sendToCrashr'
 
 type Phase = 'input' | 'loading' | 'failed' | 'preview'
+type Tab = 'link' | 'text' | 'links'
 
 const route = useRoute()
 const router = useRouter()
 const profile = useProfileQuery()
 const { read, create } = useAddJob()
 const { setStatus } = useApplicationMutations()
+const { batch, start, clear } = useLinkBatch()
 
 const fromSaved = computed(() => route.query.from === 'saved')
 const phase = ref<Phase>('input')
-const tab = ref<'link' | 'text'>('link')
-const form = reactive({ url: '', text: '', title: '', company: '', link: '' })
+const tab = ref<Tab>('link')
+const form = reactive({ url: '', text: '', title: '', company: '', link: '', links: '' })
 const error = ref('')
 const reason = ref<UnreadableReason | 'unknown'>('unknown')
 const draft = ref<JobDraft | null>(null)
@@ -35,8 +39,19 @@ const saving = ref(false)
 const created = ref<Job | null>(null)
 const person = computed(() => profile.data.value)
 const failure = computed(() => unreadableMessage(reason.value, form.url))
+const found = computed(() => linksIn(form.links))
+const tabs = computed(() => [
+  { id: 'link', label: t.value.jobs.addJob.link, icon: 'i-lucide-link' },
+  { id: 'text', label: t.value.jobs.addJob.text, icon: 'i-lucide-text' },
+  { id: 'links', label: t.value.jobs.addJob.links, icon: 'i-lucide-list' },
+] as const)
 
-function pick(next: 'link' | 'text') {
+// Links still being read in the background are what the page shows first.
+watch(() => batch.data.value?.status, (status) => {
+  if (status === 'running' && phase.value === 'input') tab.value = 'links'
+}, { once: true })
+
+function pick(next: Tab) {
   tab.value = next
   error.value = ''
 }
@@ -90,6 +105,41 @@ function readText() {
     Object.entries({ title: form.title, company: form.company, url: form.link }).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value),
   )
   readJob({ text: form.text.trim(), ...optional })
+}
+
+function readLinks() {
+  if (!found.value.length) {
+    error.value = t.value.jobs.addJob.noLinks
+    return
+  }
+  if (found.value.length > BATCH_LIMIT) {
+    error.value = t.value.jobs.addJob.tooManyLinks(BATCH_LIMIT)
+    return
+  }
+  error.value = ''
+  start.mutate(found.value, {
+    onSuccess: () => {
+      form.links = ''
+    },
+    onError: async (problem) => {
+      error.value = await serviceErrorMessage(problem)
+    },
+  })
+}
+
+function clearBatch() {
+  error.value = ''
+  clear.mutate(undefined, {
+    onError: async (problem) => {
+      error.value = await serviceErrorMessage(problem)
+    },
+  })
+}
+
+/** A link the batch could not read is added from its ad's text, with the link kept to find it again. */
+function pasteAd(url: string) {
+  Object.assign(form, { text: '', title: '', company: '', link: url })
+  pick('text')
 }
 
 function pasteInstead() {
@@ -153,7 +203,7 @@ async function save(tailor: boolean) {
     <template v-if="phase === 'input'">
       <div role="tablist" :aria-label="t.jobs.addJob.addFrom" class="flex gap-1 rounded-[10px] bg-accented p-1">
         <button
-          v-for="option in [{ id: 'link', label: t.jobs.addJob.link, icon: 'i-lucide-link' }, { id: 'text', label: t.jobs.addJob.text, icon: 'i-lucide-text' }] as const"
+          v-for="option in tabs"
           :key="option.id"
           type="button"
           role="tab"
@@ -176,6 +226,22 @@ async function save(tailor: boolean) {
         <p v-if="error" role="alert" class="m-0 text-[13px] font-bold text-ember-400">{{ error }}</p>
         <UButton type="submit" :label="t.jobs.addJob.read" size="lg" block class="mt-1 justify-center" />
       </form>
+
+      <template v-else-if="tab === 'links'">
+        <div v-if="batch.data.value" role="tabpanel" :aria-label="t.jobs.addJob.links" class="flex flex-col gap-2">
+          <LinkBatch :batch="batch.data.value" :clearing="clear.isPending.value" @paste="pasteAd" @clear="clearBatch" />
+          <p v-if="error" role="alert" class="m-0 text-[13px] font-bold text-ember-400">{{ error }}</p>
+        </div>
+        <form v-else role="tabpanel" :aria-label="t.jobs.addJob.links" class="flex flex-col gap-2" @submit.prevent="readLinks">
+          <UFormField :label="t.jobs.addJob.linksLabel" :ui="{ label: 'text-xs font-extrabold tracking-wider text-muted uppercase' }">
+            <UTextarea v-model="form.links" :rows="9" :placeholder="t.jobs.addJob.linksPlaceholder" maxlength="200000" class="w-full" />
+          </UFormField>
+          <span class="text-[13px] font-bold text-muted" data-test="links-found">{{ t.jobs.addJob.linksFound(found.length) }}</span>
+          <span class="text-[13px] leading-snug font-medium text-muted">{{ t.jobs.addJob.linksNote }}</span>
+          <p v-if="error" role="alert" class="m-0 text-[13px] font-bold text-ember-400">{{ error }}</p>
+          <UButton type="submit" :label="t.jobs.addJob.readLinks(found.length)" :loading="start.isPending.value" size="lg" block class="mt-1 justify-center" />
+        </form>
+      </template>
 
       <form v-else role="tabpanel" :aria-label="t.jobs.addJob.text" class="flex flex-col gap-2" @submit.prevent="readText">
         <UFormField :label="t.jobs.addJob.adLabel" :ui="{ label: 'text-xs font-extrabold tracking-wider text-muted uppercase' }">

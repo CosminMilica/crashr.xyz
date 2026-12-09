@@ -26,6 +26,9 @@ The server starts on [http://localhost:5020](http://localhost:5020).
 | GET | `/api/v1/jobs/{id}` | One visible job |
 | POST | `/api/v1/jobs/read` | Read a link or pasted text into a draft (saves nothing) |
 | POST | `/api/v1/jobs` | Add a job |
+| POST | `/api/v1/jobs/batch` | Read up to 50 links in the background and add each job |
+| GET | `/api/v1/jobs/batch` | The caller's latest batch of links, one row per link |
+| DELETE | `/api/v1/jobs/batch` | Clear the caller's batch of links |
 | DELETE | `/api/v1/jobs/{id}` | Remove one of the caller's own jobs |
 
 The jobs API contract (shapes, rules, reading a link or text, the catalog)

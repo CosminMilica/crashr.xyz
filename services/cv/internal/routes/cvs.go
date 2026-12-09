@@ -39,7 +39,7 @@ func registerQuestions(router chi.Router, cvs *services.CvService) {
 		if err != nil {
 			return err
 		}
-		return writeJSON(w, http.StatusAccepted, map[string]string{"status": started.Status})
+		return writeJSON(w, http.StatusAccepted, started)
 	}))
 	router.Get("/{job_id}/probe", handle(func(w http.ResponseWriter, r *http.Request) error {
 		jobID, err := pathUUID(r, "job_id")

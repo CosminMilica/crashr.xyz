@@ -55,6 +55,9 @@ type CvService struct {
 	interviews      repositories.Interviews
 	interviewWriter InterviewWriter
 
+	requests repositories.AnalysisRequests
+	analyses *analysisQueue
+
 	mu      sync.Mutex
 	asking  map[string]bool
 	settled func()
@@ -88,18 +91,44 @@ func (s *CvService) Analyze(ctx context.Context, ident identity.IdentityContext,
 	} else if !cvdoc.ReadyForClaude(profile) {
 		return incompleteProbe(), nil
 	}
+	pending := &models.Probe{Status: models.ProbePending, Questions: []models.ProbeQuestion{}}
 	key := "analysis/" + jobID.String()
-	if s.startAsking(key) {
-		go func() {
-			defer s.doneAsking(key)
-			ctx, cancel := background(ident, ProbeTimeout)
-			defer cancel()
-			if err := s.prober.Analyze(ctx, job); err != nil {
-				slog.Warn("job not analyzed", "job_id", jobID, "error", err)
-			}
-		}()
+	if !s.startAsking(key) {
+		return pending, nil
 	}
-	return &models.Probe{Status: models.ProbePending, Questions: []models.ProbeQuestion{}}, nil
+	// A job on the analysis's requirements has its analysis kept, so asking again costs no Claude call.
+	if s.requests != nil && job.RequirementsFrom != "analysis" {
+		allowed, until, err := s.requests.RequestAnalysis(ctx, ident, jobID, time.Now(), MaxAnalysesPerDay, AnalysisWindow)
+		if err != nil || !allowed {
+			s.forget(key)
+			if err != nil {
+				return nil, err
+			}
+			until = until.UTC()
+			return &models.Probe{Status: models.ProbeLimited, Until: &until, Questions: []models.ProbeQuestion{}}, nil
+		}
+	}
+	s.analyses.add(ident.TenantID, func() {
+		defer s.doneAsking(key)
+		ctx, cancel := background(ident, ProbeTimeout)
+		defer cancel()
+		if err := s.prober.Analyze(ctx, job); err != nil {
+			slog.Warn("job not analyzed", "job_id", jobID, "error", err)
+		}
+	})
+	return pending, nil
+}
+
+const (
+	// MaxAnalysesPerDay is how many analyses a person may ask for within AnalysisWindow.
+	MaxAnalysesPerDay = 30
+	AnalysisWindow    = 24 * time.Hour
+)
+
+// WithAnalysisRequests caps the analyses each person asks for at MaxAnalysesPerDay, counted in store.
+func (s *CvService) WithAnalysisRequests(store repositories.AnalysisRequests) *CvService {
+	s.requests = store
+	return s
 }
 
 // ProbeTimeout is the longest asking for one job's questions may take: the job's analysis and two attempts, each
@@ -275,6 +304,13 @@ func (s *CvService) startAsking(key string) bool {
 	return true
 }
 
+// forget drops a key nothing was asked for.
+func (s *CvService) forget(key string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.asking, key)
+}
+
 func (s *CvService) doneAsking(key string) {
 	s.mu.Lock()
 	delete(s.asking, key)
@@ -294,7 +330,7 @@ func (s *CvService) OnProbeSettled(fn func()) {
 
 // NewCvService takes queued, called after a CV is queued to wake the worker.
 func NewCvService(repo repositories.CvRepository, sources Sources, printer Printer, queued func()) *CvService {
-	return &CvService{repo: repo, sources: sources, printer: printer, queued: queued}
+	return &CvService{repo: repo, sources: sources, printer: printer, queued: queued, analyses: newAnalysisQueue()}
 }
 
 // File is a CV as a file to download.

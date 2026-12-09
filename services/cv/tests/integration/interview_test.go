@@ -223,7 +223,8 @@ func TestTheInterviewPrepMigrationRollsBackAndAppliesAgain(t *testing.T) {
 	schema := testutil.NewSchema(t)
 	p := openMigrator(t, schema.URL, migrations.Embedded())
 	runMigrate(t, p, "up")
-	if migrationVersion(t, p) != 109 || !schema.HasTable(t, "interview_preps") {
+	latest := migrationVersion(t, p)
+	if latest < 109 || !schema.HasTable(t, "interview_preps") {
 		t.Fatal("up creates interview_preps")
 	}
 	policies := func() int {
@@ -239,12 +240,14 @@ func TestTheInterviewPrepMigrationRollsBackAndAppliesAgain(t *testing.T) {
 		schema.Name+".interview_preps").Scan(&forced); err != nil || !forced || policies() != 1 {
 		t.Fatalf("row-level security is forced with one policy: %v %v", forced, err)
 	}
-	runMigrate(t, p, "down")
+	if _, err := p.DownTo(context.Background(), 108); err != nil {
+		t.Fatal(err)
+	}
 	if migrationVersion(t, p) != 108 || schema.HasTable(t, "interview_preps") || policies() != 0 {
 		t.Fatal("down to 108 removes the table and its policy")
 	}
 	runMigrate(t, p, "up")
-	if migrationVersion(t, p) != 109 || !schema.HasTable(t, "interview_preps") || policies() != 1 {
+	if migrationVersion(t, p) != latest || !schema.HasTable(t, "interview_preps") || policies() != 1 {
 		t.Fatal("up again restores it")
 	}
 }

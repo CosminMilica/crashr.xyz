@@ -41,3 +41,19 @@ export function readFromLine(draft: Pick<JobDraft, 'source' | 'read_from' | 'hos
 
 export const isLink = (value: string) => /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(value.trim())
 export const MIN_AD_LENGTH = 80
+
+/** A link as a batch compares it: without its `#fragment` and a trailing `/`. */
+export const sameLink = (url: string) => url.replace(/#.*$/, '').replace(/\/+$/, '')
+
+/** The http(s) links in pasted text, in order, each once, without the punctuation that ends a sentence. */
+export function linksIn(text: string): string[] {
+  const seen = new Set<string>()
+  const links: string[] = []
+  for (const found of text.match(/https?:\/\/[^\s<>"'`]+/gi) ?? []) {
+    const link = found.replace(/[.,;:!?)\]}>]+$/, '')
+    if (!isLink(link) || seen.has(sameLink(link))) continue
+    seen.add(sameLink(link))
+    links.push(link)
+  }
+  return links
+}

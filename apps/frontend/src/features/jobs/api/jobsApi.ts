@@ -1,6 +1,6 @@
 import { HTTPError } from 'ky'
 import { getApiClient } from '@/shared/api/client'
-import { boardOfSchema, boardSchema, jobDraftSchema, skillMentionsSchema, jobListSchema, jobSchema, UNREADABLE_REASONS, type JobFilters, type JobInput, type ReadRequest, type UnreadableReason } from './jobs.schema'
+import { batchSchema, boardOfSchema, boardSchema, jobDraftSchema, skillMentionsSchema, jobListSchema, jobSchema, UNREADABLE_REASONS, type JobFilters, type JobInput, type ReadRequest, type UnreadableReason } from './jobs.schema'
 
 const BASE = '/api/jobs/v1/jobs'
 const BOARDS = '/api/jobs/v1/boards'
@@ -49,6 +49,23 @@ export const jobsApi = {
   },
   async create(body: JobInput) {
     return jobSchema.parse(await getApiClient().post(BASE, { json: body }).json())
+  },
+  /** The person's latest batch of links; null when they have none. */
+  async batch() {
+    try {
+      return batchSchema.parse(await getApiClient().get(`${BASE}/batch`).json())
+    }
+    catch (error) {
+      if (error instanceof HTTPError && error.response.status === 404) return null
+      throw error
+    }
+  },
+  /** Starts reading the links in the background; the batch replaces the last one. */
+  async startBatch(urls: string[]) {
+    return batchSchema.parse(await getApiClient().post(`${BASE}/batch`, { json: { urls } }).json())
+  },
+  async clearBatch() {
+    await getApiClient().delete(`${BASE}/batch`)
   },
   async remove(id: string) {
     await getApiClient().delete(`${BASE}/${encodeURIComponent(id)}`)

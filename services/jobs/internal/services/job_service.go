@@ -223,12 +223,18 @@ func (s *JobService) Read(ctx context.Context, ident identity.IdentityContext, r
 	if req.URL == "" {
 		return nil, invalid("url", "'url' or 'text' is required")
 	}
+	read, err := s.readLink(ctx, req)
+	var unreadable *fetch.Error
+	if errors.As(err, &unreadable) {
+		return nil, pageUnreadable(unreadable.Reason)
+	}
+	return read, err
+}
+
+// readLink reads req.URL into a draft; a page that cannot be read is a *fetch.Error.
+func (s *JobService) readLink(ctx context.Context, req models.ReadRequest) (*models.JobDraft, error) {
 	page, err := s.reader.Read(ctx, req.URL)
 	if err != nil {
-		var unreadable *fetch.Error
-		if errors.As(err, &unreadable) {
-			return nil, pageUnreadable(unreadable.Reason)
-		}
 		return nil, err
 	}
 	hints := extract.Hints{Title: extract.FirstOf(req.Title, page.Title), Company: extract.FirstOf(req.Company, page.Company)}

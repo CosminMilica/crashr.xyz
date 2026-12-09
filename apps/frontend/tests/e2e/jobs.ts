@@ -12,11 +12,12 @@ export async function mockJobsService(page: Page) {
     const url = new URL(request.url());
     const rest = url.pathname.replace(/^\/api\/jobs\/v1\/jobs\/?/, '');
     const method = request.method();
-    const answer = method === 'GET' && !rest ? backend.list(url.searchParams)
-      : method === 'GET' ? backend.get(rest)
-        : method === 'POST' && rest === 'read' ? backend.read(request.postDataJSON())
-          : method === 'POST' ? backend.create(request.postDataJSON())
-            : backend.remove(rest);
+    const answer = rest === 'batch' ? (method === 'GET' ? backend.getBatch() : method === 'POST' ? backend.startBatch(request.postDataJSON()) : backend.clearBatch())
+      : method === 'GET' && !rest ? backend.list(url.searchParams)
+        : method === 'GET' ? backend.get(rest)
+          : method === 'POST' && rest === 'read' ? backend.read(request.postDataJSON())
+            : method === 'POST' ? backend.create(request.postDataJSON())
+              : backend.remove(rest);
     await route.fulfill(answer.body === undefined ? { status: answer.status, body: '' } : { status: answer.status, json: answer.body });
   });
   await page.context().route(url => url.pathname.startsWith('/api/jobs/v1/boards'), async (route) => {
