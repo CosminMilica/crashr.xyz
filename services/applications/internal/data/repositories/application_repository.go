@@ -10,6 +10,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -22,9 +24,9 @@ import (
 )
 
 // ApplicationRepository is the persistence contract for applications, their
-// interviews and skips. Put applies the status rules of
+// interviews, follow-ups and skips. Put applies the status rules of
 // docs/api/applications.md. A nil result (or false) without an error means the
-// application or interview does not exist.
+// application, interview or follow-up does not exist.
 type ApplicationRepository interface {
 	List(ctx context.Context, ident identity.IdentityContext) ([]models.Application, error)
 	Put(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, change models.StatusChange) (*models.Application, error)
@@ -33,6 +35,9 @@ type ApplicationRepository interface {
 	AddInterview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, fields models.InterviewFields) (*models.Interview, error)
 	UpdateInterview(ctx context.Context, ident identity.IdentityContext, jobID, id uuid.UUID, fields models.InterviewFields) (*models.Interview, error)
 	DeleteInterview(ctx context.Context, ident identity.IdentityContext, jobID, id uuid.UUID) (bool, error)
+	AddFollowUp(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, fields models.FollowUpFields) (*models.FollowUp, error)
+	DeleteFollowUp(ctx context.Context, ident identity.IdentityContext, jobID, id uuid.UUID) (bool, error)
+	SetRemindOn(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, day *time.Time) (*models.Application, error)
 	Skips(ctx context.Context, ident identity.IdentityContext) ([]uuid.UUID, error)
 	Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, score models.Score) error
 	Unskip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error
@@ -42,20 +47,39 @@ type ApplicationRepository interface {
 	DeleteFitOverride(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error
 }
 
-// MaxInterviews is how many interviews an application may have.
-const MaxInterviews = 20
+// How many interviews and follow-ups an application may have.
+const (
+	MaxInterviews = 20
+	MaxFollowUps  = 10
+)
 
 // TooManyEntries refuses an entry beyond limit: 409, with the limit.
-func TooManyEntries(limit int) *apperrors.Error {
-	err := apperrors.New(apperrors.ConstraintViolation, fmt.Sprintf("An application holds at most %d interviews", limit))
+func TooManyEntries(entries string, limit int) *apperrors.Error {
+	err := apperrors.New(apperrors.ConstraintViolation, fmt.Sprintf("An application holds at most %d %s", limit, entries))
 	err.Context = map[string]any{"reason": "too_many_entries", "limit": limit}
+	return err
+}
+
+// unsent are the statuses that take no follow-up and no reminder.
+var unsent = []string{"saved", "cv_ready", "closed"}
+
+// Sent reports whether an application at status takes follow-ups and a reminder.
+func Sent(status string) bool {
+	return !slices.Contains(unsent, status)
+}
+
+// NotSent refuses a follow-up or a reminder on an application that was not sent, or is closed: 409.
+func NotSent() *apperrors.Error {
+	err := apperrors.New(apperrors.ConstraintViolation, "Follow-ups and reminders need an application that was sent and is not closed")
+	err.Context = map[string]any{"reason": "not_sent"}
 	return err
 }
 
 const (
 	applicationColumns = "job_id, status, saved_at, cv_ready_at, applied_at, contacted_at, interview_at, offer_at, closed_at, " +
-		"outcome, contact_channel, contact_note, note, created_at, updated_at, score, score_version, fit"
+		"outcome, contact_channel, contact_note, note, remind_on, created_at, updated_at, score, score_version, fit"
 	interviewColumns   = "id, job_id, round, format, starts_at, minutes, place, with_whom, notes, created_at, updated_at"
+	followUpColumns    = "id, job_id, sent_at, channel, note, created_at"
 	fitOverrideColumns = "job_id, fit, score_version, kept_at"
 	// owner matches the $1 tenant.
 	owner = "customer_id = $1"
@@ -68,6 +92,7 @@ const (
 // comes only with closed and goes when the application leaves it; contacted
 // replaces the channel and its note, which later statuses keep. A score and
 // its fit are taken only with saved, and kept through the later statuses.
+// Closed clears the reminder.
 const putApplication = `INSERT INTO applications (customer_id, subject, job_id, status, saved_at, cv_ready_at, applied_at, contacted_at,
                           interview_at, offer_at, closed_at, score, score_version, outcome, contact_channel, contact_note, fit)
 VALUES ($1, $2, $3, $4::text,
@@ -108,6 +133,7 @@ ON CONFLICT (customer_id, job_id) DO UPDATE SET
     score = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score ELSE applications.score END,
     score_version = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score_version ELSE applications.score_version END,
     fit = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.fit ELSE applications.fit END,
+    remind_on = CASE WHEN EXCLUDED.status = 'closed' THEN NULL ELSE applications.remind_on END,
     updated_at = NOW()
 RETURNING ` + applicationColumns
 
@@ -161,7 +187,7 @@ func (r *PgApplicationRepository) List(ctx context.Context, ident identity.Ident
 		if items, err = pgx.CollectRows(rows, scanApplication); err != nil {
 			return err
 		}
-		return attachInterviews(ctx, db, ident, items)
+		return attachEntries(ctx, db, ident, items)
 	})
 	if err != nil {
 		return nil, err
@@ -179,27 +205,13 @@ func (r *PgApplicationRepository) SetNote(ctx context.Context, ident identity.Id
 		applicationColumns, ident.TenantID, jobID, note)
 }
 
-// one runs a statement that returns an application, and loads its interviews.
+// one runs a statement that returns an application, and loads its interviews and follow-ups.
 func (r *PgApplicationRepository) one(ctx context.Context, ident identity.IdentityContext, query string, args ...any) (*models.Application, error) {
 	var application *models.Application
 	err := r.run(ctx, ident, func(db DBTX) error {
-		rows, err := db.Query(ctx, query, args...)
-		if err != nil {
-			return err
-		}
-		found, err := pgx.CollectExactlyOneRow(rows, scanApplication)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		items := []models.Application{found}
-		if err := attachInterviews(ctx, db, ident, items); err != nil {
-			return err
-		}
-		application = &items[0]
-		return nil
+		var err error
+		application, err = loadOne(ctx, db, ident, query, args...)
+		return err
 	})
 	if err != nil {
 		return nil, err
@@ -207,31 +219,68 @@ func (r *PgApplicationRepository) one(ctx context.Context, ident identity.Identi
 	return application, nil
 }
 
-// attachInterviews sets the interviews of each application, sorted by when they start.
-func attachInterviews(ctx context.Context, db DBTX, ident identity.IdentityContext, items []models.Application) error {
+func loadOne(ctx context.Context, db DBTX, ident identity.IdentityContext, query string, args ...any) (*models.Application, error) {
+	rows, err := db.Query(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	found, err := pgx.CollectExactlyOneRow(rows, scanApplication)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	items := []models.Application{found}
+	if err := attachEntries(ctx, db, ident, items); err != nil {
+		return nil, err
+	}
+	return &items[0], nil
+}
+
+// attachEntries sets the interviews of each application, sorted by when they start, and its follow-ups, sorted by
+// when they were sent.
+func attachEntries(ctx context.Context, db DBTX, ident identity.IdentityContext, items []models.Application) error {
 	if len(items) == 0 {
 		return nil
 	}
-	query, args := "SELECT "+interviewColumns+" FROM interviews WHERE "+owner, []any{ident.TenantID}
+	interviews, err := entriesByJob(ctx, db, ident, items, "SELECT "+interviewColumns+" FROM interviews", "starts_at, id",
+		scanInterview, func(i models.Interview) uuid.UUID { return i.JobID })
+	if err != nil {
+		return err
+	}
+	followUps, err := entriesByJob(ctx, db, ident, items, "SELECT "+followUpColumns+" FROM follow_ups", "sent_at, id",
+		scanFollowUp, func(f models.FollowUp) uuid.UUID { return f.JobID })
+	if err != nil {
+		return err
+	}
+	for i := range items {
+		items[i].Interviews = nonNil(interviews[items[i].JobID])
+		items[i].FollowUps = nonNil(followUps[items[i].JobID])
+	}
+	return nil
+}
+
+// entriesByJob runs selectFrom for the caller's applications in items, in order, and groups the rows by job.
+func entriesByJob[T any](ctx context.Context, db DBTX, ident identity.IdentityContext, items []models.Application, selectFrom, order string,
+	scan pgx.RowToFunc[T], jobOf func(T) uuid.UUID) (map[uuid.UUID][]T, error) {
+	query, args := selectFrom+" WHERE "+owner, []any{ident.TenantID}
 	if len(items) == 1 {
 		query, args = query+" AND job_id = $2", append(args, items[0].JobID)
 	}
-	rows, err := db.Query(ctx, query+" ORDER BY starts_at, id", args...)
+	rows, err := db.Query(ctx, query+" ORDER BY "+order, args...)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	interviews, err := pgx.CollectRows(rows, scanInterview)
+	entries, err := pgx.CollectRows(rows, scan)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	byJob := map[uuid.UUID][]models.Interview{}
-	for _, interview := range interviews {
-		byJob[interview.JobID] = append(byJob[interview.JobID], interview)
+	byJob := map[uuid.UUID][]T{}
+	for _, entry := range entries {
+		byJob[jobOf(entry)] = append(byJob[jobOf(entry)], entry)
 	}
-	for i := range items {
-		items[i].Interviews = nonNil(byJob[items[i].JobID])
-	}
-	return nil
+	return byJob, nil
 }
 
 // AddInterview adds an interview to the application and moves it to interview. The application stays locked from
@@ -248,7 +297,7 @@ func (r *PgApplicationRepository) AddInterview(ctx context.Context, ident identi
 			return err
 		}
 		if count >= MaxInterviews {
-			return TooManyEntries(MaxInterviews)
+			return TooManyEntries("interviews", MaxInterviews)
 		}
 		rows, err := db.Query(ctx, "INSERT INTO interviews (customer_id, subject, job_id, round, format, starts_at, minutes, place, with_whom, notes) "+
 			"VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING "+interviewColumns,
@@ -297,6 +346,83 @@ func (r *PgApplicationRepository) UpdateInterview(ctx context.Context, ident ide
 
 func (r *PgApplicationRepository) DeleteInterview(ctx context.Context, ident identity.IdentityContext, jobID, id uuid.UUID) (bool, error) {
 	return r.exec(ctx, ident, "DELETE FROM interviews WHERE "+owner+" AND job_id = $2 AND id = $3", jobID, id)
+}
+
+// lockStatus locks the caller's application for the rest of the transaction and returns its status; "" when there
+// is none.
+func lockStatus(ctx context.Context, db DBTX, ident identity.IdentityContext, jobID uuid.UUID) (string, error) {
+	var status string
+	err := db.QueryRow(ctx, "SELECT status FROM applications WHERE "+owner+" AND job_id = $2 FOR UPDATE", ident.TenantID, jobID).Scan(&status)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	return status, err
+}
+
+// AddFollowUp records a follow-up sent on the application, which moves updated_at and clears the reminder; the
+// status stays. The application stays locked from the count to the insert, so requests at once cannot pass
+// MaxFollowUps together.
+func (r *PgApplicationRepository) AddFollowUp(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, fields models.FollowUpFields) (*models.FollowUp, error) {
+	var created *models.FollowUp
+	err := r.runTx(ctx, ident, func(db DBTX) error {
+		status, err := lockStatus(ctx, db, ident, jobID)
+		if err != nil || status == "" {
+			return err
+		}
+		if !Sent(status) {
+			return NotSent()
+		}
+		var count int
+		if err := db.QueryRow(ctx, "SELECT COUNT(*) FROM follow_ups WHERE "+owner+" AND job_id = $2", ident.TenantID, jobID).Scan(&count); err != nil {
+			return err
+		}
+		if count >= MaxFollowUps {
+			return TooManyEntries("follow-ups", MaxFollowUps)
+		}
+		rows, err := db.Query(ctx, "INSERT INTO follow_ups (customer_id, subject, job_id, sent_at, channel, note) "+
+			"VALUES ($1, $2, $3, COALESCE($4::timestamptz, NOW()), $5, $6) RETURNING "+followUpColumns,
+			ident.TenantID, ident.Subject, jobID, fields.SentAt, fields.Channel, fields.Note)
+		if err != nil {
+			return err
+		}
+		followUp, err := pgx.CollectExactlyOneRow(rows, scanFollowUp)
+		if err != nil {
+			return err
+		}
+		created = &followUp
+		_, err = db.Exec(ctx, "UPDATE applications SET remind_on = NULL, updated_at = NOW() WHERE "+owner+" AND job_id = $2", ident.TenantID, jobID)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return created, nil
+}
+
+func (r *PgApplicationRepository) DeleteFollowUp(ctx context.Context, ident identity.IdentityContext, jobID, id uuid.UUID) (bool, error) {
+	return r.exec(ctx, ident, "DELETE FROM follow_ups WHERE "+owner+" AND job_id = $2 AND id = $3", jobID, id)
+}
+
+// SetRemindOn sets the day to follow up on, or clears it when day is nil; a day needs an application that was sent
+// and is not closed.
+func (r *PgApplicationRepository) SetRemindOn(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, day *time.Time) (*models.Application, error) {
+	var application *models.Application
+	err := r.runTx(ctx, ident, func(db DBTX) error {
+		status, err := lockStatus(ctx, db, ident, jobID)
+		if err != nil || status == "" {
+			return err
+		}
+		if day != nil && !Sent(status) {
+			return NotSent()
+		}
+		application, err = loadOne(ctx, db, ident, "UPDATE applications SET remind_on = $3::date, updated_at = NOW() WHERE "+owner+
+			" AND job_id = $2 RETURNING "+applicationColumns, ident.TenantID, jobID, day)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return application, nil
 }
 
 func (r *PgApplicationRepository) Delete(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) (bool, error) {
@@ -416,9 +542,15 @@ func (r *PgApplicationRepository) runTx(ctx context.Context, ident identity.Iden
 
 func scanApplication(row pgx.CollectableRow) (models.Application, error) {
 	var a models.Application
+	var remindOn *time.Time
 	err := row.Scan(&a.JobID, &a.Status, &a.SavedAt, &a.CVReadyAt, &a.AppliedAt, &a.ContactedAt, &a.InterviewAt, &a.OfferAt,
-		&a.ClosedAt, &a.Outcome, &a.ContactChannel, &a.ContactNote, &a.Note, &a.CreatedAt, &a.UpdatedAt, &a.Score.Score, &a.ScoreVersion, &a.Fit)
-	a.Interviews = []models.Interview{}
+		&a.ClosedAt, &a.Outcome, &a.ContactChannel, &a.ContactNote, &a.Note, &remindOn, &a.CreatedAt, &a.UpdatedAt, &a.Score.Score,
+		&a.ScoreVersion, &a.Fit)
+	if remindOn != nil {
+		day := remindOn.Format(time.DateOnly)
+		a.RemindOn = &day
+	}
+	a.Interviews, a.FollowUps = []models.Interview{}, []models.FollowUp{}
 	return a, err
 }
 
@@ -426,6 +558,12 @@ func scanInterview(row pgx.CollectableRow) (models.Interview, error) {
 	var i models.Interview
 	err := row.Scan(&i.ID, &i.JobID, &i.Round, &i.Format, &i.StartsAt, &i.Minutes, &i.Place, &i.WithWhom, &i.Notes, &i.CreatedAt, &i.UpdatedAt)
 	return i, err
+}
+
+func scanFollowUp(row pgx.CollectableRow) (models.FollowUp, error) {
+	var f models.FollowUp
+	err := row.Scan(&f.ID, &f.JobID, &f.SentAt, &f.Channel, &f.Note, &f.CreatedAt)
+	return f, err
 }
 
 func scanFitOverride(row pgx.CollectableRow) (models.FitOverride, error) {

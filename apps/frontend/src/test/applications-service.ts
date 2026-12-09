@@ -8,6 +8,11 @@ const ROUNDS = ['hr', 'technical', 'manager', 'final', 'other']
 const FORMATS = ['video', 'phone', 'onsite']
 /** The most interviews one application keeps. */
 export const MAX_INTERVIEWS = 20
+/** The most follow-ups one application keeps. */
+export const MAX_FOLLOW_UPS = 10
+/** The statuses an application can be followed up at. */
+const SENT: Status[] = ['applied', 'contacted', 'interview', 'offer']
+const DAY = 24 * 60 * 60 * 1000
 
 export interface InterviewRow {
   id: string
@@ -21,6 +26,15 @@ export interface InterviewRow {
   notes: string | null
   created_at: string
   updated_at: string
+}
+
+export interface FollowUpRow {
+  id: string
+  job_id: string
+  sent_at: string
+  channel: string
+  note: string | null
+  created_at: string
 }
 
 export interface ApplicationRow {
@@ -39,6 +53,7 @@ export interface ApplicationRow {
   contact_channel: string | null
   contact_note: string | null
   note: string | null
+  remind_on: string | null
   score: number | null
   score_version: number | null
   fit: number | null
@@ -58,6 +73,7 @@ const invalid = (field: string, message: string): Answer => ({
   body: { error: { code: 'VALIDATION_ERROR', message, type: 'ValidationError', context: { field } } },
 })
 const notFound = (what: string): Answer => ({ status: 404, body: { error: { code: 'NOT_FOUND', message: `${what} not found` } } })
+const conflict = (context: Record<string, unknown>): Answer => ({ status: 409, body: { error: { code: 'CONSTRAINT_VIOLATION', message: String(context.reason), context } } })
 const rank = (status: Status) => STATUSES.indexOf(status)
 const validFit = (fit: unknown) => typeof fit === 'number' && fit >= 1 && fit <= 5 && Math.abs(fit * 10 - Math.round(fit * 10)) < 1e-9
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)
@@ -69,6 +85,7 @@ const text = (value: unknown) => (typeof value === 'string' && value.trim() ? va
 export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
   const applications = new Map<string, ApplicationRow>()
   const interviews = new Map<string, InterviewRow[]>()
+  const followUps = new Map<string, FollowUpRow[]>()
   const skips: string[] = []
   const skipScores = new Map<string, Shown>()
   const fitOverrides = new Map<string, FitOverrideRow>()
@@ -79,6 +96,7 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
   const withInterviews = (row: ApplicationRow) => ({
     ...row,
     interviews: [...(interviews.get(row.job_id) ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.id.localeCompare(b.id)),
+    follow_ups: [...(followUps.get(row.job_id) ?? [])].sort((a, b) => a.sent_at.localeCompare(b.sent_at) || a.id.localeCompare(b.id)),
   })
 
   function put(jobId: string, status: string, body: StatusBody = {}): Answer {
@@ -94,7 +112,7 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
       : {
           job_id: jobId, status: status as Status, saved_at: null, cv_ready_at: null, applied_at: null, contacted_at: null, interview_at: null,
           offer_at: null, closed_at: null, created_at: at, updated_at: at, outcome: null, contact_channel: null, contact_note: null, note: null,
-          score: null, score_version: null, fit: null,
+          remind_on: null, score: null, score_version: null, fit: null,
         }
     if (body.fit !== undefined && body.score === undefined) return invalid('fit', "'fit' is only sent with 'score' and 'score_version'")
     if (body.fit !== undefined && !validFit(body.fit)) return invalid('fit', "'fit' must be a number from 1.0 to 5.0 with at most one decimal")
@@ -102,6 +120,7 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
     row.status = status === 'cv_ready' && current && rank(current.status) >= rank('applied') ? current.status : status as Status
     if (!current || current.status !== status) row[`${status as Status}_at`] = body.at ?? at
     row.outcome = row.status === 'closed' ? body.outcome ?? current?.outcome ?? null : null
+    if (row.status === 'closed') row.remind_on = null
     if (status === 'contacted') Object.assign(row, { contact_channel: body.channel ?? null, contact_note: text(body.contact_note) })
     row.updated_at = at
     applications.set(jobId, row)
@@ -124,6 +143,7 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
   const backend = {
     applications,
     interviews,
+    followUps,
     skipScores,
     skips,
     fitOverrides,
@@ -171,9 +191,47 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
       interviews.set(jobId, list.filter(item => item.id !== id))
       return { status: 204 }
     },
+    addFollowUp(jobId: string, input: Record<string, unknown>): Answer {
+      const row = applications.get(jobId)
+      if (!row) return notFound('Application')
+      if (!SENT.includes(row.status)) return conflict({ reason: 'not_sent' })
+      const list = followUps.get(jobId) ?? []
+      if (list.length >= MAX_FOLLOW_UPS) return conflict({ reason: 'too_many_entries', limit: MAX_FOLLOW_UPS })
+      if (!CHANNELS.includes(String(input.channel))) return invalid('channel', 'channel is not known')
+      if (typeof input.note === 'string' && input.note.trim().length > 1000) return invalid('note', 'note is too long')
+      const at = now()
+      const sent = input.sent_at === undefined ? new Date(Math.max(Date.parse(at), Date.now())).toISOString() : String(input.sent_at)
+      if (Number.isNaN(Date.parse(sent)) || Date.parse(sent) < Date.parse('2000-01-01T00:00:00Z') || Date.parse(sent) > Math.max(Date.parse(at), Date.now()) + DAY) {
+        return invalid('sent_at', 'sent_at must be a time from 2000 to a day from now')
+      }
+      const followUp: FollowUpRow = {
+        id: `00000000-0000-4000-9000-${String(ids += 1).padStart(12, '0')}`, job_id: jobId, sent_at: new Date(sent).toISOString(),
+        channel: String(input.channel), note: text(input.note), created_at: at,
+      }
+      followUps.set(jobId, [...list, followUp])
+      Object.assign(row, { updated_at: at, remind_on: null })
+      return { status: 201, body: followUp }
+    },
+    removeFollowUp(jobId: string, id: string): Answer {
+      const list = followUps.get(jobId) ?? []
+      if (!list.some(item => item.id === id)) return notFound('Follow-up')
+      followUps.set(jobId, list.filter(item => item.id !== id))
+      return { status: 204 }
+    },
+    remind(jobId: string, on: unknown): Answer {
+      const row = applications.get(jobId)
+      if (!row) return notFound('Application')
+      if (on !== null) {
+        if (typeof on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(Date.parse(on))) return invalid('remind_on', 'remind_on must be a date')
+        if (!SENT.includes(row.status)) return conflict({ reason: 'not_sent' })
+      }
+      Object.assign(row, { remind_on: on, updated_at: now() })
+      return { status: 200, body: withInterviews(row) }
+    },
     remove(jobId: string): Answer {
       if (!UUID.test(jobId)) return invalid('job_id', 'job_id must be a UUID')
       interviews.delete(jobId)
+      followUps.delete(jobId)
       return applications.delete(jobId) ? { status: 204 } : notFound('Application')
     },
     listSkips: (): Answer => ({ status: 200, body: { job_ids: [...skips] } }),
@@ -221,6 +279,8 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
         return jobId ? backend.unskip(jobId) : backend.clearSkips()
       }
       if (part === 'note') return backend.saveNote(jobId, json.note)
+      if (part === 'follow-ups') return verb === 'POST' ? backend.addFollowUp(jobId, json) : backend.removeFollowUp(jobId, id)
+      if (part === 'remind') return backend.remind(jobId, json.remind_on ?? null)
       if (part === 'interviews') {
         if (verb === 'POST') return backend.addInterview(jobId, json)
         if (verb === 'PUT') return backend.updateInterview(jobId, id, json)

@@ -11,7 +11,7 @@ import ProfileGate from '@/features/profile/components/ProfileGate.vue'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { readyForClaude } from '@/features/profile/readiness'
 
-const props = defineProps<{ cvId: string, template: CvTemplate }>()
+const props = defineProps<{ cvId: string, template: CvTemplate, start?: 'follow_up' }>()
 const { data: letter, isPending } = useLetterQuery(() => props.cvId)
 const write = useWriteLetter(() => props.cvId)
 // A letter is written by Claude: a profile that says too little is sent to be completed first.
@@ -21,7 +21,12 @@ const recruiter = ref('')
 
 const TABS = ['letter', 'note', 'message', 'follow_up'] as const
 type Tab = typeof TABS[number]
-const tab = ref<Tab>('letter')
+const tab = ref<Tab>(props.start ?? 'letter')
+// Opened for its follow-up, the card comes into view once its texts are there.
+const card = ref<HTMLElement | null>(null)
+watch(() => props.start && letter.value?.status === 'ready', (shown) => {
+  if (shown) card.value?.scrollIntoView?.({ block: 'start' })
+}, { flush: 'post' })
 const tabs = computed(() => TABS.map(id => ({ id, ...t.value.cv.letter.tabs[id] })))
 const current = computed(() => t.value.cv.letter.tabs[tab.value])
 
@@ -85,7 +90,7 @@ const startWriting = () => write.mutate(recruiter.value)
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 rounded-2xl border border-default bg-elevated p-4" :aria-label="t.cv.letter.title" data-test="letter">
+  <section ref="card" class="flex flex-col gap-3 rounded-2xl border border-default bg-elevated p-4" :aria-label="t.cv.letter.title" data-test="letter">
     <SectionLabel as="h2">{{ t.cv.letter.title }}</SectionLabel>
     <USkeleton v-if="isPending" class="h-20 w-full" />
     <div v-else-if="letter?.status === 'writing'" class="flex flex-col gap-2" data-test="letter-writing">

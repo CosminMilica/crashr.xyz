@@ -67,13 +67,14 @@ func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityConte
 	}
 	now := time.Now()
 	list := m.applications[ownerKey(ident)]
-	application := models.Application{JobID: jobID, Status: change.Status, CreatedAt: now, Interviews: []models.Interview{}}
+	application := models.Application{JobID: jobID, Status: change.Status, CreatedAt: now, Interviews: []models.Interview{}, FollowUps: []models.FollowUp{}}
 	if change.Status == "saved" {
 		application.Score = change.Score
 	}
 	list = slices.DeleteFunc(list, func(a models.Application) bool {
 		if a.JobID == jobID {
 			application.CreatedAt, application.Note, application.Interviews = a.CreatedAt, a.Note, a.Interviews
+			application.FollowUps, application.RemindOn = a.FollowUps, a.RemindOn
 			application.ContactChannel, application.ContactNote = a.ContactChannel, a.ContactNote
 			if application.Score.Score == nil {
 				application.Score = a.Score
@@ -84,7 +85,7 @@ func (m *memoryApplications) Put(_ context.Context, ident identity.IdentityConte
 	})
 	switch change.Status {
 	case "closed":
-		application.Outcome = change.Outcome
+		application.Outcome, application.RemindOn = change.Outcome, nil
 	case "contacted":
 		application.ContactChannel, application.ContactNote = change.Channel, change.ContactNote
 	}
@@ -301,6 +302,9 @@ func everyApplicationRoute() []struct {
 		{http.MethodPost, applicationsPath + "/" + job + "/interviews", validInterview()},
 		{http.MethodPut, applicationsPath + "/" + job + "/interviews/" + uuid.NewString(), validInterview()},
 		{http.MethodDelete, applicationsPath + "/" + job + "/interviews/" + uuid.NewString(), nil},
+		{http.MethodPost, applicationsPath + "/" + job + "/follow-ups", map[string]any{"channel": "email"}},
+		{http.MethodDelete, applicationsPath + "/" + job + "/follow-ups/" + uuid.NewString(), nil},
+		{http.MethodPut, applicationsPath + "/" + job + "/remind", map[string]any{"remind_on": nil}},
 	}
 }
 

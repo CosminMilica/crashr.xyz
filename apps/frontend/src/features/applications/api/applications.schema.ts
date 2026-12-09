@@ -50,6 +50,20 @@ export type Interview = z.infer<typeof interviewSchema>
 /** What the person fills in for an interview. */
 export type InterviewInput = Pick<Interview, 'round' | 'format' | 'starts_at' | 'minutes' | 'place' | 'with_whom' | 'notes'>
 
+export const followUpSchema = z.object({
+  id: z.string(),
+  job_id: z.string(),
+  sent_at: z.string(),
+  channel: z.enum(CHANNELS),
+  note: text,
+  created_at: when,
+})
+
+export type FollowUp = z.infer<typeof followUpSchema>
+
+/** What the person fills in for a follow-up they sent; without `sent_at` it is now. */
+export interface FollowUpInput { channel: Channel, sent_at?: string, note?: string }
+
 export const applicationSchema = z.object({
   job_id: z.string(),
   status: z.enum(APPLICATION_STATUSES),
@@ -67,6 +81,8 @@ export const applicationSchema = z.object({
   contact_note: text,
   note: text,
   interviews: z.array(interviewSchema).nullish().transform(value => value ?? []),
+  follow_ups: z.array(followUpSchema).nullish().transform(value => value ?? []),
+  remind_on: when,
   score: z.number().nullish().transform(value => value ?? null),
   score_version: z.number().nullish().transform(value => value ?? null),
   fit: z.number().nullish().transform(value => value ?? null),

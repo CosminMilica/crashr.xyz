@@ -185,12 +185,12 @@ version in `services/agents/tests/testdata/claude/`.
 | A Send to crashr bookmarklet that brings a job from LinkedIn, eJobs or any site into Add a job | |
 | CVs tailored by Claude in three steps, checked sentence by sentence | An evaluation set to tune the prompts on more people and jobs |
 | PDF and DOCX export, ATS checks | CVs in Romanian |
-| Interview prep for each job applied to: likely questions, STAR stories built only from profile facts and checked like the CV, questions to ask, and the facts still missing, answered straight into the profile. Editable, with PDF and DOCX export, in English or Romanian | An evaluation set to tune the prompt on more people and jobs |
+| Follow-ups a week after applying or after the last interview, recorded with a reminder day; stats on the funnel, the time to an answer, how applications ended and what got answers, from the person's own applications | |
 
 The design lives in [docs/design/](docs/design/), the plan for the cv service in
 [docs/plans/2026-11-25-cv-service.md](docs/plans/2026-11-25-cv-service.md), the fit score's in
-[docs/plans/2026-12-09-fit-score.md](docs/plans/2026-12-09-fit-score.md), and the interview prep's in
-[docs/plans/2026-12-09-interview-prep.md](docs/plans/2026-12-09-interview-prep.md).
+[docs/plans/2026-12-09-fit-score.md](docs/plans/2026-12-09-fit-score.md), and the follow-ups' and stats' in
+[docs/plans/2026-12-09-follow-ups-and-stats.md](docs/plans/2026-12-09-follow-ups-and-stats.md).
 
 ## Licence
 

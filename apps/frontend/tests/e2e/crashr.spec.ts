@@ -396,46 +396,41 @@ test('an application goes from applied to an interview, a note and a close', asy
 });
 
 for (const language of ['en', 'ro'] as const) {
-  test(`an applied job gets an interview prep from the profile, with a missing fact answered, edited and downloaded (${language})`, async ({ page }) => {
+  test(`an application a week old asks for a follow-up, which is recorded and counted in the stats (${language})`, async ({ page }) => {
     const words = {
-      en: { prepare: 'Prepare for the interview', write: 'Write my interview prep', questions: 'Likely questions', situation: 'Situation', production: 'broke in production', save: 'Save to my profile', saved: 'Saved to DevOps Engineer at Verde Cloud', edit: 'Edit', question: 'Question 1', done: 'Save', pdf: 'Download the interview prep as PDF' },
-      ro: { prepare: 'Pregătește-te de interviu', write: 'Scrie pregătirea pentru interviu', questions: 'Întrebări probabile', situation: 'Situația', production: 'stricat în producție', save: 'Salvează în profil', saved: 'Salvat la DevOps Engineer la Verde Cloud', edit: 'Editează', question: 'Întrebarea 1', done: 'Salvează', pdf: 'Descarcă pregătirea pentru interviu ca PDF' },
+      en: { due: 'Follow-up due 1 day ago.', followedUp: 'I followed up', dialog: 'You followed up', note: 'Note (optional)', save: 'Save', history: 'Followed up · LinkedIn', close: 'Close', stats: 'Stats', title: 'Application stats', applied: 'Applied 1', followed: 'Followed up Yes Too few to tell' },
+      ro: { due: 'Trebuia să revii acum 1 zi.', followedUp: 'Am revenit', dialog: 'Ai revenit', note: 'Notă (opțional)', save: 'Salvează', history: 'Ai revenit · LinkedIn', close: 'Închide', stats: 'Statistici', title: 'Statistici aplicări', applied: 'Aplicate 1', followed: 'Ai revenit Da Prea puține ca să spunem' },
     }[language];
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    const profile = await mockProfileService(page, { ...sampleProfile(), app_language: language });
+    await mockProfileService(page, { ...sampleProfile(), app_language: language });
     const jobs = await mockJobsService(page);
     const applications = await mockApplicationsService(page);
-    const cv = await mockCvService(page, profile, jobs);
     const job = jobs.jobs.find(item => item.id === seedId(3))!;
     applications.track(seedId(3), 'cv_ready', 'applied');
+    applications.applications.get(seedId(3))!.applied_at = new Date(Date.now() - 8 * 86_400_000).toISOString();
     await page.goto('/applications');
+
+    const card = page.locator('[data-test="stage-applied"] [data-test="follow-up"]');
+    await expect(card).toContainText(words.due);
+    await expect(page.locator('[data-test="up-next-follow-up"]')).toContainText(job.company);
+    await card.getByRole('button', { name: words.followedUp }).click();
+    const dialog = page.getByRole('dialog', { name: words.dialog });
+    await dialog.getByRole('button', { name: 'LinkedIn' }).click();
+    await dialog.getByLabel(words.note).fill('Asked for an update');
+    await dialog.getByRole('button', { name: words.save }).click();
+    await expect.poll(() => applications.followUps.get(seedId(3))?.map(item => [item.channel, item.note])).toEqual([['linkedin', 'Asked for an update']]);
+    await expect(card).toHaveCount(0);
+
     await page.locator('[data-test="stage-applied"]').getByRole('button', { name: job.title }).click();
-    await page.getByRole('link', { name: words.prepare }).click();
-    await expect(page).toHaveURL(new RegExp(`/jobs/${seedId(3)}/interview$`));
+    await expect(page.locator('[data-test="history"]')).toContainText(words.history);
+    await page.getByRole('dialog', { name: job.title }).getByRole('button', { name: words.close, exact: true }).click();
 
-    await page.getByRole('button', { name: words.write }).click();
-    await expect(page.getByRole('heading', { name: words.questions })).toBeVisible();
-    await expect(page.locator('[data-test="interview-question"]').first()).toBeVisible();
-    const story = page.locator('[data-test="interview-story"]').first();
-    await expect(story).toContainText(words.situation);
-    await expect(story).toContainText('cut release time from 2 hours to 15 minutes');
-
-    const missing = page.locator('[data-test="missing-fact"]').filter({ hasText: words.production });
-    await missing.locator('textarea').fill('Restored the billing database from backup after a failed migration.');
-    await missing.getByRole('button', { name: words.save }).click();
-    await expect(missing.locator('[data-test="missing-saved"]')).toContainText(words.saved);
-    await expect.poll(() => ((profile.experience[0] as { notes?: { text: string }[] }).notes ?? []).map(note => note.text)).toContain('Restored the billing database from backup after a failed migration.');
-
-    await page.getByRole('button', { name: words.edit, exact: true }).click();
-    await page.getByLabel(words.question, { exact: true }).fill('Why this role, and why now?');
-    await page.getByRole('button', { name: words.done, exact: true }).click();
-    await expect(page.locator('[data-test="interview-question"]').first()).toContainText('Why this role, and why now?');
-    expect(cv.preps.get(`${seedId(3)}:${language}`)!.prep.edited_at).not.toBeNull();
-
-    const download = page.waitForEvent('download');
-    await page.getByRole('button', { name: words.pdf }).click();
-    expect((await download).suggestedFilename()).toMatch(/Interview\.pdf$/);
+    await page.getByRole('link', { name: words.stats }).click();
+    await expect(page).toHaveURL(/\/applications\/stats$/);
+    await expect(page.getByRole('heading', { name: words.title })).toBeVisible();
+    await expect(page.locator('[data-test="funnel-applied"]')).toHaveText(new RegExp(words.applied.replace(' ', '\\s*')));
+    await expect(page.locator('[data-test="group-followed_up"]')).toHaveText(new RegExp(words.followed.split(' ').join('\\s*')));
     expect(errors).toEqual([]);
   });
 }

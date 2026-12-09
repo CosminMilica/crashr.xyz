@@ -112,6 +112,70 @@ func TestRLSKeepsEachTenantsInterviews(t *testing.T) {
 	}
 }
 
+// Follow-ups and reminders follow their application: another tenant can neither read, add, change nor delete them.
+func TestRLSKeepsEachTenantsFollowUps(t *testing.T) {
+	ctx := context.Background()
+	pool := asAppRole(t, migrated(t))
+	repo := repositories.NewPgApplicationRepository(pool).WithScope(bindTenant(pool))
+	ana, bob := identity.New(uuid.New(), "ana"), identity.New(uuid.New(), "bob")
+	job := uuid.New()
+	fields := models.FollowUpFields{Channel: "email", Note: ref("Short message")}
+	day := time.Now().UTC().AddDate(0, 0, 2)
+
+	put(t, repo, ana, job, "applied")
+	followUp, err := repo.AddFollowUp(ctx, ana, job, fields)
+	if err != nil || followUp == nil {
+		t.Fatalf("ana adds a follow-up: %+v %v", followUp, err)
+	}
+	if _, err := repo.SetRemindOn(ctx, ana, job, &day); err != nil {
+		t.Fatal(err)
+	}
+	if added, err := repo.AddFollowUp(ctx, bob, job, fields); err != nil || added != nil {
+		t.Fatalf("bob cannot add to ana's application: %+v %v", added, err)
+	}
+	if removed, err := repo.DeleteFollowUp(ctx, bob, job, followUp.ID); err != nil || removed {
+		t.Fatalf("bob cannot delete ana's follow-up: %v %v", removed, err)
+	}
+	if reminded, err := repo.SetRemindOn(ctx, bob, job, nil); err != nil || reminded != nil {
+		t.Fatalf("bob cannot change ana's reminder: %+v %v", reminded, err)
+	}
+	put(t, repo, bob, job, "applied")
+	if theirs, err := repo.AddFollowUp(ctx, bob, job, fields); err != nil || theirs == nil {
+		t.Fatalf("bob adds to his own application for the same job: %+v %v", theirs, err)
+	}
+	if list, err := repo.List(ctx, bob); err != nil || len(list) != 1 || len(list[0].FollowUps) != 1 || list[0].FollowUps[0].ID == followUp.ID {
+		t.Fatalf("bob sees only his own follow-up: %+v %v", list, err)
+	}
+	if removed, err := repo.Delete(ctx, bob, job); err != nil || !removed {
+		t.Fatalf("bob removes his own: %v %v", removed, err)
+	}
+	list, err := repo.List(ctx, ana)
+	if err != nil || len(list) != 1 || len(list[0].FollowUps) != 1 || list[0].FollowUps[0].ID != followUp.ID ||
+		list[0].RemindOn == nil || *list[0].RemindOn != day.Format(time.DateOnly) {
+		t.Fatalf("ana's follow-up and reminder are untouched: %+v %v", list, err)
+	}
+	if !refused(t, pool, bob.TenantID, "INSERT INTO follow_ups (customer_id, subject, job_id, sent_at, channel) "+
+		"VALUES ($1, 'bob', $2, NOW(), 'email')", ana.TenantID, job) {
+		t.Fatal("the database refuses a follow-up for another tenant")
+	}
+	var touched int64
+	err = pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, "SELECT set_config('app.current_tenant', $1, true)", bob.TenantID.String()); err != nil {
+			return err
+		}
+		tag, err := tx.Exec(ctx, "UPDATE follow_ups SET note = NULL WHERE customer_id = $1", ana.TenantID)
+		touched = tag.RowsAffected()
+		return err
+	})
+	if err != nil || touched != 0 {
+		t.Fatalf("bob's update reaches none of ana's follow-ups: %d %v", touched, err)
+	}
+	var seen int
+	if err := pool.QueryRow(ctx, "SELECT count(*) FROM follow_ups").Scan(&seen); err != nil || seen != 0 {
+		t.Fatalf("without a tenant no follow-up is visible: %d %v", seen, err)
+	}
+}
+
 // Keep anyway overrides are each tenant's own: another tenant can neither read, change nor delete them.
 func TestRLSKeepsEachTenantsFitOverrides(t *testing.T) {
 	ctx := context.Background()

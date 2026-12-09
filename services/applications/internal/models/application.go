@@ -23,10 +23,12 @@ type Application struct {
 	ContactChannel *string    `json:"contact_channel"`
 	ContactNote    *string    `json:"contact_note"`
 	Note           *string    `json:"note"`
+	RemindOn       *string    `json:"remind_on"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 	Score
 	Interviews []Interview `json:"interviews"`
+	FollowUps  []FollowUp  `json:"follow_ups"`
 }
 
 // Score is the match score the person saw when they saved or skipped the job, and the version of the formula that
@@ -94,6 +96,34 @@ type InterviewFields struct {
 	Place    *string
 	WithWhom *string
 	Notes    *string
+}
+
+// FollowUp is one follow-up the person sent on an application.
+type FollowUp struct {
+	ID        uuid.UUID `json:"id"`
+	JobID     uuid.UUID `json:"job_id"`
+	SentAt    time.Time `json:"sent_at"`
+	Channel   string    `json:"channel"`
+	Note      *string   `json:"note"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type FollowUpInput struct {
+	Channel string  `json:"channel"`
+	SentAt  *string `json:"sent_at"`
+	Note    *string `json:"note"`
+}
+
+// FollowUpFields is a validated FollowUpInput; SentAt is nil for now.
+type FollowUpFields struct {
+	Channel string
+	SentAt  *time.Time
+	Note    *string
+}
+
+// RemindInput is a "YYYY-MM-DD" day to follow up on, or null to clear it.
+type RemindInput struct {
+	RemindOn *string `json:"remind_on"`
 }
 
 type ApplicationList struct {
