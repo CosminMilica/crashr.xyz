@@ -625,3 +625,63 @@ func (w *Writer) Letter(ctx context.Context, task *repositories.Task, cv models.
 }
 
 var errLetterRefused = errors.New("every sentence of the letter was refused")
+
+// Interview writes the interview prep for a job (prompts/interview-system.md), from the job's analysis, the current
+// profile's facts with the ad's, and the latest ready CV for the job. A prep that cannot be written now is failed,
+// with the reason; a prep is never written by the rules.
+func (w *Writer) Interview(ctx context.Context, source models.InterviewSource) models.InterviewPrep {
+	language := cvdoc.LanguageOf(source.Language)
+	failed := func(reason string, until *time.Time) models.InterviewPrep {
+		return models.InterviewPrep{JobID: source.Job.ID, Language: language, Status: models.InterviewFailed, Reason: reason, LimitUntil: until}
+	}
+	if w.claude == nil {
+		return failed(models.RulesOff, nil)
+	}
+	if until := w.limit(); !until.IsZero() {
+		return failed(models.UsageLimit, &until)
+	}
+	logID := "interview " + source.Job.ID.String()
+	analysis, stop := w.analyze(ctx, logID, source.Job.ID, cvdoc.ReadJob(source.Job))
+	if stop != nil {
+		return failed(stop.reason, stop.until)
+	}
+	job := cvdoc.ReadJob(analysis.Apply(source.Job))
+	catalogue := grounding.Build(source.Profile, job, models.CvRequest{Language: language}, w.now()).WithJob(job)
+	var document *models.CvDocument
+	if source.CV != nil && source.CV.Tailored != nil {
+		document = source.CV.Tailored
+		if source.CV.Tailoring != nil {
+			catalogue = catalogue.WithEquivalents(grounding.Closes(source.CV.Tailoring.Close))
+		}
+	}
+	type assembled struct {
+		content  models.InterviewContent
+		refusals []string
+	}
+	prep, ok, stop := ask(ctx, w, logID, "interview", claude.Request{
+		System: grounding.InterviewSystem, Schema: grounding.InterviewSchema(), Prompt: catalogue.InterviewPrompt(analysis, job, document),
+	}, func(raw json.RawMessage) (assembled, error) {
+		answer, err := grounding.ParseInterview(raw)
+		if err != nil {
+			return assembled{}, err
+		}
+		content, refusals := catalogue.AssembleInterview(answer)
+		for _, reason := range refusals {
+			slog.Info("claude sentence refused", "for", logID, "reason", reason)
+		}
+		if len(content.Questions) == 0 {
+			return assembled{}, errInterviewRefused
+		}
+		return assembled{content, refusals}, nil
+	})
+	if stop != nil {
+		return failed(stop.reason, stop.until)
+	}
+	if !ok {
+		return failed(models.ClaudeFailed, nil)
+	}
+	return models.InterviewPrep{JobID: source.Job.ID, Language: language, Status: models.InterviewReady, Model: w.claude.Model(),
+		Refused: len(prep.refusals), Written: &models.InterviewWritten{InterviewContent: prep.content}}
+}
+
+var errInterviewRefused = errors.New("every question of the interview prep was refused")

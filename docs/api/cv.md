@@ -29,10 +29,15 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | POST | `/api/v1/cvs/{id}/letter` | `{ recruiter? }` (at most 80 characters) | 202 `Letter` with `status: writing`, or `failed` without Claude; 404; 409 not ready; 422 bad `recruiter` |
 | POST | `/api/v1/cvs/{id}/letter/file` | `{ text }` (1–8000 characters), query `format` (`pdf` or `docx`), `template` | 200 the cover letter as an attachment named like `file_name` with `Cover_Letter` for `CV`; 404; 409 not ready; 422 bad `format`, `template` or `text`; 503 PDF printer unavailable |
 | DELETE | `/api/v1/cvs/{id}` | | 204; 404 |
+| GET | `/api/v1/jobs/{job_id}/interview-prep` | query `language` (`en`, the default, or `ro`) | 200 `InterviewPrep`; `status: none` and `id: null` when there is none; 422 bad `language` |
+| POST | `/api/v1/jobs/{job_id}/interview-prep` | `{ language }` | 202 `InterviewPrep` with `status: writing` (or the one already writing for the job and language); `failed` with a `reason` at once without Claude; 404 unknown job; 409 profile incomplete; 422 bad `language`; 503 profile or jobs unavailable |
+| PUT | `/api/v1/interview-prep/{id}` | `InterviewPrepEdit` | 200 `InterviewPrep` with the person's text and `edited_at`; 404; 409 not ready; 422 an unknown id or a field over its limit |
+| GET | `/api/v1/interview-prep/{id}/file` | query `format` (`pdf` or `docx`), `template` (as the CV's) | 200 attachment `<Name>_Interview_<Company>.pdf` (`.docx` for DOCX); 404; 409 not ready; 422 bad `format` or `template`; 503 PDF printer unavailable |
+| DELETE | `/api/v1/interview-prep/{id}` | | 204; 404 |
 | GET | `/api/v1/writer` | | 200 `WriterStatus` |
 
 `{job_id}`, `{id}`, `job_id` and `CvRequest.job_id` must be UUIDs (422 with `context.field` otherwise). Every CV
-belongs to the caller; another person's CVs are never visible or changed.
+and interview prep belongs to the caller; another person's are never visible or changed.
 
 ## Shapes
 
@@ -260,6 +265,58 @@ LetterTexts { cover_letter, connection_note, message: { subject, body }, follow_
   letter: a rules letter would read as a template.
 - The person can edit every text on the page; the edits are not saved. `POST /cvs/{id}/letter/file` prints the
   letter they send with the CV's header, the date and the CV's template.
+
+## Interview prep
+
+`POST /jobs/{job_id}/interview-prep` asks Claude, in the background, for an interview prep for the job in the language
+asked (`prompts/interview-system.md`): the questions the interviewer is likely to ask, STAR stories that answer them and
+questions the person can ask. The web app asks again every two seconds while it is `writing`
+([the plan](../plans/2026-12-09-interview-prep.md)).
+
+```text
+InterviewPrep     { id | null, job_id, language: "en" | "ro", status: none | writing | ready | failed,
+                    reason: "" | off | no_token | login_needed | usage_limit | claude_failed, limit_until | null,
+                    model, refused, questions: [Question], stories: [Story], ask: [string], missing: [Missing],
+                    sources: { fact id: text }, edited_at | null, updated_at | null }
+Question          { id: "q1", kind: role | technical | behavioral | gap, text, why, story: "s1" | null, facts: [fact id] }
+Story             { id: "s1", title, from, about, situation, task, action, result, facts: [fact id] }
+Missing           { question, about, hint }
+InterviewPrepEdit { questions: [{ id, text, why }], stories: [{ id, title, situation, task, action, result }], ask: [string] }
+```
+
+- There is one prep per job and language, kept in `interview_preps`. It is written from the current profile, not a
+  CV's snapshot, so an answer saved as a note counts in the next prep. One Claude call reads the job's kept analysis,
+  the numbered facts with the ad's `J` facts, and the newest ready CV for the job (in the prep's language when there
+  is one) as what the interviewer has read; that CV's close skills are named the way it names them.
+- Code checks what Claude wrote (`grounding.AssembleInterview`, rules in `docs/cv-writing.md`) and leaves out what
+  fails; nothing is replaced. A likely question is left out when its `why` cites no `J` fact, an unknown fact, a
+  number no cited fact holds, a missing or related requirement no cited fact names, or a tool neither the profile nor
+  a cited fact shows, or when a `technical` question names a skill-map tool the ad neither requires nor names. A
+  story sentence from a role or project passes the CV's check for that entry's bullet; one about the person as a
+  whole cites only facts about the person. A story with any of its four parts left empty, or a title that fails, is
+  left out whole. A question to ask must cite a `J` fact and pass the letter's checks. `refused` counts the
+  sentences, stories and questions left out.
+- Everything written already fits the edit limits below: an item over one (a question over 300 characters, a `why`
+  over 500, a title over 120, a STAR part over 1,000, a question to ask over 300, or past 12 questions, 6 stories or
+  6 questions to ask) is refused whole, never cut, so the web app can send the prep back as an edit unchanged.
+- `from` is the role or project as the CV names it ("DevOps Engineer at Verde Cloud"); `about` and `Missing.about` are
+  its profile reference (`experience:<id>`, `projects:<id>`), or "" for the person as a whole. `missing` lists every
+  likely question without a story, Claude's own and those whose story was left out, then the questions Claude marked
+  as unanswerable from the facts; `hint` says what kind of fact would answer it. `facts` are the ids the question's
+  `why` or the story's sentences cite, and `sources` holds the text of every fact cited.
+- `POST` replaces the prep kept for the job and language, its edits included, and keeps its `id`; while one is being
+  written it answers that one. Without Claude it answers `failed` at once (`off`, `no_token`, `usage_limit` with
+  `limit_until`) and keeps nothing; `login_needed` and `claude_failed` come from the run. A prep left `writing` by a
+  service that stopped reads as `failed` (`claude_failed`) after ten minutes, as the letter does.
+- `PUT` saves the person's words as `edited`, not checked again, and the API returns them in place of what was
+  written, with `edited_at`. Ids stay and the order is the one sent; a question or story left out is removed, and a
+  question whose story was removed has `story: null`. `missing` and `sources` stay as written. Text is trimmed and
+  empty questions to ask dropped. An id the prep does not show, an id sent twice, an empty question or title, or a
+  field over its limit is 422 on `questions`, `stories` or `ask`.
+- `GET /interview-prep/{id}/file` prints the prep as shown, with the header of the CV it was written with (else the
+  profile's) in the CV's template: the likely questions with why they are asked and the story that answers each, the
+  stories with their STAR labels and a short source line (where the story comes from and the cited facts, each cut
+  to 80 characters), and the questions to ask, with Romanian headings and labels for `ro`.
 
 ## Editing a tailored CV
 

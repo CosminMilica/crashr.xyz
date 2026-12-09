@@ -19,9 +19,10 @@ describe('the application router', () => {
 
   it('composes crashr’s pages into the app layout, starting on the profile', async () => {
     profile(['it'])
-    expect(crashrRoutes.map(route => route.name)).toEqual(['crashr-profile', 'crashr-jobs', 'crashr-job-add', 'crashr-job', 'crashr-prep', 'crashr-cv', 'crashr-cv-edit', 'crashr-saved', 'crashr-applications', 'crashr-skills', 'crashr-trends', 'crashr-learn', 'crashr-preferences'])
+    expect(crashrRoutes.map(route => route.name)).toEqual(['crashr-profile', 'crashr-jobs', 'crashr-job-add', 'crashr-job', 'crashr-prep', 'crashr-interview', 'crashr-cv', 'crashr-cv-edit', 'crashr-saved', 'crashr-applications', 'crashr-skills', 'crashr-trends', 'crashr-learn', 'crashr-preferences'])
     expect(router.resolve({ name: 'crashr-prep', params: { id: '3' } }).path).toBe('/jobs/3/prepare')
     expect(router.resolve({ name: 'crashr-cv', params: { id: '3' } }).path).toBe('/jobs/3/cv')
+    expect(router.resolve({ name: 'crashr-interview', params: { id: '3' } }).path).toBe('/jobs/3/interview')
     await router.push('/')
     expect(router.currentRoute.value.name).toBe('crashr-profile')
     await router.push('/jobs/add')

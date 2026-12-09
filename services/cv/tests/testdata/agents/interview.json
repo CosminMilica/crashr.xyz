@@ -1,0 +1,237 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "role",
+      "text": "Tell us about the delivery work you do today.",
+      "why": {
+        "text": "The role automates deployment through CI/CD pipelines, which is your current work.",
+        "facts": [
+          "J6",
+          "E1.B1"
+        ]
+      },
+      "story": "s1",
+      "entry": "E1",
+      "hint": "How often the pipelines ran."
+    },
+    {
+      "id": "q2",
+      "kind": "technical",
+      "text": "How do you build CI/CD pipelines?",
+      "why": {
+        "text": "The ad asks to automate deployment through CI/CD pipelines.",
+        "facts": [
+          "J6"
+        ]
+      },
+      "story": "s1",
+      "entry": "E1",
+      "hint": "Which steps the pipelines ran."
+    },
+    {
+      "id": "q3",
+      "kind": "behavioral",
+      "text": "Tell us about a time you made sure a routine task really ran.",
+      "why": {
+        "text": "The role is responsible for platform reliability.",
+        "facts": [
+          "J2"
+        ]
+      },
+      "story": "s2",
+      "entry": "E2",
+      "hint": "What you checked and how often."
+    },
+    {
+      "id": "q4",
+      "kind": "gap",
+      "text": "What is your experience with Terraform?",
+      "why": {
+        "text": "The ad asks for Terraform modules and reusable deployment templates.",
+        "facts": [
+          "J8"
+        ]
+      },
+      "story": "",
+      "entry": "E1",
+      "hint": "Whether you have written infrastructure as code in any tool, and where."
+    },
+    {
+      "id": "q5",
+      "kind": "technical",
+      "text": "How do you monitor services?",
+      "why": {
+        "text": "The role monitors platform usage, performance and reliability.",
+        "facts": [
+          "J9"
+        ]
+      },
+      "story": "",
+      "entry": "E1",
+      "hint": "What you watched and how you were alerted."
+    },
+    {
+      "id": "q6",
+      "kind": "behavioral",
+      "text": "What do you run outside work?",
+      "why": {
+        "text": "The role builds and operates a platform, and your home lab shows the same habit.",
+        "facts": [
+          "J2",
+          "P1"
+        ]
+      },
+      "story": "s3",
+      "entry": "P1",
+      "hint": "Why you keep the lab."
+    }
+  ],
+  "stories": [
+    {
+      "id": "s1",
+      "title": "Deployment pipelines for internal services",
+      "entry": "E1",
+      "situation": [
+        {
+          "text": "At Verde Cloud I work on internal services.",
+          "facts": [
+            "E1",
+            "E1.B1"
+          ]
+        }
+      ],
+      "task": [
+        {
+          "text": "The internal services needed a way to reach production.",
+          "facts": [
+            "E1.B1"
+          ]
+        }
+      ],
+      "action": [
+        {
+          "text": "I built and maintained the deployment pipelines for them.",
+          "facts": [
+            "E1.B1"
+          ]
+        }
+      ],
+      "result": [
+        {
+          "text": "The internal services are deployed through the pipelines I maintain.",
+          "facts": [
+            "E1.B1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Nightly backups",
+      "entry": "E2",
+      "situation": [
+        {
+          "text": "At Bonbon Labs I looked after the servers and user accounts of a small office.",
+          "facts": [
+            "E2",
+            "E2.B1"
+          ]
+        }
+      ],
+      "task": [
+        {
+          "text": "The backups had to run every night.",
+          "facts": [
+            "E2.B2"
+          ]
+        }
+      ],
+      "action": [
+        {
+          "text": "I set up the backups and checked that they ran every night.",
+          "facts": [
+            "E2.B2"
+          ]
+        }
+      ],
+      "result": [
+        {
+          "text": "I restored every test backup within an hour.",
+          "facts": [
+            "E2.B2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "A home lab",
+      "entry": "P1",
+      "situation": [
+        {
+          "text": "I keep a home lab.",
+          "facts": [
+            "P1"
+          ]
+        }
+      ],
+      "task": [
+        {
+          "text": "The lab runs 12 containers.",
+          "facts": [
+            "P1.B1"
+          ]
+        }
+      ],
+      "action": [
+        {
+          "text": "I run those containers myself.",
+          "facts": [
+            "P1.B1"
+          ]
+        }
+      ],
+      "result": [
+        {
+          "text": "They keep an uptime of 99.9%.",
+          "facts": [
+            "P1.B1"
+          ]
+        }
+      ]
+    }
+  ],
+  "ask": [
+    {
+      "text": "Which Knowledge Domains would the team onboard first?",
+      "facts": [
+        "J2"
+      ]
+    },
+    {
+      "text": "How is the work on Terraform modules split across the team?",
+      "facts": [
+        "J8"
+      ]
+    },
+    {
+      "text": "How do you track cost consumption on the platform today?",
+      "facts": [
+        "J9"
+      ]
+    }
+  ],
+  "unanswered": [
+    {
+      "question": "How have you worked with Snowflake?",
+      "entry": "",
+      "hint": "Any work with a data warehouse."
+    },
+    {
+      "question": "What is your experience with Terraform?",
+      "entry": "E1",
+      "hint": "Asked already."
+    }
+  ]
+}

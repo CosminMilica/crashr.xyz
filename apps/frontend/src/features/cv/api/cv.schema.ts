@@ -213,5 +213,60 @@ export const letterSchema = z.object({
 
 export type Letter = z.infer<typeof letterSchema>
 
+export const INTERVIEW_KINDS = ['role', 'technical', 'behavioral', 'gap'] as const
+
+const textOf = z.string().nullish().transform(value => value ?? '')
+const ids = z.array(z.string()).nullish().transform(value => value ?? [])
+
+/** What to prepare for an interview, written by Claude from the profile's facts (docs/plans/2026-12-09-interview-prep.md). */
+export const interviewPrepSchema = z.object({
+  id: z.string().nullish().transform(value => value ?? null),
+  job_id: z.string(),
+  language: z.enum(['en', 'ro']).catch('en'),
+  status: z.enum(['none', 'writing', 'ready', 'failed']),
+  reason: z.enum(['', 'off', 'no_token', 'login_needed', 'usage_limit', 'claude_failed']).catch(''),
+  limit_until: z.string().nullish().transform(value => value ?? null),
+  model: textOf,
+  refused: z.number().nullish().transform(value => value ?? 0),
+  questions: z.array(z.object({
+    id: z.string(),
+    kind: z.enum(INTERVIEW_KINDS).catch('role'),
+    text: z.string(),
+    why: textOf,
+    story: z.string().nullish().transform(value => value ?? null),
+    facts: ids,
+  })).nullish().transform(value => value ?? []),
+  stories: z.array(z.object({
+    id: z.string(),
+    title: z.string(),
+    from: textOf,
+    about: textOf,
+    situation: textOf,
+    task: textOf,
+    action: textOf,
+    result: textOf,
+    facts: ids,
+  })).nullish().transform(value => value ?? []),
+  ask: z.array(z.string()).nullish().transform(value => value ?? []),
+  missing: z.array(z.object({ question: z.string(), about: textOf, hint: textOf })).nullish().transform(value => value ?? []),
+  sources: z.record(z.string(), z.string()).nullish().transform(value => value ?? {}),
+  edited_at: z.string().nullish().transform(value => value ?? null),
+  updated_at: z.string().nullish().transform(value => value ?? null),
+})
+
+export type InterviewPrep = z.infer<typeof interviewPrepSchema>
+export type InterviewQuestion = InterviewPrep['questions'][number]
+export type InterviewStory = InterviewPrep['stories'][number]
+
+/** The person's own wording of a ready prep: ids kept, items left out are removed. */
+export interface InterviewPrepEdit {
+  questions: { id: string, text: string, why: string }[]
+  stories: { id: string, title: string, situation: string, task: string, action: string, result: string }[]
+  ask: string[]
+}
+
+/** The edit limits of docs/api/cv.md. */
+export const INTERVIEW_LIMITS = { question: 300, why: 500, title: 120, part: 1000, ask: 300, questions: 12, stories: 6, asks: 6 } as const
+
 /** LinkedIn's limit for the note of a connection request. */
 export const CONNECTION_NOTE_LIMIT = 300

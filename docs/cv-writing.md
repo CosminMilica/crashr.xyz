@@ -72,6 +72,21 @@ follow the CV's language, with Romanian greetings and sign-offs ("Stimată echip
 | One follow-up, about a week after applying: the role, one reason they fit, a question about next steps | prompt, page hint | [11], [12] |
 | The same facts, checks and naming rules as the CV | checks | crashr's own rule |
 
+## Interview prep
+
+| Rule | Where | Source |
+| --- | --- | --- |
+| 6–10 likely questions (`role`, `technical`, `behavioral`, `gap`), 3–5 STAR stories, 3–5 questions to ask, and the questions the facts cannot answer | prompt | the plan, 2026-12-09 |
+| A question's `why` cites the ad (`J` facts); its numbers, tools and skills come only from what it cites, and a missing or related requirement is named only when a cited `J` fact names it | prompt, `grounding.AssembleInterview` | the plan, 2026-12-09 |
+| A `technical` question names only skill-map tools the ad requires or names | prompt, checks | the plan, 2026-12-09 |
+| A story from a role or project passes the same check as that entry's CV bullet: its facts only, their numbers, no missing, related or unknown tool, not the company applied to; a story about the person as a whole cites only facts about the person | prompt, `CheckStory` | the plan, 2026-12-09 |
+| A story with a part left empty by the checks is dropped whole, and its question goes to We need from you: a STAR story with a gap misleads | checks | the plan, 2026-12-09 |
+| A `gap` answer says plainly the person has not used the skill, without naming it, and names the close tool they do use; it never claims the skill | prompt, checks | the plan, 2026-12-09 |
+| A question to ask cites the ad and passes the letter's checks | prompt, `CheckLetter` | the plan, 2026-12-09 |
+| Nothing refused is replaced by a rules sentence; an item over an edit limit is refused whole, never cut | checks | the plan, 2026-12-09 |
+| No example answers in the person's field in the prompt | prompt | the owner, 2026-12-03 |
+| In Romanian: the interviewer says "dumneavoastră", the app's notes say "tu", the stories are first person in the plain, formal register, numbers with the decimal comma; files print Romanian headings and STAR labels | prompt, checks, export | the plan, 2026-12-09 |
+
 Sources, read 2026-11-25:
 1. Harvard FAS Mignone Center, [Create a strong resume](https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/)
 2. Empire Group, [How AI is changing the resume game](https://www.empiregroup.com.au/how-ai-is-changing-the-resume-game/)

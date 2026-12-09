@@ -27,6 +27,11 @@ The server starts on [http://localhost:5040](http://localhost:5040).
 | GET | `/api/v1/cvs/{id}` | Get item |
 | PATCH | `/api/v1/cvs/{id}` | Update item |
 | DELETE | `/api/v1/cvs/{id}` | Delete item |
+| GET | `/api/v1/jobs/{job_id}/interview-prep` | The job's interview prep |
+| POST | `/api/v1/jobs/{job_id}/interview-prep` | Write the job's interview prep |
+| PUT | `/api/v1/interview-prep/{id}` | Save edits to an interview prep |
+| GET | `/api/v1/interview-prep/{id}/file` | Interview prep as PDF or DOCX |
+| DELETE | `/api/v1/interview-prep/{id}` | Delete an interview prep |
 
 ## Layout
 

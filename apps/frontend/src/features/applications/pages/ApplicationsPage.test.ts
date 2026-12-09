@@ -96,6 +96,7 @@ describe('ApplicationsPage', () => {
     const job = jobs.jobs.find(item => item.id === seedId(3))!
     await mountPage(ApplicationsPage)
     await click(button(job.title))
+    expect(button('Prepare for the interview').getAttribute('href')).toBe(`/jobs/${seedId(3)}/interview`)
     const notes = field('notes')
     await type(notes, 'Salary talk next week')
     notes.dispatchEvent(new Event('blur'))
@@ -108,6 +109,9 @@ describe('ApplicationsPage', () => {
     await vi.waitFor(() => expect(applications.applications.get(seedId(3))).toMatchObject({ status: 'closed', outcome: 'accepted' }))
     await vi.waitFor(() => expect(titles('closed')).toContain(job.title))
     expect(button('Show closed (1)')).toBeTruthy()
+    await click(button('Show closed (1)'))
+    await click(button(job.title))
+    expect(document.querySelector('[data-test="prepare-interview"]')).toBeNull()
   })
 
   it('asks about an application with no answer for two weeks, and keeps closed ones aside', async () => {

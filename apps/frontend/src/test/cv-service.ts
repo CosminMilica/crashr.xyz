@@ -1,9 +1,10 @@
 import { http, HttpResponse } from 'msw'
-import { cvRequestSchema, type Cv, type CvDocument, type Letter, type Probe } from '@/features/cv/api/cv.schema'
+import { cvRequestSchema, INTERVIEW_LIMITS, type Cv, type CvDocument, type InterviewPrep, type InterviewPrepEdit, type Letter, type Probe } from '@/features/cv/api/cv.schema'
 import { jobSchema } from '@/features/jobs/api/jobs.schema'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import { buildDocument, generateCv } from './cv-engine/cv'
 import { toEngineJob } from './cv-engine/job'
+import { interviewPrep } from './cv-engine/interview'
 import { prepQuestions } from './cv-engine/questions'
 
 interface Answer { status: number, body?: unknown }
@@ -28,6 +29,10 @@ interface CvBackendOptions {
   letterWriting?: number
   /** Why every letter fails, instead of being written. */
   letterFailure?: Letter['reason']
+  /** How many reads of an interview prep asked for answer that it is still being written. */
+  interviewWriting?: number
+  /** Why every interview prep fails, instead of being written. */
+  interviewFailure?: InterviewPrep['reason']
 }
 
 const problem = (status: number, code: string, message: string, field?: string): Answer =>
@@ -52,12 +57,23 @@ export function createCvBackend(sources: CvSources, {
   probe = { status: 'unavailable', questions: [] },
   letterWriting = 0,
   letterFailure = '',
+  interviewWriting = 0,
+  interviewFailure = '',
   profileProbe = { status: 'unavailable', questions: [] },
 }: CvBackendOptions = {}) {
   const cvs: { cv: Cv, pending: number }[] = []
   const letters = new Map<string, { recruiter: string, pending: number }>()
   const letterFiles: { id: string, format: string, template: string, text: string }[] = []
   const files: { id: string, format: string, version: string, template: string }[] = []
+  const preps = new Map<string, { prep: InterviewPrep, pending: number }>()
+  const prepFiles: { id: string, format: string, template: string }[] = []
+  let prepIds = 0
+  const blankPrep = (jobId: string, language: 'en' | 'ro'): InterviewPrep => ({
+    id: null, job_id: jobId, language, status: 'none', reason: '', limit_until: null, model: '', refused: 0,
+    questions: [], stories: [], ask: [], missing: [], sources: {}, edited_at: null, updated_at: null,
+  })
+  const prepLanguage = (value: unknown) => (value === undefined || value === null || value === '' ? 'en' : value === 'en' || value === 'ro' ? value : null)
+  const prepById = (id: string) => [...preps.values()].find(entry => entry.prep.id === id)
   const none: Letter = { status: 'none', recruiter: '', texts: null, model: '', refused: 0, reason: '', limit_until: null }
   const readyCv = (id: string) => {
     const entry = cvs.find(item => item.cv.id === id)
@@ -176,6 +192,70 @@ export function createCvBackend(sources: CvSources, {
       letterFiles.push({ id, format, template, text })
       return { status: 200, body: { name: cv.file_name.replace('_CV_', '_Cover_Letter_').replace(/\.pdf$/, `.${format}`) } }
     },
+    preps,
+    prepFiles,
+    interviewPrep(jobId: string, languageParam: unknown): Answer {
+      const language = prepLanguage(languageParam)
+      if (!language) return problem(422, 'VALIDATION_FAILED', "'language' must be en or ro", 'language')
+      const entry = preps.get(`${jobId}:${language}`)
+      if (!entry) return { status: 200, body: blankPrep(jobId, language) }
+      if (entry.pending > 0) {
+        entry.pending -= 1
+        return { status: 200, body: { ...entry.prep, status: 'writing' } }
+      }
+      return { status: 200, body: entry.prep }
+    },
+    writeInterviewPrep(jobId: string, body: unknown): Answer {
+      const language = prepLanguage((body as { language?: unknown } | null)?.language)
+      if (!language) return problem(422, 'VALIDATION_FAILED', "'language' must be en or ro", 'language')
+      const raw = sources.job(jobId)
+      if (!raw) return problem(404, 'NOT_FOUND', 'Job not found')
+      const profile = sources.profile()
+      if (!profile) return problem(503, 'DEPENDENCY_UNAVAILABLE', 'profile is unavailable')
+      const at = now().toISOString()
+      const id = `00000000-0000-4000-9000-${String(prepIds += 1).padStart(12, '0')}`
+      const base = { ...blankPrep(jobId, language), id, updated_at: at }
+      const prep: InterviewPrep = interviewFailure
+        ? { ...base, status: 'failed', reason: interviewFailure }
+        : { ...base, status: 'ready', model: 'claude-sonnet-5-5', ...interviewPrep(jobSchema.parse(raw), profile, language) }
+      preps.set(`${jobId}:${language}`, { prep, pending: interviewFailure ? 0 : interviewWriting })
+      return { status: 202, body: interviewFailure ? prep : { ...prep, status: 'writing' } }
+    },
+    editInterviewPrep(id: string, body: unknown): Answer {
+      const entry = prepById(id)
+      if (!entry) return problem(404, 'NOT_FOUND', 'Interview prep not found')
+      if (entry.prep.status !== 'ready' || entry.pending > 0) return problem(409, 'CONSTRAINT_VIOLATION', 'the interview prep is not ready yet')
+      const edit = body as InterviewPrepEdit
+      const limits = INTERVIEW_LIMITS
+      if (!Array.isArray(edit?.questions) || !Array.isArray(edit.stories) || !Array.isArray(edit.ask)) return problem(422, 'VALIDATION_FAILED', 'questions, stories and ask are lists', 'questions')
+      if (edit.questions.length > limits.questions || edit.questions.some(item => !entry.prep.questions.some(question => question.id === item.id) || item.text.length > limits.question || item.why.length > limits.why)) {
+        return problem(422, 'VALIDATION_FAILED', 'a question is unknown or too long', 'questions')
+      }
+      if (edit.stories.length > limits.stories || edit.stories.some(item => !entry.prep.stories.some(story => story.id === item.id) || item.title.length > limits.title
+        || [item.situation, item.task, item.action, item.result].some(part => part.length > limits.part))) {
+        return problem(422, 'VALIDATION_FAILED', 'a story is unknown or too long', 'stories')
+      }
+      if (edit.ask.length > limits.asks || edit.ask.some(item => item.length > limits.ask)) return problem(422, 'VALIDATION_FAILED', 'a question to ask is too long', 'ask')
+      const kept = new Set(edit.stories.map(story => story.id))
+      entry.prep = {
+        ...entry.prep,
+        questions: edit.questions.map(item => ({ ...entry.prep.questions.find(question => question.id === item.id)!, text: item.text, why: item.why }))
+          .map(question => ({ ...question, story: question.story && kept.has(question.story) ? question.story : null })),
+        stories: edit.stories.map(item => ({ ...entry.prep.stories.find(story => story.id === item.id)!, ...item })),
+        ask: edit.ask,
+        edited_at: now().toISOString(),
+      }
+      return { status: 200, body: entry.prep }
+    },
+    interviewPrepFile(id: string, format: string, template: string): Answer {
+      const entry = prepById(id)
+      if (!entry) return problem(404, 'NOT_FOUND', 'Interview prep not found')
+      if (entry.prep.status !== 'ready') return problem(409, 'CONSTRAINT_VIOLATION', 'the interview prep is not ready yet')
+      if (format !== 'pdf' && format !== 'docx') return problem(422, 'VALIDATION_FAILED', "'format' must be pdf or docx", 'format')
+      prepFiles.push({ id, format, template })
+      const name = (sources.profile()?.name ?? '').replace(/[^\p{L}\p{N}]+/gu, '_')
+      return { status: 200, body: { name: `${name ? `${name}_` : ''}Interview.${format}` } }
+    },
     /** GET /cvs/{id}/profile-entries: the current profile's roles, projects and education as a CV writes them. */
     profileEntries(id: string): Answer {
       const entry = cvs.find(item => item.cv.id === id)
@@ -276,6 +356,15 @@ export function cvServiceHandlers(sources: CvSources, options: CvBackendOptions 
       http.put('*/api/cv/v1/cvs/:id/tailored', async ({ params, request }) => reply(backend.edit(String(params.id), await request.json().catch(() => null)))),
       http.get('*/api/cv/v1/cvs/:id/letter', ({ params }) => reply(backend.letter(String(params.id)))),
       http.post('*/api/cv/v1/cvs/:id/letter', async ({ params, request }) => reply(backend.writeLetter(String(params.id), await request.json().catch(() => null)))),
+      http.get('*/api/cv/v1/jobs/:jobId/interview-prep', ({ params, request }) => reply(backend.interviewPrep(String(params.jobId), new URL(request.url).searchParams.get('language')))),
+      http.post('*/api/cv/v1/jobs/:jobId/interview-prep', async ({ params, request }) => reply(backend.writeInterviewPrep(String(params.jobId), await request.json().catch(() => null)))),
+      http.put('*/api/cv/v1/interview-prep/:id', async ({ params, request }) => reply(backend.editInterviewPrep(String(params.id), await request.json().catch(() => null)))),
+      http.get('*/api/cv/v1/interview-prep/:id/file', ({ params, request }) => {
+        const query = new URL(request.url).searchParams
+        const answer = backend.interviewPrepFile(String(params.id), query.get('format') ?? '', query.get('template') ?? '')
+        if (answer.status !== 200) return reply(answer)
+        return new HttpResponse('%PDF-interview', { status: 200, headers: { 'content-disposition': `attachment; filename=${(answer.body as { name: string }).name}` } })
+      }),
       http.get('*/api/cv/v1/cvs/:id/file', ({ params, request }) => {
         const cv = backend.cvs.find(item => item.cv.id === String(params.id))?.cv
         if (!cv) return reply(problem(404, 'NOT_FOUND', 'CV not found'))
