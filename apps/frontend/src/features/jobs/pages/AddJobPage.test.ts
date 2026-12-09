@@ -32,7 +32,7 @@ describe('AddJobPage', () => {
     expect(button('Link').getAttribute('aria-selected')).toBe('true')
     await readLink('https://careers.northwind.example/jobs/platform-engineer')
     expect(text()).toContain('Read from the job data on careers.northwind.example. Fix anything we got wrong.')
-    expect(document.querySelector('[data-test="draft-match"]')!.textContent).toContain('40%')
+    expect(document.querySelector('[data-test="draft-match"]')!.textContent).toContain('2.0fit')
     expect(document.querySelector('[data-test="knockout"]')!.textContent).toBe('Based in Cluj-Napoca, hybrid. You live in Iași and are not open to relocation.')
     expect(document.querySelector('[data-test="years"]')).toBeNull()
     expect(button('Remove Linux').className).toContain('bg-crashr-900')
@@ -52,7 +52,7 @@ describe('AddJobPage', () => {
     await type(input('Add a requirement'), '  ')
     await click(button('+ Must'))
     expect(document.querySelector('[data-test="knockout"]')).toBeNull()
-    const shown = Number(document.querySelector('[aria-label$="% match"]')!.textContent!.replace(/\D/g, ''))
+    const fit = Number.parseFloat(document.querySelector('[data-test="fit"]')!.textContent!.replace('~', ''))
 
     await click(button('Save to my jobs'))
     await settle()
@@ -66,7 +66,7 @@ describe('AddJobPage', () => {
     })
     expect(saved.must_have).not.toContain('kubernetes')
     await vi.waitFor(() => expect(cvs.analyses).toEqual([saved.id]))
-    expect(applications.applications.get(saved.id)).toMatchObject({ status: 'saved', score: shown, score_version: SCORE_VERSION })
+    expect(applications.applications.get(saved.id)).toMatchObject({ status: 'saved', score: expect.any(Number), fit, score_version: SCORE_VERSION })
     expect(router.currentRoute.value.name).toBe('crashr-saved')
   })
 

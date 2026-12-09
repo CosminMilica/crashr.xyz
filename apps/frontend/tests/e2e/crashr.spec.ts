@@ -37,6 +37,57 @@ test('a new person picks Romanian and their fields, then finds jobs in them', as
   expect(errors).toEqual([]);
 });
 
+for (const language of ['en', 'ro'] as const) {
+  test(`Find jobs ranks by fit, suggests a skip under the bar and keeps a job anyway (${language})`, async ({ page }) => {
+    const words = {
+      en: { atLeast: '3+', any: 'Any fit', newest: 'Newest', best: 'Best fit', skip: 'Suggested: skip', keep: 'Keep anyway', kept: 'Kept anyway', undo: 'Undo', bar: 'My bar (4.0+)' },
+      ro: { atLeast: '3+', any: 'Orice potrivire', newest: 'Cele mai noi', best: 'Cea mai bună potrivire', skip: 'Sugestie: sari peste', keep: 'Păstrează oricum', kept: 'Păstrat oricum', undo: 'Anulează', bar: 'Pragul meu (4,0+)' },
+    }[language];
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await mockProfileService(page, { ...sampleProfile(), app_language: language });
+    await mockJobsService(page);
+    const applications = await mockApplicationsService(page);
+    await page.goto('/jobs');
+    const tiles = page.locator('[data-test="job-tile"]');
+    await expect(tiles.first()).toBeVisible();
+    const fits = async () => (await tiles.locator('[data-test="fit"]').allTextContents()).map(text => Number.parseFloat(text.replace('~', '').replace(',', '.')));
+    const all = await fits();
+    expect(all).toEqual([...all].sort((a, b) => b - a));
+    const under = all.filter(fit => fit < 4).length;
+    expect(under).toBeGreaterThan(0);
+    await expect(page.locator('[data-test="skip-badge"]')).toHaveCount(under);
+    await expect(page.locator('[data-test="skip-badge"]').first()).toHaveText(words.skip);
+    await expect(tiles.first().locator('[data-test="fit-reasons"]')).not.toBeEmpty();
+
+    await page.getByRole('button', { name: words.newest, exact: true }).click();
+    await expect(page.getByRole('button', { name: words.newest, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: words.best, exact: true }).click();
+    await page.getByRole('button', { name: words.atLeast, exact: true }).click();
+    await expect(tiles).toHaveCount(all.filter(fit => fit >= 3).length);
+    await page.getByRole('button', { name: words.bar, exact: true }).click();
+    await expect(tiles).toHaveCount(all.length - under);
+    await page.getByRole('button', { name: words.any, exact: true }).click();
+    await expect(tiles).toHaveCount(all.length);
+
+    const flagged = tiles.filter({ has: page.locator('[data-test="skip-badge"]') }).first();
+    const name = await flagged.getAttribute('aria-label');
+    await flagged.getByRole('button', { name: words.keep }).click();
+    const kept = tiles.filter({ has: page.getByText(words.kept) });
+    await expect(kept).toHaveAttribute('aria-label', name!);
+    await expect(page.locator('[data-test="skip-badge"]')).toHaveCount(under - 1);
+    await expect.poll(() => applications.fitOverrides.size).toBe(1);
+    await page.getByRole('button', { name: words.bar, exact: true }).click();
+    await expect(tiles).toHaveCount(all.length - under + 1);
+    await page.reload();
+    await expect(page.locator('[data-test="skip-badge"]')).toHaveCount(under - 1);
+    await kept.getByRole('button', { name: words.undo, exact: true }).click();
+    await expect.poll(() => applications.fitOverrides.size).toBe(0);
+    await expect(page.locator('[data-test="skip-badge"]')).toHaveCount(under);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('a phone edits the profile with the tab bar at hand', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

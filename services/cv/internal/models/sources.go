@@ -97,6 +97,9 @@ type Profile struct {
 	TargetRoles      []string `json:"target_roles"`
 	WorkModes        []string `json:"work_modes"`
 	OpenToRelocation bool     `json:"open_to_relocation"`
+	// TargetSeniority and Domains are the levels and fields of work the person wants (cvdoc.FitOf).
+	TargetSeniority []string `json:"target_seniority"`
+	Domains         []string `json:"domains"`
 }
 
 // Job is the part of the jobs service's job (docs/api/jobs.md) a CV is written
@@ -122,6 +125,8 @@ type Job struct {
 	Areas    []string `json:"areas"`
 	City     string   `json:"city"`
 	WorkMode string   `json:"work_mode"`
+	// Domains are the job's fields of work (cvdoc.FitOf).
+	Domains []string `json:"domains"`
 	// RoleSimilarity is how close the ad reads to the person's target roles, 0 to 1; nil when the jobs service gave none
 	// (cvdoc.ScoreJob).
 	RoleSimilarity *float64 `json:"role_similarity,omitempty"`

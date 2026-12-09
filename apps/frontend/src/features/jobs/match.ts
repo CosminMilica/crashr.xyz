@@ -65,6 +65,9 @@ export interface Person {
   languages?: string[]
   certifications?: string[]
   place?: Pick<Profile, 'city' | 'work_modes' | 'open_to_relocation'>
+  /** The levels and fields of work the person wants (target_seniority, domains); the fit score reads them. */
+  levels?: string[]
+  domains?: string[]
 }
 
 const foldTitle = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
@@ -85,7 +88,7 @@ const monthOf = (value: string, fallback: number) => {
 }
 
 type PersonProfile = Pick<Profile, 'experience' | 'target_roles' | 'headline'>
-  & Partial<Pick<Profile, 'languages' | 'certifications' | 'city' | 'work_modes' | 'open_to_relocation'>>
+  & Partial<Pick<Profile, 'languages' | 'certifications' | 'city' | 'work_modes' | 'open_to_relocation' | 'target_seniority' | 'domains'>>
 
 /**
  * What the match reads from a profile: the years, the areas and titles of the target roles, past roles and headline,
@@ -107,6 +110,8 @@ export function personOf(profile: PersonProfile, now = new Date()): Person {
   if (profile.languages) person.languages = profile.languages.map(language => language.name)
   if (profile.certifications) person.certifications = profile.certifications.map(certification => certification.name)
   if (profile.work_modes) person.place = { city: profile.city ?? '', work_modes: profile.work_modes, open_to_relocation: profile.open_to_relocation ?? false }
+  if (profile.target_seniority?.length) person.levels = profile.target_seniority
+  if (profile.domains?.length) person.domains = profile.domains
   return person
 }
 
@@ -235,10 +240,11 @@ export function hardMissing(job: Requirements, person: Pick<Person, 'languages' 
 }
 
 /**
- * The version of the score below, stored with each save and skip so scores of different formulas never mix. Bump it
- * with any change to what matchJob scores for a person; the shared cases (match-cases.json) are written with it.
+ * The version of the score below and of the fit (fit.ts), stored with each save and skip so scores of different formulas
+ * never mix. Bump it with any change to what matchJob or fitOf scores for a person; the shared cases (match-cases.json)
+ * are written with it.
  */
-export const SCORE_VERSION = 3
+export const SCORE_VERSION = 4
 
 /** Fewer requirements read than this and the score is a rough guess. */
 const FEW_REQUIREMENTS = 3

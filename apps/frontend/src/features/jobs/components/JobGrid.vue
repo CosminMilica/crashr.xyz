@@ -6,6 +6,7 @@ import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import type { Decision, ScoredJob } from '../composables/useDeck'
 import { matchNotes, placeOf, sourceLine, tagline } from '../match'
 import CaughtUp from './CaughtUp.vue'
+import FitVerdict from './FitVerdict.vue'
 
 /** The jobs as a grid of cards, best match first, a page at a time; the same decisions as the swipe deck. */
 const props = defineProps<{ deck: ScoredJob[], toast: string }>()
@@ -41,8 +42,9 @@ const visible = computed(() => props.deck.slice(0, shown.value))
             <span class="text-xs font-bold text-toned">{{ [tagline(job), sourceLine(job)].filter(Boolean).join(' · ') }}</span>
             <span v-for="note in matchNotes(job)" :key="note" class="text-xs font-semibold text-warning" data-test="match-note">{{ note }}</span>
           </span>
-          <ScoreTile :score="job.score" :rough="job.rough" size="sm" />
+          <ScoreTile :fit="job.fit" :rough="job.rough" size="sm" />
         </div>
+        <FitVerdict :job-id="job.id" :fit="job.fit" :reasons="job.reasons" />
         <KeywordChips :matched="job.matched.slice(0, 3)" :related="job.related.slice(0, 1)" :missing="job.missing.slice(0, 2)" />
         <div class="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <UButton icon="i-lucide-heart" :label="t.common.actions.save" size="sm" @click="emit('decide', 'save', job)" />

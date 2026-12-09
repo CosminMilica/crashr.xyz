@@ -90,6 +90,10 @@ describe('JobSearch in swipe view', () => {
     await click(button('Filters'))
     expect(text()).toContain('Field of work')
     expect(text()).toContain('Filters for IT')
+    await click(button('4+'))
+    expect(button('4+').getAttribute('aria-pressed')).toBe('true')
+    await click(button(/^Show \d+ jobs?$/))
+    expect(text()).toContain('“devops” · IT · Anywhere in Romania · Fit 4+')
   })
 
   it('narrows the deck to the jobs posted in a window before showing it', async () => {
@@ -148,11 +152,11 @@ describe('JobSearch in swipe view', () => {
     await mountPage(JobSearch)
     await showDeck('Show 4 jobs')
     expect(cardTitle()).toBe('DevOps Engineer')
-    const shown = Number(document.querySelector('[aria-label$="% match"]')!.textContent!.replace(/\D/g, ''))
+    const fit = Number.parseFloat(document.querySelector('[data-test="fit"]')!.textContent!.replace('~', ''))
 
     await click(button('Save this job'))
     await wait(260)
-    expect(applications.applications.get(seedId(2))).toMatchObject({ status: 'saved', score: shown, score_version: SCORE_VERSION })
+    expect(applications.applications.get(seedId(2))).toMatchObject({ status: 'saved', score: expect.any(Number), fit, score_version: SCORE_VERSION })
     expect(cvs.analyses).toEqual([seedId(2)])
     expect(text()).toContain('Saved · DevOps Engineer')
     await click(button('Undo'))
@@ -161,7 +165,7 @@ describe('JobSearch in swipe view', () => {
 
     await click(button('Skip this job'))
     await wait(260)
-    expect(applications.skipScores.get(seedId(2))).toEqual({ score: shown, score_version: SCORE_VERSION })
+    expect(applications.skipScores.get(seedId(2))).toEqual({ score: expect.any(Number), fit, score_version: SCORE_VERSION })
     expect(text()).toContain('Skipped · DevOps Engineer')
     await click(button('Undo'))
     expect(applications.skips.length).toBe(0)
@@ -331,6 +335,72 @@ describe('JobSearch in grid view', () => {
     await click(button('Swipe'))
     expect(localStorage.getItem('hoply.jobs.view')).toBe('swipe')
     expect(cardTitle()).toBeTruthy()
+  })
+
+  it('sorts and filters the grid by fit, suggests a skip under the person\'s bar, and keeps a job anyway', async () => {
+    const { jobs, applications } = useServices()
+    jobs.jobs.forEach((job, index) => { job.posted_at = `2026-11-${10 + index}T09:00:00Z` })
+    await mountPage(JobSearch)
+    await settle()
+    const fits = () => [...document.querySelectorAll('[data-test="job-tile"] [data-test="fit"]')].map(tile => Number.parseFloat(tile.textContent!.replace('~', '')))
+    const all = fits()
+    expect(all).toHaveLength(4)
+    expect(all).toEqual([...all].sort((a, b) => b - a))
+    expect(all.some(fit => fit >= 4) && all.some(fit => fit < 4)).toBe(true)
+    const under = all.filter(fit => fit < 4).length
+    expect(document.querySelectorAll('[data-test="skip-badge"]')).toHaveLength(under)
+    expect(document.querySelector('[data-test="fit-reasons"]')!.textContent).toMatch(/must-haves/)
+
+    await click(button('Newest'))
+    expect(rows()[0]).toBe(`${jobs.jobs[3]!.title} at ${jobs.jobs[3]!.company}`)
+    await click(button('Best fit'))
+    expect(fits()).toEqual(all)
+
+    await click(button('4+'))
+    expect(fits()).toEqual(all.filter(fit => fit >= 4))
+    await click(button('My bar (4.0+)'))
+    expect(fits()).toEqual(all.filter(fit => fit >= 4))
+    await click(button('Any fit'))
+
+    const tile = [...document.querySelectorAll<HTMLElement>('[data-test="job-tile"]')].find(item => item.querySelector('[data-test="skip-badge"]'))!
+    const id = jobs.jobs.find(job => `${job.title} at ${job.company}` === tile.getAttribute('aria-label'))!.id
+    await click(tile.querySelector<HTMLButtonElement>('[data-test="keep"]')!)
+    await settle()
+    expect(applications.fitOverrides.get(id)).toMatchObject({ job_id: id, score_version: SCORE_VERSION })
+    expect(document.querySelectorAll('[data-test="skip-badge"]')).toHaveLength(under - 1)
+    expect(tile.querySelector('[data-test="kept"]')!.textContent).toBe('Kept anyway')
+    await click(button('3+'))
+    await click(button('4+'))
+    expect(rows()).toContain(tile.getAttribute('aria-label'))
+
+    await click(button('Any fit'))
+    const keptTile = [...document.querySelectorAll<HTMLElement>('[data-test="job-tile"]')].find(item => item.getAttribute('aria-label') === tile.getAttribute('aria-label'))!
+    await click(keptTile.querySelector<HTMLButtonElement>('[data-test="unkeep"]')!)
+    await settle()
+    expect(applications.fitOverrides.has(id)).toBe(false)
+    expect(document.querySelectorAll('[data-test="skip-badge"]')).toHaveLength(under)
+  })
+
+  it('suggests a skip only under the bar the person set', async () => {
+    useAllServices(sampleProfile({ city: '', work_modes: [], target_seniority: [], fit_threshold: 1 }))
+    await mountPage(JobSearch)
+    await settle()
+    expect(rows()).toHaveLength(4)
+    expect(document.querySelector('[data-test="skip-badge"]')).toBeNull()
+    expect(button('My bar (1.0+)')).toBeTruthy()
+  })
+
+  it('says when a job could not be kept, and still suggests the skip', async () => {
+    const { applications } = useServices()
+    server.use(http.put('*/api/applications/v1/fit-overrides/:id', () => HttpResponse.json({ error: { code: 'INTERNAL' } }, { status: 500 })))
+    await mountPage(JobSearch)
+    await settle()
+    const badges = document.querySelectorAll('[data-test="skip-badge"]').length
+    await click(document.querySelector<HTMLButtonElement>('[data-test="keep"]')!)
+    await settle()
+    expect(document.querySelector('[role="alert"]')!.textContent).toBe('Could not keep the job. Try again.')
+    expect(document.querySelectorAll('[data-test="skip-badge"]')).toHaveLength(badges)
+    expect(applications.fitOverrides.size).toBe(0)
   })
 
   it('shows a view remembered from before the grid as the grid', async () => {

@@ -37,6 +37,9 @@ type ApplicationRepository interface {
 	Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, score models.Score) error
 	Unskip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error
 	ClearSkips(ctx context.Context, ident identity.IdentityContext) error
+	FitOverrides(ctx context.Context, ident identity.IdentityContext) ([]models.FitOverride, error)
+	PutFitOverride(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, fit float64, scoreVersion int) (*models.FitOverride, error)
+	DeleteFitOverride(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error
 }
 
 // MaxInterviews is how many interviews an application may have.
@@ -51,8 +54,9 @@ func TooManyEntries(limit int) *apperrors.Error {
 
 const (
 	applicationColumns = "job_id, status, saved_at, cv_ready_at, applied_at, contacted_at, interview_at, offer_at, closed_at, " +
-		"outcome, contact_channel, contact_note, note, created_at, updated_at, score, score_version"
-	interviewColumns = "id, job_id, round, format, starts_at, minutes, place, with_whom, notes, created_at, updated_at"
+		"outcome, contact_channel, contact_note, note, created_at, updated_at, score, score_version, fit"
+	interviewColumns   = "id, job_id, round, format, starts_at, minutes, place, with_whom, notes, created_at, updated_at"
+	fitOverrideColumns = "job_id, fit, score_version, kept_at"
 	// owner matches the $1 tenant.
 	owner = "customer_id = $1"
 )
@@ -62,10 +66,10 @@ const (
 // its status, a status the application is not already in gets a new
 // timestamp ($10, or now), and every other timestamp is kept. The outcome
 // comes only with closed and goes when the application leaves it; contacted
-// replaces the channel and its note, which later statuses keep. A score is
-// taken only with saved, and kept through the later statuses.
+// replaces the channel and its note, which later statuses keep. A score and
+// its fit are taken only with saved, and kept through the later statuses.
 const putApplication = `INSERT INTO applications (customer_id, subject, job_id, status, saved_at, cv_ready_at, applied_at, contacted_at,
-                          interview_at, offer_at, closed_at, score, score_version, outcome, contact_channel, contact_note)
+                          interview_at, offer_at, closed_at, score, score_version, outcome, contact_channel, contact_note, fit)
 VALUES ($1, $2, $3, $4::text,
         CASE WHEN $4::text = 'saved' THEN COALESCE($10::timestamptz, NOW()) END,
         CASE WHEN $4::text = 'cv_ready' THEN COALESCE($10::timestamptz, NOW()) END,
@@ -78,7 +82,8 @@ VALUES ($1, $2, $3, $4::text,
         CASE WHEN $4::text = 'saved' THEN $6::smallint END,
         CASE WHEN $4::text = 'closed' THEN $7::text END,
         CASE WHEN $4::text = 'contacted' THEN $8::text END,
-        CASE WHEN $4::text = 'contacted' THEN $9::text END)
+        CASE WHEN $4::text = 'contacted' THEN $9::text END,
+        CASE WHEN $4::text = 'saved' THEN $11::numeric END)
 ON CONFLICT (customer_id, job_id) DO UPDATE SET
     status = CASE WHEN EXCLUDED.status = 'cv_ready' AND applications.status IN ('applied', 'contacted', 'interview', 'offer', 'closed')
                   THEN applications.status ELSE EXCLUDED.status END,
@@ -102,6 +107,7 @@ ON CONFLICT (customer_id, job_id) DO UPDATE SET
     contact_note = CASE WHEN EXCLUDED.status = 'contacted' THEN EXCLUDED.contact_note ELSE applications.contact_note END,
     score = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score ELSE applications.score END,
     score_version = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score_version ELSE applications.score_version END,
+    fit = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.fit ELSE applications.fit END,
     updated_at = NOW()
 RETURNING ` + applicationColumns
 
@@ -165,7 +171,7 @@ func (r *PgApplicationRepository) List(ctx context.Context, ident identity.Ident
 
 func (r *PgApplicationRepository) Put(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, change models.StatusChange) (*models.Application, error) {
 	return r.one(ctx, ident, putApplication, ident.TenantID, ident.Subject, jobID, change.Status, change.Score.Score,
-		change.Score.ScoreVersion, change.Outcome, change.Channel, change.ContactNote, change.At)
+		change.Score.ScoreVersion, change.Outcome, change.Channel, change.ContactNote, change.At, change.Score.Fit)
 }
 
 func (r *PgApplicationRepository) SetNote(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, note *string) (*models.Application, error) {
@@ -313,14 +319,15 @@ func (r *PgApplicationRepository) Skips(ctx context.Context, ident identity.Iden
 	return nonNil(ids), nil
 }
 
-// Skip records the skip with the score shown; skipping again moves it to the top and keeps the earlier score when
-// none is sent.
+// Skip records the skip with the score and fit shown; skipping again moves it to the top and keeps the earlier score
+// and fit when no score is sent.
 func (r *PgApplicationRepository) Skip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, score models.Score) error {
-	_, err := r.exec(ctx, ident, "INSERT INTO skips (customer_id, job_id, subject, score, score_version) VALUES ($1, $2, $3, $4, $5) "+
+	_, err := r.exec(ctx, ident, "INSERT INTO skips (customer_id, job_id, subject, score, score_version, fit) VALUES ($1, $2, $3, $4, $5, $6) "+
 		"ON CONFLICT (customer_id, job_id) DO UPDATE SET skipped_at = NOW(), "+
 		"score = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score ELSE skips.score END, "+
-		"score_version = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score_version ELSE skips.score_version END",
-		jobID, ident.Subject, score.Score, score.ScoreVersion)
+		"score_version = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score_version ELSE skips.score_version END, "+
+		"fit = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.fit ELSE skips.fit END",
+		jobID, ident.Subject, score.Score, score.ScoreVersion, score.Fit)
 	return err
 }
 
@@ -331,6 +338,46 @@ func (r *PgApplicationRepository) Unskip(ctx context.Context, ident identity.Ide
 
 func (r *PgApplicationRepository) ClearSkips(ctx context.Context, ident identity.IdentityContext) error {
 	_, err := r.exec(ctx, ident, "DELETE FROM skips WHERE "+owner)
+	return err
+}
+
+func (r *PgApplicationRepository) FitOverrides(ctx context.Context, ident identity.IdentityContext) ([]models.FitOverride, error) {
+	var items []models.FitOverride
+	err := r.run(ctx, ident, func(db DBTX) error {
+		rows, err := db.Query(ctx, "SELECT "+fitOverrideColumns+" FROM fit_overrides WHERE "+owner+" ORDER BY kept_at DESC, job_id", ident.TenantID)
+		if err != nil {
+			return err
+		}
+		items, err = pgx.CollectRows(rows, scanFitOverride)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return nonNil(items), nil
+}
+
+// PutFitOverride keeps the job anyway; keeping it again replaces the fit and score version and moves it to the top.
+func (r *PgApplicationRepository) PutFitOverride(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, fit float64, scoreVersion int) (*models.FitOverride, error) {
+	var kept models.FitOverride
+	err := r.run(ctx, ident, func(db DBTX) error {
+		rows, err := db.Query(ctx, "INSERT INTO fit_overrides (customer_id, job_id, subject, fit, score_version) VALUES ($1, $2, $3, $4, $5) "+
+			"ON CONFLICT (customer_id, job_id) DO UPDATE SET fit = EXCLUDED.fit, score_version = EXCLUDED.score_version, kept_at = NOW() "+
+			"RETURNING "+fitOverrideColumns, ident.TenantID, jobID, ident.Subject, fit, scoreVersion)
+		if err != nil {
+			return err
+		}
+		kept, err = pgx.CollectExactlyOneRow(rows, scanFitOverride)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &kept, nil
+}
+
+func (r *PgApplicationRepository) DeleteFitOverride(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {
+	_, err := r.exec(ctx, ident, "DELETE FROM fit_overrides WHERE "+owner+" AND job_id = $2", jobID)
 	return err
 }
 
@@ -370,7 +417,7 @@ func (r *PgApplicationRepository) runTx(ctx context.Context, ident identity.Iden
 func scanApplication(row pgx.CollectableRow) (models.Application, error) {
 	var a models.Application
 	err := row.Scan(&a.JobID, &a.Status, &a.SavedAt, &a.CVReadyAt, &a.AppliedAt, &a.ContactedAt, &a.InterviewAt, &a.OfferAt,
-		&a.ClosedAt, &a.Outcome, &a.ContactChannel, &a.ContactNote, &a.Note, &a.CreatedAt, &a.UpdatedAt, &a.Score.Score, &a.ScoreVersion)
+		&a.ClosedAt, &a.Outcome, &a.ContactChannel, &a.ContactNote, &a.Note, &a.CreatedAt, &a.UpdatedAt, &a.Score.Score, &a.ScoreVersion, &a.Fit)
 	a.Interviews = []models.Interview{}
 	return a, err
 }
@@ -379,6 +426,12 @@ func scanInterview(row pgx.CollectableRow) (models.Interview, error) {
 	var i models.Interview
 	err := row.Scan(&i.ID, &i.JobID, &i.Round, &i.Format, &i.StartsAt, &i.Minutes, &i.Place, &i.WithWhom, &i.Notes, &i.CreatedAt, &i.UpdatedAt)
 	return i, err
+}
+
+func scanFitOverride(row pgx.CollectableRow) (models.FitOverride, error) {
+	var o models.FitOverride
+	err := row.Scan(&o.JobID, &o.Fit, &o.ScoreVersion, &o.KeptAt)
+	return o, err
 }
 
 // nonNil keeps empty lists serialised as [] rather than null.

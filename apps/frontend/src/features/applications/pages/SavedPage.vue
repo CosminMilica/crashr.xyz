@@ -14,10 +14,10 @@ const sort = ref<(typeof SORTS)[number]>('match')
 const { tracked, loading, error } = useTrackedJobs()
 const { remove } = useApplicationMutations()
 
-// The service lists the newest first; the best match puts the highest score first.
+// The service lists the newest first; the best match puts the highest fit first.
 const saved = computed(() => {
   const entries = tracked.value.filter(entry => entry.status === 'saved')
-  return sort.value === 'match' ? [...entries].sort((a, b) => b.score - a.score) : entries
+  return sort.value === 'match' ? [...entries].sort((a, b) => b.fit - a.fit || b.score - a.score) : entries
 })
 
 /** "Missing: GraphQL · Close: Argo CD", or that every keyword is covered. */
@@ -62,7 +62,7 @@ function keywordLine(entry: { missing: string[], related: { skill: string }[] })
             <span class="text-sm font-medium text-muted">{{ [entry.job.company, placeOf(entry.job)].filter(Boolean).join(' · ') }}</span>
             <span v-if="entry.since" class="text-xs font-medium text-dimmed" data-test="since">{{ entry.since }}</span>
           </span>
-          <ScoreTile :score="entry.score" :rough="entry.rough" size="sm" />
+          <ScoreTile :fit="entry.fit" :rough="entry.rough" size="sm" />
         </div>
         <p class="m-0 text-[13px] font-medium text-muted">{{ keywordLine(entry) }}</p>
         <div class="mt-auto flex items-center gap-2">

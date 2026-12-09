@@ -37,7 +37,7 @@ belongs to the caller; another person's CVs are never visible or changed.
 ## Shapes
 
 ```text
-PrepQuestions { job_id, base_score, role_similarity, covered: [skill], gaps: [{ skill, ask, example }], related: [{ skill, via: [skill], category, note }],
+PrepQuestions { job_id, base_score, base_fit, role_similarity, covered: [skill], gaps: [{ skill, ask, example }], related: [{ skill, via: [skill], category, note }],
                 responsibilities: [{ index, text, question, prefill }] }
 CvRequest     { job_id, skip_roles: [experience id], focus: [skill] (at most 3; empty takes the first three matched),
                 confirmed: [int] (indexes of the key responsibilities the person confirmed), language: "en" | "ro" (default "en") }
@@ -117,6 +117,12 @@ value used comes back as `role_similarity`, null for none, and the web app score
 preferences rule out. Both sides read the same cases (`apps/frontend/src/test/match-eval/match-cases.json`), and
 `services/cv/internal/cvdoc/areas.json` is a copy of the web app's, checked by a test. Covered, gaps and related
 stay the skills alone, so a language the profile does not list is never claimed in the CV.
+
+`base_fit` is the fit (1.0 to 5.0) Find jobs shows beside the match (`cvdoc.FitOf`, a port of the web app's `fitOf`):
+the match weighs 0.85, the place 0.10 and the profile's target levels and fields 0.05, a part the profile or the ad
+says nothing about is left out and the rest reweighed, the result goes through a fixed curve onto 1 to 5, and it is
+capped at 2.0 when the match is capped. The same shared cases hold its `fits`. See
+[the fit score plan](../plans/2026-12-09-fit-score.md).
 
 ## Writing
 

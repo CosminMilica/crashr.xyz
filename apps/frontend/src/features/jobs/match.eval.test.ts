@@ -9,6 +9,7 @@ import cases from '@/test/match-eval/match-cases.json' with { type: 'json' }
 import decisions from '@/test/match-eval/decisions.json' with { type: 'json' }
 import vectors from '@/test/match-eval/fit-vectors.json' with { type: 'json' }
 import { ranks, report, savedByBand, spearman, type Decision, type Rated } from '@/test/match-eval/metrics'
+import { fitOf } from './fit'
 import { matchJob, personOf, requirementsOf, SCORE_VERSION } from './match'
 
 // 50 catalog jobs frozen on 2026-11-29, the owner's profile without personal details, and the owner's ratings
@@ -96,17 +97,22 @@ describe('match cases shared with the cv service', () => {
   it('scores every frozen and rule-made job for each profile as the cases say, with this version of the score', () => {
     const all = [...jobs, ...cases.jobs] as unknown as EvalJob[]
     const scores: Record<string, Record<string, number>> = {}
+    const fits: Record<string, Record<string, number>> = {}
     for (const { name, patch } of cases.profiles) {
-      const person = { ...profile, ...patch } as unknown as EvalProfile
-      scores[name] = Object.fromEntries(all.map(job => [job.id, matchJob(job, matchingSkills(person), personOf(person, new Date(cases.now))).score]))
+      const owner = { ...profile, ...patch } as unknown as EvalProfile
+      const person = personOf(owner, new Date(cases.now))
+      const matches = all.map(job => [job, matchJob(job, matchingSkills(owner), person)] as const)
+      scores[name] = Object.fromEntries(matches.map(([job, match]) => [job.id, match.score]))
+      fits[name] = Object.fromEntries(matches.map(([job, match]) => [job.id, fitOf(job, match, person).fit]))
     }
     if (process.env.UPDATE_MATCH_CASES === '1') {
       const file = resolve(process.cwd(), 'src/test/match-eval/match-cases.json')
-      writeFileSync(file, `${JSON.stringify({ ...cases, version: SCORE_VERSION, scores }, null, 2)}\n`)
+      writeFileSync(file, `${JSON.stringify({ ...cases, version: SCORE_VERSION, scores, fits }, null, 2)}\n`)
       return
     }
     expect(cases.version).toBe(SCORE_VERSION)
     expect(scores).toEqual(cases.scores)
+    expect(fits).toEqual((cases as { fits?: unknown }).fits)
   })
 })
 
@@ -139,5 +145,35 @@ describe('match eval with the ad read by meaning', () => {
     expect(report(after).spearman).toBeGreaterThanOrEqual(0.8)
     const unrelated = after.filter(job => job.rating !== null && job.rating <= 2 && job.score >= 70)
     expect(unrelated).toEqual([])
+  })
+})
+
+describe('fit eval', () => {
+  // docs/plans/2026-12-09-fit-score.md: the fit from 1 to 5 against the owner's ratings, with the ad read by meaning
+  // (as the curve was fitted) and without. The floors below are what the fit reached when it was fitted.
+  function fits(withMeaning: boolean) {
+    const owner = profile as unknown as EvalProfile
+    const skills = matchingSkills(owner)
+    const person = personOf(owner, NOW)
+    const rating = new Map(ratings.map(entry => [entry.id, entry.rating as number]))
+    return (jobs as unknown as EvalJob[]).map((job) => {
+      const read = withMeaning ? { ...job, role_similarity: similarityOf(job.id) } : job
+      return { fit: fitOf(read, matchJob(read, skills, person), person).fit, rating: rating.get(job.id)! }
+    })
+  }
+  const summary = (rows: { fit: number, rating: number }[]) => ({
+    spearman: Math.round(spearman(rows.map(row => row.fit), rows.map(row => row.rating)) * 100) / 100,
+    mae: Math.round((rows.reduce((sum, row) => sum + Math.abs(row.fit - row.rating), 0) / rows.length) * 100) / 100,
+    topAtFour: rows.filter(row => row.rating >= 4 && row.fit >= 4).length,
+    lowAtFour: rows.filter(row => row.rating <= 2 && row.fit >= 4).length,
+  })
+
+  it('ranks and places the rated jobs close to the ratings when the ad is read by meaning', () => {
+    const withMeaning = summary(fits(true))
+    console.info(`fit eval: ${JSON.stringify({ withMeaning, withoutMeaning: summary(fits(false)) })}`)
+    expect(withMeaning.spearman).toBeGreaterThanOrEqual(0.8)
+    expect(withMeaning.mae).toBeLessThanOrEqual(0.85)
+    expect(withMeaning.topAtFour).toBeGreaterThanOrEqual(6)
+    expect(withMeaning.lowAtFour).toBeLessThanOrEqual(1)
   })
 })

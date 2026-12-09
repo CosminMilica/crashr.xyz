@@ -309,6 +309,8 @@ type Responsibility struct {
 type PrepQuestions struct {
 	JobID     uuid.UUID `json:"job_id"`
 	BaseScore int       `json:"base_score"`
+	// BaseFit is the fit (1.0 to 5.0) Find jobs shows beside BaseScore.
+	BaseFit float64 `json:"base_fit"`
 	// RoleSimilarity is the job's similarity to the person's target roles that BaseScore was made with; null when the
 	// jobs service gave none. The web app scores the answers with it, so both scores read the same similarity.
 	RoleSimilarity   *float64         `json:"role_similarity"`

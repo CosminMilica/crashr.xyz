@@ -5,6 +5,7 @@ package services
 import (
 	"context"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 	"time"
@@ -78,7 +79,7 @@ func statusChange(data models.StatusInput, now time.Time) (models.StatusChange, 
 	if !slices.Contains(Statuses, change.Status) {
 		return change, invalid("status", "'status' must be one of "+strings.Join(Statuses, ", "))
 	}
-	if err := checkScore(data.Score); err != nil {
+	if err := checkScore(&change.Score); err != nil {
 		return change, err
 	}
 	closed, contacted := change.Status == "closed", change.Status == "contacted"
@@ -264,23 +265,85 @@ func (s *ApplicationService) Skip(ctx context.Context, ident identity.IdentityCo
 	if err := requireSubject(ident); err != nil {
 		return err
 	}
-	if err := checkScore(score); err != nil {
+	if err := checkScore(&score); err != nil {
 		return err
 	}
 	return s.repo.Skip(ctx, ident, jobID, score)
 }
 
-// checkScore accepts no score, or a score of 0 to 100 with the version of the formula that gave it.
-func checkScore(score models.Score) error {
+// checkScore accepts no score, or a score of 0 to 100 with the version of the formula that gave it, and a fit
+// beside them.
+func checkScore(score *models.Score) error {
 	switch {
 	case score.Score == nil && score.ScoreVersion == nil:
+		if score.Fit != nil {
+			return invalid("fit", "'fit' is only sent with 'score' and 'score_version'")
+		}
 		return nil
 	case score.Score == nil || *score.Score < 0 || *score.Score > 100:
 		return invalid("score", "'score' must be 0 to 100, sent with 'score_version'")
-	case score.ScoreVersion == nil || *score.ScoreVersion < 1 || *score.ScoreVersion > 32767:
+	case !validScoreVersion(score.ScoreVersion):
 		return invalid("score_version", "'score_version' must be a positive number, sent with 'score'")
 	}
+	if score.Fit == nil {
+		return nil
+	}
+	return checkFit(score.Fit)
+}
+
+func validScoreVersion(version *int) bool {
+	return version != nil && *version >= 1 && *version <= math.MaxInt16
+}
+
+// The fit score's scale.
+const (
+	MinFit = 1.0
+	MaxFit = 5.0
+)
+
+// checkFit accepts a fit from MinFit to MaxFit with at most one decimal, and rounds it to that decimal.
+func checkFit(fit *float64) error {
+	tenths := math.Round(*fit * 10)
+	if *fit < MinFit || *fit > MaxFit || math.Abs(*fit*10-tenths) > 1e-9 {
+		return invalid("fit", fmt.Sprintf("'fit' must be a number from %.1f to %.1f with at most one decimal", MinFit, MaxFit))
+	}
+	*fit = tenths / 10
 	return nil
+}
+
+func (s *ApplicationService) FitOverrides(ctx context.Context, ident identity.IdentityContext) (*models.FitOverrideList, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	items, err := s.repo.FitOverrides(ctx, ident)
+	if err != nil {
+		return nil, err
+	}
+	return &models.FitOverrideList{Items: items}, nil
+}
+
+// PutFitOverride keeps the job anyway with the fit and score version shown; keeping it again replaces both.
+func (s *ApplicationService) PutFitOverride(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, data models.FitOverrideInput) (*models.FitOverride, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	if data.Fit == nil {
+		return nil, invalid("fit", "'fit' is required")
+	}
+	if err := checkFit(data.Fit); err != nil {
+		return nil, err
+	}
+	if !validScoreVersion(data.ScoreVersion) {
+		return nil, invalid("score_version", "'score_version' must be a positive number")
+	}
+	return s.repo.PutFitOverride(ctx, ident, jobID, *data.Fit, *data.ScoreVersion)
+}
+
+func (s *ApplicationService) DeleteFitOverride(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {
+	if err := requireSubject(ident); err != nil {
+		return err
+	}
+	return s.repo.DeleteFitOverride(ctx, ident, jobID)
 }
 
 func (s *ApplicationService) Unskip(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID) error {

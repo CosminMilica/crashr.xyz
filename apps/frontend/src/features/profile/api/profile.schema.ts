@@ -88,6 +88,8 @@ export const profileSchema = z.object({
   app_language: text,
   domains: list,
   ask_profile_questions: z.boolean().nullish().transform(value => value ?? true),
+  /** The fit (1.0 to 5.0) under which Find jobs suggests a skip. */
+  fit_threshold: z.number().nullish().transform(value => value ?? 4),
   has_photo: z.boolean().nullish().transform(value => value ?? false),
   skills: list,
   experience: many(experienceSchema),
@@ -149,6 +151,7 @@ export const profilePatchSchema = z.object({
   app_language: z.union([z.literal(''), z.enum(['en', 'ro'])]),
   domains: z.array(z.enum(DOMAIN_KEYS)),
   ask_profile_questions: z.boolean(),
+  fit_threshold: z.number().min(1).max(5),
 }).partial()
 
 export type ProfilePatch = z.infer<typeof profilePatchSchema>

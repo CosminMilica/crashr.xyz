@@ -9,9 +9,12 @@ import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { matchingSkills } from '@/features/profile/skills'
+import FitBreakdown from '../components/FitBreakdown.vue'
+import FitVerdict from '../components/FitVerdict.vue'
 import FollowCompanyCard from '../components/FollowCompanyCard.vue'
 import { analyzeImported, useJobQuery } from '../composables/useJobs'
-import { lookFor, matchBasis, matchJob, matchNotes, personOf, placeOf, sourceLine, tagline } from '../match'
+import { fitReasons, scoreJob } from '../fit'
+import { lookFor, matchBasis, matchNotes, personOf, placeOf, sourceLine, tagline } from '../match'
 
 const props = defineProps<{ id: string }>()
 const { data: job, isPending, isError } = useJobQuery(() => props.id)
@@ -19,9 +22,9 @@ const profile = useProfileQuery()
 const { statuses } = useApplicationStatuses()
 const { setStatus, remove } = useApplicationMutations()
 
-const match = computed(() => (job.value
-  ? matchJob(job.value, profile.data.value ? matchingSkills(profile.data.value) : [], profile.data.value ? personOf(profile.data.value) : undefined)
-  : null))
+const person = computed(() => (profile.data.value ? personOf(profile.data.value) : undefined))
+const match = computed(() => (job.value ? scoreJob(job.value, profile.data.value ? matchingSkills(profile.data.value) : [], person.value) : null))
+const reasons = computed(() => (job.value && match.value ? fitReasons(job.value, match.value, person.value ?? {}) : []))
 const status = computed(() => statuses.value.get(props.id))
 const lists = computed(() => (job.value
   ? [
@@ -36,7 +39,7 @@ const prepareLabel = computed(() => (atLeast(status.value, 'cv_ready') ? t.value
 function toggleSave() {
   if (status.value === 'saved') remove.mutate(props.id)
   else if (!status.value) {
-    setStatus.mutate({ jobId: props.id, status: 'saved', score: match.value?.score })
+    setStatus.mutate({ jobId: props.id, status: 'saved', seen: match.value ? { score: match.value.score, fit: match.value.fit } : undefined })
     if (job.value) analyzeImported(job.value)
   }
 }
@@ -60,13 +63,15 @@ function toggleSave() {
       <aside class="contents min-[900px]:sticky min-[900px]:top-0 min-[900px]:col-start-2 min-[900px]:row-span-2 min-[900px]:row-start-2 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-4" :aria-label="t.jobs.jobPage.yourMatch">
         <div v-if="match" class="flex flex-col gap-3 rounded-[14px] bg-accented p-4">
           <div class="flex items-center gap-3.5">
-            <ScoreTile :score="match.score" :rough="match.rough" />
+            <ScoreTile :fit="match.fit" :rough="match.rough" label />
             <span class="text-[15px] leading-snug font-bold">{{ match.verdict }}</span>
           </div>
+          <FitVerdict :job-id="job.id" :fit="match.fit" :reasons="reasons" />
           <p v-for="note in matchNotes(match)" :key="note" class="m-0 text-sm font-semibold text-warning" data-test="match-note">{{ note }}</p>
           <KeywordChips :matched="match.matched" :related="match.related" :missing="match.missing" size="md" />
           <p v-if="matchBasis(match)" data-test="match-basis" class="m-0 text-xs text-muted">{{ matchBasis(match) }}</p>
           <p v-if="job.requirements_from === 'analysis'" data-test="requirements-from" class="m-0 text-xs text-muted">{{ t.jobs.jobPage.fromClaude }}</p>
+          <FitBreakdown :fit="match" :score="match.score" />
         </div>
         <div class="order-last flex flex-col gap-2.5 min-[900px]:order-none">
           <UButton :to="{ name: 'crashr-prep', params: { id: job.id } }" :label="prepareLabel" size="lg" block class="justify-center" />

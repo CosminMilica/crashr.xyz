@@ -180,13 +180,15 @@ version in `services/agents/tests/testdata/claude/`.
 | Done | Next |
 | --- | --- |
 | Profile, adding jobs from links and text, matching, saved jobs and applications | Search by meaning, and ranking by Claude's reading of each ad |
+| A fit score from 1 to 5 on every job, with its reasons, sorting, a fit filter and a skip suggestion under the person's own bar that they can overrule | Calibration on more rated jobs from the 3–5 range |
 | Finding tech and finance jobs in Romania from the job boards of 93 companies (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, BambooHR, Recruitee, Workable), and of the companies people follow | |
 | A Send to crashr bookmarklet that brings a job from LinkedIn, eJobs or any site into Add a job | |
 | CVs tailored by Claude in three steps, checked sentence by sentence | An evaluation set to tune the prompts on more people and jobs |
 | PDF and DOCX export, ATS checks | CVs in Romanian |
 
-The design lives in [docs/design/](docs/design/), and the plan for the cv service in
-[docs/plans/2026-11-25-cv-service.md](docs/plans/2026-11-25-cv-service.md).
+The design lives in [docs/design/](docs/design/), the plan for the cv service in
+[docs/plans/2026-11-25-cv-service.md](docs/plans/2026-11-25-cv-service.md), and the fit score's in
+[docs/plans/2026-12-09-fit-score.md](docs/plans/2026-12-09-fit-score.md).
 
 ## Licence
 

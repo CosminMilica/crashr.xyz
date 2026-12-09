@@ -27,6 +27,7 @@ watch([() => profile.data.value, () => search.stage], ([person, stage]) => {
   if (!person) return
   search.country = person.country.trim()
   search.domains = person.domains as Domain[]
+  search.threshold = person.fit_threshold
   if (stage === 'filters') search.prefill(person)
 }, { immediate: true })
 const { setStatus, remove, skip, unskip, clearSkips } = useApplicationMutations()
@@ -51,11 +52,11 @@ function remember(job: ScoredJob, decision: 'save' | 'skip') {
 
 function onDecide(decision: Decision, job: ScoredJob) {
   if (decision === 'skip') {
-    skip.mutate({ jobId: job.id, score: job.score })
+    skip.mutate({ jobId: job.id, seen: { score: job.score, fit: job.fit } })
     remember(job, 'skip')
     return
   }
-  setStatus.mutate({ jobId: job.id, status: 'saved', score: job.score })
+  setStatus.mutate({ jobId: job.id, status: 'saved', seen: { score: job.score, fit: job.fit } })
   analyzeImported(job)
   if (decision === 'save') remember(job, 'save')
   else router.push({ name: 'crashr-prep', params: { id: job.id } })

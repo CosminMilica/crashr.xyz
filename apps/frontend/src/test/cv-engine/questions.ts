@@ -1,4 +1,5 @@
 import type { EngineJob as Job } from './job'
+import { scoreJob } from '@/features/jobs/fit'
 import { matchJob, personOf } from '@/features/jobs/match'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import { matchingSkills } from '@/features/profile/skills'
@@ -31,9 +32,11 @@ export const exampleFor = (skill: string) => EXAMPLES[skill.toLowerCase()] ?? `U
  */
 export function prepQuestions(job: Job, profile: Profile, now = new Date()): PrepQuestions {
   const { matched, related, missing } = matchJob(job, matchingSkills(profile))
+  const base = scoreJob(job, matchingSkills(profile), personOf(profile, now))
   return {
     job_id: job.id,
-    base_score: matchJob(job, matchingSkills(profile), personOf(profile, now)).score,
+    base_score: base.score,
+    base_fit: base.fit,
     role_similarity: job.role_similarity ?? null,
     covered: matched,
     related: related.map(({ skill, via, category }) => ({

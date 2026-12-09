@@ -5,7 +5,8 @@ import { isReady } from '@/features/cv/api/cv.schema'
 import { cvKeys } from '@/features/cv/composables/useCv'
 import { jobsApi } from '@/features/jobs/api/jobsApi'
 import { jobKeys, pollWhileMissing, useTargetRoles } from '@/features/jobs/composables/useJobs'
-import { matchJob, personOf } from '@/features/jobs/match'
+import { scoreJob } from '@/features/jobs/fit'
+import { personOf } from '@/features/jobs/match'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { matchingSkills } from '@/features/profile/skills'
 import { statusSince } from '../api/applications.schema'
@@ -42,7 +43,7 @@ export function useTrackedJobs() {
     const byId = new Map((jobs.data.value ?? { items: [] }).items.map(job => [job.id, job]))
     return (applications.data.value ?? []).flatMap((application) => {
       const job = byId.get(application.job_id)
-      return job ? [{ job, application, status: application.status, since: statusSince(application), ...matchJob(job, skills.value, person.value) }] : []
+      return job ? [{ job, application, status: application.status, since: statusSince(application), ...scoreJob(job, skills.value, person.value) }] : []
     })
   })
   const loading = computed(() => applications.isPending.value || (ids.value.length > 0 && jobs.isPending.value) || profile.isPending.value)
