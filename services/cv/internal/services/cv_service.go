@@ -51,9 +51,13 @@ type CvService struct {
 
 	letters      repositories.Letters
 	letterWriter LetterWriter
-	mu           sync.Mutex
-	asking       map[string]bool
-	settled      func()
+
+	interviews      repositories.Interviews
+	interviewWriter InterviewWriter
+
+	mu      sync.Mutex
+	asking  map[string]bool
+	settled func()
 }
 
 // Prober asks Claude for the questions of Prepare your CV and reads job ads;

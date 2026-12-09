@@ -394,3 +394,48 @@ test('an application goes from applied to an interview, a note and a close', asy
   await expect.poll(() => applications.applications.get(seedId(3))).toMatchObject({ status: 'closed', outcome: 'rejected' });
   expect(errors).toEqual([]);
 });
+
+for (const language of ['en', 'ro'] as const) {
+  test(`an applied job gets an interview prep from the profile, with a missing fact answered, edited and downloaded (${language})`, async ({ page }) => {
+    const words = {
+      en: { prepare: 'Prepare for the interview', write: 'Write my interview prep', questions: 'Likely questions', situation: 'Situation', production: 'broke in production', save: 'Save to my profile', saved: 'Saved to DevOps Engineer at Verde Cloud', edit: 'Edit', question: 'Question 1', done: 'Save', pdf: 'Download the interview prep as PDF' },
+      ro: { prepare: 'Pregătește-te de interviu', write: 'Scrie pregătirea pentru interviu', questions: 'Întrebări probabile', situation: 'Situația', production: 'stricat în producție', save: 'Salvează în profil', saved: 'Salvat la DevOps Engineer la Verde Cloud', edit: 'Editează', question: 'Întrebarea 1', done: 'Salvează', pdf: 'Descarcă pregătirea pentru interviu ca PDF' },
+    }[language];
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const profile = await mockProfileService(page, { ...sampleProfile(), app_language: language });
+    const jobs = await mockJobsService(page);
+    const applications = await mockApplicationsService(page);
+    const cv = await mockCvService(page, profile, jobs);
+    const job = jobs.jobs.find(item => item.id === seedId(3))!;
+    applications.track(seedId(3), 'cv_ready', 'applied');
+    await page.goto('/applications');
+    await page.locator('[data-test="stage-applied"]').getByRole('button', { name: job.title }).click();
+    await page.getByRole('link', { name: words.prepare }).click();
+    await expect(page).toHaveURL(new RegExp(`/jobs/${seedId(3)}/interview$`));
+
+    await page.getByRole('button', { name: words.write }).click();
+    await expect(page.getByRole('heading', { name: words.questions })).toBeVisible();
+    await expect(page.locator('[data-test="interview-question"]').first()).toBeVisible();
+    const story = page.locator('[data-test="interview-story"]').first();
+    await expect(story).toContainText(words.situation);
+    await expect(story).toContainText('cut release time from 2 hours to 15 minutes');
+
+    const missing = page.locator('[data-test="missing-fact"]').filter({ hasText: words.production });
+    await missing.locator('textarea').fill('Restored the billing database from backup after a failed migration.');
+    await missing.getByRole('button', { name: words.save }).click();
+    await expect(missing.locator('[data-test="missing-saved"]')).toContainText(words.saved);
+    await expect.poll(() => ((profile.experience[0] as { notes?: { text: string }[] }).notes ?? []).map(note => note.text)).toContain('Restored the billing database from backup after a failed migration.');
+
+    await page.getByRole('button', { name: words.edit, exact: true }).click();
+    await page.getByLabel(words.question, { exact: true }).fill('Why this role, and why now?');
+    await page.getByRole('button', { name: words.done, exact: true }).click();
+    await expect(page.locator('[data-test="interview-question"]').first()).toContainText('Why this role, and why now?');
+    expect(cv.preps.get(`${seedId(3)}:${language}`)!.prep.edited_at).not.toBeNull();
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: words.pdf }).click();
+    expect((await download).suggestedFilename()).toMatch(/Interview\.pdf$/);
+    expect(errors).toEqual([]);
+  });
+}

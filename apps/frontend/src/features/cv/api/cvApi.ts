@@ -1,6 +1,6 @@
 import { fileName, type DownloadedFile } from '@/features/common/download'
 import { getApiClient } from '@/shared/api/client'
-import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, type CvRequest, type CvTemplate, type TailoredEdit } from './cv.schema'
+import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type TailoredEdit } from './cv.schema'
 
 const BASE = '/api/cv/v1'
 
@@ -48,6 +48,21 @@ export const cvApi = {
   async letterFile(cvId: string, format: 'pdf' | 'docx', template: CvTemplate, text: string): Promise<DownloadedFile> {
     const response = await getApiClient().post(`${BASE}/cvs/${encodeURIComponent(cvId)}/letter/file`, { json: { text }, searchParams: { format, template } })
     return { name: fileName(response, `Cover_Letter.${format}`), blob: await response.blob() }
+  },
+  /** The interview prep for a job in a language; `status: none` before one is asked for. */
+  async interviewPrep(jobId: string, language: 'en' | 'ro') {
+    return interviewPrepSchema.parse(await getApiClient().get(`${BASE}/jobs/${encodeURIComponent(jobId)}/interview-prep`, { searchParams: { language } }).json())
+  },
+  /** Starts writing the interview prep; follow it with `interviewPrep`. */
+  async writeInterviewPrep(jobId: string, language: 'en' | 'ro') {
+    return interviewPrepSchema.parse(await getApiClient().post(`${BASE}/jobs/${encodeURIComponent(jobId)}/interview-prep`, { json: { language } }).json())
+  },
+  async editInterviewPrep(id: string, edit: InterviewPrepEdit) {
+    return interviewPrepSchema.parse(await getApiClient().put(`${BASE}/interview-prep/${encodeURIComponent(id)}`, { json: edit }).json())
+  },
+  async interviewPrepFile(id: string, format: 'pdf' | 'docx', template: CvTemplate): Promise<DownloadedFile> {
+    const response = await getApiClient().get(`${BASE}/interview-prep/${encodeURIComponent(id)}/file`, { searchParams: { format, template } })
+    return { name: fileName(response, `Interview.${format}`), blob: await response.blob() }
   },
   /** Keeps the person's own wording of a ready CV; the answer has the new ATS check. */
   async editTailored(cvId: string, edit: TailoredEdit) {

@@ -1,0 +1,159 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "questions",
+    "stories",
+    "ask",
+    "unanswered"
+  ],
+  "$defs": {
+    "sentence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "facts"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "part": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/sentence"
+      }
+    }
+  },
+  "properties": {
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "why",
+          "story",
+          "entry",
+          "hint"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "role",
+              "technical",
+              "behavioral",
+              "gap"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "why": {
+            "$ref": "#/$defs/sentence"
+          },
+          "story": {
+            "type": "string"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stories": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "entry",
+          "situation",
+          "task",
+          "action",
+          "result"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "situation": {
+            "$ref": "#/$defs/part"
+          },
+          "task": {
+            "$ref": "#/$defs/part"
+          },
+          "action": {
+            "$ref": "#/$defs/part"
+          },
+          "result": {
+            "$ref": "#/$defs/part"
+          }
+        }
+      }
+    },
+    "ask": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/sentence"
+      }
+    },
+    "unanswered": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "entry",
+          "hint"
+        ],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

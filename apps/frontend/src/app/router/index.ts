@@ -27,6 +27,7 @@ export const crashrRoutes: RouteRecordRaw[] = [
   },
   { path: 'jobs/:id', name: 'crashr-job', component: () => import('@/features/jobs/pages/JobPage.vue'), props: true, meta: titled('job', { menu: 'saved' }) },
   { path: 'jobs/:id/prepare', name: 'crashr-prep', component: () => import('@/features/cv/pages/PrepPage.vue'), props: true, meta: titled('prepare', { menu: 'saved' }) },
+  { path: 'jobs/:id/interview', name: 'crashr-interview', component: () => import('@/features/cv/pages/InterviewPrepPage.vue'), props: true, meta: titled('interview', { menu: 'applications' }) },
   { path: 'jobs/:id/cv', name: 'crashr-cv', component: () => import('@/features/cv/pages/CvPage.vue'), props: true, meta: titled('cv', { menu: 'applications' }) },
   { path: 'jobs/:id/cv/edit', name: 'crashr-cv-edit', component: () => import('@/features/cv/pages/CvEditPage.vue'), props: true, meta: titled('editCv', { menu: 'applications' }) },
   { path: 'saved', name: 'crashr-saved', component: () => import('@/features/applications/pages/SavedPage.vue'), meta: titled('saved', { menu: 'saved' }) },

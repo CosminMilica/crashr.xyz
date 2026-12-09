@@ -24,7 +24,16 @@ export async function mockCvService(page: Page, profile: object, jobs: { jobs: {
         : { status: file.status, json: file.body });
       return;
     }
-    const answer = kind === 'cvs' && rest === 'letter' ? (method === 'POST' ? backend.writeLetter(id ?? '', request.postDataJSON()) : backend.letter(id ?? ''))
+    if (kind === 'interview-prep' && rest === 'file') {
+      const file = backend.interviewPrepFile(id ?? '', url.searchParams.get('format') ?? '', url.searchParams.get('template') ?? '');
+      await route.fulfill(file.status === 200
+        ? { status: 200, body: '%PDF-interview', headers: { 'content-disposition': `attachment; filename=${(file.body as { name: string }).name}` } }
+        : { status: file.status, json: file.body });
+      return;
+    }
+    const answer = kind === 'jobs' && rest === 'interview-prep' ? (method === 'POST' ? backend.writeInterviewPrep(id ?? '', request.postDataJSON()) : backend.interviewPrep(id ?? '', url.searchParams.get('language')))
+      : kind === 'interview-prep' && method === 'PUT' ? backend.editInterviewPrep(id ?? '', request.postDataJSON())
+      : kind === 'cvs' && rest === 'letter' ? (method === 'POST' ? backend.writeLetter(id ?? '', request.postDataJSON()) : backend.letter(id ?? ''))
       : kind === 'jobs' && rest === 'questions' ? backend.questions(id ?? '')
       : kind === 'probe' ? backend.profileProbe()
       : kind === 'jobs' && rest === 'probe' ? backend.probe(id ?? '')

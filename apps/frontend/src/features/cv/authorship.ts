@@ -14,10 +14,10 @@ const backAt = (reason: string, until: string | null) =>
 
 const sentences = (...parts: string[]) => parts.filter(Boolean).join(' ')
 
-/** Why a cover letter could not be written. */
-export function letterFailure(letter: { reason: string, limit_until: string | null }): string {
+/** Why a cover letter, or an interview prep, could not be written. */
+export function letterFailure(letter: { reason: string, limit_until: string | null }, off = t.value.cv.authorship.letterOff): string {
   const words = t.value.cv.authorship
-  if (letter.reason === 'off') return words.letterOff
+  if (letter.reason === 'off') return off
   const reason = words.reasons[letter.reason as keyof typeof words.reasons] ?? words.reasons.claude_failed
   return sentences(reason, backAt(letter.reason, letter.limit_until))
 }
