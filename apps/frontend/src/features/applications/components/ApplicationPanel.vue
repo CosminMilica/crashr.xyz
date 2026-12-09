@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { formatDate, formatTime, t } from '@/features/common/i18n'
 import { placeOf } from '@/features/jobs/match'
 import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
-import { OUTCOMES, shortDate, statusLabel, type ApplicationStatus, type Interview, type InterviewInput } from '../api/applications.schema'
+import { OUTCOMES, atLeast, shortDate, statusLabel, type ApplicationStatus, type Interview, type InterviewInput } from '../api/applications.schema'
 import { useApplicationMutations } from '../composables/useApplications'
 import type { TrackedJob } from '../composables/useTrackedJobs'
 import { downloadIcs } from '../calendar'
@@ -184,6 +184,14 @@ function removeApplication() {
           />
           <UButton :to="{ name: 'crashr-cv', params: { id: entry.job.id } }" :label="t.applications.panel.viewCv" color="neutral" variant="outline" size="sm" />
           <UButton :to="{ name: 'crashr-job', params: { id: entry.job.id } }" :label="t.applications.panel.jobAd" color="neutral" variant="outline" size="sm" />
+          <UButton
+            v-if="atLeast(application.status, 'applied') && application.status !== 'closed'"
+            :to="{ name: 'crashr-interview', params: { id: entry.job.id } }"
+            :label="t.applications.panel.prepareInterview"
+            icon="i-lucide-messages-square"
+            size="sm"
+            data-test="prepare-interview"
+          />
         </div>
 
         <section class="flex flex-col gap-3" aria-labelledby="panel-interviews">

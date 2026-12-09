@@ -51,8 +51,12 @@ func Register(router chi.Router, deps Deps) {
 	router.Route("/api/v1", func(api chi.Router) {
 		registerHome(api, deps.Info)
 		api.Route("/health", func(health chi.Router) { registerHealth(health, deps.DB) })
-		api.Route("/jobs", func(router chi.Router) { registerQuestions(router, deps.Cvs) })
+		api.Route("/jobs", func(router chi.Router) {
+			registerQuestions(router, deps.Cvs)
+			registerJobInterview(router, deps.Cvs)
+		})
 		api.Route("/cvs", func(router chi.Router) { registerCvs(router, deps.Cvs) })
+		api.Route("/interview-prep", func(router chi.Router) { registerInterview(router, deps.Cvs) })
 		api.Get("/probe", handle(func(w http.ResponseWriter, r *http.Request) error {
 			probe, err := deps.Cvs.ProfileProbe(r.Context(), requestIdentity(r))
 			if err != nil {

@@ -36,10 +36,11 @@ func New(cfg *config.Config, pool *pgxpool.Pool) http.Handler {
 
 // newHandler builds the HTTP handler. Middlewares run in list order: the
 // first entry is the outermost. queued is called after a CV is queued.
-// Author asks Claude for the questions, the job analyses and the letters; *writer.Writer is one.
+// Author asks Claude for the questions, the job analyses, the letters and the interview preps; *writer.Writer is one.
 type Author interface {
 	services.Prober
 	services.LetterWriter
+	services.InterviewWriter
 }
 
 func newHandler(cfg *config.Config, pool *pgxpool.Pool, sources services.Sources, cvWriter routes.WriterStatus, printer services.Printer,
@@ -79,10 +80,12 @@ func newHandler(cfg *config.Config, pool *pgxpool.Pool, sources services.Sources
 	items = items.WithScope(tenantScope(pool))
 	// FORGE:END multitenancy_rls_go:REPOSITORY_SCOPE
 	// FORGE:REPOSITORY_SCOPE
+	cvs := services.NewCvService(items, sources, printer, queued).WithProbes(items, author).WithLetters(items, author).
+		WithInterviews(items, author)
 	routes.Register(router, routes.Deps{
 		Pool:   pool,
 		DB:     pool,
-		Cvs:    services.NewCvService(items, sources, printer, queued).WithProbes(items, author).WithLetters(items, author),
+		Cvs:    cvs,
 		Writer: cvWriter,
 		Info:   routes.Info{Title: cfg.App.Name, Version: cfg.App.Version, Description: Description},
 	})

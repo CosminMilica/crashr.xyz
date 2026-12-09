@@ -156,13 +156,16 @@ func (s *CvService) LetterFile(ctx context.Context, ident identity.IdentityConte
 }
 
 // letterFileName is the CV's file name with "Cover_Letter" in place of "CV".
-func letterFileName(cvFile string) string {
+func letterFileName(cvFile string) string { return fileNameFor(cvFile, "Cover_Letter") }
+
+// fileNameFor is the CV's file name, without its extension, with label in place of "CV".
+func fileNameFor(cvFile, label string) string {
 	parts := strings.Split(strings.TrimSuffix(cvFile, ".pdf"), "_")
 	for i, part := range parts {
 		if part == "CV" {
-			parts[i] = "Cover_Letter"
+			parts[i] = label
 			return strings.Join(parts, "_")
 		}
 	}
-	return "Cover_Letter_" + strings.Join(parts, "_")
+	return label + "_" + strings.Join(parts, "_")
 }

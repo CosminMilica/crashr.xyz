@@ -22,6 +22,7 @@ describe('the application router', () => {
     expect(crashrRoutes.map(route => route.name)).toEqual(['crashr-profile', 'crashr-jobs', 'crashr-job-add', 'crashr-job', 'crashr-prep', 'crashr-cv', 'crashr-cv-edit', 'crashr-saved', 'crashr-applications', 'crashr-stats', 'crashr-skills', 'crashr-trends', 'crashr-learn', 'crashr-preferences'])
     expect(router.resolve({ name: 'crashr-prep', params: { id: '3' } }).path).toBe('/jobs/3/prepare')
     expect(router.resolve({ name: 'crashr-cv', params: { id: '3' } }).path).toBe('/jobs/3/cv')
+    expect(router.resolve({ name: 'crashr-interview', params: { id: '3' } }).path).toBe('/jobs/3/interview')
     await router.push('/')
     expect(router.currentRoute.value.name).toBe('crashr-profile')
     await router.push('/jobs/add')
