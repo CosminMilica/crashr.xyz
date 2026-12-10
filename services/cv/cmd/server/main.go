@@ -77,6 +77,9 @@ func run() int {
 		return 1
 	}
 	go service.Worker.Run(ctx)
+	if service.Catalog != nil {
+		go service.Catalog.Run(ctx)
+	}
 	if err := app.Serve(ctx, listener, service.Handler); err != nil {
 		slog.Error("server failed", "error", err)
 		return 1

@@ -45,7 +45,7 @@ type Author interface {
 }
 
 func newHandler(cfg *config.Config, pool *pgxpool.Pool, sources services.Sources, cvWriter routes.WriterStatus, printer services.Printer,
-	queued func(), author Author) http.Handler {
+	queued func(), author Author) (http.Handler, *services.CvService) {
 	useErrorPort()
 	router := chi.NewRouter()
 	middlewares := []middleware.Middleware{
@@ -90,14 +90,15 @@ func newHandler(cfg *config.Config, pool *pgxpool.Pool, sources services.Sources
 		Writer: cvWriter,
 		Info:   routes.Info{Title: cfg.App.Name, Version: cfg.App.Version, Description: Description},
 	})
-	return router
+	return router, cvs
 }
 
-// Service is the HTTP API and the worker that writes the queued CVs; the
-// worker runs once its Run is called.
+// Service is the HTTP API, the worker that writes the queued CVs and the reader of catalog job ads; each runs once its
+// Run is called. Catalog is nil when the sources cannot list catalog jobs.
 type Service struct {
 	Handler http.Handler
 	Worker  *worker.Worker
+	Catalog *worker.CatalogReader
 }
 
 // Build wires the API and the worker, reading the profile and the jobs from
@@ -119,7 +120,12 @@ func Build(cfg *config.Config, pool *pgxpool.Pool) (Service, error) {
 func BuildWith(cfg *config.Config, pool *pgxpool.Pool, sources services.Sources, cvWriter *writer.Writer, printer services.Printer) Service {
 	store := repositories.NewPgCvRepository(pool)
 	queue := worker.New(store, cvWriter.KeepAnalyses(store), WorkerPoll)
-	return Service{Handler: newHandler(cfg, pool, sources, cvWriter, printer, queue.Wake, cvWriter), Worker: queue}
+	handler, cvs := newHandler(cfg, pool, sources, cvWriter, printer, queue.Wake, cvWriter)
+	service := Service{Handler: handler, Worker: queue}
+	if jobs, ok := sources.(worker.CatalogJobs); ok {
+		service.Catalog = worker.NewCatalogReader(jobs, cvWriter, cvs, store, worker.CatalogReadsPerDay(), worker.CatalogEvery)
+	}
+	return service
 }
 
 // WorkerPoll is how often the worker looks at the queue when nothing woke it.

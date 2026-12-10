@@ -131,3 +131,10 @@ type Job struct {
 	// (cvdoc.ScoreJob).
 	RoleSimilarity *float64 `json:"role_similarity,omitempty"`
 }
+
+// AdReading is what reading a job's ad gave: the requirements kept, and those dropped because their quote is not in
+// the ad.
+type AdReading struct {
+	Kept    int
+	Dropped int
+}

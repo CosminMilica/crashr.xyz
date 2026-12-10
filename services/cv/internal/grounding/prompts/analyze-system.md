@@ -20,7 +20,9 @@ Return:
   "Kubernetes (EKS) clusters"). `importance` is `must` when the ad requires it or lists it as what they look for,
   `nice` when it is a plus, preferred, a bonus, or only part of the stack they use or are interested in. Not
   practices or qualities ("security best practices", "ownership", "SRE mindset"), not the field itself ("DevOps"),
-  not the company's product, not perks. At most 20, the most important first.
+  not the company's product, not perks. At most 20, the most important first. `quote`: the words of the ad that ask
+  for it, copied exactly as written (a few words to one sentence, from `about`, `lines`, `qualifications` or
+  `nice_to_have`); a requirement whose quote is not in the ad is dropped, so never write one the ad does not ask for.
 - `terms`: the 10 to 20 terms a screening system would look for, in the ad's spelling (if it writes "ArgoCD", write
   "ArgoCD").
 - `seniority`: what the ad expects about level and years, in one sentence.

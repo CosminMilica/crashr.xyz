@@ -54,10 +54,11 @@ type Duty struct {
 	Theme string `json:"theme"`
 }
 
-// Requirement is a skill the ad asks for, as Claude reads it.
+// Requirement is a skill the ad asks for, as Claude reads it, with the ad's words that ask for it.
 type Requirement struct {
 	Name       string `json:"name"`
 	Importance string `json:"importance"`
+	Quote      string `json:"quote,omitempty"`
 }
 
 // Analysis is what a job ad says the company needs (prompts/analyze-system.md).
@@ -70,18 +71,23 @@ type Analysis struct {
 	Traits           []string      `json:"traits"`
 	Terms            []string      `json:"terms"`
 	Seniority        string        `json:"seniority"`
-	// Version is AnalysisVersion for an analysis kept since requirements were read; 0 for one kept before.
+	// Version is the AnalysisVersion an analysis was kept with; 0 for one kept before requirements were read.
 	// It stays out of the prompts.
 	Version int `json:"-"`
+	// Dropped counts the requirements whose quote is not in the ad.
+	Dropped int `json:"-"`
 }
 
-// AnalysisVersion marks a kept analysis as read with requirements.
-const AnalysisVersion = 1
+// AnalysisVersion marks a kept analysis as read with requirements, each quoted from the ad (version 1 had no quotes).
+const AnalysisVersion = 2
+
+// requirementsVersion is the first version read with requirements.
+const requirementsVersion = 1
 
 // Final reports whether a kept analysis is used as it is: one kept since requirements were read, even with none,
 // or an older one that has them. Only an older one without them is read again.
 func (a Analysis) Final() bool {
-	return a.Version >= AnalysisVersion || len(a.Requirements) > 0
+	return a.Version >= requirementsVersion || len(a.Requirements) > 0
 }
 
 // Versioned is Claude's analysis as it is kept, marked with AnalysisVersion.
@@ -135,18 +141,34 @@ func AnalysisPrompt(job cvdoc.Job) string {
 	return string(raw)
 }
 
-// ParseAnalysis reads the analysis and drops responsibilities that point past
-// the job's lines.
+// ParseAnalysis reads the analysis as ReadAnalysis does and keeps only the requirements whose quote is in the job's
+// ad: every new analysis, and those kept since quotes were asked for. An analysis kept before is used as it was read.
 func ParseAnalysis(raw json.RawMessage, job cvdoc.Job) (Analysis, error) {
+	analysis, marked, err := readAnalysis(raw, job)
+	if err == nil && (!marked || analysis.Version >= AnalysisVersion) {
+		analysis.Requirements, analysis.Dropped = quoted(analysis.Requirements, job)
+	}
+	return analysis, err
+}
+
+// ReadAnalysis reads the analysis as Claude wrote it, dropping only the responsibilities that point past the job's
+// lines; the evaluation measures it so.
+func ReadAnalysis(raw json.RawMessage, job cvdoc.Job) (Analysis, error) {
+	analysis, _, err := readAnalysis(raw, job)
+	return analysis, err
+}
+
+// readAnalysis reads the analysis and reports whether it carries the version it was kept with.
+func readAnalysis(raw json.RawMessage, job cvdoc.Job) (Analysis, bool, error) {
 	var analysis Analysis
 	if err := json.Unmarshal(raw, &analysis); err != nil {
-		return analysis, err
+		return analysis, false, err
 	}
 	var marker struct {
-		Version int `json:"version"`
+		Version *int `json:"version"`
 	}
-	if json.Unmarshal(raw, &marker) == nil {
-		analysis.Version = marker.Version
+	if json.Unmarshal(raw, &marker) == nil && marker.Version != nil {
+		analysis.Version = *marker.Version
 	}
 	duties := []Duty{}
 	seen := map[int]bool{}
@@ -157,7 +179,7 @@ func ParseAnalysis(raw json.RawMessage, job cvdoc.Job) (Analysis, error) {
 		}
 	}
 	analysis.Responsibilities = duties
-	return analysis, nil
+	return analysis, marker.Version != nil, nil
 }
 
 // Indexes are the job's real responsibilities, most important first.

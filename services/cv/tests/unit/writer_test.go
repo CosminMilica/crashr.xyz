@@ -157,7 +157,7 @@ func TestWriterStatus(t *testing.T) {
 var analysisOutput = json.RawMessage(`{"role":"Run the Snowflake platform","context":"Consultancy","seniority":"senior",
 "priorities":[{"theme":"Infrastructure as Code","ad_words":["Terraform"],"why":"Manual setup"}],
 "responsibilities":[{"index":1,"theme":"Infrastructure as Code"},{"index":3,"theme":"Infrastructure as Code"}],"traits":[],"terms":["Terraform"],
-"requirements":[{"name":"Terraform","importance":"must"},{"name":"Python","importance":"nice"},{"name":"terraform","importance":"nice"}]}`)
+"requirements":[{"name":"Terraform","importance":"must","quote":"Develop and maintain Terraform modules"},{"name":"Python","importance":"nice","quote":"Python"},{"name":"terraform","importance":"nice","quote":"Terraform modules"}]}`)
 
 // memoryAnalyses is an in-memory Analyses store.
 type memoryAnalyses struct {

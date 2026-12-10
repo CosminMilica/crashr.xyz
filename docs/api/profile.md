@@ -77,7 +77,7 @@ Strings are never null: an unset string is `""`, an unset array is `[]`. `notice
 | Field | Rule (422 otherwise, with `context.field` naming it) |
 | --- | --- |
 | `name` (profile), `headline` | at most 120 characters |
-| `about` | at most 280 characters |
+| `about` | at most 500 characters |
 | `email` | empty or a valid address |
 | `github`, `linkedin`, `phone`, every `url` | at most 200 characters |
 | `city`, `country`, `work_authorization_region`, `industry` | at most 60 characters |

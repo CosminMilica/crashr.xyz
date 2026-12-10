@@ -21,6 +21,8 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
 | GET | `/api/v1/jobs/batch` | | 200 `Batch`, the caller's latest; 404 when there is none |
 | DELETE | `/api/v1/jobs/batch` | | 204, also when there is none |
 | PUT | `/api/v1/jobs/{id}/requirements` | `{ must_have, nice_to_have }` | 200 `Job`; 403 for any caller but the cv service |
+| GET | `/api/v1/jobs/unread` | query: `limit` (1–50, 10 by default) | 200 `{ items: [Job] }`; 403 for any caller but the cv service |
+| PUT | `/api/v1/jobs/{id}/read-tried` | | 204; 403 for any caller but the cv service; 404 for a job that is not a catalog job |
 | DELETE | `/api/v1/jobs/{id}` | | 204 |
 | GET | `/api/v1/boards/of` | query: `url` | 200 `BoardOf`; 404 when the link is on no board crashr reads |
 | POST | `/api/v1/boards` | `{ url, company }` | 201 `Board`; 409 past 20 boards; 422 when the board's list does not read |
@@ -49,6 +51,13 @@ and a skills dictionary only, never with an LLM. Matching against the profile st
   a gatekeeper `client_credentials` token whose `sub` and `azp` are `svc-cv`, with no `act` chain and the `jobs:write`
   scope. Any other signed-in caller, a person or another service, is 403 `PERMISSION_DENIED`; without a token it is
   401. Another person's job is 404.
+- `GET /jobs/unread` lists the catalog and imported jobs whose requirements the cv service should read
+  (docs/plans/2026-12-10-catalog-requirements.md): open, with no owner, `requirements_from: rules` with empty
+  `must_have` and `nice_to_have`, an ad text of at least 300 characters (`about`, `responsibilities` and
+  `qualifications` together), and no try to read them within the last 7 days. Newest first (by `posted_at`, jobs
+  without one last, then `created_at`), at most `limit`, each the whole `Job`. `PUT /jobs/{id}/read-tried` records a
+  try now, whatever its outcome; an import that brings a changed ad (`ad_hash`) clears it. Both take the same token as
+  `PUT /jobs/{id}/requirements`.
 - `POST /jobs/skills` saves nothing. It reads a person's own texts (their summary, highlights and notes) with the same skills dictionary as the ads, and returns each skill once with the first sentence that names it. A sentence that says the person has not done something ("I haven't used Jenkins", "nu am folosit") names nothing. The web app offers the skills the profile does not show yet; the person adds them or sets them aside.
 - `POST /jobs/read` saves nothing. It returns what the rules read, for the person to check and edit.
 - `POST /boards` follows the board of a job link (company required, at most 120 characters; a link on no board crashr

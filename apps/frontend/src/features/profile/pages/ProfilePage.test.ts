@@ -50,7 +50,7 @@ describe('ProfilePage', () => {
     await type(input('About you'), 'I keep things running.')
     expect(profile.headline).toBe('Site reliability engineer')
     expect(profile.about).toBe('I keep things running.')
-    expect(text()).toContain('22/280')
+    expect(text()).toContain('22/500')
     await click(sectionToggle('Contact data'))
     await type(input('Email'), 'not-an-email')
     expect(text()).toContain('Enter a valid email address')

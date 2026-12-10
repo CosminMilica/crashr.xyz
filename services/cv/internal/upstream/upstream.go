@@ -221,3 +221,42 @@ func authorize(ctx context.Context, req *http.Request, tokens Minter) error {
 	req.Header.Set("Authorization", "Bearer "+token)
 	return nil
 }
+
+// Unread lists, newest first, at most limit catalog jobs whose ad the rules read no requirement from and that no one
+// tried to read in the last week (docs/api/jobs.md).
+func (c *Client) Unread(ctx context.Context, limit int) ([]models.Job, error) {
+	raw, status, err := c.get(ctx, c.jobsTokens, fmt.Sprintf("%s/api/v1/jobs/unread?limit=%d", c.jobsURL, limit))
+	if err != nil || status != http.StatusOK {
+		return nil, unavailable("jobs", status, err)
+	}
+	var list struct {
+		Items []models.Job `json:"items"`
+	}
+	if err := json.Unmarshal(raw, &list); err != nil {
+		return nil, unavailable("jobs", status, err)
+	}
+	if list.Items == nil {
+		list.Items = []models.Job{}
+	}
+	return list.Items, nil
+}
+
+// ReadTried records that the job's ad was read, whatever it gave, so it waits a week before the next try.
+func (c *Client) ReadTried(ctx context.Context, id uuid.UUID) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPut, c.jobsURL+"/api/v1/jobs/"+id.String()+"/read-tried", nil)
+	if err != nil {
+		return err
+	}
+	if err := authorize(ctx, req, c.jobsTokens); err != nil {
+		return err
+	}
+	res, err := c.http.Do(req)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusNoContent && res.StatusCode != http.StatusOK {
+		return fmt.Errorf("jobs answered %d", res.StatusCode)
+	}
+	return nil
+}
