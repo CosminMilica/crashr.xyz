@@ -316,6 +316,40 @@ export const refusedClaimSchema = z.object({ id: z.string(), text: z.string(), c
 
 export type RefusedClaim = z.infer<typeof refusedClaimSchema>
 
+export const PRACTICE_STATUSES = ['none', 'asking', 'thinking', 'feedback', 'failed', 'done'] as const
+export type PracticeStatus = (typeof PRACTICE_STATUSES)[number]
+const practiceStatus = z.enum(PRACTICE_STATUSES)
+const count = z.number().int().nullish().transform(value => value ?? 0)
+
+/** The latest practice session of a job's round in a language; `status: none` and no id before one is started. */
+export const practiceSessionSchema = z.object({
+  id: z.string().nullish().transform(value => value ?? null),
+  job_id: z.string(),
+  round: z.enum(ROUNDS).catch('other'),
+  language: z.enum(['en', 'ro']).catch('en'),
+  status: practiceStatus,
+  reason: reasonOf,
+  current: count,
+  total: count,
+  last_seq: count,
+  created_at: when,
+  updated_at: when,
+})
+
+export type PracticeSession = z.infer<typeof practiceSessionSchema>
+
+/** The A2UI messages of a session after a number; each is checked against the catalog when it is applied. */
+export const practiceMessagesSchema = z.object({
+  status: practiceStatus,
+  reason: reasonOf,
+  last_seq: count,
+  messages: z.array(z.object({ seq: z.number().int(), message: z.unknown() })).nullish().transform(value => value ?? []),
+})
+
+export type PracticeMessages = z.infer<typeof practiceMessagesSchema>
+
+export const practiceActedSchema = z.object({ status: practiceStatus, last_seq: count })
+
 /** The edit limits of docs/api/cv.md; `sentence` is one sentence of an answer or of the pitch. */
 export const INTERVIEW_LIMITS = {
   question: 300, why: 500, title: 120, part: 1000, ask: 300, questions: 12, stories: 6, asks: 6, sentence: 500, sentences: 8, pitch: 5,

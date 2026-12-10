@@ -185,7 +185,8 @@ version in `services/agents/tests/testdata/claude/`.
 | A Send to crashr bookmarklet that brings a job from LinkedIn, eJobs or any site into Add a job | |
 | CVs tailored by Claude in three steps, checked sentence by sentence | An evaluation set to tune the prompts on more people and jobs |
 | PDF and DOCX export, ATS checks | CVs in Romanian |
-| Interview prep per round (HR, technical, manager, final): likely questions marked as from the ad or usual for the round, each with an answer drafted result first from the profile's facts; a bank of STAR stories with a reflection, written once and reused, mapped to the questions as strong or partial; an HR card (pitch, notice, salary, place, languages, gaps) and a technical checklist from the ad; "I can't defend this" on any sentence, never written again in a CV, letter or prep. Editable, with PDF and DOCX export, in English or Romanian | Practice (a mock interview with feedback), a debrief after the interview, a prep plan up to its date |
+| Interview prep per round (HR, technical, manager, final): likely questions marked as from the ad or usual for the round, each with an answer drafted result first from the profile's facts; a bank of STAR stories with a reflection, written once and reused, mapped to the questions as strong or partial; an HR card (pitch, notice, salary, place, languages, gaps) and a technical checklist from the ad; "I can't defend this" on any sentence, never written again in a CV, letter or prep. Editable, with PDF and DOCX export, in English or Romanian | A debrief after the interview, a prep plan up to its date |
+| Interview practice per round: the prep's questions one at a time, the person's answer, then feedback checked against the profile (what landed, what to sharpen, a stronger answer from their facts, strong, solid or gap), skip, retry and a summary. The screen is A2UI v1.0 built by the cv service from checked data and drawn by the app's own renderer | The same surface for the debrief |
 | Follow-ups a week after applying or after the last interview, recorded with a reminder day; stats on the funnel, the time to an answer, how applications ended and what got answers, from the person's own applications | |
 | Adding up to 50 job links at once: read in the background, two at a time, with each link's progress, its job and fit, or why it could not be read. Claude reads a job when it is saved, one at a time per person and at most 30 a day | |
 | Saved jobs as a table: fit against the person's bar, must-haves met, what is missing, and the skills most saved jobs miss. Every page built from one set of components, shown at `/components` | |
@@ -196,8 +197,9 @@ The design lives in [docs/design/](docs/design/), the plan for the cv service in
 [docs/plans/2026-12-09-interview-prep.md](docs/plans/2026-12-09-interview-prep.md) and
 [docs/plans/2026-12-10-interview-prep-v2.md](docs/plans/2026-12-10-interview-prep-v2.md), the follow-ups' and stats' in
 [docs/plans/2026-12-09-follow-ups-and-stats.md](docs/plans/2026-12-09-follow-ups-and-stats.md), adding many links' in
-[docs/plans/2026-12-09-batch-links.md](docs/plans/2026-12-09-batch-links.md), and the UI components' in
-[docs/plans/2026-12-10-ui-kit.md](docs/plans/2026-12-10-ui-kit.md).
+[docs/plans/2026-12-09-batch-links.md](docs/plans/2026-12-09-batch-links.md), the UI components' in
+[docs/plans/2026-12-10-ui-kit.md](docs/plans/2026-12-10-ui-kit.md), and practice on A2UI in
+[docs/plans/2026-12-09-a2ui.md](docs/plans/2026-12-09-a2ui.md).
 
 ## Licence
 

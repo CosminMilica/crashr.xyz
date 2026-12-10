@@ -22,9 +22,9 @@ import (
 	"cv/tests/testutil"
 )
 
-// recordedClaude answers the job's analysis, the story bank and the interview prep with recorded answers.
+// recordedClaude answers the job's analysis, the story bank, the interview prep and the practice feedback with recorded answers.
 type recordedClaude struct {
-	analysis, stories, interview json.RawMessage
+	analysis, stories, interview, practice json.RawMessage
 }
 
 func (r recordedClaude) Run(_ context.Context, request claude.Request) (json.RawMessage, error) {
@@ -33,6 +33,8 @@ func (r recordedClaude) Run(_ context.Context, request claude.Request) (json.Raw
 		return r.analysis, nil
 	case "stories":
 		return r.stories, nil
+	case "practice":
+		return r.practice, nil
 	}
 	return r.interview, nil
 }

@@ -41,6 +41,7 @@ type Author interface {
 	services.Prober
 	services.LetterWriter
 	services.InterviewWriter
+	services.PracticeWriter
 }
 
 func newHandler(cfg *config.Config, pool *pgxpool.Pool, sources services.Sources, cvWriter routes.WriterStatus, printer services.Printer,
@@ -81,7 +82,7 @@ func newHandler(cfg *config.Config, pool *pgxpool.Pool, sources services.Sources
 	// FORGE:END multitenancy_rls_go:REPOSITORY_SCOPE
 	// FORGE:REPOSITORY_SCOPE
 	cvs := services.NewCvService(items, sources, printer, queued).WithProbes(items, author).WithLetters(items, author).
-		WithInterviews(items, author).WithStories(items, items).WithAnalysisRequests(items)
+		WithInterviews(items, author).WithStories(items, items).WithPractice(items, author).WithAnalysisRequests(items)
 	routes.Register(router, routes.Deps{
 		Pool:   pool,
 		DB:     pool,

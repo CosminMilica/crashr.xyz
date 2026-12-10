@@ -65,6 +65,8 @@ export const en = {
   validation: {
     atMost: (limit: number) => `At most ${limit} characters`,
   },
+  /** What an agent-driven screen (src/features/a2ui) says about a part it could not draw. */
+  a2ui: { dropped: 'Part of this screen could not be shown. Reload the page to try again.' },
   /** The components page (/components): every piece of the kit, with sample words. */
   kit: {
     title: 'Components',
@@ -166,6 +168,7 @@ export const ro: typeof en = {
   validation: {
     atMost: (limit: number) => `Cel mult ${countRo(limit, 'caracter', 'caractere')}`,
   },
+  a2ui: { dropped: 'O parte din acest ecran nu a putut fi afișată. Reîncarcă pagina ca să încerci din nou.' },
   kit: {
     title: 'Componente',
     subtitle: 'Piesele din care e construită fiecare pagină. Schimbă mărimea, conturul și tonul ca să vezi cum se adaptează fiecare.',

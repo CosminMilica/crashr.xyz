@@ -1,11 +1,12 @@
 import { http, HttpResponse } from 'msw'
 import { ROUNDS, type Round } from '@/features/applications/api/applications.schema'
-import { cvRequestSchema, INTERVIEW_LIMITS, type Cv, type CvDocument, type InterviewPrep, type InterviewPrepEdit, type Letter, type Probe, type RefusedClaim, type StoryBank } from '@/features/cv/api/cv.schema'
+import { cvRequestSchema, INTERVIEW_LIMITS, type Cv, type CvDocument, type InterviewPrep, type InterviewPrepEdit, type Letter, type PracticeSession, type Probe, type RefusedClaim, type StoryBank } from '@/features/cv/api/cv.schema'
 import { jobSchema } from '@/features/jobs/api/jobs.schema'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import { buildDocument, generateCv } from './cv-engine/cv'
 import { toEngineJob } from './cv-engine/job'
 import { claimKey, interviewPrep, storyBank } from './cv-engine/interview'
+import { askScreen, createSurface, failedScreen, feedbackScreen, practiceFeedback, practiceSurface, summaryScreen, thinkingScreen, type PracticeFeedback, type PracticeQuestion, type Verdict } from './cv-engine/practice'
 import { prepQuestions } from './cv-engine/questions'
 
 interface Answer { status: number, body?: unknown }
@@ -38,6 +39,29 @@ interface CvBackendOptions {
   storyWriting?: number
   /** Why every story bank fails, instead of being written. */
   storyFailure?: StoryBank['reason']
+  /** How many reads of a practice session's messages answer that Claude is still reading the answer. */
+  practiceThinking?: number
+  /** Why the feedback on every practice answer fails, instead of being written. */
+  practiceFailure?: PracticeSession['reason']
+}
+
+interface Practice {
+  session: PracticeSession
+  surfaceId: string
+  questions: PracticeQuestion[]
+  answers: { answer: string, verdict: Verdict | 'skipped', feedback: PracticeFeedback | null }[]
+  messages: { seq: number, message: unknown }[]
+  pending: number
+  answer: string
+}
+
+/** The actions of the practice surface, and the statuses each one is taken in (docs/plans/2026-12-09-a2ui.md). */
+const PRACTICE_ACTIONS: Record<string, PracticeSession['status'][]> = {
+  submit_answer: ['asking'],
+  skip: ['asking', 'failed'],
+  next: ['feedback'],
+  retry: ['failed'],
+  finish: ['asking', 'feedback', 'failed'],
 }
 
 const problem = (status: number, code: string, message: string, field?: string): Answer =>
@@ -66,6 +90,8 @@ export function createCvBackend(sources: CvSources, {
   interviewFailure = '',
   storyWriting = 0,
   storyFailure = '',
+  practiceThinking = 0,
+  practiceFailure = '',
   profileProbe = { status: 'unavailable', questions: [] },
 }: CvBackendOptions = {}) {
   const cvs: { cv: Cv, pending: number }[] = []
@@ -77,6 +103,51 @@ export function createCvBackend(sources: CvSources, {
   const banks = new Map<'en' | 'ro', { bank: StoryBank, pending: number }>()
   const refusedClaims: RefusedClaim[] = []
   let prepIds = 0
+  const practices: Practice[] = []
+  let practiceIds = 0
+  const blankPractice = (jobId: string, language: 'en' | 'ro', round: Round): PracticeSession => ({
+    id: null, job_id: jobId, round, language, status: 'none', reason: '', current: 0, total: 0, last_seq: 0, created_at: null, updated_at: null,
+  })
+  const post = (practice: Practice, list: unknown[]) => {
+    list.forEach((message) => {
+      practice.session.last_seq += 1
+      practice.messages.push({ seq: practice.session.last_seq, message })
+    })
+    practice.session.updated_at = now().toISOString()
+  }
+  const place = (practice: Practice) => [practice.surfaceId, practice.questions[practice.session.current - 1]!, practice.session.current, practice.session.total] as const
+  const move = (practice: Practice) => {
+    const session = practice.session
+    if (session.current >= session.total) return end(practice)
+    session.current += 1
+    session.status = 'asking'
+    session.reason = ''
+    post(practice, askScreen(...place(practice)))
+  }
+  const end = (practice: Practice) => {
+    practice.session.status = 'done'
+    post(practice, summaryScreen(practice.surfaceId, practice.questions.map((item, index) => ({ number: index + 1, text: item.text, verdict: practice.answers[index]?.verdict ?? 'skipped' }))))
+  }
+  const think = (practice: Practice) => {
+    practice.session.status = 'thinking'
+    practice.session.reason = ''
+    practice.pending = practiceThinking
+    post(practice, thinkingScreen(...place(practice), practice.answer))
+    if (!practice.pending) answerBack(practice)
+  }
+  const answerBack = (practice: Practice) => {
+    const profile = sources.profile()
+    const feedback = profile && !practiceFailure ? practiceFeedback(practice.answer, profile, practice.session.language) : null
+    if (!feedback || !feedback.stronger.length) {
+      practice.session.status = 'failed'
+      practice.session.reason = practiceFailure || 'claude_failed'
+      post(practice, failedScreen(...place(practice), practice.answer, practice.session.reason))
+      return
+    }
+    practice.answers[practice.session.current - 1] = { answer: practice.answer, verdict: feedback.verdict, feedback }
+    practice.session.status = 'feedback'
+    post(practice, feedbackScreen(...place(practice), practice.answer, feedback))
+  }
   let claimIds = 0
   const blankPrep = (jobId: string, language: 'en' | 'ro', round: Round): InterviewPrep => ({
     id: null, job_id: jobId, language, round, status: 'none', reason: '', limit_until: null, model: '', refused: 0,
@@ -349,6 +420,71 @@ export function createCvBackend(sources: CvSources, {
       const name = (sources.profile()?.name ?? '').replace(/[^\p{L}\p{N}]+/gu, '_')
       return { status: 200, body: { name: `${name ? `${name}_` : ''}Interview.${format}` } }
     },
+    practices,
+    practice(jobId: string, languageParam: unknown, roundParam: unknown): Answer {
+      const language = prepLanguage(languageParam)
+      if (!language) return problem(422, 'VALIDATION_FAILED', "'language' must be en or ro", 'language')
+      const round = prepRound(roundParam)
+      if (!round) return problem(422, 'VALIDATION_FAILED', "'round' must be hr, technical, manager, final or other", 'round')
+      const latest = practices.filter(item => item.session.job_id === jobId && item.session.language === language && item.session.round === round).at(-1)
+      return { status: 200, body: latest?.session ?? blankPractice(jobId, language, round) }
+    },
+    startPractice(jobId: string, body: unknown): Answer {
+      const language = prepLanguage((body as { language?: unknown } | null)?.language)
+      if (!language) return problem(422, 'VALIDATION_FAILED', "'language' must be en or ro", 'language')
+      const round = prepRound((body as { round?: unknown } | null)?.round)
+      if (!round) return problem(422, 'VALIDATION_FAILED', "'round' must be hr, technical, manager, final or other", 'round')
+      const entry = preps.get(prepKey(jobId, language, round))
+      if (!entry || entry.prep.status !== 'ready' || entry.pending > 0 || !entry.prep.questions.length) {
+        return problem(409, 'CONSTRAINT_VIOLATION', 'write the interview prep for this round first')
+      }
+      const id = `00000000-0000-4000-b000-${String(practiceIds += 1).padStart(12, '0')}`
+      const questions = entry.prep.questions.slice(0, 8).map(item => ({ text: item.text, why: item.why, source: item.source ?? undefined }))
+      const started = now().toISOString()
+      const practice: Practice = {
+        session: { ...blankPractice(jobId, language, round), id, status: 'asking', current: 0, total: questions.length, created_at: started, updated_at: started },
+        surfaceId: practiceSurface(id), questions, answers: [], messages: [], pending: 0, answer: '',
+      }
+      practices.push(practice)
+      post(practice, [createSurface(practice.surfaceId)])
+      move(practice)
+      return { status: 201, body: practice.session }
+    },
+    practiceMessages(id: string, afterParam: unknown): Answer {
+      const practice = practices.find(item => item.session.id === id)
+      if (!practice) return problem(404, 'NOT_FOUND', 'Practice session not found')
+      if (practice.session.status === 'thinking') {
+        if (practice.pending > 0) practice.pending -= 1
+        else answerBack(practice)
+      }
+      const after = Number(afterParam ?? 0) || 0
+      const { status, reason, last_seq } = practice.session
+      return { status: 200, body: { status, reason, last_seq, messages: practice.messages.filter(item => item.seq > after) } }
+    },
+    practiceAction(id: string, body: unknown): Answer {
+      const practice = practices.find(item => item.session.id === id)
+      if (!practice) return problem(404, 'NOT_FOUND', 'Practice session not found')
+      const input = body as { version?: unknown, action?: { name?: unknown, surfaceId?: unknown, context?: Record<string, unknown> } } | null
+      if (input?.version !== '1.0') return problem(422, 'VALIDATION_FAILED', "'version' must be 1.0", 'version')
+      if (input.action?.surfaceId !== practice.surfaceId) return problem(422, 'VALIDATION_FAILED', "'surfaceId' is not this session's surface", 'surfaceId')
+      const name = String(input.action.name ?? '')
+      const allowed = PRACTICE_ACTIONS[name]
+      if (!allowed) return problem(422, 'VALIDATION_FAILED', `'name' must be one of ${Object.keys(PRACTICE_ACTIONS).join(', ')}`, 'name')
+      if (!allowed.includes(practice.session.status)) return problem(409, 'CONSTRAINT_VIOLATION', `${name} is not taken while the session is ${practice.session.status}`)
+      if (name === 'submit_answer') {
+        const answer = input.action.context?.answer
+        if (typeof answer !== 'string' || !answer.trim() || answer.length > 3000) return problem(422, 'VALIDATION_FAILED', "'answer' must be 1 to 3000 characters", 'answer')
+        practice.answer = answer.trim()
+        think(practice)
+      }
+      else if (name === 'retry') think(practice)
+      else if (name === 'finish') end(practice)
+      else {
+        if (name === 'skip') practice.answers[practice.session.current - 1] = { answer: '', verdict: 'skipped', feedback: null }
+        move(practice)
+      }
+      return { status: 202, body: { status: practice.session.status, last_seq: practice.session.last_seq } }
+    },
     /** GET /cvs/{id}/profile-entries: the current profile's roles, projects and education as a CV writes them. */
     profileEntries(id: string): Answer {
       const entry = cvs.find(item => item.cv.id === id)
@@ -459,6 +595,13 @@ export function cvServiceHandlers(sources: CvSources, options: CvBackendOptions 
       http.post('*/api/cv/v1/stories', async ({ request }) => reply(backend.writeStories(await request.json().catch(() => null)))),
       http.put('*/api/cv/v1/stories/:id', async ({ params, request }) => reply(backend.editStory(String(params.id), await request.json().catch(() => null)))),
       http.delete('*/api/cv/v1/stories/:id', ({ params }) => reply(backend.deleteStory(String(params.id)))),
+      http.get('*/api/cv/v1/jobs/:jobId/practice', ({ params, request }) => {
+        const query = new URL(request.url).searchParams
+        return reply(backend.practice(String(params.jobId), query.get('language'), query.get('round')))
+      }),
+      http.post('*/api/cv/v1/jobs/:jobId/practice', async ({ params, request }) => reply(backend.startPractice(String(params.jobId), await request.json().catch(() => null)))),
+      http.get('*/api/cv/v1/practice/:id/messages', ({ params, request }) => reply(backend.practiceMessages(String(params.id), new URL(request.url).searchParams.get('after')))),
+      http.post('*/api/cv/v1/practice/:id/actions', async ({ params, request }) => reply(backend.practiceAction(String(params.id), await request.json().catch(() => null)))),
       http.get('*/api/cv/v1/refused-claims', () => reply(backend.listRefusedClaims())),
       http.post('*/api/cv/v1/refused-claims', async ({ request }) => reply(backend.refuseClaim(await request.json().catch(() => null)))),
       http.delete('*/api/cv/v1/refused-claims/:id', ({ params }) => reply(backend.deleteRefusedClaim(String(params.id)))),

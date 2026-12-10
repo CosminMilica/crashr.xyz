@@ -55,11 +55,13 @@ func Register(router chi.Router, deps Deps) {
 		api.Route("/jobs", func(router chi.Router) {
 			registerQuestions(router, deps.Cvs)
 			registerJobInterview(router, deps.Cvs)
+			registerJobPractice(router, deps.Cvs)
 		})
 		api.Route("/cvs", func(router chi.Router) { registerCvs(router, deps.Cvs) })
 		api.Route("/interview-prep", func(router chi.Router) { registerInterview(router, deps.Cvs) })
 		api.Route("/stories", func(router chi.Router) { registerStories(router, deps.Cvs) })
 		api.Route("/refused-claims", func(router chi.Router) { registerRefusedClaims(router, deps.Cvs) })
+		api.Route("/practice", func(router chi.Router) { registerPractice(router, deps.Cvs) })
 		api.Get("/probe", handle(func(w http.ResponseWriter, r *http.Request) error {
 			probe, err := deps.Cvs.ProfileProbe(r.Context(), requestIdentity(r))
 			if err != nil {
