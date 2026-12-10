@@ -57,6 +57,9 @@ type CvService struct {
 	stories         repositories.Stories
 	claims          repositories.RefusedClaims
 
+	practices      repositories.Practices
+	practiceWriter PracticeWriter
+
 	requests repositories.AnalysisRequests
 	analyses *analysisQueue
 

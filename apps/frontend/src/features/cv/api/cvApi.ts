@@ -1,7 +1,8 @@
 import { fileName, type DownloadedFile } from '@/features/common/download'
 import { getApiClient } from '@/shared/api/client'
-import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, storyBankSchema, storySchema, refusedClaimSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type StoryEdit, type TailoredEdit } from './cv.schema'
+import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, storyBankSchema, storySchema, refusedClaimSchema, practiceSessionSchema, practiceMessagesSchema, practiceActedSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type StoryEdit, type TailoredEdit } from './cv.schema'
 import type { Round } from '@/features/applications/api/applications.schema'
+import type { ActionMessage } from '@/features/a2ui/protocol'
 
 const BASE = '/api/cv/v1'
 
@@ -60,6 +61,21 @@ export const cvApi = {
   },
   async editInterviewPrep(id: string, edit: InterviewPrepEdit) {
     return interviewPrepSchema.parse(await getApiClient().put(`${BASE}/interview-prep/${encodeURIComponent(id)}`, { json: edit }).json())
+  },
+  /** The latest practice session of the job's round; `status: none` before one is started. */
+  async practice(jobId: string, language: 'en' | 'ro', round: Round) {
+    return practiceSessionSchema.parse(await getApiClient().get(`${BASE}/jobs/${encodeURIComponent(jobId)}/practice`, { searchParams: { language, round } }).json())
+  },
+  /** Starts a practice session from the round's ready prep; 409 without one. */
+  async startPractice(jobId: string, language: 'en' | 'ro', round: Round) {
+    return practiceSessionSchema.parse(await getApiClient().post(`${BASE}/jobs/${encodeURIComponent(jobId)}/practice`, { json: { language, round } }).json())
+  },
+  /** The session's A2UI messages after `after`, in order. */
+  async practiceMessages(id: string, after: number) {
+    return practiceMessagesSchema.parse(await getApiClient().get(`${BASE}/practice/${encodeURIComponent(id)}/messages`, { searchParams: { after } }).json())
+  },
+  async practiceAction(id: string, message: ActionMessage) {
+    return practiceActedSchema.parse(await getApiClient().post(`${BASE}/practice/${encodeURIComponent(id)}/actions`, { json: message }).json())
   },
   async stories(language: 'en' | 'ro') {
     return storyBankSchema.parse(await getApiClient().get(`${BASE}/stories`, { searchParams: { language } }).json())

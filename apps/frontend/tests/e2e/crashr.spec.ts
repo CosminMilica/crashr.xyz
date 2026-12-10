@@ -544,6 +544,43 @@ for (const language of ['en', 'ro'] as const) {
     expect(cv.banks.get(language)!.bank.stories[0]!.title).toBe('The pipeline rebuild');
     expect(errors).toEqual([]);
   });
+
+  test(`a mock interview from the round's prep: an answer gets feedback from the profile's facts, then the next question and the summary (${language})`, async ({ page }) => {
+    const words = {
+      en: { practice: 'Practice this round', title: 'Practice interview', start: 'Start practice', first: 'Question 1 of', second: 'Question 2 of', answer: 'Your answer', send: 'Send my answer', strong: 'Strong', stronger: 'As DevOps Engineer at Verde Cloud, I own this work.', next: 'Next question', finish: 'Finish', summary: 'How it went', skipped: 'Skipped' },
+      ro: { practice: 'Exersează această etapă', title: 'Exersează interviul', start: 'Începe exercițiul', first: 'Întrebarea 1 din', second: 'Întrebarea 2 din', answer: 'Răspunsul tău', send: 'Trimite răspunsul', strong: 'Puternic', stronger: 'Ca DevOps Engineer la Verde Cloud, mă ocup de asta.', next: 'Următoarea întrebare', finish: 'Termină', summary: 'Cum a mers', skipped: 'Sărită' },
+    }[language];
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const profile = await mockProfileService(page, { ...sampleProfile(), app_language: language });
+    const jobs = await mockJobsService(page);
+    await mockApplicationsService(page);
+    const cv = await mockCvService(page, profile, jobs);
+    cv.writeInterviewPrep(seedId(3), { language, round: 'technical' });
+    await page.goto(`/jobs/${seedId(3)}/interview`);
+    await page.getByRole('link', { name: words.practice }).click();
+    await expect(page).toHaveURL(new RegExp(`/jobs/${seedId(3)}/practice\\?round=technical$`));
+    await expect(page.getByRole('heading', { name: words.title, level: 1 })).toBeVisible();
+
+    await page.getByRole('button', { name: words.start }).click();
+    const question = page.locator('[data-test="practice-question"]');
+    await expect(question).toContainText(words.first);
+    await expect(page.getByRole('button', { name: words.send })).toBeDisabled();
+    await page.getByLabel(words.answer, { exact: true }).fill('I rebuilt the deployment pipeline and cut release time, then wrote down the steps so the team could repeat them without me. It took two quarters and saves hours every week.');
+    await page.getByRole('button', { name: words.send }).click();
+    await expect(page.locator('[data-test="practice-verdict"]')).toContainText(words.strong);
+    await expect(page.locator('[data-test="practice-stronger"]')).toContainText(words.stronger);
+
+    await page.getByRole('button', { name: words.next }).click();
+    await expect(question).toContainText(words.second);
+    await page.getByRole('button', { name: words.finish }).click();
+    const summary = page.locator('[data-test="practice-summary"]');
+    await expect(summary).toContainText(words.summary);
+    await expect(summary.locator('[data-test="practice-summary-item"]').first()).toContainText(words.strong);
+    await expect(summary.locator('[data-test="practice-summary-item"]').nth(1)).toContainText(words.skipped);
+    expect(cv.practices[0]!.session).toMatchObject({ language, round: 'technical', status: 'done' });
+    expect(errors).toEqual([]);
+  });
 }
 
 for (const language of ['en', 'ro'] as const) {

@@ -188,6 +188,13 @@ async function download(id: string, format: 'pdf' | 'docx') {
             <AppButton :label="t.cv.interview.edit" icon="i-lucide-pencil" @click="startEditing(ready)" />
             <AppButton :label="t.cv.interview.downloadPdf" :aria-label="t.cv.interview.downloadPdfLabel" kind="primary" :loading="downloading" @click="download(ready.id!, 'pdf')" />
             <AppButton label="DOCX" :aria-label="t.cv.interview.downloadDocxLabel" :disabled="downloading" @click="download(ready.id!, 'docx')" />
+            <AppButton
+              :label="t.cv.interview.practice"
+              icon="i-lucide-mic"
+              kind="accent"
+              :to="{ name: 'crashr-practice', params: { id: props.id }, query: { round: ready.round } }"
+              data-test="interview-practice"
+            />
             <AppButton :label="t.cv.interview.writeAgain" kind="ghost" class="ms-auto" :loading="write.isPending.value" @click="writeAgain" />
           </template>
         </div>

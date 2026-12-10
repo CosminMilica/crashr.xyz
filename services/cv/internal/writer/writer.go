@@ -749,4 +749,62 @@ func (w *Writer) Stories(ctx context.Context, source models.StorySource) models.
 
 var errStoriesRefused = errors.New("every story of the bank was refused")
 
+// Practice writes the feedback on one answer of a practice session (prompts/practice-system.md), from the job's
+// analysis, the current profile's facts with the ad's, the latest ready CV for the job and the bank's stories whose
+// facts still hold. Feedback that cannot be written now has the reason instead.
+func (w *Writer) Practice(ctx context.Context, source models.PracticeSource) models.PracticeOutcome {
+	if w.claude == nil {
+		return models.PracticeOutcome{Reason: models.RulesOff}
+	}
+	if until := w.limit(); !until.IsZero() {
+		return models.PracticeOutcome{Reason: models.UsageLimit}
+	}
+	logID := "practice " + source.Job.ID.String()
+	analysis, stop := w.analyze(ctx, logID, source.Job.ID, cvdoc.ReadJob(source.Job))
+	if stop != nil {
+		return models.PracticeOutcome{Reason: stop.reason}
+	}
+	job := cvdoc.ReadJob(analysis.Apply(source.Job))
+	language := cvdoc.LanguageOf(source.Language)
+	catalogue := grounding.Build(source.Profile, job, models.CvRequest{Language: language}, w.now()).WithJob(job).WithRefused(source.Refused)
+	var document *models.CvDocument
+	if source.CV != nil && source.CV.Tailored != nil {
+		document = source.CV.Tailored
+		if source.CV.Tailoring != nil {
+			catalogue = catalogue.WithEquivalents(grounding.Closes(source.CV.Tailoring.Close))
+		}
+	}
+	bank := []models.Story{}
+	for _, story := range source.Bank {
+		if held, ok := catalogue.HoldStory(story); ok && story.Status == models.StoryOK {
+			bank = append(bank, held)
+		}
+	}
+	type assembled struct {
+		feedback models.PracticeFeedback
+		refusals []string
+	}
+	written, ok, stop := ask(ctx, w, logID, "practice", claude.Request{
+		System: grounding.PracticeSystem, Schema: grounding.PracticeSchema(),
+		Prompt: catalogue.PracticePrompt(analysis, job, document, source.Round, bank, source.Question, source.Answer),
+	}, func(raw json.RawMessage) (assembled, error) {
+		answer, err := grounding.ParsePractice(raw)
+		if err != nil {
+			return assembled{}, err
+		}
+		feedback, refusals, err := catalogue.AssemblePractice(answer, source.Answer)
+		for _, reason := range refusals {
+			slog.Info("claude sentence refused", "for", logID, "reason", reason)
+		}
+		return assembled{feedback, refusals}, err
+	})
+	switch {
+	case stop != nil:
+		return models.PracticeOutcome{Reason: stop.reason}
+	case !ok:
+		return models.PracticeOutcome{Reason: models.ClaudeFailed}
+	}
+	return models.PracticeOutcome{Feedback: &written.feedback, Refused: len(written.refusals)}
+}
+
 var errInterviewRefused = errors.New("every question of the interview prep was refused")

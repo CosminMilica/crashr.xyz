@@ -1,0 +1,40 @@
+{
+  "verdict": "solid",
+  "landed": [
+    {
+      "text": "You named the deployment pipelines you build for the internal services.",
+      "facts": [
+        "E1.B1"
+      ]
+    }
+  ],
+  "sharpen": [
+    {
+      "text": "Say first that the internal services reach production through the pipelines you maintain.",
+      "facts": [
+        "E1.B1"
+      ]
+    },
+    {
+      "text": "When they ask how you check routine work, tell the story of the nightly backups.",
+      "facts": [
+        "E2.B2"
+      ]
+    }
+  ],
+  "stronger": [
+    {
+      "text": "I build and maintain the deployment pipelines for the internal services at Verde Cloud.",
+      "facts": [
+        "E1",
+        "E1.B1"
+      ]
+    },
+    {
+      "text": "The internal services are deployed through the pipelines I maintain.",
+      "facts": [
+        "E1.B1"
+      ]
+    }
+  ]
+}

@@ -125,6 +125,7 @@ describe('InterviewPrepPage', () => {
     expect(cvs.preps.has(key('technical'))).toBe(true)
     expect(cvs.preps.get(key('hr'))!.prep.pitch).toEqual(['I work as DevOps Engineer at Verde Cloud.', BULLET])
     expect(one('[data-test="interview-pitch"]')!.textContent).toContain('I work as DevOps Engineer at Verde Cloud.')
+    expect(one('[data-test="interview-practice"]')!.getAttribute('href')).toBe(`/jobs/${seedId(1)}/practice?round=hr`)
     await click(one('[data-test="round-technical"]')!)
     await settle()
     expect(one('[data-test="interview-pitch"]')).toBeNull()

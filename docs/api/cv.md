@@ -38,13 +38,18 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | POST | `/api/v1/stories` | `{ language }` | 202 `StoryBank` with `status: writing` (or the bank already being written); stories the person edited are kept, the others replaced; `failed` with a `reason` at once without Claude; 409 profile incomplete; 422 bad `language`; 503 profile unavailable |
 | PUT | `/api/v1/stories/{id}` | `StoryEdit` | 200 `Story` with `edited_at` and `status: ok`; 404; 422 a field empty or over its limit |
 | DELETE | `/api/v1/stories/{id}` | | 204; 404 |
+| GET | `/api/v1/jobs/{job_id}/practice` | query `language` (`en`, the default, or `ro`), `round` (as the prep's, `other` the default) | 200 `PracticeSession`, the newest for the job, language and round; `status: none` and `id: null` when there is none; 422 bad `language` or `round` |
+| POST | `/api/v1/jobs/{job_id}/practice` | `{ language, round }` | 201 `PracticeSession` with `status: asking`; 409 no ready prep of the round (`context.reason: prep_not_ready`); 422 bad `language` or `round` |
+| GET | `/api/v1/practice/{id}/messages` | query `after` (a number, 0 the default) | 200 `PracticeMessages`, the messages after `after`; 404; 422 bad `after` |
+| POST | `/api/v1/practice/{id}/actions` | `PracticeAction` | 202 `{ status, last_seq }`; 404; 409 an action the status does not allow, or the session moved on; 422 another `version`, no `action`, another `surfaceId`, an unknown `name`, or an `answer` empty or over 3,000 characters; 503 profile or jobs unavailable |
 | GET | `/api/v1/refused-claims` | | 200 `[RefusedClaim]`, oldest first |
 | POST | `/api/v1/refused-claims` | `{ text, interview_prep_id? }` | 201 `RefusedClaim`, the one already kept when the same text was refused before; with a prep id, the sentence is also taken out of that prep's pitch and answers; 404 unknown prep; 409 prep not ready; 422 empty `text` or over 1,000 characters |
 | DELETE | `/api/v1/refused-claims/{id}` | | 204; 404 |
 | GET | `/api/v1/writer` | | 200 `WriterStatus` |
 
 `{job_id}`, `{id}`, `job_id` and `CvRequest.job_id` must be UUIDs (422 with `context.field` otherwise). Every CV,
-interview prep, story and refused claim belongs to the caller; another person's are never visible or changed.
+interview prep, story, refused claim and practice session belongs to the caller; another person's are never visible or
+changed.
 
 ## Shapes
 
@@ -373,6 +378,67 @@ RefusedClaim      { id, text, created_at }
   replaced by the rules' version when that version is a refused claim too. A text refused twice is kept once.
 - With `interview_prep_id`, the prep must be ready; each sentence of its pitch and answers with the same text is taken
   out and the prep saved as an edit. `DELETE` takes a refusal back.
+
+## Practice
+
+A mock interview over one round's ready prep, drawn with [A2UI](https://a2ui.org/) v1.0
+([the plan](../plans/2026-12-09-a2ui.md)): the server sends the messages that draw the screen, the web app draws them
+with its own components and sends back the button taps as A2UI actions. Every message is built by code from checked
+data; Claude never writes the layout.
+
+```text
+PracticeSession  { id | null, job_id, language, round, status: none | asking | thinking | feedback | failed | done,
+                   reason: "" | off | no_token | login_needed | usage_limit | claude_failed, current, total, last_seq,
+                   created_at | null, updated_at | null }
+PracticeMessages { status, reason, last_seq, messages: [{ seq, message: A2UI message }] }
+PracticeAction   { version: "1.0", action: { name: submit_answer | skip | next | retry | finish, surfaceId,
+                   sourceComponentId, timestamp, context: { answer? } } }
+```
+
+- `POST` copies up to 8 questions of the round's ready prep (as the person edited it) into a new session and writes
+  `createSurface` and the first question. `current` is the index of the question asked (`total` once done); `last_seq`
+  is the number of the newest message. Each start is a new session; `GET` answers the newest.
+- Actions, by status: `submit_answer` while `asking`; `skip` while `asking` or `failed`; `next` after `feedback`;
+  `retry` after `failed`, with the answer sent before; `finish` at any time but `thinking`. Nothing is taken once
+  `done`. `skip` and `next` on the last question, and `finish`, end the session with the summary.
+- `submit_answer` reads `context.answer`, trimmed, 1 to 3,000 characters, and sets the session `thinking`. Claude
+  (`prompts/practice-system.md`) reads the question, the answer, the profile's facts with the ad's, the job's kept
+  analysis, the newest ready CV for the job, the story bank (stories marked `rewrite` or whose facts changed left out)
+  and the refused claims. Code checks the feedback (`grounding.AssemblePractice`): the verdict is `strong`, `solid` or
+  `gap`; `landed` and `sharpen` keep at most 3 sentences each of at most 300 characters, without a refused claim and
+  without a number neither the answer nor a fact they cite holds; `stronger` keeps at most 5 sentences, each passing
+  the letter's checks as a prep's answer does. Feedback with an unknown verdict or no `stronger` sentence left is asked
+  for again once, then the session is `failed` with `claude_failed`. Without Claude it is `failed` with the reason.
+- A session left `thinking` by a service that stopped reads as `failed` (`claude_failed`) after ten minutes, and its
+  failed screen is written then.
+- The page asks for the messages after the last `seq` it drew, every 1.5 seconds while the session is `thinking`.
+
+### Practice surface
+
+`surfaceId` is `practice-{id}` and `catalogId` `crashr.xyz:practice/v1`. Each screen is one `updateComponents` with
+the whole tree from `root`; the question screen also sends `updateDataModel { path: "/answer", value: "" }`. The
+server never writes under `/labels`: the web app fills `/labels/submit`, `skip`, `next`, `retry`, `finish`, `answer`
+and `answerPlaceholder` with its own words. The submit button sends `context: { answer: { "@path": "/answer" } }`.
+
+| Screen | Tree under `root` (a `Column`) | Buttons |
+| --- | --- | --- |
+| question | `PracticeQuestion`, `TextField` `answer` (`longText`, bound to `/answer`) | `submit` (primary), `skip`, `finish` |
+| thinking | `PracticeQuestion`, a `Card` with the answer as `Text`, `PracticeStatus { state: thinking }` | none |
+| failed | as thinking, `PracticeStatus { state: failed, reason }` | `retry` (primary), `skip`, `finish` |
+| feedback | as thinking, `AnswerFeedback` | `next` (primary), `finish` |
+| summary | `PracticeSummary` | none |
+
+```text
+PracticeQuestion { number, total, text, why, source: ad | round }
+AnswerFeedback   { verdict: strong | solid | gap, landed: [string], sharpen: [string], stronger: [string] }
+PracticeStatus   { state: thinking | failed, reason? }
+PracticeSummary  { items: [{ number, text, verdict: strong | solid | gap | skipped }] }
+```
+
+Buttons are a `Row` `actions` of `Button`s with ids `submit`, `skip`, `next`, `retry` and `finish`; each one's child is
+a `Text` `<id>_label` bound to `/labels/<id>`, and its action is `{ event: { name, context } }` with the action names
+above (`submit_answer` for `submit`). The catalog also has `Divider`; `a2ui.Validate` checks every message against it:
+known components and properties only, enums, ids once, a `root`, every child sent, and no data written under `/labels`.
 
 ## Editing a tailored CV
 
