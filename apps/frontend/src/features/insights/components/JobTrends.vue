@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
 import { useElementSize } from '@vueuse/core'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { languageTag, t } from '@/features/common/i18n'
 import type { Insights } from '../api/insights.schema'
 import { dayLabel } from '../format'
@@ -79,30 +80,22 @@ function step(by: number) {
 <template>
   <div class="flex flex-col gap-3">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div role="group" :aria-label="t.insights.groupBy" class="flex gap-1 rounded-[12px] bg-muted p-0.5" data-test="trend-grouping">
-        <UButton
-          v-for="option in (['day', 'week'] as const)"
-          :key="option"
-          :label="t.insights.grouping[option]"
-          :aria-pressed="grouping === option"
-          color="neutral"
-          :variant="grouping === option ? 'solid' : 'ghost'"
-          size="sm"
-          @click="grouping = option; active = null"
-        />
-      </div>
-      <div role="group" :aria-label="t.insights.range" class="flex gap-1 rounded-[12px] bg-muted p-0.5" data-test="trend-range">
-        <UButton
-          v-for="range in RANGES"
-          :key="range"
-          :label="t.insights.lastDays(range)"
-          :aria-pressed="days === range"
-          color="neutral"
-          :variant="days === range ? 'solid' : 'ghost'"
-          size="sm"
-          @click="emit('update:days', range); active = null"
-        />
-      </div>
+      <SegmentedControl
+        :model-value="grouping"
+        :options="(['day', 'week'] as const).map(option => ({ value: option, label: t.insights.grouping[option] }))"
+        :label="t.insights.groupBy"
+        size="sm"
+        data-test="trend-grouping"
+        @update:model-value="option => { grouping = option; active = null }"
+      />
+      <SegmentedControl
+        :model-value="days"
+        :options="RANGES.map(range => ({ value: range, label: t.insights.lastDays(range) }))"
+        :label="t.insights.range"
+        size="sm"
+        data-test="trend-range"
+        @update:model-value="range => { emit('update:days', range); active = null }"
+      />
     </div>
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <p class="m-0 text-[15px] font-extrabold tabular-nums" aria-live="polite" data-test="trend-readout">{{ readout }}</p>

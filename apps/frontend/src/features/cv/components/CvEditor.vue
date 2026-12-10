@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { computed, reactive, ref } from 'vue'
+import AppBadge from '@/features/common/components/AppBadge.vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { t } from '@/features/common/i18n'
 import type { CvDocument, EntryEdit, ProfileEntries, TailoredEdit } from '../api/cv.schema'
 import { contactOf, linesOf, type CvContact } from '../contact'
@@ -145,6 +149,7 @@ function useProfileContact() {
 }
 const initials = props.document.name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]!.toUpperCase()).join('')
 const view = ref<'edit' | 'preview'>('edit')
+const views = computed(() => [{ value: 'edit' as const, label: t.value.cv.editor.editTab }, { value: 'preview' as const, label: t.value.cv.editor.previewTab }])
 const template = useCvTemplate()
 
 function save() {
@@ -157,7 +162,7 @@ function save() {
   <form class="flex flex-col" :aria-label="t.cv.editor.label" data-test="cv-editor" @submit.prevent="save">
     <header class="sticky top-0 z-20 -mx-4 -mt-4 mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-default bg-default/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 min-[900px]:-mx-12 min-[900px]:-mt-8 min-[900px]:px-12">
       <div class="flex min-w-0 flex-1 items-center gap-3">
-        <UButton :label="t.cv.editor.back" icon="i-lucide-chevron-left" variant="ghost" color="neutral" class="shrink-0 px-1 text-toned" @click="emit('cancel')" />
+        <AppButton :label="t.cv.editor.back" icon="i-lucide-chevron-left" kind="ghost" class="shrink-0 px-1 text-toned" @click="emit('cancel')" />
         <span class="h-6 w-px shrink-0 bg-accented max-sm:hidden" aria-hidden="true" />
         <div class="flex min-w-0 flex-col">
           <h1 class="m-0 truncate text-[17px] leading-tight font-extrabold tracking-tight">{{ t.cv.editor.title }}</h1>
@@ -168,26 +173,20 @@ function save() {
         <span v-if="dirty" class="mr-1 flex items-center gap-2 text-[13px] font-bold text-muted max-sm:flex-1" data-test="unsaved">
           <span class="size-2 rounded-full bg-ember-400" aria-hidden="true" />{{ t.cv.editor.unsaved }}
         </span>
-        <UButton :label="t.cv.editor.cancel" color="neutral" variant="outline" class="max-sm:ml-auto" @click="emit('cancel')" />
-        <UButton type="submit" :label="t.cv.editor.save" :loading="saving" class="px-5" />
+        <AppButton :label="t.cv.editor.cancel" class="max-sm:ml-auto" @click="emit('cancel')" />
+        <AppButton type="submit" :label="t.cv.editor.save" kind="primary" :loading="saving" class="px-5" />
       </div>
     </header>
 
     <p v-if="error" role="alert" class="m-0 mb-4 text-sm font-bold text-error">{{ error }}</p>
 
-    <div role="group" :aria-label="t.cv.editor.view" class="mb-5 flex gap-1 rounded-[10px] bg-accented p-1 min-[1200px]:hidden">
-      <UButton
-        v-for="option in [{ id: 'edit', label: t.cv.editor.editTab }, { id: 'preview', label: t.cv.editor.previewTab }] as const"
-        :key="option.id"
-        :label="option.label"
-        :aria-pressed="view === option.id"
-        color="neutral"
-        :variant="view === option.id ? 'soft' : 'ghost'"
-        class="flex-1 justify-center"
-        :class="view === option.id ? 'bg-ink-700' : ''"
-        @click="view = option.id"
-      />
-    </div>
+    <SegmentedControl
+      v-model="view"
+      :options="views"
+      :label="t.cv.editor.view"
+      block
+      class="mb-5 min-[1200px]:hidden"
+    />
 
     <div class="grid items-start gap-10 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div class="flex flex-col gap-6" :class="view === 'preview' ? 'max-[1199px]:hidden' : ''">
@@ -210,12 +209,12 @@ function save() {
           </div>
           <fieldset class="m-0 mt-2 flex flex-col gap-2 border-0 p-0" data-test="contact">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <legend class="float-left p-0 text-[11px] font-extrabold tracking-[0.08em] text-dimmed uppercase">{{ t.cv.editor.contact }}</legend>
-              <UButton
+              <SectionLabel as="legend" tone="dimmed" size="sm" class="float-left p-0">{{ t.cv.editor.contact }}</SectionLabel>
+              <AppButton
                 v-if="profileContactDiffers"
                 :label="t.cv.editor.useProfileContact"
                 icon="i-lucide-user-round"
-                variant="ghost"
+                kind="accent-ghost"
                 size="xs"
                 class="font-extrabold"
                 @click="useProfileContact"
@@ -242,13 +241,13 @@ function save() {
           <template #default="{ item: name }">
             <section class="flex flex-col gap-2.5" :data-section="name">
               <div class="flex items-center justify-between gap-3">
-                <h2 class="m-0 text-[11px] font-extrabold tracking-[0.08em] text-dimmed uppercase">{{ headings[name] }}</h2>
+                <SectionLabel tone="dimmed" size="sm">{{ headings[name] }}</SectionLabel>
                 <div v-if="name === 'summary'" class="flex items-center gap-2">
-                  <UButton
+                  <AppButton
                     v-if="about && about !== draft.summary.trim()"
                     :label="t.cv.editor.useAbout"
                     icon="i-lucide-user-round"
-                    variant="ghost"
+                    kind="accent-ghost"
                     size="xs"
                     class="font-extrabold"
                     @click="draft.summary = about"
@@ -327,14 +326,13 @@ function save() {
                           <button type="button" class="flex min-h-7 w-full min-w-0 items-center gap-2 text-left" :aria-expanded="entry.open" @click="entry.open = !entry.open">
                             <UIcon name="i-lucide-chevron-right" class="size-3.5 shrink-0 text-dimmed transition-transform" :class="entry.open ? 'rotate-90' : ''" />
                             <span class="shrink-0 text-[15px] font-extrabold">{{ entry.title }}</span>
-                            <UBadge v-if="'profile' in entry.from" :label="t.cv.editor.fromProfile" color="primary" variant="soft" size="sm" class="shrink-0" />
+                            <AppBadge v-if="'profile' in entry.from" :label="t.cv.editor.fromProfile" tone="accent" class="shrink-0" />
                             <span class="truncate text-[13px] font-semibold text-dimmed">{{ [entry.meta, entry.open ? '' : t.cv.editor.bullets(entry.bullets.length)].filter(Boolean).join(' · ') }}</span>
                           </button>
                         </h3>
-                        <UButton
+                        <AppButton
                           icon="i-lucide-x"
-                          color="neutral"
-                          variant="ghost"
+                          kind="ghost"
                           size="sm"
                           :aria-label="t.cv.editor.removeEntry(entry.title)"
                           @click="draft[name].splice(draft[name].indexOf(entry), 1)"
@@ -359,10 +357,9 @@ function save() {
                                 class="min-w-0 flex-1"
                                 :ui="{ base: 'px-2 py-1.5 text-sm leading-relaxed' }"
                               />
-                              <UButton
+                              <AppButton
                                 icon="i-lucide-x"
-                                color="neutral"
-                                variant="ghost"
+                                kind="ghost"
                                 size="sm"
                                 class="mt-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
                                 :aria-label="t.cv.editor.removeBullet(index + 1, entry.title)"
@@ -371,10 +368,10 @@ function save() {
                             </div>
                           </template>
                         </SortableList>
-                        <UButton
+                        <AppButton
                           :label="t.cv.editor.addBullet"
                           icon="i-lucide-plus"
-                          variant="ghost"
+                          kind="accent-ghost"
                           size="sm"
                           class="self-start font-extrabold"
                           @click="entry.bullets.push({ id: next++, text: '' })"
@@ -384,7 +381,7 @@ function save() {
                   </template>
                 </SortableList>
                 <UDropdownMenu v-if="addable[name].length" :items="addMenu(name)" :content="{ align: 'start' }" :ui="{ content: 'max-w-[min(32rem,90vw)]', itemDescription: 'truncate' }">
-                  <UButton :label="t.cv.editor.addFromProfile" icon="i-lucide-plus" variant="ghost" size="sm" class="self-start font-extrabold" :data-test="`add-${name}`" />
+                  <AppButton :label="t.cv.editor.addFromProfile" icon="i-lucide-plus" kind="accent-ghost" size="sm" class="self-start font-extrabold" :data-test="`add-${name}`" />
                 </UDropdownMenu>
               </template>
 
@@ -395,15 +392,15 @@ function save() {
                     <div class="flex items-start gap-1">
                       <p class="m-0 min-w-0 flex-1 text-sm text-toned">
                         {{ [line.degree, line.meta].filter(Boolean).join(' · ') }}
-                        <UBadge v-if="'profile' in line.from" :label="t.cv.editor.fromProfile" color="primary" variant="soft" size="sm" class="ms-1 align-middle" />
+                        <AppBadge v-if="'profile' in line.from" :label="t.cv.editor.fromProfile" tone="accent" class="ms-1 align-middle" />
                       </p>
-                      <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="sm" :aria-label="t.cv.editor.removeEntry(line.degree)" @click="draft.education.splice(index, 1)" />
+                      <AppButton icon="i-lucide-x" kind="ghost" size="sm" :aria-label="t.cv.editor.removeEntry(line.degree)" @click="draft.education.splice(index, 1)" />
                     </div>
                   </template>
                 </SortableList>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <UDropdownMenu v-if="addable.education.length" :items="addMenu('education')" :content="{ align: 'start' }" :ui="{ content: 'max-w-[min(32rem,90vw)]', itemDescription: 'truncate' }">
-                    <UButton :label="t.cv.editor.addFromProfile" icon="i-lucide-plus" variant="ghost" size="sm" class="self-start font-extrabold" data-test="add-education" />
+                    <AppButton :label="t.cv.editor.addFromProfile" icon="i-lucide-plus" kind="accent-ghost" size="sm" class="self-start font-extrabold" data-test="add-education" />
                   </UDropdownMenu>
                   <span class="text-xs font-medium text-dimmed">{{ t.cv.editor.educationHint }}</span>
                 </div>

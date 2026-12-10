@@ -17,6 +17,7 @@ export const en = {
     trends: 'Market trends',
     learn: 'Roadmaps',
     preferences: 'Preferences',
+    components: 'Components',
   },
   /** The menus' items, by their id in the configuration (deploy/forge/stack.yaml). */
   menu: {
@@ -66,6 +67,7 @@ export const ro: typeof en = {
     trends: 'Tendințe pe piață',
     learn: 'Trasee',
     preferences: 'Preferințe',
+    components: 'Componente',
   },
   menu: {
     'jobs': 'Caută joburi',

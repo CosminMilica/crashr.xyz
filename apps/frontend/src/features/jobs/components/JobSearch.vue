@@ -1,7 +1,11 @@
 <script setup lang="ts">
 /** Finding jobs: filters, then the swipe deck. */
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import AppButton from '@/features/common/components/AppButton.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
+import LoadState from '@/features/common/components/LoadState.vue'
 import { useApplicationMutations } from '@/features/applications/composables/useApplications'
 import { t } from '@/features/common/i18n'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
@@ -16,8 +20,8 @@ import { useJobSearchStore } from '../stores/search'
 
 const UNDO_MS = 3500
 const views = computed(() => [
-  { id: 'grid' as const, label: t.value.jobs.search.grid, icon: 'i-lucide-layout-grid' },
-  { id: 'swipe' as const, label: t.value.jobs.search.swipe, icon: 'i-lucide-layers' },
+  { value: 'grid' as const, label: t.value.jobs.search.grid, icon: 'i-lucide-layout-grid', iconOnly: true },
+  { value: 'swipe' as const, label: t.value.jobs.search.swipe, icon: 'i-lucide-layers', iconOnly: true },
 ])
 const router = useRouter()
 const search = useJobSearchStore()
@@ -87,13 +91,8 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 <template>
   <JobFilters v-if="shownView === 'swipe' && search.stage === 'filters'" :count="deck.length" :companies="companies" @show="show" />
   <div v-else class="mx-auto flex h-full w-full flex-col gap-2.5" :class="search.view === 'swipe' ? 'min-h-[560px] max-w-[560px]' : ''">
-    <div class="flex items-center justify-between gap-2.5">
-      <div class="flex min-w-0 flex-col gap-px">
-        <h1 v-if="shownView === 'grid'" class="m-0 truncate text-[28px] leading-tight font-extrabold tracking-tight">{{ t.jobs.search.title }}</h1>
-        <h1 v-else class="m-0 truncate text-[15px] font-extrabold">{{ search.summary }}</h1>
-        <span class="text-[13px] font-medium text-muted">{{ results }}</span>
-      </div>
-      <div class="flex shrink-0 items-center gap-2">
+    <PageHeader :title="shownView === 'grid' ? t.jobs.search.title : search.summary" :subtitle="results" :size="shownView === 'grid' ? 'md' : 'sm'" truncate>
+      <template #actions>
         <RouterLink
           v-if="shownView === 'grid' && search.domains.length"
           :to="{ name: 'crashr-preferences' }"
@@ -103,45 +102,33 @@ onBeforeUnmount(() => window.clearTimeout(timer))
         >
           <UIcon name="i-lucide-sliders-horizontal" class="size-4" /><span class="hidden sm:inline">{{ t.jobs.search.changeDomains }}</span>
         </RouterLink>
-        <div role="group" :aria-label="t.jobs.search.view" class="flex gap-0.5 rounded-[10px] bg-accented p-0.5">
-          <UButton
-            v-for="option in views"
-            :key="option.id"
-            :icon="option.icon"
-            :aria-label="option.label"
-            :aria-pressed="shownView === option.id"
-            :title="option.label"
-            size="sm"
-            color="neutral"
-            :variant="shownView === option.id ? 'solid' : 'ghost'"
-            @click="setView(option.id)"
-          />
-        </div>
-        <UButton v-if="shownView === 'swipe'" :label="t.jobs.search.filters" color="neutral" variant="outline" @click="search.stage = 'filters'" />
-      </div>
-    </div>
+        <SegmentedControl :model-value="shownView" :options="views" :label="t.jobs.search.view" size="sm" @update:model-value="setView" />
+        <AppButton v-if="shownView === 'swipe'" :label="t.jobs.search.filters" @click="search.stage = 'filters'" />
+      </template>
+    </PageHeader>
     <JobFilterBar v-if="shownView === 'grid'" :companies="companies" />
-    <UAlert v-if="error" color="error" variant="subtle" :title="t.jobs.search.loadFailed" />
-    <USkeleton v-else-if="loading" class="min-h-[360px] flex-1 rounded-[18px]" />
-    <JobGrid
-      v-else-if="shownView === 'grid'"
-      :deck="deck"
-      :toast="toast"
-      @decide="onDecide"
-      @details="job => router.push({ name: 'crashr-job', params: { id: job.id } })"
-      @undo="undo"
-      @change-filters="search.reset()"
-      @reset-skipped="clearSkips.mutate()"
-    />
-    <SwipeDeck
-      v-else
-      :deck="deck"
-      :toast="toast"
-      @decide="onDecide"
-      @details="job => router.push({ name: 'crashr-job', params: { id: job.id } })"
-      @undo="undo"
-      @change-filters="search.stage = 'filters'"
-      @reset-skipped="clearSkips.mutate()"
-    />
+    <LoadState :loading="loading && !error" :error="Boolean(error)" :error-title="t.jobs.search.loadFailed">
+      <template #loading><USkeleton class="min-h-[360px] flex-1 rounded-[14px]" /></template>
+      <JobGrid
+        v-if="shownView === 'grid'"
+        :deck="deck"
+        :toast="toast"
+        @decide="onDecide"
+        @details="job => router.push({ name: 'crashr-job', params: { id: job.id } })"
+        @undo="undo"
+        @change-filters="search.reset()"
+        @reset-skipped="clearSkips.mutate()"
+      />
+      <SwipeDeck
+        v-else
+        :deck="deck"
+        :toast="toast"
+        @decide="onDecide"
+        @details="job => router.push({ name: 'crashr-job', params: { id: job.id } })"
+        @undo="undo"
+        @change-filters="search.stage = 'filters'"
+        @reset-skipped="clearSkips.mutate()"
+      />
+    </LoadState>
   </div>
 </template>

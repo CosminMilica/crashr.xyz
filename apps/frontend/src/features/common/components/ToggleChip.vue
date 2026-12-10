@@ -1,15 +1,11 @@
 <script setup lang="ts">
-defineProps<{ label: string, pressed: boolean }>()
+import type { Size } from './kit'
+import AppButton from './AppButton.vue'
+
+withDefaults(defineProps<{ label: string, pressed: boolean, size?: Size }>(), { size: 'md' })
 defineEmits<{ toggle: [] }>()
 </script>
 
 <template>
-  <UButton
-    :label="label"
-    :aria-pressed="pressed"
-    :color="pressed ? 'primary' : 'neutral'"
-    :variant="pressed ? 'solid' : 'outline'"
-    class="px-4"
-    @click="$emit('toggle')"
-  />
+  <AppButton :label="label" :aria-pressed="pressed" :kind="pressed ? 'primary' : 'secondary'" :size="size" class="px-4" @click="$emit('toggle')" />
 </template>

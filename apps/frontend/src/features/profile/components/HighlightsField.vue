@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppButton from '@/features/common/components/AppButton.vue'
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { t } from '@/features/common/i18n'
 import type { Bullet } from '../api/profile.schema'
 
@@ -17,7 +19,7 @@ function remove(index: number) {
 
 <template>
   <fieldset class="flex flex-col gap-2">
-    <legend class="mb-2 text-xs font-extrabold tracking-wider text-muted uppercase">{{ t.profile.highlights.legend }}</legend>
+    <SectionLabel as="legend" class="mb-2">{{ t.profile.highlights.legend }}</SectionLabel>
     <div v-for="(row, index) in rows" :key="index" class="flex gap-2">
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <UFormField :label="t.profile.highlights.highlight(index + 1)" :ui="{ label: 'sr-only' }">
@@ -34,23 +36,21 @@ function remove(index: number) {
           />
         </UFormField>
       </div>
-      <UButton
-        color="neutral"
-        variant="ghost"
+      <AppButton
+        kind="ghost"
         icon="i-lucide-x"
         :aria-label="t.profile.highlights.remove(index + 1)"
-        class="size-9 shrink-0 justify-center text-muted"
+        class="size-9 shrink-0 text-muted"
         @click="remove(index)"
       />
     </div>
     <p v-if="error" class="m-0 text-sm text-error">{{ error }}</p>
-    <UButton
+    <AppButton
       v-if="rows.length < MAX"
-      color="neutral"
-      variant="link"
+      kind="link"
       size="sm"
       :label="t.profile.highlights.add"
-      class="self-start px-1 text-toned"
+      class="self-start text-toned"
       @click="add"
     />
   </fieldset>

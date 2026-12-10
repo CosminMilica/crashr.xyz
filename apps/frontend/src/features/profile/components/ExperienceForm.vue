@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import { cleanList, EMPLOYMENT_TYPES, experienceInputSchema, withoutId, type Bullet, type Experience, type ExperienceInput } from '../api/profile.schema'
 import HighlightsField from './HighlightsField.vue'
@@ -90,8 +91,8 @@ function submit() {
     <HighlightsField v-model="bullets" :error="errors.bullets" />
     <p v-if="serverError" role="alert" class="m-0 text-sm font-bold text-error">{{ serverError }}</p>
     <div class="flex gap-2">
-      <UButton type="submit" color="neutral" :label="t.common.actions.save" block class="flex-1" :loading="pending" />
-      <UButton color="neutral" variant="outline" :label="t.common.actions.cancel" @click="emit('cancel')" />
+      <AppButton kind="inverted" type="submit" :label="t.common.actions.save" block class="flex-1" :loading="pending" />
+      <AppButton :label="t.common.actions.cancel" @click="emit('cancel')" />
     </div>
   </form>
 </template>

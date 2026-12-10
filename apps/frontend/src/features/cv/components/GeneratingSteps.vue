@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
 import { t } from '@/features/common/i18n'
 import ProgressBar from '@/features/common/components/ProgressBar.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
@@ -15,10 +18,7 @@ const have = computed(() => new Set(props.matched.map(item => item.toLowerCase()
 
 <template>
   <div class="mx-auto flex w-full max-w-[620px] flex-col gap-4" aria-live="polite">
-    <div class="flex flex-col gap-1.5">
-      <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.cv.generating.title }}</h1>
-      <p class="m-0 text-base font-medium text-muted">{{ title }} · {{ company }}</p>
-    </div>
+    <PageHeader :title="t.cv.generating.title" :subtitle="`${title} · ${company}`" />
     <ProgressBar :value="Math.min(100, Math.round((step / 4) * 100))" :label="t.cv.generating.progress" />
     <ol class="flex flex-col gap-3">
       <li v-for="item in steps" :key="item.label" class="flex items-center gap-3 text-base font-bold" :class="item.done || item.now ? 'text-highlighted' : 'text-ink-500'">
@@ -30,7 +30,7 @@ const have = computed(() => new Set(props.matched.map(item => item.toLowerCase()
         {{ item.label }}
       </li>
     </ol>
-    <div v-if="step >= 1" class="flex flex-col gap-2 rounded-[14px] border border-default bg-elevated p-3.5">
+    <AppCard v-if="step >= 1" padding="sm" class="flex flex-col gap-2">
       <SectionLabel as="h2">{{ t.cv.generating.keywords }}</SectionLabel>
       <ul class="flex flex-wrap gap-1.5">
         <li
@@ -42,13 +42,13 @@ const have = computed(() => new Set(props.matched.map(item => item.toLowerCase()
           {{ keyword }}
         </li>
       </ul>
-    </div>
-    <div v-if="step >= 3 && preview" class="flex flex-col gap-1.5 rounded-[14px] border border-default bg-elevated p-3.5">
+    </AppCard>
+    <AppCard v-if="step >= 3 && preview" padding="sm" class="flex flex-col gap-1.5">
       <SectionLabel as="h2">{{ t.cv.generating.fromProfile }}</SectionLabel>
       <p class="m-0 text-sm leading-normal font-medium text-toned">{{ preview.from }}</p>
       <SectionLabel as="h2" class="mt-1.5">{{ t.cv.generating.rewritten }}</SectionLabel>
       <p class="m-0 text-sm leading-normal"><HighlightedText :text="preview.to" :keywords="highlights" /></p>
-    </div>
-    <UButton :label="t.cv.generating.back" icon="i-lucide-arrow-left" color="neutral" variant="link" class="self-start text-muted" @click="emit('back')" />
+    </AppCard>
+    <AppButton :label="t.cv.generating.back" icon="i-lucide-arrow-left" kind="link" class="self-start text-sm no-underline" @click="emit('back')" />
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import type { Profile } from '../api/profile.schema'
 import { cleanList } from '../api/profile.schema'
@@ -27,12 +28,12 @@ function add(skill: string) {
         <span class="text-sm font-extrabold text-highlighted">{{ mention.skill }}</span>
         <q class="text-sm text-muted">{{ mention.text }}</q>
         <div class="flex gap-2">
-          <UButton size="sm" :aria-label="t.profile.skills.found.add(mention.skill)" @click="add(mention.skill)">
+          <AppButton kind="primary" size="sm" :aria-label="t.profile.skills.found.add(mention.skill)" @click="add(mention.skill)">
             {{ t.profile.skills.found.addShort }}
-          </UButton>
-          <UButton size="sm" color="neutral" variant="ghost" :aria-label="t.profile.skills.found.dismiss(mention.skill)" @click="dismiss(mention.skill)">
+          </AppButton>
+          <AppButton kind="ghost" size="sm" :aria-label="t.profile.skills.found.dismiss(mention.skill)" @click="dismiss(mention.skill)">
             {{ t.profile.skills.found.notMine }}
-          </UButton>
+          </AppButton>
         </div>
       </li>
     </ul>

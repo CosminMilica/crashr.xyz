@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import AppAlert from '@/features/common/components/AppAlert.vue'
 import { computed } from 'vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { locale, setLocale, t, type Locale } from '@/features/common/i18n'
 import { useProfileMutations, useProfileQuery } from '@/features/profile/composables/useProfile'
@@ -29,11 +31,8 @@ const domains = computed<Domain[]>({
 
 <template>
   <div class="flex w-full flex-col gap-7">
-    <div class="flex flex-col gap-1">
-      <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.onboarding.preferences.title }}</h1>
-      <p class="m-0 text-[15px] leading-snug font-medium text-muted">{{ t.onboarding.preferences.intro }}</p>
-    </div>
-    <UAlert v-if="profile.isError.value" color="error" variant="subtle" :title="t.onboarding.loadFailed" />
+    <PageHeader :title="t.onboarding.preferences.title" :subtitle="t.onboarding.preferences.intro" />
+    <AppAlert v-if="profile.isError.value" :title="t.onboarding.loadFailed" />
     <section class="flex max-w-[720px] flex-col gap-3">
       <SectionLabel>{{ t.onboarding.languageGroup }}</SectionLabel>
       <LanguagePicker v-model="language" />

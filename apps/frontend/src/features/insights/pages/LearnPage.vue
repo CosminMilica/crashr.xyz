@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
 import { areaLabel, locale, t } from '@/features/common/i18n'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { matchingSkills } from '@/features/profile/skills'
@@ -38,11 +41,12 @@ const toggle = (name: string) => {
 <template>
   <div class="flex w-full flex-col gap-5">
     <div class="flex flex-col gap-1">
-      <UButton v-if="area" :to="{ name: 'crashr-trends', query: { area } }" icon="i-lucide-arrow-left" :label="t.insights.backToTrends" variant="link" color="neutral" class="self-start px-0" />
-      <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.insights.learnTitle }}</h1>
-      <p class="m-0 text-[15px] leading-snug font-medium text-muted">
-        <span class="font-bold text-toned">{{ `${t.insights.roadmapTitle(title(track.title))} · ` }}</span>{{ title(track.intro) }}
-      </p>
+      <AppButton v-if="area" kind="link" :to="{ name: 'crashr-trends', query: { area } }" icon="i-lucide-arrow-left" :label="t.insights.backToTrends" class="self-start px-0" />
+      <PageHeader :title="t.insights.learnTitle">
+        <template #subtitle>
+          <span class="font-bold text-toned">{{ `${t.insights.roadmapTitle(title(track.title))} · ` }}</span>{{ title(track.intro) }}
+        </template>
+      </PageHeader>
     </div>
 
     <nav :aria-label="t.insights.roadmaps" class="flex flex-wrap gap-1.5" data-test="tracks">
@@ -58,7 +62,7 @@ const toggle = (name: string) => {
       </RouterLink>
     </nav>
 
-    <section class="flex flex-col gap-3 rounded-[14px] border border-default bg-elevated p-4" data-test="roadmap-summary">
+    <AppCard as="section" class="flex flex-col gap-3" data-test="roadmap-summary">
       <div class="flex flex-wrap items-baseline gap-2.5">
         <span class="text-3xl font-extrabold">{{ t.insights.roadmapKnown(counts.known, roadmap.total) }}</span>
         <span class="text-[15px] font-semibold text-toned">{{ t.insights.roadmapKnownText }}</span>
@@ -76,7 +80,7 @@ const toggle = (name: string) => {
         <li class="flex items-center gap-1.5"><span class="size-3 rounded border border-dashed border-neutral-400" />{{ counts.profile }} · {{ t.insights.states.profile }}</li>
       </ul>
       <p class="m-0 text-[13px] font-medium text-muted">{{ footnote }}</p>
-    </section>
+    </AppCard>
 
     <ol class="m-0 flex list-none flex-col p-0" data-test="roadmap">
       <li v-for="(topic, index) in roadmap.topics" :key="topic.title.en" class="flex flex-wrap items-stretch">

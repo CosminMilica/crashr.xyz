@@ -37,6 +37,7 @@ export const crashrRoutes: RouteRecordRaw[] = [
   { path: 'trends', name: 'crashr-trends', component: () => import('@/features/insights/pages/TrendsPage.vue'), meta: titled('trends', { menu: 'trends' }) },
   { path: 'learn', name: 'crashr-learn', component: () => import('@/features/insights/pages/LearnPage.vue'), meta: titled('learn', { menu: 'learn' }) },
   { path: 'preferences', name: 'crashr-preferences', component: () => import('@/features/onboarding/pages/PreferencesPage.vue'), meta: titled('preferences') },
+  { path: 'components', name: 'crashr-components', component: () => import('@/features/common/pages/ComponentsPage.vue'), meta: titled('components') },
 ]
 
 /** Onboarding fills the screen, outside the layout, and needs the person signed in. */

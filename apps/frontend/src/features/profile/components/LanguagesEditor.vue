@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { serviceErrorMessage } from '@/features/common/errors'
 import { t } from '@/features/common/i18n'
 import { languageInputSchema, type LanguageLevel, type Profile } from '../api/profile.schema'
@@ -45,6 +46,6 @@ function add() {
     <UFormField :label="t.profile.languages.level" :ui="{ label: 'sr-only' }">
       <USelect v-model="level" :items="levels" class="w-24" />
     </UFormField>
-    <UButton type="submit" color="neutral" :label="t.profile.entry.add" :loading="languages.add.isPending.value" class="px-[18px]" />
+    <AppButton kind="inverted" type="submit" :label="t.profile.entry.add" :loading="languages.add.isPending.value" class="px-[18px]" />
   </form>
 </template>

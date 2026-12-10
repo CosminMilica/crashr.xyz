@@ -30,6 +30,7 @@ export const ROUTE_PATHS: Record<string, string> = {
   'crashr-trends': '/trends',
   'crashr-learn': '/learn',
   'crashr-preferences': '/preferences',
+  'crashr-components': '/components',
   'crashr-onboarding': '/welcome',
 }
 

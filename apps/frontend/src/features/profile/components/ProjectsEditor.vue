@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { projectInput, type Profile, type Project } from '../api/profile.schema'
@@ -50,10 +51,8 @@ const editor = useEntryEditor(projects)
     </template>
   </div>
   <ProjectForm v-if="editor.adding.value" :pending="projects.add.isPending.value" :server-error="editor.serverError.value" @save="input => editor.add(input)" @cancel="editor.close" />
-  <UButton
+  <AppButton
     v-else
-    color="neutral"
-    variant="outline"
     :label="t.profile.projects.add"
     block
     class="border-[1.5px] border-dashed border-ink-400 text-toned ring-0"

@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
+import AppButton from '@/features/common/components/AppButton.vue'
 import HeaderSidebarShell from '@/shared/layouts/HeaderSidebarShell.vue'
 import { provideMenuBadges } from '@/shared/application/menus'
 import { locale, setLocale, t } from '@/features/common/i18n'
@@ -72,7 +73,7 @@ const addJob = computed(() => ({ name: 'crashr-job-add', query: tabs.value.some(
         <AppFooter :footer-class="footerClass" />
       </template>
       <template #actions>
-        <UButton :to="addJob" icon="i-lucide-plus" :aria-label="t.shell.addJob" color="neutral" variant="ghost" size="lg" />
+        <AppButton kind="ghost" :to="addJob" icon="i-lucide-plus" :aria-label="t.shell.addJob" size="lg" />
         <AccountMenu />
       </template>
       <template #aside>

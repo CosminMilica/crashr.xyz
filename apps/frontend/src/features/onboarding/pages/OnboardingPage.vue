@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import AppAlert from '@/features/common/components/AppAlert.vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AppButton from '@/features/common/components/AppButton.vue'
 import CrashrLogo from '@/features/shell/components/CrashrLogo.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
 import { locale, setLocale, t, type Locale } from '@/features/common/i18n'
 import { useProfileMutations, useProfileQuery } from '@/features/profile/composables/useProfile'
 import type { Domain } from '@/features/profile/api/profile.schema'
@@ -65,33 +68,28 @@ async function finish() {
           <span class="h-1.5 flex-1 rounded-full bg-crashr-600" />
           <span class="h-1.5 flex-1 rounded-full" :class="step === 2 ? 'bg-crashr-600' : 'bg-accented'" />
         </div>
-        <UAlert v-if="profile.isError.value" color="error" variant="subtle" :title="t.onboarding.loadFailed" />
+        <AppAlert v-if="profile.isError.value" :title="t.onboarding.loadFailed" />
 
         <template v-if="step === 1">
-          <div class="flex flex-col gap-2.5">
-            <h1 class="m-0 text-[34px] leading-tight font-extrabold tracking-tight sm:text-[40px]">{{ t.onboarding.welcome }}</h1>
-            <p class="m-0 text-[17px] leading-relaxed font-medium text-muted">{{ t.onboarding.languageIntro }}</p>
-          </div>
+          <PageHeader :title="t.onboarding.welcome" :subtitle="t.onboarding.languageIntro" size="lg" />
           <LanguagePicker v-model="language" />
           <div class="flex flex-wrap items-center justify-between gap-4">
             <span class="text-sm font-medium text-muted">{{ t.onboarding.languageLater }}</span>
-            <UButton :label="t.common.actions.continue" trailing-icon="i-lucide-arrow-right" size="lg" @click="step = 2" />
+            <AppButton kind="primary" :label="t.common.actions.continue" trailing-icon="i-lucide-arrow-right" size="lg" @click="step = 2" />
           </div>
         </template>
 
         <template v-else>
-          <div class="flex max-w-[720px] flex-col gap-2.5">
-            <h1 class="m-0 text-[34px] leading-tight font-extrabold tracking-tight sm:text-[40px]">{{ t.onboarding.domainsTitle }}</h1>
-            <p class="m-0 text-[17px] leading-relaxed font-medium text-muted">{{ t.onboarding.domainsIntro }}</p>
-          </div>
+          <PageHeader :title="t.onboarding.domainsTitle" :subtitle="t.onboarding.domainsIntro" size="lg" class="max-w-[720px]" />
           <DomainPicker v-model="domains" />
-          <UAlert v-if="failed" color="error" variant="subtle" :title="t.onboarding.saveFailed" />
+          <AppAlert v-if="failed" :title="t.onboarding.saveFailed" />
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-5">
-              <UButton :label="t.common.actions.back" icon="i-lucide-arrow-left" color="neutral" variant="ghost" @click="step = 1" />
+              <AppButton kind="ghost" :label="t.common.actions.back" icon="i-lucide-arrow-left" @click="step = 1" />
               <span class="text-sm font-semibold text-muted" aria-live="polite" data-test="picked">{{ t.onboarding.picked(domains.length) }}</span>
             </div>
-            <UButton
+            <AppButton
+              kind="primary"
               :label="t.onboarding.finish"
               trailing-icon="i-lucide-arrow-right"
               size="lg"

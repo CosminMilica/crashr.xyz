@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { computed } from 'vue'
 import { t } from '@/features/common/i18n'
 import CrashrLogo from './CrashrLogo.vue'
@@ -46,7 +47,7 @@ const year = new Date().getFullYear()
         </div>
         <nav :aria-label="t.shell.footer.label" class="grid grid-cols-2 gap-x-12 gap-y-6 sm:grid-cols-3">
           <div v-for="group in groups" :key="group.id" class="flex flex-col gap-2.5">
-            <h2 class="m-0 text-xs font-extrabold tracking-wider text-dimmed uppercase">{{ group.title }}</h2>
+            <SectionLabel tone="dimmed">{{ group.title }}</SectionLabel>
             <ul class="m-0 flex list-none flex-col gap-2 p-0">
               <li v-for="link in group.links" :key="link.name">
                 <RouterLink :to="{ name: link.name }" class="text-sm font-semibold text-muted hover:text-highlighted">{{ link.label }}</RouterLink>

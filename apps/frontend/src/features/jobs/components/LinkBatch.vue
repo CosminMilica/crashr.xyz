@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
+import ProgressBar from '@/features/common/components/ProgressBar.vue'
 import { useApplicationMutations, useApplicationStatuses, useSkipsQuery } from '@/features/applications/composables/useApplications'
 import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import { t } from '@/features/common/i18n'
@@ -67,23 +70,22 @@ const limitedNote = computed(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 rounded-[14px] border border-default bg-elevated p-[18px]" data-test="link-batch" :aria-busy="running">
+  <AppCard as="section" padding="lg" class="flex flex-col gap-3" data-test="link-batch" :aria-busy="running">
     <div class="flex flex-col gap-1.5">
       <h2 class="m-0 text-[19px] font-extrabold tracking-tight">{{ running ? t.jobs.addJob.batch.reading : t.jobs.addJob.batch.done }}</h2>
       <p class="m-0 text-[13px] font-bold text-muted" role="status" data-test="batch-progress">
         {{ t.jobs.addJob.batch.progress(read, total) }}<template v-if="summary"> · {{ summary }}</template>
       </p>
-      <svg viewBox="0 0 100 4" preserveAspectRatio="none" class="h-1.5 w-full" aria-hidden="true">
-        <rect x="0" y="0" width="100" height="4" rx="2" class="fill-ink-700" />
-        <rect x="0" y="0" :width="total ? (read / total) * 100 : 0" height="4" rx="2" class="fill-crashr-500" />
-      </svg>
+      <ProgressBar :value="total ? Math.round((read / total) * 100) : 0" :label="t.jobs.addJob.batch.progress(read, total)" />
     </div>
 
     <ol class="m-0 flex list-none flex-col gap-2 p-0">
-      <li
+      <AppCard
         v-for="row in rows"
         :key="row.link.position"
-        class="flex items-center gap-3 rounded-xl border border-default p-3"
+        as="li"
+        padding="sm"
+        class="flex items-center gap-3"
         data-test="batch-link"
         :data-status="row.link.status"
       >
@@ -105,16 +107,16 @@ const limitedNote = computed(() => {
         <div v-if="row.job" class="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           <span v-if="row.state" class="text-[13px] font-bold text-crashr-300" data-test="batch-state">{{ t.jobs.addJob.batch[row.state] }}</span>
           <template v-else>
-            <UButton :label="t.jobs.addJob.batch.save" :aria-label="t.jobs.addJob.batch.saveJob(row.job.title)" size="sm" @click="save(row)" />
-            <UButton :label="t.jobs.addJob.batch.skip" :aria-label="t.jobs.addJob.batch.skipJob(row.job.title)" size="sm" color="neutral" variant="outline" @click="skipJob(row)" />
+            <AppButton :label="t.jobs.addJob.batch.save" :aria-label="t.jobs.addJob.batch.saveJob(row.job.title)" kind="primary" size="sm" @click="save(row)" />
+            <AppButton :label="t.jobs.addJob.batch.skip" :aria-label="t.jobs.addJob.batch.skipJob(row.job.title)" size="sm" @click="skipJob(row)" />
           </template>
-          <UButton :to="{ name: 'crashr-job', params: { id: row.job.id } }" :label="t.jobs.addJob.batch.open" :aria-label="t.jobs.addJob.batch.openJob(row.job.title)" size="sm" color="neutral" variant="ghost" />
+          <AppButton :to="{ name: 'crashr-job', params: { id: row.job.id } }" :label="t.jobs.addJob.batch.open" :aria-label="t.jobs.addJob.batch.openJob(row.job.title)" kind="ghost" size="sm" />
         </div>
-        <UButton v-else-if="row.link.status === 'failed'" :label="t.jobs.addJob.batch.pasteAd" size="sm" color="neutral" variant="outline" class="shrink-0" @click="emit('paste', row.link.url)" />
-      </li>
+        <AppButton v-else-if="row.link.status === 'failed'" :label="t.jobs.addJob.batch.pasteAd" size="sm" class="shrink-0" @click="emit('paste', row.link.url)" />
+      </AppCard>
     </ol>
 
     <p v-if="limitedNote" class="m-0 text-[13px] leading-snug font-medium text-muted" data-test="batch-limited">{{ limitedNote }}</p>
-    <UButton :label="t.jobs.addJob.batch.clear" :loading="clearing" color="neutral" variant="link" size="sm" class="self-start px-1 text-[13px] text-muted underline" @click="emit('clear')" />
-  </section>
+    <AppButton :label="t.jobs.addJob.batch.clear" :loading="clearing" kind="link" size="sm" class="self-start" @click="emit('clear')" />
+  </AppCard>
 </template>

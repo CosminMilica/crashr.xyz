@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import AppBadge from '@/features/common/components/AppBadge.vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { formatDate, formatTime, t } from '@/features/common/i18n'
 import { placeOf } from '@/features/jobs/match'
 import { OUTCOMES, enteredAt, shortDate, statusLabel } from '../api/applications.schema'
@@ -81,7 +83,7 @@ const menu = computed(() => [
 
 <template>
   <li
-    class="grid grid-cols-1 items-center gap-x-5 gap-y-2.5 px-4 py-3.5 min-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_auto]"
+    class="grid grid-cols-1 items-center gap-x-5 gap-y-2.5 min-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_auto]"
     :data-test="`card-${entry.job.id}`"
   >
     <div class="flex min-w-0 flex-col gap-0.5">
@@ -105,49 +107,38 @@ const menu = computed(() => [
           <UIcon name="i-lucide-calendar" class="size-4 flex-none" /><span class="truncate">{{ nextLine.when }} · {{ nextLine.what }}</span>
         </span>
         <span class="flex flex-wrap items-center gap-1.5 text-muted">
-          <UBadge :label="statusLabel(application.status)" :color="application.status === 'offer' ? 'success' : 'primary'" variant="soft" size="sm" />
+          <AppBadge :label="statusLabel(application.status)" :tone="application.status === 'offer' ? 'success' : 'accent'" />
           <span v-if="application.interviews.length">{{ t.applications.applicationsPage.rounds(done, application.interviews.length) }}</span>
           <span v-else-if="contactLine" class="truncate">{{ contactLine }}</span>
         </span>
       </template>
       <span v-else class="flex flex-wrap items-center gap-1.5 text-muted">
-        <UBadge
+        <AppBadge
           v-if="application.outcome"
           :label="t.applications.outcomes[application.outcome]"
-          :color="application.outcome === 'accepted' ? 'success' : application.outcome === 'rejected' ? 'error' : 'neutral'"
-          variant="soft"
-          size="sm"
+          :tone="application.outcome === 'accepted' ? 'success' : application.outcome === 'rejected' ? 'danger' : 'neutral'"
         />
         <span data-test="since">{{ entry.since }}</span>
       </span>
     </div>
 
     <div class="flex items-center justify-end gap-2">
-      <UButton v-if="due" icon="i-lucide-send" :label="t.applications.applicationsPage.followedUp" color="warning" variant="outline" @click="emit('followUp', jobId)" />
+      <AppButton v-if="due" icon="i-lucide-send" :label="t.applications.applicationsPage.followedUp" kind="warning" @click="emit('followUp', jobId)" />
       <template v-else-if="column === 'cv_ready'">
-        <UButton :label="t.applications.applicationsPage.viewCv" color="neutral" variant="ghost" @click="router.push({ name: 'crashr-cv', params: { id: entry.job.id } })" />
-        <UButton icon="i-lucide-check" :label="t.applications.applicationsPage.applied" @click="setStatus.mutate({ jobId: entry.job.id, status: 'applied' })" />
+        <AppButton :label="t.applications.applicationsPage.viewCv" kind="ghost" @click="router.push({ name: 'crashr-cv', params: { id: entry.job.id } })" />
+        <AppButton icon="i-lucide-check" :label="t.applications.applicationsPage.applied" kind="primary" @click="setStatus.mutate({ jobId: entry.job.id, status: 'applied' })" />
       </template>
-      <UButton
-        v-else-if="column === 'applied'"
-        icon="i-lucide-message-circle"
-        :label="t.applications.applicationsPage.contacted"
-        color="primary"
-        variant="outline"
-        @click="emit('contacted', entry.job.id)"
-      />
-      <UButton
+      <AppButton v-else-if="column === 'applied'" icon="i-lucide-message-circle" :label="t.applications.applicationsPage.contacted" kind="accent" @click="emit('contacted', entry.job.id)" />
+      <AppButton
         v-else-if="column === 'in_talks'"
         icon="i-lucide-plus"
         :label="t.applications.applicationsPage.interview"
         :aria-label="t.applications.applicationsPage.addInterview"
-        color="neutral"
-        variant="outline"
         @click="emit('open', entry.job.id, true)"
       />
-      <UButton v-else :label="t.applications.applicationsPage.open" color="neutral" variant="outline" @click="emit('open', entry.job.id)" />
+      <AppButton v-else :label="t.applications.applicationsPage.open" @click="emit('open', entry.job.id)" />
       <UDropdownMenu :items="menu" :content="{ align: 'end' }">
-        <UButton icon="i-lucide-ellipsis" :aria-label="t.applications.applicationsPage.more" color="neutral" variant="ghost" />
+        <AppButton icon="i-lucide-ellipsis" :aria-label="t.applications.applicationsPage.more" kind="ghost" />
       </UDropdownMenu>
     </div>
   </li>
