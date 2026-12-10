@@ -16,6 +16,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
+
+	"jobs/internal/data/repositories"
 	"jobs/internal/extract"
 	"jobs/internal/fetch"
 	"jobs/internal/importer"
@@ -179,6 +182,97 @@ func TestClassifyLeavesRomanianWordsThatLookEnglish(t *testing.T) {
 		if got := extract.Classify(title); !slices.Contains(got.Areas, area) {
 			t.Errorf("%s: %v, want %s", title, got.Areas, area)
 		}
+	}
+}
+
+func TestRomanianSourcesReadNoEnglishAbbreviations(t *testing.T) {
+	for platform, titles := range map[string][]string{
+		"posturi-gov": {"Specialitatea boli infecțioase la Cabinet BI", "3 posturi asistent medical generalist AI nedeterminata",
+			"01 ANUNT ocupare fct publica de executie temp vacanta insp debutant comp as soc", "3 ADMINISTRATORI ai Societăţii URBAN TITU S.R.L",
+			"Administrator-SC MUNICIPAL SECURITY SRL", "Medic specialist ML", "Referent IAM"},
+		"anofm": {"Masinist la masini mobile pentru transporturi interioare", "Auditor de mediu", "Asistent medical BI"},
+	} {
+		for _, title := range titles {
+			if got, _ := importer.Classified(platform, title); len(got.Domains) != 0 {
+				t.Errorf("%s %s: %v %v", platform, title, got.Domains, got.Areas)
+			}
+		}
+	}
+	for _, tc := range []struct{ platform, title, area string }{
+		{"posturi-gov", "Analist programator II", "Backend"},
+		{"posturi-gov", "Informatician", "Sysadmin"},
+		{"posturi-gov", "Expert securitate cibernetica", "Security"},
+		{"posturi-gov", "Expert IA · Serviciul tehnologia informației și transformare digitală", "Sysadmin"},
+		{"posturi-gov", "Expert inteligență artificială", "AI"},
+		{"posturi-gov", "CONSILIER,CLASA 1, GRAD SUPERIOR,Compartimentului Taxe și Impozite, Contabilitate și Achizitii publ", "Tax"},
+		{"anofm", "Inginer de date complexe (big data)", "Data"},
+		{"anofm", "Programator de sistem informatic", "Backend"},
+		{"anofm", "Dezvoltator aplicatii mobile", "Mobile"},
+		{"anofm", "Auditor intern", "Audit"},
+		{"greenhouse", "AI Engineer", "AI"},
+		{"greenhouse", "BI Developer", "Data"},
+		{"greenhouse", "Mobile Developer", "Mobile"},
+		{"greenhouse", "SOC Analyst", "Security"},
+		{"greenhouse", "IAM Engineer", "Security"},
+	} {
+		if got, _ := importer.Classified(tc.platform, tc.title); !slices.Contains(got.Areas, tc.area) {
+			t.Errorf("%s %s: %v, want %s", tc.platform, tc.title, got.Areas, tc.area)
+		}
+	}
+	for _, title := range []string{"Auditor de mediu", "Auditor energetic", "Auditor de calitate", "Environmental Auditor", "Quality Auditor"} {
+		if got := extract.Classify(title); slices.Contains(got.Domains, "finance") {
+			t.Errorf("%s is no financial audit: %v", title, got.Areas)
+		}
+	}
+	if got, maybe := importer.Classified("posturi-gov", "Consilier IA"); !maybe || len(got.Domains) != 0 {
+		t.Errorf("a generic post waits for its announcement: %v %v", got, maybe)
+	}
+}
+
+func TestRelabelsPutStoredJobsUnderTheCurrentRules(t *testing.T) {
+	id := func(n int) uuid.UUID { return uuid.MustParse(fmt.Sprintf("00000000-0000-4000-8000-%012d", n)) }
+	open := []repositories.ImportedTitle{
+		{ID: id(1), Origin: "posturi-gov", Title: "Specialitatea boli infecțioase la Cabinet BI", Domains: []string{"it"}, Areas: []string{"Data"}},
+		{ID: id(2), Origin: "anofm", Title: "Programator", Domains: []string{"it"}, Areas: []string{"Backend"}},
+		{ID: id(3), Origin: "anofm", Title: "Programator", Domains: []string{"it"}, Areas: []string{"Sysadmin"}},
+		{ID: id(4), Origin: "posturi-gov", Title: "Consilier IA", Domains: []string{"accounting"}, Areas: []string{"General accounting"}},
+		{ID: id(5), Origin: "greenhouse", Title: "AI Engineer", Domains: []string{"it"}, Areas: []string{"AI"}},
+	}
+	got := importer.Relabels(open)
+	want := []repositories.Relabel{{ID: id(1), Domains: []string{}, Areas: []string{}}, {ID: id(3), Domains: []string{"it"}, Areas: []string{"Backend"}}}
+	if len(got) != len(want) {
+		t.Fatalf("relabels: %+v", got)
+	}
+	for i := range want {
+		if got[i].ID != want[i].ID || !slices.Equal(got[i].Domains, want[i].Domains) || !slices.Equal(got[i].Areas, want[i].Areas) {
+			t.Fatalf("relabel %d: %+v, want %+v", i, got[i], want[i])
+		}
+	}
+}
+
+func TestImportRunLabelsStoredJobsAgain(t *testing.T) {
+	stale := repositories.ImportedTitle{ID: uuid.New(), Origin: "anofm", Title: "Masinist la masini mobile pentru transporturi interioare",
+		Domains: []string{"it"}, Areas: []string{"Mobile"}}
+	kept := repositories.ImportedTitle{ID: uuid.New(), Origin: "anofm", Title: "Programator", Domains: []string{"it"}, Areas: []string{"Backend"}}
+	store := &memoryImports{jobs: map[string]models.ImportedJob{}, open: []repositories.ImportedTitle{stale, kept}}
+	im := importer.New(store, &fakeLister{}, nil, nil, freeLock, time.Millisecond)
+	im.RunOnce(context.Background())
+	if len(store.relabelled) != 1 || store.relabelled[0].ID != stale.ID || len(store.relabelled[0].Domains) != 0 {
+		t.Fatalf("the stale job closes, the other stays: %+v", store.relabelled)
+	}
+	store.open, store.relabelled = []repositories.ImportedTitle{kept}, nil
+	im.RunOnce(context.Background())
+	if len(store.relabelled) != 0 {
+		t.Fatalf("nothing changed, nothing written: %+v", store.relabelled)
+	}
+	store.open, store.relabelErr = []repositories.ImportedTitle{stale}, errors.New("database down")
+	store.openErr = nil
+	if im.RunOnce(context.Background()) == nil {
+		t.Fatal("a failed relabel is only logged")
+	}
+	store.openErr = errors.New("database down")
+	if im.RunOnce(context.Background()) == nil {
+		t.Fatal("a failed read is only logged")
 	}
 }
 

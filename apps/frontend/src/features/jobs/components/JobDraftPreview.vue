@@ -53,7 +53,7 @@ const set = (patch: Partial<JobDraft>) => {
     <AppCard tone="accented" padding="sm" class="flex flex-col gap-2.5" data-test="draft-match">
       <div class="flex items-center gap-3">
         <ScoreTile :fit="match.fit" :rough="match.rough" label />
-        <span class="text-sm leading-snug font-bold">{{ match.verdict }}</span>
+        <span class="text-sm leading-snug font-bold">{{ match.fit === null ? t.jobs.fit.notScoredVerdict : match.verdict }}</span>
       </div>
       <p v-if="knockout" role="note" class="m-0 flex items-start gap-2 rounded-[10px] bg-ember-950 px-3 py-2.5 text-[13px] leading-snug font-semibold text-ember-100" data-test="knockout">
         <UIcon name="i-lucide-triangle-alert" class="mt-px size-4 shrink-0 text-ember-400" />

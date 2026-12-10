@@ -15,7 +15,7 @@ import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import SkillChip from '@/features/common/components/SkillChip.vue'
 import StatTile from '@/features/common/components/StatTile.vue'
 import { formatDate, t } from '@/features/common/i18n'
-import { DEFAULT_THRESHOLD, formatFit } from '@/features/jobs/fit'
+import { byFit, DEFAULT_THRESHOLD, formatFit, reaches } from '@/features/jobs/fit'
 import { placeOf } from '@/features/jobs/match'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { useApplicationMutations } from '../composables/useApplications'
@@ -32,12 +32,12 @@ const profile = useProfileQuery()
 const words = computed(() => t.value.applications.savedPage)
 const bar = computed(() => profile.data.value?.fit_threshold ?? DEFAULT_THRESHOLD)
 
-// The service lists the newest first; the best match puts the highest fit first.
+// The service lists the newest first; the best match puts the highest fit first and the jobs not scored last.
 const saved = computed(() => {
   const entries = tracked.value.filter(entry => entry.status === 'saved')
-  return sort.value === 'match' ? [...entries].sort((a, b) => b.fit - a.fit || b.score - a.score) : entries
+  return sort.value === 'match' ? [...entries].sort(byFit) : entries
 })
-const above = computed(() => saved.value.filter(entry => entry.fit >= bar.value).length)
+const above = computed(() => saved.value.filter(entry => reaches(entry.fit, bar.value)).length)
 
 /** The skills most saved jobs miss, with how many miss each. */
 const gaps = computed(() => {
@@ -90,7 +90,7 @@ const prepare = (id: string) => router.push({ name: 'crashr-prep', params: { id 
 
         <DataTable :columns="columns" :rows="saved" :row-key="entry => entry.job.id" :label="words.title" row-test="saved-job">
           <template #fit="{ row }">
-            <ScoreTile :fit="row.fit" :rough="row.rough" size="xs" :tone="row.fit >= bar ? 'above' : 'below'" />
+            <ScoreTile :fit="row.fit" :rough="row.rough" size="xs" :tone="reaches(row.fit, bar) ? 'above' : 'below'" />
           </template>
           <template #job="{ row }">
             <div class="flex min-w-0 flex-col">
@@ -108,7 +108,7 @@ const prepare = (id: string) => router.push({ name: 'crashr-prep', params: { id 
             <div class="flex min-w-0 items-center gap-2.5">
               <span class="flex w-14 flex-none flex-col gap-1">
                 <span class="text-xs font-extrabold text-toned"><span aria-hidden="true">{{ words.mustCount(musts(row).had, musts(row).all) }}</span><span class="sr-only">{{ words.mustAria(musts(row).had, musts(row).all) }}</span></span>
-                <ProgressBar :value="musts(row).percent" :label="words.columns.musts" size="xs" :tone="row.fit >= bar ? 'accent' : 'muted'" />
+                <ProgressBar :value="musts(row).percent" :label="words.columns.musts" size="xs" :tone="reaches(row.fit, bar) ? 'accent' : 'muted'" />
               </span>
               <span class="flex min-w-0 flex-wrap gap-1" data-test="missing">
                 <SkillChip v-for="skill in row.missing.slice(0, MISSING_SHOWN)" :key="skill" :skill="skill" kind="missing" size="sm" :prefix="words.missingPrefix" />
@@ -121,7 +121,7 @@ const prepare = (id: string) => router.push({ name: 'crashr-prep', params: { id 
           </template>
           <template #actions="{ row }">
             <div class="flex items-center gap-1">
-              <AppButton :label="words.prepareCv" size="sm" :kind="row.fit >= bar ? 'primary' : 'secondary'" @click="prepare(row.job.id)" />
+              <AppButton :label="words.prepareCv" size="sm" :kind="reaches(row.fit, bar) ? 'primary' : 'secondary'" @click="prepare(row.job.id)" />
               <AppButton :to="{ name: 'crashr-job', params: { id: row.job.id } }" :label="t.applications.details" size="sm" kind="ghost" />
               <AppButton icon="i-lucide-trash-2" :aria-label="words.remove" size="sm" kind="ghost" @click="remove.mutate(row.job.id)" />
             </div>

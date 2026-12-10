@@ -146,7 +146,7 @@ export const cvListSchema = z.object({ items: z.array(cvSchema) })
 export const prepQuestionsSchema = z.object({
   job_id: z.string(),
   base_score: z.number(),
-  base_fit: z.number().optional(),
+  base_fit: z.number().nullable().optional(),
   /** The job's similarity to the target roles that base_score was made with; the answers are scored with it too. */
   role_similarity: z.number().nullable().optional(),
   covered: z.array(z.string()),

@@ -5,7 +5,7 @@ import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { matchingSkills } from '@/features/profile/skills'
 import type { JobCard } from '../api/jobs.schema'
 import { byCompany, companyOptions } from '../companies'
-import { DEFAULT_THRESHOLD, fitReasons, passesFit, scoreJob, type Fit } from '../fit'
+import { byFit, DEFAULT_THRESHOLD, fitReasons, passesFit, scoreJob, type Fit } from '../fit'
 import { byPosted, postedTime } from '../posted'
 import { personOf, type JobMatch } from '../match'
 import { useJobSearchStore } from '../stores/search'
@@ -25,7 +25,10 @@ export const SEARCH_DELAY_MS = 250
 /** The jobs service's own maximum: the deck ranks every job the filters find, so it asks for all of them up to this. */
 export const DECK_LIMIT = 2000
 
-/** The jobs the filters find, best fit (or newest) first, one per company and title, without the ones already saved or skipped. */
+/**
+ * The jobs the filters find, best fit (or newest) first and the jobs not scored after the scored ones, one per company
+ * and title, without the ones already saved or skipped.
+ */
 export function useDeck() {
   const search = useJobSearchStore()
   const query = refDebounced(toRef(search, 'query'), SEARCH_DELAY_MS)
@@ -40,7 +43,7 @@ export function useDeck() {
   const scored = computed(() => {
     const skills = profile.data.value ? matchingSkills(profile.data.value) : []
     return (jobs.data.value?.items ?? []).map(job => ({ ...job, ...scoreJob(job, skills, person.value) }))
-      .sort((a, b) => b.fit - a.fit || b.score - a.score)
+      .sort(byFit)
   })
   const found = computed(() => {
     const tracked = new Set((applications.data.value ?? []).map(item => item.job_id))

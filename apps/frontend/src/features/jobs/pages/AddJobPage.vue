@@ -17,7 +17,7 @@ import LinkBatch from '../components/LinkBatch.vue'
 import SendToCrashrCard from '../components/SendToCrashrCard.vue'
 import { useAddJob } from '../composables/useJobs'
 import { useLinkBatch } from '../composables/useLinkBatch'
-import { scoreJob } from '../fit'
+import { scoreJob, seenOf } from '../fit'
 import { personOf } from '../match'
 import { isLink, linksIn, MIN_AD_LENGTH, unreadableMessage } from '../reading'
 import { sentJob } from '../sendToCrashr'
@@ -182,7 +182,7 @@ async function save(tailor: boolean) {
     const saved = created.value ?? await create.mutateAsync(parsed.data)
     created.value = saved
     const scored = person.value ? scoreJob(draft.value, matchingSkills(person.value), personOf(person.value)) : undefined
-    await setStatus.mutateAsync({ jobId: saved.id, status: 'saved', seen: scored && { score: scored.score, fit: scored.fit } })
+    await setStatus.mutateAsync({ jobId: saved.id, status: 'saved', seen: scored && seenOf(scored) })
     await router.push(tailor ? { name: 'crashr-prep', params: { id: saved.id } } : { name: 'crashr-saved' })
   }
   catch (problem) {

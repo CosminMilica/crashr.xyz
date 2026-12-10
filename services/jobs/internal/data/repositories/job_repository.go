@@ -64,6 +64,26 @@ type ImportStore interface {
 	Backfilled(ctx context.Context, origin, board string) (bool, error)
 	// MarkBackfilled records that a board's list was read back over its whole window at.
 	MarkBackfilled(ctx context.Context, origin, board string, at time.Time) error
+	// OpenImported lists the open jobs the boards import, by their title and field of work.
+	OpenImported(ctx context.Context) ([]ImportedTitle, error)
+	// Relabel gives open imported jobs a new field of work, closes the ones in none, and returns how many closed.
+	Relabel(ctx context.Context, changes []Relabel) (int64, error)
+}
+
+// ImportedTitle is an open imported job's title and the field of work it was kept in.
+type ImportedTitle struct {
+	ID      uuid.UUID
+	Origin  string
+	Title   string
+	Domains []string
+	Areas   []string
+}
+
+// Relabel is an imported job's field of work under the current title rules; no domain closes it.
+type Relabel struct {
+	ID      uuid.UUID
+	Domains []string
+	Areas   []string
 }
 
 const (
@@ -366,6 +386,44 @@ func (r *PgJobRepository) closing(ctx context.Context, where string, args ...any
 		tag, err := db.Exec(ctx, "UPDATE jobs SET closed_at = now() WHERE source = 'import' AND closed_at IS NULL AND "+where, args...)
 		closed = tag.RowsAffected()
 		return err
+	})
+	return closed, err
+}
+
+func (r *PgJobRepository) OpenImported(ctx context.Context) ([]ImportedTitle, error) {
+	var open []ImportedTitle
+	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		rows, err := db.Query(ctx, "SELECT id, origin, title, domains, areas FROM jobs WHERE source = 'import' AND closed_at IS NULL ORDER BY id")
+		if err != nil {
+			return err
+		}
+		open, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (ImportedTitle, error) {
+			var job ImportedTitle
+			return job, row.Scan(&job.ID, &job.Origin, &job.Title, &job.Domains, &job.Areas)
+		})
+		return err
+	})
+	return nonNil(open), err
+}
+
+func (r *PgJobRepository) Relabel(ctx context.Context, changes []Relabel) (int64, error) {
+	var closed int64
+	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		for _, change := range changes {
+			query := "UPDATE jobs SET domains = $2, areas = $3 WHERE id = $1 AND source = 'import' AND closed_at IS NULL"
+			args := []any{change.ID, nonNil(change.Domains), nonNil(change.Areas)}
+			if len(change.Domains) == 0 {
+				query, args = "UPDATE jobs SET closed_at = now() WHERE id = $1 AND source = 'import' AND closed_at IS NULL", args[:1]
+			}
+			tag, err := db.Exec(ctx, query, args...)
+			if err != nil {
+				return err
+			}
+			if len(change.Domains) == 0 {
+				closed += tag.RowsAffected()
+			}
+		}
+		return nil
 	})
 	return closed, err
 }

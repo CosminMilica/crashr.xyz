@@ -39,6 +39,26 @@ describe('JobPage', () => {
     expect(cvs.analyses).toEqual([])
   })
 
+  it('does not score a job whose ad gave no requirements, and saves it without a score', async () => {
+    const { applications, jobs } = useServices()
+    Object.assign(jobs.jobs.find(job => job.id === seedId(2))!, { must_have: [], nice_to_have: [], qualifications: [], responsibilities: [] })
+    await mountPage(JobPage, { at: `/jobs/${seedId(2)}`, props: { id: seedId(2) } })
+    expect(document.querySelector('[data-test="fit"]')!.textContent).toBe('—fit')
+    expect(text()).toContain('No score: the ad lists no requirements to compare with your profile.')
+    expect(document.querySelector('[data-test="fit-reasons"]')!.textContent).toBe('Not enough in the ad to score')
+    expect(document.querySelector('[data-test="skip-badge"]')).toBeNull()
+    expect(document.querySelector('[data-test="fit-not-scored"]')!.textContent).toBe('Not enough in the ad to score')
+    expect(document.querySelector('[data-test="fit-capped"]')).toBeNull()
+    await click(button('Save for later'))
+    expect(applications.applications.get(seedId(2))).toMatchObject({ status: 'saved', score: null, fit: null })
+    document.body.innerHTML = ''
+    setLocale('ro')
+    await mountPage(JobPage, { at: `/jobs/${seedId(2)}`, props: { id: seedId(2) } })
+    expect(text()).toContain('Fără notă: anunțul nu are cerințe de comparat cu profilul tău.')
+    expect(document.querySelector('[data-test="fit-reasons"]')!.textContent).toBe('Anunțul nu spune destul ca să-l notăm')
+    setLocale('en')
+  })
+
   it('has Claude read an imported job once it is saved, and says when its board no longer lists it', async () => {
     const { applications, jobs, cvs } = useServices()
     Object.assign(jobs.jobs.find(job => job.id === seedId(2))!, {

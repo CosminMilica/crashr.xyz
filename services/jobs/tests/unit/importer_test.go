@@ -291,6 +291,26 @@ type memoryImports struct {
 	linksErr   error
 	checks     []string
 	checkedErr error
+	// open are the open imported jobs the sweep reads; relabelled what it changed.
+	open       []repositories.ImportedTitle
+	openErr    error
+	relabelled []repositories.Relabel
+	relabelErr error
+}
+
+func (m *memoryImports) OpenImported(context.Context) ([]repositories.ImportedTitle, error) {
+	return m.open, m.openErr
+}
+
+func (m *memoryImports) Relabel(_ context.Context, changes []repositories.Relabel) (int64, error) {
+	m.relabelled = append(m.relabelled, changes...)
+	closed := int64(0)
+	for _, change := range changes {
+		if len(change.Domains) == 0 {
+			closed++
+		}
+	}
+	return closed, m.relabelErr
 }
 
 func (m *memoryImports) CloseJobs(_ context.Context, _, _ string, keys []string) (int64, error) {

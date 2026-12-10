@@ -149,7 +149,8 @@ stay the skills alone, so a language the profile does not list is never claimed 
 `base_fit` is the fit (1.0 to 5.0) Find jobs shows beside the match (`cvdoc.FitOf`, a port of the web app's `fitOf`):
 the match weighs 0.85, the place 0.10 and the profile's target levels and fields 0.05, a part the profile or the ad
 says nothing about is left out and the rest reweighed, the result goes through a fixed curve onto 1 to 5, and it is
-capped at 2.0 when the match is capped. The same shared cases hold its `fits`. See
+capped at 2.0 when the match is capped. It is `null` when the ad gave no requirements: such a job is not scored. The
+same shared cases hold its `fits`. See
 [the fit score plan](../plans/2026-12-09-fit-score.md).
 
 ## Writing

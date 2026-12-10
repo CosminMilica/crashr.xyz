@@ -16,6 +16,7 @@ import JobGrid from './JobGrid.vue'
 import SwipeDeck from './SwipeDeck.vue'
 import { useDeck, type Decision, type ScoredJob } from '../composables/useDeck'
 import { analyzeImported } from '../composables/useJobs'
+import { seenOf } from '../fit'
 import { useJobSearchStore } from '../stores/search'
 
 const UNDO_MS = 3500
@@ -56,11 +57,11 @@ function remember(job: ScoredJob, decision: 'save' | 'skip') {
 
 function onDecide(decision: Decision, job: ScoredJob) {
   if (decision === 'skip') {
-    skip.mutate({ jobId: job.id, seen: { score: job.score, fit: job.fit } })
+    skip.mutate({ jobId: job.id, seen: seenOf(job) })
     remember(job, 'skip')
     return
   }
-  setStatus.mutate({ jobId: job.id, status: 'saved', seen: { score: job.score, fit: job.fit } })
+  setStatus.mutate({ jobId: job.id, status: 'saved', seen: seenOf(job) })
   analyzeImported(job)
   if (decision === 'save') remember(job, 'save')
   else router.push({ name: 'crashr-prep', params: { id: job.id } })

@@ -13,7 +13,7 @@ import (
 
 const matchEval = "../../../../apps/frontend/src/test/match-eval/"
 
-// The web app's matchJob and fitOf, and ScoreJob and FitOf, read the same cases (match.eval.test.ts): 59 jobs, each
+// The web app's matchJob and fitOf, and ScoreJob and FitOf, read the same cases (match.eval.test.ts): 60 jobs, each
 // scored for five profiles, must come out the same in both.
 func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 	var jobs []models.Job
@@ -26,13 +26,13 @@ func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 			Name  string                     `json:"name"`
 			Patch map[string]json.RawMessage `json:"patch"`
 		} `json:"profiles"`
-		Jobs   []models.Job                  `json:"jobs"`
-		Scores map[string]map[string]int     `json:"scores"`
-		Fits   map[string]map[string]float64 `json:"fits"`
+		Jobs   []models.Job                   `json:"jobs"`
+		Scores map[string]map[string]int      `json:"scores"`
+		Fits   map[string]map[string]*float64 `json:"fits"`
 	}
 	readJSON(t, matchEval+"match-cases.json", &cases)
 	all := append(jobs, cases.Jobs...)
-	if len(all) != 59 || len(cases.Profiles) != 5 {
+	if len(all) != 60 || len(cases.Profiles) != 5 {
 		t.Fatalf("%d jobs and %d profiles in the cases", len(all), len(cases.Profiles))
 	}
 	for _, variant := range cases.Profiles {
@@ -55,9 +55,13 @@ func TestScoreJobMatchesTheWebAppOnTheSharedCases(t *testing.T) {
 			if want := cases.Scores[variant.Name][job.ID.String()]; got != want {
 				t.Errorf("%s, %s %q: got %d, the web app %d", variant.Name, job.ID, job.Title, got, want)
 			}
-			fit := cvdoc.FitOf(cvdoc.ReadJob(job), known, reader).Fit
-			if want := cases.Fits[variant.Name][job.ID.String()]; fit != want {
-				t.Errorf("%s, %s %q: fit %v, the web app %v", variant.Name, job.ID, job.Title, fit, want)
+			fit := cvdoc.FitOf(cvdoc.ReadJob(job), known, reader)
+			want, listed := cases.Fits[variant.Name][job.ID.String()]
+			switch {
+			case !listed:
+				t.Errorf("%s, %s %q: no fit in the cases", variant.Name, job.ID, job.Title)
+			case want == nil && fit.Scored, want != nil && (!fit.Scored || fit.Fit != *want):
+				t.Errorf("%s, %s %q: fit %+v, the web app %v", variant.Name, job.ID, job.Title, fit, want)
 			}
 		}
 	}

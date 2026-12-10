@@ -7,8 +7,9 @@ import { levelLabel, levelOf, matchJob, type JobMatch, type Person } from './mat
  * through a fixed curve. The match is matchJob's score: the requirements one by one (must-have 4, nice-to-have 2, a
  * close tool half, an unread line 3 met by half, a prior of 10), lowered for missing years, an outgrown level and a
  * role away from the person's. Place and preferences add what the match does not read. A part the job or the profile
- * says nothing about is left out and the others share its weight. services/cv/internal/cvdoc/fit.go has the same
- * rules; match-cases.json holds the fits both must give.
+ * says nothing about is left out and the others share its weight, except the match: a job whose ad gave no
+ * requirements is not scored, since place and preferences alone say nothing about whether the person can do it.
+ * services/cv/internal/cvdoc/fit.go has the same rules; match-cases.json holds the fits both must give.
  */
 export const FIT_WEIGHTS = { match: 0.85, place: 0.1, preferences: 0.05 } as const
 
@@ -22,7 +23,8 @@ export interface FitPart {
 }
 
 export interface Fit {
-  fit: number
+  /** 1.0 to 5.0; null when the ad gave no requirements to score against. */
+  fit: number | null
   raw: number
   parts: FitPart[]
   /** A requirement the profile lacks or a place the preferences rule out caps the fit at FIT_CAP. */
@@ -118,9 +120,20 @@ export function fitOf(job: FitJob, match: FitMatch, person: Pick<Person, 'place'
   const total = known.reduce((sum, part) => sum + part.weight, 0)
   const raw = total ? known.reduce((sum, part) => sum + part.weight * part.value!, 0) / total : 0
   const capped = match.hard.length > 0 || Boolean(match.place)
+  if (values.match === null) return { fit: null, raw, parts, capped, rough: false }
   const fit = Math.round((1 + 4 * curve(raw)) * 10) / 10
   return { fit: capped ? Math.min(fit, FIT_CAP) : fit, raw, parts, capped, rough: match.rough }
 }
+
+/** Best fit first, the jobs not scored after every scored one. */
+export const byFit = (a: Pick<Fit, 'fit'> & { score: number }, b: Pick<Fit, 'fit'> & { score: number }) =>
+  (b.fit ?? 0) - (a.fit ?? 0) || b.score - a.score
+
+/** Whether a fit reaches the bar; a job not scored never does. */
+export const reaches = (fit: number | null, bar: number) => fit !== null && fit >= bar
+
+/** What a save or skip records the person saw: nothing for a job not scored. */
+export const seenOf = ({ score, fit }: { score: number, fit: number | null }) => (fit === null ? undefined : { score, fit })
 
 /** Whether the job falls under the person's bar and they have not kept it anyway. */
 /** "4.2" in English, "4,2" in Romanian. */
@@ -131,10 +144,11 @@ export type FitFloor = 'any' | 3 | 4 | 'bar'
 export const FIT_FLOORS: FitFloor[] = ['any', 3, 4, 'bar']
 
 /** Whether a job passes the fit filter; a job the person kept anyway always does. */
-export const passesFit = (fit: number, floor: FitFloor, threshold: number, kept: boolean) =>
-  kept || floor === 'any' || fit >= (floor === 'bar' ? threshold : floor)
+export const passesFit = (fit: number | null, floor: FitFloor, threshold: number, kept: boolean) =>
+  kept || floor === 'any' || reaches(fit, floor === 'bar' ? threshold : floor)
 
-export const suggestSkip = (fit: number, threshold: number, kept: boolean) => !kept && fit < threshold
+/** Under the person's bar and not kept; a job not scored gets no suggestion. */
+export const suggestSkip = (fit: number | null, threshold: number, kept: boolean) => !kept && fit !== null && fit < threshold
 
 /** A job's match and fit for the person, as Find jobs, the job page and Saved show them. */
 export function scoreJob<J extends Parameters<typeof matchJob>[0] & FitJob>(job: J, skills: string[], person?: Person): JobMatch & Fit {
@@ -151,6 +165,7 @@ const modeLabel = (mode: string) => (t.value.jobs.workModes as Record<string, st
  */
 export function fitReasons(job: FitJob, scored: JobMatch & Fit, person: Pick<Person, 'place' | 'levels' | 'domains'>): string[] {
   const words = t.value.jobs.fit
+  if (scored.fit === null) return [words.notScored]
   const musts = job.must_have ?? []
   const had = musts.filter(item => scored.matched.includes(item)).length
   const reasons: string[] = musts.length ? [words.musts(had, musts.length)] : []

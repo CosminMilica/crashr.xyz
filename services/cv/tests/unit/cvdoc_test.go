@@ -519,5 +519,22 @@ func TestQuestionsSayTheSimilarityTheBaseScoreWasMadeWith(t *testing.T) {
 	asked := cvdoc.Questions(job, person, now)
 	equal(t, *asked.RoleSimilarity, 0.55)
 	equal(t, asked.BaseScore, cvdoc.ScoreJob(job, cvdoc.MatchingSkills(person), cvdoc.PersonOf(person, now)))
-	equal(t, asked.BaseFit, cvdoc.FitOf(job, cvdoc.MatchingSkills(person), cvdoc.PersonOf(person, now)).Fit)
+	fit := cvdoc.FitOf(job, cvdoc.MatchingSkills(person), cvdoc.PersonOf(person, now))
+	equal(t, fit.Scored, true)
+	equal(t, *asked.BaseFit, fit.Fit)
+}
+
+func TestAJobWhoseAdGaveNoRequirementsIsNotScored(t *testing.T) {
+	person := sampleProfile(t)
+	ad := engineJob(t, 0).Job
+	ad.MustHave, ad.NiceToHave, ad.Qualifications, ad.Responsibilities, ad.Bonuses = nil, nil, nil, nil, nil
+	ad.City, ad.WorkMode, ad.Domains = "", "", []string{"it"}
+	job := cvdoc.ReadJob(ad)
+	fit := cvdoc.FitOf(job, cvdoc.MatchingSkills(person), cvdoc.PersonOf(person, now))
+	equal(t, fit, cvdoc.Fit{Raw: fit.Raw})
+	equal(t, cvdoc.Questions(job, person, now).BaseFit == nil, true)
+	raw, err := json.Marshal(cvdoc.Questions(job, person, now))
+	if err != nil || !strings.Contains(string(raw), `"base_fit":null`) {
+		t.Fatalf("base_fit: %s %v", raw, err)
+	}
 }

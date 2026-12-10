@@ -266,7 +266,7 @@ export function hardMissing(job: Requirements, person: Pick<Person, 'languages' 
  * never mix. Bump it with any change to what matchJob or fitOf scores for a person; the shared cases (match-cases.json)
  * are written with it.
  */
-export const SCORE_VERSION = 4
+export const SCORE_VERSION = 5
 
 /** Fewer requirements read than this and the score is a rough guess. */
 const FEW_REQUIREMENTS = 3

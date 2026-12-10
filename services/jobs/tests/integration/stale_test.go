@@ -2,6 +2,7 @@ package integration_test
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -125,4 +126,54 @@ func containsLink(links []repositories.Link, id uuid.UUID, url string) bool {
 		}
 	}
 	return false
+}
+
+// The importer reads its open jobs' titles and labels them again without a tenant: a new field of work is kept, a job
+// in none closes, and a closed job or one a person added is never touched.
+func TestImportedJobsAreLabelledAgainAgainstPostgres(t *testing.T) {
+	ctx := context.Background()
+	pool := asAppRole(t, migrated(t))
+	importer := repositories.NewPgJobRepository(pool)
+	mine := repositories.NewPgJobRepository(pool).WithScope(bindTenant(pool))
+	me := identity.New(uuid.New(), "me")
+	now := time.Now()
+	moved, medical, ended := importedJob("1", "Programator"), importedJob("2", "Specialitatea boli infecțioase la Cabinet BI"), importedJob("3", "SRE")
+	moved.Domains, medical.Domains, ended.Domains = []string{"it"}, []string{"it"}, []string{"it"}
+	for _, job := range []models.ImportedJob{moved, medical, ended} {
+		if _, err := importer.Import(ctx, job, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := importer.CloseJobs(ctx, "greenhouse", "northwind", []string{"3"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := mine.Create(ctx, me, models.JobInput{Title: "Cabinet BI", Source: "text"}, []string{"Data"}, []string{"it"}); err != nil {
+		t.Fatal(err)
+	}
+	open, err := importer.OpenImported(ctx)
+	if err != nil || len(open) != 2 {
+		t.Fatalf("only the open imported jobs: %+v %v", open, err)
+	}
+	byTitle := map[string]repositories.ImportedTitle{}
+	for _, job := range open {
+		byTitle[job.Title] = job
+	}
+	if got := byTitle["Programator"]; got.Origin != "greenhouse" || !slices.Equal(got.Domains, []string{"it"}) || !slices.Equal(got.Areas, []string{"DevOps"}) {
+		t.Fatalf("a job's title and field: %+v", got)
+	}
+	closed, err := importer.Relabel(ctx, []repositories.Relabel{
+		{ID: byTitle["Programator"].ID, Domains: []string{"it"}, Areas: []string{"Backend"}},
+		{ID: byTitle["Specialitatea boli infecțioase la Cabinet BI"].ID},
+	})
+	if err != nil || closed != 1 {
+		t.Fatalf("one job closes: %d %v", closed, err)
+	}
+	open, err = importer.OpenImported(ctx)
+	if err != nil || len(open) != 1 || open[0].Title != "Programator" || !slices.Equal(open[0].Areas, []string{"Backend"}) {
+		t.Fatalf("the moved job takes its new area: %+v %v", open, err)
+	}
+	jobs, err := mine.List(ctx, me, models.JobFilter{Limit: 10})
+	if err != nil || !slices.ContainsFunc(jobs, func(j models.JobCard) bool { return j.Title == "Cabinet BI" && j.ClosedAt == nil }) {
+		t.Fatalf("a job a person added stays: %+v %v", jobs, err)
+	}
 }
