@@ -227,7 +227,18 @@ func (s *Service) ensure(ident identity.IdentityContext, ids []uuid.UUID) {
 }
 
 func (s *Service) embed(ctx context.Context, ident identity.IdentityContext, ids []uuid.UUID) (int, error) {
-	ads, err := s.store.Ads(ctx, ident, ids)
+	// An earlier run may have embedded some of them since the request found them missing.
+	have, err := s.store.Vectors(ctx, ident, ids, Model)
+	if err != nil {
+		return 0, err
+	}
+	var todo []uuid.UUID
+	for _, id := range ids {
+		if _, ok := have[id]; !ok {
+			todo = append(todo, id)
+		}
+	}
+	ads, err := s.store.Ads(ctx, ident, todo)
 	if err != nil || len(ads) == 0 {
 		return 0, err
 	}

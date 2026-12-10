@@ -364,7 +364,10 @@ test('an application goes from applied to an interview, a note and a close', asy
   const applied = page.locator('[data-test="stage-applied"]');
   await expect(applied.getByRole('heading', { name: job.title })).toBeVisible();
 
-  await applied.getByRole('button', { name: 'They contacted me' }).click();
+  // A follow-up is due, so the row's button is I followed up and They contacted me is in its menu.
+  await expect(applied.getByRole('button', { name: 'I followed up' })).toBeVisible();
+  await applied.getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: 'They contacted me' }).click();
   const dialog = page.getByRole('dialog', { name: 'They contacted you' });
   await dialog.getByRole('button', { name: 'Email' }).click();
   await dialog.getByLabel('Note (optional)').fill('Recruiter asked for a technical round');
