@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppCard from '@/features/common/components/AppCard.vue'
 import { areaLabel, t } from '@/features/common/i18n'
 import { DOMAIN_KEYS, type Domain } from '@/features/profile/api/profile.schema'
 import { DOMAIN_AREAS, DOMAIN_ICONS } from '@/features/jobs/api/jobs.schema'
@@ -13,13 +14,14 @@ function toggle(domain: Domain) {
 
 <template>
   <div role="group" :aria-label="t.onboarding.domainsGroup" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-test="domain-picker">
-    <button
+    <AppCard
       v-for="domain in DOMAIN_KEYS"
       :key="domain"
+      as="button"
       type="button"
       :aria-pressed="model.includes(domain)"
-      class="flex min-h-[176px] flex-col gap-2.5 rounded-[16px] border-2 p-[18px] text-left transition-colors"
-      :class="model.includes(domain) ? 'border-crashr-500 bg-crashr-950' : 'border-default bg-elevated hover:border-accented'"
+      :selected="model.includes(domain)"
+      class="flex min-h-[176px] flex-col gap-2.5 text-left"
       :data-test="`domain-${domain}`"
       @click="toggle(domain)"
     >
@@ -34,6 +36,6 @@ function toggle(domain: Domain) {
       <span class="mt-auto text-[12px] leading-snug font-bold text-crashr-300">
         {{ t.onboarding.filters }}: {{ DOMAIN_AREAS[domain].map(areaLabel).join(' · ') }}
       </span>
-    </button>
+    </AppCard>
   </div>
 </template>

@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AppButton from '@/features/common/components/AppButton.vue'
+import EmptyState from '@/features/common/components/EmptyState.vue'
+import FilterChips from '@/features/common/components/FilterChips.vue'
+import ListCard from '@/features/common/components/ListCard.vue'
+import LoadState from '@/features/common/components/LoadState.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { t } from '@/features/common/i18n'
 import type { Channel, FollowUpInput } from '../api/applications.schema'
 import { downloadIcs } from '../calendar'
@@ -47,9 +55,9 @@ const view = computed<View>(() => {
   if (asked === 'next' || asked === 'board') return asked
   return next.value.length || followUps.value.length ? 'next' : 'board'
 })
-const views = computed(() => [
-  { id: 'next' as const, label: t.value.applications.applicationsPage.upNext, total: next.value.length + followUps.value.length },
-  { id: 'board' as const, label: t.value.applications.applicationsPage.board, total: onBoard.value.length },
+const viewOptions = computed(() => [
+  { value: 'next' as const, label: t.value.applications.applicationsPage.upNext, count: next.value.length + followUps.value.length, test: 'view-next' },
+  { value: 'board' as const, label: t.value.applications.applicationsPage.board, count: onBoard.value.length, test: 'view-board' },
 ])
 function pick(id: View) {
   router.replace({ query: { ...route.query, view: id } })
@@ -61,9 +69,9 @@ const stage = computed<Stage>(() => {
   const asked = route.query.stage
   return typeof asked === 'string' && (asked === 'active' || (COLUMNS as readonly string[]).includes(asked)) ? asked as Stage : 'active'
 })
-const stages = computed(() => [
-  { id: 'active' as const, label: t.value.applications.applicationsPage.active, total: onBoard.value.length - count('closed') },
-  ...columns.value.map(column => ({ id: column.id, label: column.label, total: column.total })),
+const stageOptions = computed(() => [
+  { value: 'active' as Stage, label: t.value.applications.applicationsPage.active, count: onBoard.value.length - count('closed'), test: 'filter-active' },
+  ...columns.value.map(column => ({ value: column.id as Stage, label: column.label, count: column.total, test: `filter-${column.id}` })),
 ])
 const listed = computed(() => (stage.value === 'active'
   ? columns.value.filter(column => column.id !== 'closed' && column.total)
@@ -117,90 +125,57 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
 
 <template>
   <div class="flex w-full flex-col gap-6">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="flex flex-col gap-1">
-        <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.applications.applicationsPage.title }}</h1>
-        <p class="m-0 text-[15px] leading-snug font-medium text-muted">
-          {{ loading || error || empty ? t.applications.applicationsPage.subtitle : `${t.applications.applicationsPage.subtitle} ${summary}` }}
-        </p>
-      </div>
-      <div v-if="!loading && !error && !empty" class="flex flex-wrap gap-2">
-        <UButton icon="i-lucide-chart-no-axes-column" :to="{ name: 'crashr-stats' }" :label="t.applications.applicationsPage.stats" color="neutral" variant="outline" />
-        <UButton v-if="next.length" icon="i-lucide-calendar" :label="t.applications.applicationsPage.calendar" color="neutral" variant="outline" @click="downloadAll" />
-      </div>
-    </div>
-
-    <USkeleton v-if="loading" class="h-40 w-full rounded-[14px]" />
-    <UAlert v-else-if="error" color="error" variant="subtle" :title="t.applications.applicationsPage.loadError" :description="t.applications.tryLater" />
-    <div v-else-if="empty" class="flex flex-col gap-2.5 rounded-[14px] border border-default bg-elevated p-[22px]">
-      <p class="m-0 text-[15px] leading-normal font-medium text-muted">{{ t.applications.applicationsPage.empty }}</p>
-      <UButton :to="{ name: 'crashr-saved' }" :label="t.applications.applicationsPage.goToSaved" size="lg" block class="justify-center" />
-    </div>
-    <template v-else>
-      <div role="tablist" :aria-label="t.applications.applicationsPage.view" class="flex gap-1 self-start rounded-[10px] bg-accented p-1">
-        <button
-          v-for="option in views"
-          :key="option.id"
-          type="button"
-          role="tab"
-          :aria-selected="view === option.id"
-          class="flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-extrabold"
-          :class="view === option.id ? 'bg-ink-700 text-highlighted' : 'text-toned'"
-          :data-test="`view-${option.id}`"
-          @click="pick(option.id)"
-        >
-          {{ option.label }}<span class="font-bold text-dimmed">{{ option.total }}</span>
-        </button>
-      </div>
-
-      <template v-if="view === 'next'">
-        <UpNext v-if="next.length || followUps.length" :items="next" :follow-ups="followUps" :now="now" @open="open" @follow-up="askFollowUp" />
-        <div v-else class="flex flex-col items-start gap-2.5 rounded-[14px] border border-default bg-elevated p-[22px]" data-test="up-next-empty">
-          <p class="m-0 text-[15px] leading-normal font-medium text-muted">{{ t.applications.applicationsPage.nothingNext }}</p>
-          <UButton :label="t.applications.applicationsPage.openBoard" color="neutral" variant="outline" @click="pick('board')" />
-        </div>
+    <PageHeader :title="t.applications.applicationsPage.title" :subtitle="loading || error || empty ? t.applications.applicationsPage.subtitle : `${t.applications.applicationsPage.subtitle} ${summary}`">
+      <template v-if="!loading && !error && !empty" #actions>
+        <AppButton icon="i-lucide-chart-no-axes-column" :to="{ name: 'crashr-stats' }" :label="t.applications.applicationsPage.stats" />
+        <AppButton v-if="next.length" icon="i-lucide-calendar" :label="t.applications.applicationsPage.calendar" @click="downloadAll" />
       </template>
+    </PageHeader>
 
+    <LoadState :loading="loading" :error="Boolean(error)" :error-title="t.applications.applicationsPage.loadError" :error-description="t.applications.tryLater">
+      <EmptyState v-if="empty" :message="t.applications.applicationsPage.empty">
+        <template #action>
+          <AppButton :to="{ name: 'crashr-saved' }" :label="t.applications.applicationsPage.goToSaved" kind="primary" size="lg" block />
+        </template>
+      </EmptyState>
       <template v-else>
-        <div role="group" :aria-label="t.applications.applicationsPage.stage" class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
-          <UButton
-            v-for="option in stages"
-            :key="option.id"
-            :aria-pressed="stage === option.id"
-            color="neutral"
-            :variant="stage === option.id ? 'solid' : 'outline'"
-            class="flex-none rounded-full"
-            :data-test="`filter-${option.id}`"
-            @click="filter(option.id)"
+        <SegmentedControl :model-value="view" mode="tabs" :options="viewOptions" :label="t.applications.applicationsPage.view" @update:model-value="pick" />
+
+        <template v-if="view === 'next'">
+          <UpNext v-if="next.length || followUps.length" :items="next" :follow-ups="followUps" :now="now" @open="open" @follow-up="askFollowUp" />
+          <EmptyState v-else :message="t.applications.applicationsPage.nothingNext" data-test="up-next-empty">
+            <template #action>
+              <AppButton :label="t.applications.applicationsPage.openBoard" class="self-start" @click="pick('board')" />
+            </template>
+          </EmptyState>
+        </template>
+
+        <template v-else>
+          <FilterChips :model-value="stage" :options="stageOptions" :label="t.applications.applicationsPage.stage" @update:model-value="filter" />
+          <EmptyState v-if="!listed.length" :message="t.applications.applicationsPage.noActive" />
+          <section
+            v-for="column in listed"
+            :key="column.id"
+            :aria-label="column.label"
+            class="flex flex-col gap-2"
+            :data-test="`stage-${column.id}`"
           >
-            {{ option.label }} <span class="opacity-60">{{ option.total }}</span>
-          </UButton>
-        </div>
-        <p v-if="!listed.length" class="m-0 rounded-[14px] border border-default bg-elevated p-[22px] text-[15px] font-medium text-muted">
-          {{ t.applications.applicationsPage.noActive }}
-        </p>
-        <section
-          v-for="column in listed"
-          :key="column.id"
-          :aria-label="column.label"
-          class="flex flex-col gap-2"
-          :data-test="`stage-${column.id}`"
-        >
-          <h2 class="m-0 flex items-center gap-2 px-1 text-xs font-extrabold tracking-wider text-muted uppercase">
-            <span
-              class="size-2 rounded-full"
-              :class="{ cv_ready: 'bg-crashr-500', applied: 'bg-ink-400', in_talks: 'bg-crashr-300', closed: 'bg-ink-600' }[column.id]"
-              aria-hidden="true"
-            />
-            {{ column.label }}<span class="text-dimmed">{{ column.total }}</span>
-          </h2>
-          <p v-if="!column.total" class="m-0 rounded-[14px] border border-default bg-elevated p-4 text-sm font-medium text-muted">{{ column.empty }}</p>
-          <ul v-else class="m-0 list-none divide-y divide-default overflow-hidden rounded-[14px] border border-default bg-elevated p-0" :data-test="`cards-${column.id}`">
-            <ApplicationRow v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" @follow-up="askFollowUp" />
-          </ul>
-        </section>
+            <SectionLabel :count="column.total" class="px-1">
+              <span
+                class="size-2 rounded-full"
+                :class="{ cv_ready: 'bg-crashr-500', applied: 'bg-ink-400', in_talks: 'bg-crashr-300', closed: 'bg-ink-600' }[column.id]"
+                aria-hidden="true"
+              />
+              {{ column.label }}
+            </SectionLabel>
+            <EmptyState v-if="!column.total" :message="column.empty" size="md" />
+            <ListCard v-else :data-test="`cards-${column.id}`">
+              <ApplicationRow v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" @follow-up="askFollowUp" />
+            </ListCard>
+          </section>
+        </template>
       </template>
-    </template>
+    </LoadState>
 
     <ApplicationPanel v-model:open="panel.open" :entry="panelEntry" :add-interview="panel.addInterview" :now="now" @follow-up="askFollowUp" />
     <FollowUpDialog

@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import AppCard from '@/features/common/components/AppCard.vue'
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { t } from '@/features/common/i18n'
 import ProgressBar from '@/features/common/components/ProgressBar.vue'
 import type { ReadyCv } from '../api/cv.schema'
@@ -11,9 +14,9 @@ defineEmits<{ improve: [] }>()
 </script>
 
 <template>
-  <section class="flex flex-col gap-2.5 rounded-[14px] bg-accented p-3.5" aria-labelledby="ats-title">
+  <AppCard as="section" tone="accented" padding="sm" class="flex flex-col gap-2.5" aria-labelledby="ats-title">
     <div class="flex items-baseline justify-between">
-      <h2 id="ats-title" class="m-0 text-xs font-extrabold tracking-wider text-toned uppercase">{{ t.cv.ats.title }}</h2>
+      <SectionLabel id="ats-title" tone="default">{{ t.cv.ats.title }}</SectionLabel>
       <span class="text-xl font-extrabold">{{ t.cv.ats.score(ats.passed, ats.total) }}</span>
     </div>
     <ProgressBar :value="Math.round((ats.passed / ats.total) * 100)" :label="t.cv.ats.title" />
@@ -32,6 +35,6 @@ defineEmits<{ improve: [] }>()
         </span>
       </li>
     </ul>
-    <UButton :label="t.cv.ats.improve" color="neutral" variant="outline" block class="justify-center bg-elevated" @click="$emit('improve')" />
-  </section>
+    <AppButton :label="t.cv.ats.improve" block class="bg-elevated" @click="$emit('improve')" />
+  </AppCard>
 </template>

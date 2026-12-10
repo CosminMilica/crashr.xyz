@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import ProfileSection from '@/features/profile/components/ProfileSection.vue'
@@ -39,7 +40,7 @@ const setAsking = (value: boolean) => patch.mutate({ ask_profile_questions: valu
   <ProfileSection v-if="stage" v-model:open="open" :title="t.cv.profileProbe.title" icon="i-lucide-wand-sparkles" :summary="summary" :data-test="dataTest[stage]">
     <template v-if="stage === 'off'">
       <p class="m-0 text-[13px] leading-snug font-medium text-muted">{{ t.cv.profileProbe.stopped }}</p>
-      <UButton color="neutral" variant="outline" :label="t.cv.profileProbe.resume" class="self-start" @click="setAsking(true)" />
+      <AppButton :label="t.cv.profileProbe.resume" class="self-start" @click="setAsking(true)" />
     </template>
     <p v-else-if="stage === 'later'" class="m-0 text-[13px] leading-snug font-medium text-muted">{{ t.profile.gate.questionsLater(READY_PERCENT) }}</p>
     <template v-else-if="stage === 'pending'">
@@ -64,6 +65,6 @@ const setAsking = (value: boolean) => patch.mutate({ ask_profile_questions: valu
         @undo="answers.undo(`${index}`)"
       />
     </template>
-    <UButton v-if="stage !== 'off'" color="neutral" variant="ghost" icon="i-lucide-bell-off" :label="t.cv.profileProbe.stop" class="self-start" @click="setAsking(false)" />
+    <AppButton v-if="stage !== 'off'" kind="ghost" icon="i-lucide-bell-off" :label="t.cv.profileProbe.stop" class="self-start" @click="setAsking(false)" />
   </ProfileSection>
 </template>

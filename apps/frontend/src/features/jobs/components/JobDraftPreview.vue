@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import SkillChip from '@/features/common/components/SkillChip.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
 import { computed, ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import ScoreTile from '@/features/common/components/ScoreTile.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
@@ -47,7 +50,7 @@ const set = (patch: Partial<JobDraft>) => {
       <span class="text-[13px] font-semibold text-muted">{{ readFromLine(draft) }}. {{ t.jobs.draft.fix }}</span>
     </div>
 
-    <div class="flex flex-col gap-2.5 rounded-[14px] bg-accented p-3.5" data-test="draft-match">
+    <AppCard tone="accented" padding="sm" class="flex flex-col gap-2.5" data-test="draft-match">
       <div class="flex items-center gap-3">
         <ScoreTile :fit="match.fit" :rough="match.rough" label />
         <span class="text-sm leading-snug font-bold">{{ match.verdict }}</span>
@@ -57,7 +60,7 @@ const set = (patch: Partial<JobDraft>) => {
         <span>{{ knockout }}</span>
       </p>
       <span v-if="years" class="text-[13px] font-semibold text-toned" data-test="years">{{ years }}</span>
-    </div>
+    </AppCard>
 
     <UFormField :label="t.jobs.draft.jobTitle" :ui="label">
       <UInput :model-value="draft.title" maxlength="160" class="w-full" @update:model-value="(value: string) => set({ title: value })" />
@@ -104,18 +107,14 @@ const set = (patch: Partial<JobDraft>) => {
           <span class="text-xs font-bold text-toned">{{ list === 'must_have' ? t.jobs.draft.mustHave : t.jobs.draft.niceToHave }}</span>
           <ul class="flex flex-wrap gap-1.5">
             <li v-for="item in draft[list]" :key="item">
-              <button
-                type="button"
-                :aria-label="t.jobs.draft.remove(item)"
-                class="flex min-h-8 items-center gap-1.5 rounded-lg border-[1.5px] px-2.5 text-[13px] font-bold"
-                :class="[
-                  list === 'nice_to_have' ? 'border-dashed' : '',
-                  have.has(item.toLowerCase()) ? 'border-crashr-500 bg-crashr-900 text-crashr-300' : 'border-ink-400 text-toned',
-                ]"
-                @click="remove(list, item)"
-              >
-                {{ item }}<span aria-hidden="true" class="opacity-60">×</span>
-              </button>
+              <SkillChip
+                :skill="item"
+                :kind="have.has(item.toLowerCase()) ? 'have' : 'plain'"
+                :dashed="list === 'nice_to_have'"
+                :remove-label="t.jobs.draft.remove(item)"
+                class="min-h-8 gap-1.5"
+                @remove="remove(list, item)"
+              />
             </li>
           </ul>
         </template>
@@ -124,8 +123,8 @@ const set = (patch: Partial<JobDraft>) => {
         <UFormField :label="t.jobs.draft.addRequirement" :ui="{ label: 'sr-only' }" class="min-w-40 flex-1">
           <UInput v-model="requirement" :placeholder="t.jobs.draft.addPlaceholder" maxlength="60" size="sm" class="w-full" @keydown.enter.prevent="add('must_have')" />
         </UFormField>
-        <UButton :label="t.jobs.draft.addMust" color="neutral" variant="outline" size="sm" @click="add('must_have')" />
-        <UButton :label="t.jobs.draft.addNice" color="neutral" variant="outline" size="sm" class="border-dashed" @click="add('nice_to_have')" />
+        <AppButton :label="t.jobs.draft.addMust" size="sm" @click="add('must_have')" />
+        <AppButton :label="t.jobs.draft.addNice" size="sm" class="border-dashed" @click="add('nice_to_have')" />
       </div>
     </section>
 
@@ -141,8 +140,8 @@ const set = (patch: Partial<JobDraft>) => {
 
     <p v-if="error" role="alert" class="m-0 text-[13px] font-bold text-ember-400">{{ error }}</p>
     <div class="flex flex-col gap-2">
-      <UButton :label="t.jobs.draft.saveAndPrepare" size="lg" block class="justify-center" :loading="saving" @click="emit('save', true)" />
-      <UButton :label="t.jobs.draft.saveToJobs" color="neutral" variant="outline" block class="justify-center" :disabled="saving" @click="emit('save', false)" />
+      <AppButton :label="t.jobs.draft.saveAndPrepare" kind="primary" size="lg" block :loading="saving" @click="emit('save', true)" />
+      <AppButton :label="t.jobs.draft.saveToJobs" block :disabled="saving" @click="emit('save', false)" />
     </div>
     <p class="m-0 text-xs leading-snug font-medium text-ink-500">{{ t.jobs.draft.howWeRead }}</p>
   </div>

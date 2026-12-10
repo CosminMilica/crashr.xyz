@@ -3,6 +3,10 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useApplicationMutations } from '@/features/applications/composables/useApplications'
 import { serviceErrorMessage } from '@/features/common/errors'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { t } from '@/features/common/i18n'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { matchingSkills } from '@/features/profile/skills'
@@ -41,10 +45,10 @@ const person = computed(() => profile.data.value)
 const failure = computed(() => unreadableMessage(reason.value, form.url))
 const found = computed(() => linksIn(form.links))
 const tabs = computed(() => [
-  { id: 'link', label: t.value.jobs.addJob.link, icon: 'i-lucide-link' },
-  { id: 'text', label: t.value.jobs.addJob.text, icon: 'i-lucide-text' },
-  { id: 'links', label: t.value.jobs.addJob.links, icon: 'i-lucide-list' },
-] as const)
+  { value: 'link' as Tab, label: t.value.jobs.addJob.link, icon: 'i-lucide-link' },
+  { value: 'text' as Tab, label: t.value.jobs.addJob.text, icon: 'i-lucide-text' },
+  { value: 'links' as Tab, label: t.value.jobs.addJob.links, icon: 'i-lucide-list' },
+])
 
 // Links still being read in the background are what the page shows first.
 watch(() => batch.data.value?.status, (status) => {
@@ -192,29 +196,11 @@ async function save(tailor: boolean) {
 
 <template>
   <div class="flex w-full flex-col gap-4">
-    <UButton variant="ghost" color="neutral" icon="i-lucide-chevron-left" :label="t.common.actions.back" class="self-start px-1 text-toned" @click="back" />
-    <div class="-mt-2 flex flex-col gap-1">
-      <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.jobs.addJob.title }}</h1>
-      <p class="m-0 text-[15px] leading-snug font-medium text-muted">
-        {{ t.jobs.addJob.intro }}
-      </p>
-    </div>
+    <AppButton kind="ghost" icon="i-lucide-chevron-left" :label="t.common.actions.back" class="self-start px-1 text-toned" @click="back" />
+    <PageHeader :title="t.jobs.addJob.title" :subtitle="t.jobs.addJob.intro" class="-mt-2" />
 
     <template v-if="phase === 'input'">
-      <div role="tablist" :aria-label="t.jobs.addJob.addFrom" class="flex gap-1 rounded-[10px] bg-accented p-1">
-        <button
-          v-for="option in tabs"
-          :key="option.id"
-          type="button"
-          role="tab"
-          :aria-selected="tab === option.id"
-          class="flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-extrabold"
-          :class="tab === option.id ? 'bg-ink-700 text-highlighted' : 'text-toned'"
-          @click="pick(option.id)"
-        >
-          <UIcon :name="option.icon" class="size-4" />{{ option.label }}
-        </button>
-      </div>
+      <SegmentedControl :model-value="tab" mode="tabs" :options="tabs" :label="t.jobs.addJob.addFrom" block @update:model-value="pick" />
 
       <form v-if="tab === 'link'" role="tabpanel" :aria-label="t.jobs.addJob.link" class="flex flex-col gap-2" @submit.prevent="readLink">
         <UFormField :label="t.jobs.addJob.linkLabel" :ui="{ label: 'text-xs font-extrabold tracking-wider text-muted uppercase' }">
@@ -224,7 +210,7 @@ async function save(tailor: boolean) {
           {{ t.jobs.addJob.worksWith }}
         </span>
         <p v-if="error" role="alert" class="m-0 text-[13px] font-bold text-ember-400">{{ error }}</p>
-        <UButton type="submit" :label="t.jobs.addJob.read" size="lg" block class="mt-1 justify-center" />
+        <AppButton type="submit" :label="t.jobs.addJob.read" kind="primary" size="lg" block class="mt-1" />
       </form>
 
       <template v-else-if="tab === 'links'">
@@ -239,7 +225,7 @@ async function save(tailor: boolean) {
           <span class="text-[13px] font-bold text-muted" data-test="links-found">{{ t.jobs.addJob.linksFound(found.length) }}</span>
           <span class="text-[13px] leading-snug font-medium text-muted">{{ t.jobs.addJob.linksNote }}</span>
           <p v-if="error" role="alert" class="m-0 text-[13px] font-bold text-ember-400">{{ error }}</p>
-          <UButton type="submit" :label="t.jobs.addJob.readLinks(found.length)" :loading="start.isPending.value" size="lg" block class="mt-1 justify-center" />
+          <AppButton type="submit" :label="t.jobs.addJob.readLinks(found.length)" :loading="start.isPending.value" kind="primary" size="lg" block class="mt-1" />
         </form>
       </template>
 
@@ -265,27 +251,27 @@ async function save(tailor: boolean) {
           <UInput v-model="form.link" type="url" placeholder="https://" maxlength="2000" class="w-full" />
         </UFormField>
         <p v-if="error" role="alert" class="m-0 text-[13px] font-bold text-ember-400">{{ error }}</p>
-        <UButton type="submit" :label="t.jobs.addJob.read" size="lg" block class="mt-1 justify-center" />
+        <AppButton type="submit" :label="t.jobs.addJob.read" kind="primary" size="lg" block class="mt-1" />
       </form>
       <SendToCrashrCard />
     </template>
 
-    <div v-else-if="phase === 'loading'" role="status" class="flex items-center gap-3.5 rounded-[14px] border border-default bg-elevated p-5">
+    <AppCard v-else-if="phase === 'loading'" role="status" padding="lg" class="flex items-center gap-3.5">
       <span class="size-[22px] shrink-0 animate-pulse rounded-full bg-crashr-500" aria-hidden="true" />
       <span class="flex flex-col gap-0.5">
         <span class="text-[15px] font-extrabold">{{ tab === 'link' ? t.jobs.addJob.readingPage : t.jobs.addJob.readingAd }}</span>
         <span class="text-[13px] font-medium text-muted">{{ t.jobs.addJob.lookingFor }}</span>
       </span>
-    </div>
+    </AppCard>
 
-    <div v-else-if="phase === 'failed'" class="flex flex-col gap-2.5 rounded-[14px] border border-default bg-elevated p-[18px]" data-test="read-failed">
+    <AppCard v-else-if="phase === 'failed'" padding="lg" class="flex flex-col gap-2.5" data-test="read-failed">
       <h2 class="m-0 text-[19px] font-extrabold tracking-tight">{{ t.jobs.addJob.failed }}</h2>
       <p class="m-0 text-sm leading-normal font-medium text-ink-300">{{ failure }}</p>
       <div class="flex flex-wrap items-center gap-2.5">
-        <UButton :label="t.jobs.addJob.pasteInstead" @click="pasteInstead" />
-        <UButton :label="t.jobs.addJob.tryAnother" variant="link" color="neutral" size="sm" class="px-1 text-[13px] text-muted underline" @click="tryAnother" />
+        <AppButton :label="t.jobs.addJob.pasteInstead" kind="primary" @click="pasteInstead" />
+        <AppButton :label="t.jobs.addJob.tryAnother" kind="link" size="sm" @click="tryAnother" />
       </div>
-    </div>
+    </AppCard>
 
     <JobDraftPreview v-else-if="draft" v-model="draft" :profile="person" :error="error" :saving="saving" @save="save" />
   </div>

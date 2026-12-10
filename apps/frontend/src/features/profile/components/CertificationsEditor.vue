@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import type { Profile } from '../api/profile.schema'
 import { useEntryEditor } from '../composables/useEntryEditor'
@@ -34,16 +35,14 @@ const meta = (item: Profile['certifications'][number]) => [
           <span class="text-[15px] font-extrabold">{{ item.name }}</span>
           <span class="text-[13px] font-medium text-muted">{{ meta(item) }}</span>
         </span>
-        <UButton color="neutral" variant="ghost" icon="i-lucide-pencil" :aria-label="t.profile.entry.edit(item.name)" class="size-9 justify-center text-muted" @click="editor.open(item.id)" />
-        <UButton color="neutral" variant="ghost" icon="i-lucide-x" :aria-label="t.profile.entry.remove(item.name)" class="size-9 justify-center text-muted" @click="certifications.remove.mutate(item.id)" />
+        <AppButton kind="ghost" icon="i-lucide-pencil" :aria-label="t.profile.entry.edit(item.name)" class="size-9 text-muted" @click="editor.open(item.id)" />
+        <AppButton kind="ghost" icon="i-lucide-x" :aria-label="t.profile.entry.remove(item.name)" class="size-9 text-muted" @click="certifications.remove.mutate(item.id)" />
       </div>
     </li>
   </ul>
   <CertificationForm v-if="editor.adding.value" :pending="certifications.add.isPending.value" :server-error="editor.serverError.value" @save="input => editor.add(input)" @cancel="editor.close" />
-  <UButton
+  <AppButton
     v-else
-    color="neutral"
-    variant="outline"
     :label="t.profile.certifications.add"
     block
     class="border-[1.5px] border-dashed border-ink-400 text-toned ring-0"

@@ -14,6 +14,15 @@ crashr - a Vue 3 SPA on forge's application shell.
 
 forge renders the shell, the menus and the routing contracts from the project's configuration (`frontend.layouts`, `frontend.routing`, `frontend.auth`, `frontend.extras`) into `src/shared/application/`, `src/shared/layouts/` and `src/shared/system/`. Those files are regenerated, never edited: change the configuration and run `forge --update`. The application's own pages live in `src/features/`; compose their routes, layout wrappers and menu actions in `src/app/router/index.ts`.
 
+## UI components
+
+Pages are built from the kit in `src/features/common/components/`: `AppButton`, `AppBadge`, `AppCard`, `SectionCard`,
+`ListCard`, `DataTable`, `PageHeader`, `SectionLabel`, `SegmentedControl`, `FilterChips`, `ToggleChip`, `EmptyState`,
+`LoadState`, `ScoreTile`, `SkillChip`, `KeywordChips`, `StatTile`, `ProgressBar`, `BackButton`. They share one scale
+(`size` sm, md, lg), one card radius and the tones in `kit.ts`, and carry no words of their own. New UI uses them
+rather than Nuxt UI's buttons, badges or hand-written boxes; a missing variant goes into the kit, not into a page.
+`/components` shows every one of them, with controls for size, border and tone.
+
 ## Scripts
 
 | Script | Description |

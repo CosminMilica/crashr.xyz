@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import ListCard from '@/features/common/components/ListCard.vue'
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { formatDate, formatTime, t } from '@/features/common/i18n'
 import type { Interview } from '../api/applications.schema'
 import type { TrackedJob } from '../composables/useTrackedJobs'
@@ -55,14 +58,12 @@ const groups = computed(() => WHEN
 <template>
   <section class="flex flex-col gap-5" :aria-label="t.applications.applicationsPage.upNext" data-test="up-next">
     <div v-for="group in groups" :key="group.when" class="flex flex-col gap-2" :data-test="`when-${group.when}`">
-      <h2 class="m-0 flex items-center gap-2 px-1 text-xs font-extrabold tracking-wider uppercase" :class="group.when === 'late' ? 'text-warning' : 'text-muted'">
-        {{ group.label }}<span class="text-dimmed">{{ group.rows.length }}</span>
-      </h2>
-      <ul class="m-0 list-none divide-y divide-default overflow-hidden rounded-[14px] border border-default bg-elevated p-0">
+      <SectionLabel :count="group.rows.length" :tone="group.when === 'late' ? 'warning' : 'muted'" class="px-1">{{ group.label }}</SectionLabel>
+      <ListCard>
         <li
           v-for="row in group.rows"
           :key="row.key"
-          class="grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3"
+          class="grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-4"
           :data-test="row.kind === 'follow-up' ? 'up-next-follow-up' : 'up-next-interview'"
         >
           <div class="flex flex-col items-center leading-none" aria-hidden="true">
@@ -80,24 +81,15 @@ const groups = computed(() => WHEN
             </div>
             <span class="truncate text-[13px] font-semibold text-muted">{{ row.detail }}</span>
           </div>
-          <UButton
-            v-if="row.kind === 'follow-up'"
-            icon="i-lucide-send"
-            :label="t.applications.applicationsPage.followedUp"
-            color="neutral"
-            variant="outline"
-            @click="emit('followUp', row.entry.job.id)"
-          />
-          <UButton
+          <AppButton v-if="row.kind === 'follow-up'" icon="i-lucide-send" :label="t.applications.applicationsPage.followedUp" @click="emit('followUp', row.entry.job.id)" />
+          <AppButton
             v-else
             icon="i-lucide-calendar-plus"
             :aria-label="t.applications.applicationsPage.addToCalendar"
-            color="neutral"
-            variant="outline"
             @click="downloadIcs([eventOf(row.entry, row.interview!)], `${row.interview!.id}.ics`)"
           />
         </li>
-      </ul>
+      </ListCard>
     </div>
   </section>
 </template>

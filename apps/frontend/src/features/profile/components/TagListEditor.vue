@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import { cleanList } from '../api/profile.schema'
 
@@ -41,6 +42,6 @@ function add() {
     <UFormField :label="label" :error="refusal || undefined" :ui="{ label: 'sr-only' }" class="min-w-0 flex-1">
       <UInput v-model="draft" :placeholder="placeholder" :maxlength="maxlength" class="w-full" />
     </UFormField>
-    <UButton type="submit" color="neutral" :label="t.profile.entry.add" class="px-[18px]" />
+    <AppButton kind="inverted" type="submit" :label="t.profile.entry.add" class="px-[18px]" />
   </form>
 </template>

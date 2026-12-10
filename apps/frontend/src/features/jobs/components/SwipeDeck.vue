@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import KeywordChips from '@/features/common/components/KeywordChips.vue'
 import ScoreTile from '@/features/common/components/ScoreTile.vue'
@@ -85,11 +86,11 @@ function onUp() {
 <template>
   <template v-if="current">
     <div class="relative min-h-[360px] flex-1 min-[900px]:max-h-[700px]">
-      <div v-if="next" aria-hidden="true" class="absolute inset-0 rounded-[18px] border border-default bg-accented" :style="backStyle" />
+      <div v-if="next" aria-hidden="true" class="absolute inset-0 rounded-[14px] border border-default bg-accented" :style="backStyle" />
       <article
         :aria-label="t.jobs.deck.jobLabel(current.title, current.company)"
         data-test="job-card"
-        class="absolute inset-0 flex cursor-grab touch-none flex-col gap-3.5 overflow-hidden rounded-[18px] border-[1.5px] border-ink-700 bg-elevated p-[22px] select-none"
+        class="absolute inset-0 flex cursor-grab touch-none flex-col gap-3.5 overflow-hidden rounded-[14px] border-[1.5px] border-ink-700 bg-elevated p-[22px] select-none"
         :style="cardStyle"
         @pointerdown="onDown"
         @pointermove="onMove"
@@ -133,26 +134,25 @@ function onUp() {
         class="absolute inset-x-3 bottom-3 z-[3] flex min-h-11 items-center justify-between gap-3 rounded-[10px] bg-ink-800 ps-4 pe-1.5 text-sm font-bold"
       >
         <span class="truncate">{{ toast }}</span>
-        <UButton variant="ghost" color="neutral" :label="t.jobs.deck.undo" class="text-crashr-400" @click="emit('undo')" />
+        <AppButton kind="ghost" :label="t.jobs.deck.undo" class="text-crashr-400" @click="emit('undo')" />
       </div>
     </div>
 
     <div class="flex items-center justify-center gap-3.5 py-0.5">
-      <UButton
+      <AppButton
         icon="i-lucide-x"
-        color="neutral"
-        variant="outline"
         :aria-label="t.jobs.deck.skipThis"
-        class="size-12 justify-center rounded-full"
+        class="size-12 rounded-full"
         :ui="{ leadingIcon: 'size-6' }"
         @click="decide('skip')"
       />
-      <UButton color="neutral" variant="outline" :label="t.jobs.deck.details" @click="emit('details', current)" />
-      <UButton color="neutral" :label="t.jobs.deck.tailor" @click="decide('tailor')" />
-      <UButton
+      <AppButton :label="t.jobs.deck.details" @click="emit('details', current)" />
+      <AppButton kind="inverted" :label="t.jobs.deck.tailor" @click="decide('tailor')" />
+      <AppButton
         icon="i-lucide-heart"
+        kind="primary"
         :aria-label="t.jobs.deck.saveThis"
-        class="size-12 justify-center rounded-full"
+        class="size-12 rounded-full"
         :ui="{ leadingIcon: 'size-6' }"
         @click="decide('save')"
       />

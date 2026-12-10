@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
 import ToggleChip from '@/features/common/components/ToggleChip.vue'
 import { t } from '@/features/common/i18n'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
@@ -21,7 +23,7 @@ const note = computed(() => (profile.data.value ? marketNote(profile.data.value)
 </script>
 
 <template>
-  <section :aria-label="t.jobs.search.filters" class="flex flex-col gap-2.5 rounded-[14px] border border-default bg-elevated p-3.5" data-test="filter-bar">
+  <AppCard as="section" padding="sm" :aria-label="t.jobs.search.filters" class="flex flex-col gap-2.5" data-test="filter-bar">
     <div class="flex flex-col gap-2 md:flex-row">
       <UInput v-model="search.query" icon="i-lucide-search" :placeholder="t.jobs.search.whatPlaceholder" :aria-label="t.jobs.search.what" class="flex-1" />
       <UInput :model-value="location.draft.value" icon="i-lucide-map-pin" :placeholder="t.jobs.search.wherePlaceholder" :aria-label="t.jobs.search.where" class="md:w-56" @update:model-value="location.type" />
@@ -54,7 +56,7 @@ const note = computed(() => (profile.data.value ? marketNote(profile.data.value)
       <span v-if="note" class="text-xs font-semibold text-muted" data-test="market-note">
         {{ note }} <RouterLink :to="{ name: 'crashr-profile' }" class="underline">{{ t.jobs.search.changeInProfile }}</RouterLink>
       </span>
-      <UButton :label="t.jobs.search.reset" variant="link" color="neutral" size="sm" class="ms-auto text-muted underline" @click="search.reset()" />
+      <AppButton :label="t.jobs.search.reset" kind="link" size="sm" class="ms-auto" @click="search.reset()" />
     </div>
-  </section>
+  </AppCard>
 </template>

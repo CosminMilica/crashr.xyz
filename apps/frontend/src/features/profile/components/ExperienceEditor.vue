@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { experienceInput, type Experience, type Profile } from '../api/profile.schema'
@@ -87,10 +88,8 @@ const details = (role: Profile['experience'][number]) => [
     @save="input => editor.add(input, role => (expanded = { ...expanded, [role.id]: true }))"
     @cancel="editor.close"
   />
-  <UButton
+  <AppButton
     v-else
-    color="neutral"
-    variant="outline"
     :label="t.profile.experience.add"
     block
     class="border-[1.5px] border-dashed border-ink-400 text-toned ring-0"

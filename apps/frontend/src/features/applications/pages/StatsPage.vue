@@ -1,5 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import EmptyState from '@/features/common/components/EmptyState.vue'
+import LoadState from '@/features/common/components/LoadState.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
+import SectionCard from '@/features/common/components/SectionCard.vue'
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
+import StatTile from '@/features/common/components/StatTile.vue'
 import { t } from '@/features/common/i18n'
 import { OUTCOMES } from '../api/applications.schema'
 import CountBar from '../components/CountBar.vue'
@@ -74,90 +82,81 @@ const groups = computed(() => stats.value.groups.filter(item => item.groups.leng
 <template>
   <div class="flex w-full flex-col gap-6">
     <div class="flex flex-col gap-2">
-      <UButton :to="{ name: 'crashr-applications' }" icon="i-lucide-arrow-left" :label="words.back" color="neutral" variant="link" class="self-start px-0" />
-      <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ words.title }}</h1>
-      <p class="m-0 text-[15px] leading-snug font-medium text-muted">{{ words.subtitle }}</p>
+      <AppButton kind="link" :to="{ name: 'crashr-applications' }" icon="i-lucide-arrow-left" :label="words.back" class="self-start px-0" />
+      <PageHeader :title="words.title" :subtitle="words.subtitle" />
     </div>
 
-    <div role="group" :aria-label="words.period" class="flex gap-1 self-start rounded-[12px] bg-muted p-0.5" data-test="stats-period">
-      <UButton
-        v-for="option in PERIODS"
-        :key="option"
-        :label="words.periods[option]"
-        :aria-pressed="period === option"
-        color="neutral"
-        :variant="period === option ? 'solid' : 'ghost'"
-        @click="period = option"
-      />
-    </div>
+    <SegmentedControl v-model="period" :options="PERIODS.map(option => ({ value: option, label: words.periods[option] }))" :label="words.period" data-test="stats-period" />
 
-    <USkeleton v-if="loading" class="h-40 w-full rounded-[14px]" />
-    <UAlert v-else-if="error" color="error" variant="subtle" :title="words.loadError" :description="t.applications.tryLater" />
-    <p v-else-if="!stats.total" class="m-0 rounded-[14px] border border-default bg-elevated p-[22px] text-[15px] font-medium text-muted" data-test="stats-empty">
-      {{ words.empty }}
-    </p>
-    <template v-else>
-      <section class="flex flex-col gap-3 rounded-[16px] border border-default bg-elevated p-4" aria-labelledby="stats-funnel" data-test="stats-funnel">
-        <h2 id="stats-funnel" class="m-0 text-base font-extrabold">{{ words.funnel }}</h2>
-        <ol class="m-0 flex list-none flex-col gap-3 p-0">
-          <li v-for="row in funnel" :key="row.stage" class="flex flex-col gap-1" :data-test="`funnel-${row.stage}`">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <b class="text-sm">{{ row.label }}</b>
-              <span class="text-sm font-bold text-toned">{{ row.count }}<template v-if="row.share"> · {{ row.share }}</template></span>
-            </div>
-            <CountBar :count="row.count" :of="row.of" />
-          </li>
-        </ol>
-        <p v-if="stats.skipped" class="m-0 text-[13px] font-semibold text-muted" data-test="stats-skipped">{{ words.skipped(stats.skipped) }}</p>
-      </section>
-
-      <section class="flex flex-col gap-3 rounded-[16px] border border-default bg-elevated p-4" aria-labelledby="stats-times" data-test="stats-times">
-        <h2 id="stats-times" class="m-0 text-base font-extrabold">{{ words.times }}</h2>
-        <div class="grid grid-cols-1 gap-3 min-[600px]:grid-cols-2">
-          <div v-for="item in times" :key="item.key" class="flex flex-col gap-0.5 rounded-[12px] bg-muted p-3" :data-test="`time-${item.key}`">
-            <span class="text-[13px] font-bold text-muted">{{ item.label }}</span>
-            <b class="text-xl font-extrabold">{{ item.median.days === null ? words.tooFew : words.days(item.median.days) }}</b>
-            <span v-if="item.median.days !== null" class="text-xs font-semibold text-muted">{{ words.median(item.median.n) }}</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="flex flex-col gap-3 rounded-[16px] border border-default bg-elevated p-4" aria-labelledby="stats-endings" data-test="stats-endings">
-        <h2 id="stats-endings" class="m-0 text-base font-extrabold">{{ words.endings }}</h2>
-        <p v-if="!endings.length" class="m-0 text-sm font-medium text-muted">{{ words.noEndings }}</p>
-        <ul v-else class="m-0 flex list-none flex-col gap-3 p-0">
-          <li v-for="row in endings" :key="row.outcome" class="flex flex-col gap-1" :data-test="`ending-${row.outcome}`">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <b class="text-sm">{{ row.label }}</b>
-              <span class="text-sm font-bold text-toned">{{ row.count }}</span>
-            </div>
-            <CountBar :count="row.count" :of="stats.endings.total" />
-            <span v-if="row.detail" class="text-xs font-semibold text-muted">{{ row.detail }}</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="flex flex-col gap-3 rounded-[16px] border border-default bg-elevated p-4" aria-labelledby="stats-groups" data-test="stats-groups">
-        <h2 id="stats-groups" class="m-0 text-base font-extrabold">{{ words.groups }}</h2>
-        <p v-if="!groups.length" class="m-0 text-sm font-medium text-muted">{{ words.noGroups }}</p>
-        <div v-for="item in groups" :key="item.dimension" class="flex flex-col gap-2" :data-test="`group-${item.dimension}`">
-          <h3 class="m-0 text-[13px] font-extrabold tracking-wider text-muted uppercase">{{ item.label }}</h3>
-          <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
-            <li v-for="group in item.groups" :key="group.key" class="flex flex-col gap-1">
+    <LoadState :loading="loading" :error="Boolean(error)" :error-title="words.loadError" :error-description="t.applications.tryLater">
+      <EmptyState v-if="!stats.total" :message="words.empty" data-test="stats-empty" />
+      <template v-else>
+        <SectionCard aria-labelledby="stats-funnel" data-test="stats-funnel">
+          <template #title><span id="stats-funnel">{{ words.funnel }}</span></template>
+          <ol class="m-0 flex list-none flex-col gap-3 p-0">
+            <li v-for="row in funnel" :key="row.stage" class="flex flex-col gap-1" :data-test="`funnel-${row.stage}`">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <b class="text-sm">{{ group.label }}</b>
-                <span class="text-[13px] font-bold text-toned">
-                  <template v-if="group.enough">{{ words.answered(group.answered, group.applied) }} · {{ words.interviewed(group.interviewed, group.applied) }}</template>
-                  <template v-else>{{ words.tooFew }}</template>
-                </span>
+                <b class="text-sm">{{ row.label }}</b>
+                <span class="text-sm font-bold text-toned">{{ row.count }}<template v-if="row.share"> · {{ row.share }}</template></span>
               </div>
-              <CountBar v-if="group.enough" :count="group.answered" :of="group.applied" />
+              <CountBar :count="row.count" :of="row.of" />
+            </li>
+          </ol>
+          <p v-if="stats.skipped" class="m-0 text-[13px] font-semibold text-muted" data-test="stats-skipped">{{ words.skipped(stats.skipped) }}</p>
+        </SectionCard>
+
+        <SectionCard aria-labelledby="stats-times" data-test="stats-times">
+          <template #title><span id="stats-times">{{ words.times }}</span></template>
+          <dl class="m-0 grid grid-cols-1 gap-3 min-[600px]:grid-cols-2">
+            <StatTile
+              v-for="item in times"
+              :key="item.key"
+              :label="item.label"
+              :value="item.median.days === null ? words.tooFew : words.days(item.median.days)"
+              :hint="item.median.days === null ? undefined : words.median(item.median.n)"
+              size="sm"
+              :data-test="`time-${item.key}`"
+            />
+          </dl>
+        </SectionCard>
+
+        <SectionCard aria-labelledby="stats-endings" data-test="stats-endings">
+          <template #title><span id="stats-endings">{{ words.endings }}</span></template>
+          <p v-if="!endings.length" class="m-0 text-sm font-medium text-muted">{{ words.noEndings }}</p>
+          <ul v-else class="m-0 flex list-none flex-col gap-3 p-0">
+            <li v-for="row in endings" :key="row.outcome" class="flex flex-col gap-1" :data-test="`ending-${row.outcome}`">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <b class="text-sm">{{ row.label }}</b>
+                <span class="text-sm font-bold text-toned">{{ row.count }}</span>
+              </div>
+              <CountBar :count="row.count" :of="stats.endings.total" />
+              <span v-if="row.detail" class="text-xs font-semibold text-muted">{{ row.detail }}</span>
             </li>
           </ul>
-        </div>
-        <p v-if="stats.jobsGone" class="m-0 text-xs font-semibold text-muted">{{ words.jobsGone(stats.jobsGone) }}</p>
-        <p class="m-0 text-xs font-semibold text-muted">{{ words.groupsNote }}</p>
-      </section>
-    </template>
+        </SectionCard>
+
+        <SectionCard aria-labelledby="stats-groups" data-test="stats-groups">
+          <template #title><span id="stats-groups">{{ words.groups }}</span></template>
+          <p v-if="!groups.length" class="m-0 text-sm font-medium text-muted">{{ words.noGroups }}</p>
+          <div v-for="item in groups" :key="item.dimension" class="flex flex-col gap-2" :data-test="`group-${item.dimension}`">
+            <SectionLabel as="h3">{{ item.label }}</SectionLabel>
+            <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+              <li v-for="group in item.groups" :key="group.key" class="flex flex-col gap-1">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <b class="text-sm">{{ group.label }}</b>
+                  <span class="text-[13px] font-bold text-toned">
+                    <template v-if="group.enough">{{ words.answered(group.answered, group.applied) }} · {{ words.interviewed(group.interviewed, group.applied) }}</template>
+                    <template v-else>{{ words.tooFew }}</template>
+                  </span>
+                </div>
+                <CountBar v-if="group.enough" :count="group.answered" :of="group.applied" />
+              </li>
+            </ul>
+          </div>
+          <p v-if="stats.jobsGone" class="m-0 text-xs font-semibold text-muted">{{ words.jobsGone(stats.jobsGone) }}</p>
+          <p class="m-0 text-xs font-semibold text-muted">{{ words.groupsNote }}</p>
+        </SectionCard>
+      </template>
+    </LoadState>
   </div>
 </template>

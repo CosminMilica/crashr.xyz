@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppCard from '@/features/common/components/AppCard.vue'
 import { t } from '@/features/common/i18n'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import type { Cv } from '../api/cv.schema'
@@ -19,7 +20,7 @@ const close = computed(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-2.5 rounded-2xl border border-default bg-elevated p-4" :aria-label="t.cv.tailoring.title" data-test="tailoring">
+  <AppCard as="section" class="flex flex-col gap-2.5" :aria-label="t.cv.tailoring.title" data-test="tailoring">
     <SectionLabel as="h2">{{ t.cv.tailoring.title }}</SectionLabel>
     <p class="m-0 text-sm leading-snug font-semibold">{{ tailoring.positioning }}</p>
     <ul v-if="tailoring.priorities.length" class="flex flex-col gap-1.5">
@@ -37,5 +38,5 @@ const close = computed(() => {
         <li v-for="change in tailoring.changes" :key="change">{{ change }}</li>
       </ul>
     </details>
-  </section>
+  </AppCard>
 </template>

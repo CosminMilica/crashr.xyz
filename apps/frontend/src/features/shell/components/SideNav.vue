@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import { useNavTabs } from '../tabs'
 import AccountMenu from './AccountMenu.vue'
@@ -25,12 +26,11 @@ const groups = computed(() => [
     <div class="flex items-center gap-1" :class="props.folded ? 'flex-col-reverse gap-3' : ''">
       <AccountMenu :variant="props.folded ? 'rail' : 'side'" class="min-w-0" :class="props.folded ? '' : 'flex-1'" />
       <UTooltip :text="props.folded ? t.shell.showMenu : t.shell.hideMenu" :content="{ side: 'right' }">
-        <UButton
+        <AppButton
+          kind="ghost"
           :icon="props.folded ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"
           :aria-label="props.folded ? t.shell.showMenu : t.shell.hideMenu"
           :aria-expanded="!props.folded"
-          color="neutral"
-          variant="ghost"
           size="lg"
           data-shell="menu-toggle"
           @click="emit('fold')"
@@ -38,13 +38,11 @@ const groups = computed(() => [
       </UTooltip>
     </div>
     <UTooltip :text="t.shell.addJob" :disabled="!props.folded" :content="{ side: 'right' }">
-      <UButton
+      <AppButton
         :to="addJob"
         icon="i-lucide-plus"
         :label="props.folded ? undefined : t.shell.addJob"
         :aria-label="props.folded ? t.shell.addJob : undefined"
-        color="neutral"
-        variant="outline"
         size="lg"
         block
       />

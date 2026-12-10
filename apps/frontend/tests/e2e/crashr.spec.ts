@@ -275,10 +275,12 @@ test('a saved job is still in Saved after a reload', async ({ page }) => {
   await page.getByLabel('Link to the job ad').fill('https://careers.northwind.example/jobs/platform-engineer');
   await page.getByRole('button', { name: 'Read the job' }).click();
   await page.getByRole('button', { name: 'Save to my jobs' }).click();
-  await expect(page.getByRole('heading', { name: 'Platform Engineer' })).toBeVisible();
+  const table = page.getByRole('table', { name: 'Saved jobs' });
+  await expect(table.getByRole('link', { name: 'Platform Engineer' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Platform Engineer' })).toBeVisible();
-  await expect(page.locator('[data-test="since"]')).toHaveText(/^Saved \d{1,2} [A-Z][a-z]{2}$/);
+  await expect(table.getByRole('link', { name: 'Platform Engineer' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Must-haves' })).toBeVisible();
+  await expect(page.locator('[data-test="since"]')).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/);
   expect([...applications.applications.values()].map(item => item.status)).toEqual(['saved']);
   await page.getByRole('button', { name: 'Your profile and menu' }).click();
   await page.getByRole('menuitem', { name: 'Skill gaps' }).click();
@@ -537,3 +539,21 @@ for (const language of ['en', 'ro'] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+test('the components page shows the kit and resizes it from its controls', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await mockProfileService(page);
+  await mockJobsService(page);
+  await mockApplicationsService(page);
+  await page.goto('/components');
+  await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeVisible();
+  const primary = page.locator('[data-test="kit-AppButton"]').getByRole('button', { name: 'primary', exact: true });
+  const before = (await primary.boundingBox())!.height;
+  await page.locator('[data-test="control-size"]').getByRole('button', { name: 'lg' }).click();
+  await expect.poll(async () => (await primary.boundingBox())!.height).toBeGreaterThan(before);
+  await page.locator('[data-test="control-border"]').getByRole('button', { name: 'dashed' }).click();
+  await expect(page.locator('[data-test="kit-AppCard"]')).toHaveClass(/border-dashed/);
+  await expect(page.locator('[data-test="kit-DataTable"]').getByRole('row')).toHaveCount(4);
+  expect(errors).toEqual([]);
+});
