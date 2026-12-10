@@ -20,14 +20,17 @@ import (
 	"cv/internal/render"
 )
 
-// InterviewWriter writes a job's interview prep and says whether Claude can be asked now; *writer.Writer is one.
+// InterviewWriter writes a job's interview prep and a person's story bank, and says whether Claude can be asked now;
+// *writer.Writer is one.
 type InterviewWriter interface {
 	Interview(ctx context.Context, source models.InterviewSource) models.InterviewPrep
+	Stories(ctx context.Context, source models.StorySource) models.StoryBank
 	Status() models.WriterStatus
 }
 
 // InterviewTimeout is the longest writing one prep may take: the job's analysis and two attempts, each up to Claude's
-// 3-minute deadline, plus a margin. A prep left writing longer by a service that stopped is failed.
+// 3-minute deadline, plus a margin. A prep that writes the story bank first may take StoriesTimeout more. A prep left
+// writing longer by a service that stopped is failed.
 const InterviewTimeout = 10 * time.Minute
 
 // WithInterviews lets the service write each job's interview prep and keep it.
@@ -49,16 +52,26 @@ func interviewLanguage(value string) (string, error) {
 	return "", invalid("language", "'language' must be en or ro")
 }
 
-func interviewKey(ident identity.IdentityContext, jobID uuid.UUID, language string) string {
-	return "interview/" + ident.TenantID.String() + "/" + jobID.String() + "/" + language
+func interviewRound(value string) (string, error) {
+	switch {
+	case value == "":
+		return models.RoundOther, nil
+	case slices.Contains(models.Rounds, value):
+		return value, nil
+	}
+	return "", invalid("round", "'round' must be one of "+strings.Join(models.Rounds, ", "))
 }
 
-func noInterview(jobID uuid.UUID, language, status, reason string, until *time.Time) *models.InterviewPrep {
-	return (&models.InterviewPrep{JobID: jobID, Language: language, Status: status, Reason: reason, LimitUntil: until}).Show()
+func interviewKey(ident identity.IdentityContext, jobID uuid.UUID, language, round string) string {
+	return "interview/" + ident.TenantID.String() + "/" + jobID.String() + "/" + language + "/" + round
 }
 
-// Interview is the job's prep in language: none until asked for, writing, ready or failed.
-func (s *CvService) Interview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language string) (*models.InterviewPrep, error) {
+func noInterview(jobID uuid.UUID, language, round, status, reason string, until *time.Time) *models.InterviewPrep {
+	return (&models.InterviewPrep{JobID: jobID, Language: language, Round: round, Status: status, Reason: reason, LimitUntil: until}).Show()
+}
+
+// Interview is the job's prep in language for round: none until asked for, writing, ready or failed.
+func (s *CvService) Interview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language, round string) (*models.InterviewPrep, error) {
 	if err := requireSubject(ident); err != nil {
 		return nil, err
 	}
@@ -66,36 +79,43 @@ func (s *CvService) Interview(ctx context.Context, ident identity.IdentityContex
 	if err != nil {
 		return nil, err
 	}
-	if s.interviews == nil {
-		return noInterview(jobID, language, models.InterviewNone, "", nil), nil
+	if round, err = interviewRound(round); err != nil {
+		return nil, err
 	}
-	prep, err := s.interviews.Interview(ctx, ident, jobID, language)
+	if s.interviews == nil {
+		return noInterview(jobID, language, round, models.InterviewNone, "", nil), nil
+	}
+	prep, err := s.interviews.Interview(ctx, ident, jobID, language, round)
 	if err != nil {
 		return nil, err
 	}
 	if prep == nil {
-		return noInterview(jobID, language, models.InterviewNone, "", nil), nil
+		return noInterview(jobID, language, round, models.InterviewNone, "", nil), nil
 	}
 	return s.settle(ident, prep).Show(), nil
 }
 
-// settle reads a prep left writing longer than InterviewTimeout by a service that stopped as failed.
+// settle reads a prep left writing longer than InterviewTimeout and StoriesTimeout by a service that stopped as failed.
 func (s *CvService) settle(ident identity.IdentityContext, prep *models.InterviewPrep) *models.InterviewPrep {
-	if prep.Status == models.InterviewWriting && !s.isAsking(interviewKey(ident, prep.JobID, prep.Language)) &&
-		prep.UpdatedAt != nil && time.Since(*prep.UpdatedAt) > InterviewTimeout {
+	if prep.Status == models.InterviewWriting && !s.isAsking(interviewKey(ident, prep.JobID, prep.Language, prep.Round)) &&
+		prep.UpdatedAt != nil && time.Since(*prep.UpdatedAt) > InterviewTimeout+StoriesTimeout {
 		prep.Status, prep.Reason = models.InterviewFailed, models.ClaudeFailed
 	}
 	return prep
 }
 
-// WriteInterview starts writing the job's prep in the background, replacing the one kept for the job and language with
-// its edits, and answers writing; the prep already being written when there is one. Without Claude it answers failed,
-// with the reason.
+// WriteInterview starts writing the job's prep for a round in the background, replacing the one kept for the job,
+// language and round with its edits, and answers writing; the prep already being written when there is one. The story
+// bank is written first when the person has none in the language. Without Claude it answers failed, with the reason.
 func (s *CvService) WriteInterview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, request models.InterviewRequest) (*models.InterviewPrep, error) {
 	if err := requireSubject(ident); err != nil {
 		return nil, err
 	}
 	language, err := interviewLanguage(request.Language)
+	if err != nil {
+		return nil, err
+	}
+	round, err := interviewRound(request.Round)
 	if err != nil {
 		return nil, err
 	}
@@ -110,41 +130,87 @@ func (s *CvService) WriteInterview(ctx context.Context, ident identity.IdentityC
 	if !cvdoc.ReadyForClaude(profile) {
 		return nil, profileIncomplete(profile)
 	}
-	if s.interviews == nil || s.interviewWriter == nil {
-		return noInterview(jobID, language, models.InterviewFailed, models.RulesOff, nil), nil
+	if s.interviews == nil || s.interviewWriter == nil || s.stories == nil || s.claims == nil {
+		return noInterview(jobID, language, round, models.InterviewFailed, models.RulesOff, nil), nil
 	}
 	switch status := s.interviewWriter.Status(); status.State {
 	case models.RulesOff, models.NoToken, models.UsageLimit:
-		return noInterview(jobID, language, models.InterviewFailed, status.State, status.LimitUntil), nil
+		return noInterview(jobID, language, round, models.InterviewFailed, status.State, status.LimitUntil), nil
 	}
-	key := interviewKey(ident, jobID, language)
+	key := interviewKey(ident, jobID, language, round)
 	if s.isAsking(key) {
-		return s.Interview(ctx, ident, jobID, language)
+		return s.Interview(ctx, ident, jobID, language, round)
 	}
 	cv, err := s.latestReadyCv(ctx, ident, jobID, language)
 	if err != nil {
 		return nil, err
 	}
-	writing, err := s.interviews.StartInterview(ctx, ident, jobID, language)
+	writing, err := s.interviews.StartInterview(ctx, ident, jobID, language, round)
 	if err != nil {
 		return nil, err
 	}
 	if s.startAsking(key) {
 		go func() {
 			defer s.doneAsking(key)
-			ctx, cancel := background(ident, InterviewTimeout)
+			ctx, cancel := background(ident, InterviewTimeout+StoriesTimeout)
 			defer cancel()
-			prep := s.interviewWriter.Interview(ctx, models.InterviewSource{Job: job, Profile: profile, CV: cv, Language: language})
+			kept := identity.WithContext(context.Background(), ident)
+			prep := models.InterviewPrep{JobID: jobID, Language: language, Round: round, Status: models.InterviewFailed, Reason: models.ClaudeFailed}
+			refused, bank, err := s.prepSources(ctx, ident, profile, language)
+			if err == nil {
+				prep = s.interviewWriter.Interview(ctx, models.InterviewSource{Job: job, Profile: profile, CV: cv, Language: language, Round: round,
+					Bank: bank, Refused: refused})
+			} else {
+				slog.Warn("interview prep sources not read", "job_id", jobID, "error", err)
+			}
 			if prep.Written != nil {
 				prep.Written.Header = interviewHeader(profile, job, cv, language)
 				prep.Written.FileName = fileNameFor(cvdoc.FileName(profile.Name, job.Company), "Interview") + ".pdf"
 			}
-			if err := s.interviews.FinishInterview(identity.WithContext(context.Background(), ident), ident, *writing.ID, prep); err != nil {
+			if err := s.stories.RewriteStories(kept, ident, prep.Rewrite); err != nil {
+				slog.Warn("stories not marked to write again", "job_id", jobID, "error", err)
+			}
+			if err := s.interviews.FinishInterview(kept, ident, *writing.ID, prep); err != nil {
 				slog.Warn("interview prep not kept", "job_id", jobID, "error", err)
 			}
 		}()
 	}
 	return writing.Show(), nil
+}
+
+// prepSources are the claims the person refused and their story bank in language, written first when they have no
+// story in it; a bank that cannot be written leaves the prep without stories.
+func (s *CvService) prepSources(ctx context.Context, ident identity.IdentityContext, profile models.Profile, language string) ([]string, []models.Story, error) {
+	refused, err := s.refusedTexts(ctx, ident)
+	if err != nil {
+		return nil, nil, err
+	}
+	bank, err := s.stories.StoryBank(ctx, ident, language)
+	if err != nil {
+		return nil, nil, err
+	}
+	if bank != nil && len(bank.Stories) > 0 {
+		return refused, bank.Stories, nil
+	}
+	key := storiesKey(ident, language)
+	if s.startAsking(key) {
+		if _, err := s.stories.StartStoryBank(ctx, ident, language); err != nil {
+			s.doneAsking(key)
+			return nil, nil, err
+		}
+		s.writeBank(ctx, ident, key, models.StorySource{Profile: profile, Language: language, Refused: refused})
+	}
+	for s.isAsking(key) {
+		select {
+		case <-ctx.Done():
+			return nil, nil, ctx.Err()
+		case <-time.After(bankPoll):
+		}
+	}
+	if bank, err = s.stories.StoryBank(ctx, ident, language); err != nil || bank == nil {
+		return refused, nil, err
+	}
+	return refused, bank.Stories, nil
 }
 
 // latestReadyCv is the newest ready CV for the job, in the prep's language when there is one; nil without any.
@@ -213,6 +279,9 @@ func (s *CvService) EditInterview(ctx context.Context, ident identity.IdentityCo
 	if prep.Status != models.InterviewReady {
 		return nil, notReady()
 	}
+	if len(edit.Pitch) > 0 && !grounding.HasPitch(prep.Round) {
+		return nil, invalid("pitch", "only an hr or final prep holds a pitch")
+	}
 	edited, err := applyInterviewEdit(prep.Show().InterviewContent, edit)
 	if err != nil {
 		return nil, err
@@ -233,28 +302,32 @@ func cleanInterviewEdit(edit *models.InterviewPrepEdit) error {
 	if len(edit.Questions) > grounding.MaxQuestions {
 		return invalid("questions", fmt.Sprintf("'questions' holds at most %d questions", grounding.MaxQuestions))
 	}
+	sentences := func(list []string, limit int) ([]string, bool) {
+		if list == nil {
+			return nil, true
+		}
+		kept := []string{}
+		for _, sentence := range list {
+			if sentence = strings.TrimSpace(sentence); sentence != "" {
+				kept = append(kept, sentence)
+			}
+		}
+		return kept, len(kept) <= limit && !slices.ContainsFunc(kept, func(sentence string) bool { return over(sentence, grounding.MaxEditedSentence) })
+	}
 	for i := range edit.Questions {
 		q := &edit.Questions[i]
 		q.ID, q.Text, q.Why = strings.TrimSpace(q.ID), strings.TrimSpace(q.Text), strings.TrimSpace(q.Why)
 		if q.Text == "" || over(q.Text, grounding.MaxQuestionText) || over(q.Why, grounding.MaxWhy) {
 			return invalid("questions", fmt.Sprintf("each question is 1 to %d characters, its 'why' at most %d", grounding.MaxQuestionText, grounding.MaxWhy))
 		}
-	}
-	if len(edit.Stories) > grounding.MaxStories {
-		return invalid("stories", fmt.Sprintf("'stories' holds at most %d stories", grounding.MaxStories))
-	}
-	for i := range edit.Stories {
-		story := &edit.Stories[i]
-		story.ID, story.Title = strings.TrimSpace(story.ID), strings.TrimSpace(story.Title)
-		parts := []*string{&story.Situation, &story.Task, &story.Action, &story.Result}
-		long := false
-		for _, part := range parts {
-			*part = strings.TrimSpace(*part)
-			long = long || over(*part, grounding.MaxStoryPart)
+		var ok bool
+		if q.Answer, ok = sentences(q.Answer, grounding.MaxEditedAnswer); !ok {
+			return invalid("questions", fmt.Sprintf("each answer holds at most %d sentences of %d characters", grounding.MaxEditedAnswer, grounding.MaxEditedSentence))
 		}
-		if story.Title == "" || over(story.Title, grounding.MaxStoryTitle) || long {
-			return invalid("stories", fmt.Sprintf("each story has a title of 1 to %d characters and parts of at most %d", grounding.MaxStoryTitle, grounding.MaxStoryPart))
-		}
+	}
+	var ok bool
+	if edit.Pitch, ok = sentences(edit.Pitch, grounding.MaxPitch); !ok {
+		return invalid("pitch", fmt.Sprintf("'pitch' holds at most %d sentences of %d characters", grounding.MaxPitch, grounding.MaxEditedSentence))
 	}
 	ask := []string{}
 	for _, item := range edit.Ask {
@@ -269,20 +342,13 @@ func cleanInterviewEdit(edit *models.InterviewPrepEdit) error {
 	return nil
 }
 
-// applyInterviewEdit is the prep as the edit leaves it: each question and story it sends, by id, with the person's
-// text; those it leaves out removed, and a question whose story was removed left without one.
+// applyInterviewEdit is the prep as the edit leaves it: each question it sends, by id, with the person's text and
+// answer (kept when the edit sends none), those it leaves out removed, and the pitch as sent (kept when the edit sends
+// none). The stories of a version 1 prep stay as written.
 func applyInterviewEdit(shown models.InterviewContent, edit models.InterviewPrepEdit) (models.InterviewContent, error) {
-	edited := models.InterviewContent{Ask: edit.Ask, Missing: shown.Missing, Sources: shown.Sources}.NonNil()
-	kept := map[string]bool{}
-	for _, change := range edit.Stories {
-		at := slices.IndexFunc(shown.Stories, func(story models.InterviewStory) bool { return story.ID == change.ID })
-		if at < 0 || kept[change.ID] {
-			return edited, invalid("stories", "unknown or repeated story id "+change.ID)
-		}
-		kept[change.ID] = true
-		story := shown.Stories[at]
-		story.Title, story.Situation, story.Task, story.Action, story.Result = change.Title, change.Situation, change.Task, change.Action, change.Result
-		edited.Stories = append(edited.Stories, story)
+	edited := models.InterviewContent{Ask: edit.Ask, Pitch: edit.Pitch, Stories: shown.Stories, Missing: shown.Missing, Sources: shown.Sources}.NonNil()
+	if edit.Pitch == nil {
+		edited.Pitch = shown.Pitch
 	}
 	seen := map[string]bool{}
 	for _, change := range edit.Questions {
@@ -293,8 +359,8 @@ func applyInterviewEdit(shown models.InterviewContent, edit models.InterviewPrep
 		seen[change.ID] = true
 		question := shown.Questions[at]
 		question.Text, question.Why = change.Text, change.Why
-		if question.Story != nil && !kept[*question.Story] {
-			question.Story = nil
+		if change.Answer != nil {
+			question.Answer = change.Answer
 		}
 		edited.Questions = append(edited.Questions, question)
 	}
@@ -318,6 +384,15 @@ func (s *CvService) InterviewFile(ctx context.Context, ident identity.IdentityCo
 		return nil, notReady()
 	}
 	interview := render.Interview{Header: prep.Written.Header, Language: prep.Language, Content: prep.Show().InterviewContent}
+	if s.stories != nil {
+		bank, err := s.stories.StoryBank(ctx, ident, prep.Language)
+		if err != nil {
+			return nil, err
+		}
+		if bank != nil {
+			interview.Bank = bank.Stories
+		}
+	}
 	name := strings.TrimSuffix(prep.Written.FileName, ".pdf")
 	if format == "docx" {
 		raw, err := render.InterviewDOCX(interview, template)

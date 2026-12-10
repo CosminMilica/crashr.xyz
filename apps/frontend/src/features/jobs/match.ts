@@ -191,6 +191,28 @@ const LANGUAGES: Record<string, string[]> = {
 const languageOf = new Map(Object.entries(LANGUAGES).flatMap(([language, names]) => names.map(name => [name, language])))
 const languageWords = new RegExp(`\\b(${[...languageOf.keys()].join('|')})\\b`, 'gu')
 
+/** A language by its lowercase English name ("romanian" for "Română"), or the name folded when it is not known. */
+export const languageKey = (name: string) => languageOf.get(foldTitle(name).trim()) ?? foldTitle(name).trim()
+
+/**
+ * The languages an ad asks for, by key, in the order it names them: a requirement that is a language (in English or
+ * Romanian), or a language named in a sentence about language skills of its requirement lines, responsibilities or description.
+ */
+export function languagesAsked(job: Requirements & Partial<Pick<Job, 'responsibilities' | 'about'>>): string[] {
+  const found = new Set<string>()
+  for (const item of requirementsOf(job)) {
+    const language = languageOf.get(foldTitle(item).trim())
+    if (language) found.add(language)
+  }
+  const lines = [...(job.qualifications ?? []), ...(job.responsibilities ?? []), job.about ?? '']
+  for (const sentence of lines.flatMap(line => line.split(/;|\.\s/u))) {
+    const folded = foldTitle(sentence)
+    if (!LANGUAGE_SKILL.test(folded)) continue
+    for (const [, word] of folded.matchAll(languageWords)) found.add(languageOf.get(word!)!)
+  }
+  return [...found]
+}
+
 const CERTIFICATIONS = /\b(ccna|ccnp|ccie|cka|ckad|cks|cissp|cism|cisa|oscp|ceh|itil|pmp|prince2|acca|cfa|cima|cpa|frm|rhcsa|rhce|lpic|aws certified|az-\d{3}|terraform associate)\b/gu
 
 /** The languages a person is taken to speak: the ones the profile lists, else English and Romanian. */

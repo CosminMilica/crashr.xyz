@@ -450,10 +450,20 @@ for (const language of ['en', 'ro'] as const) {
 }
 
 for (const language of ['en', 'ro'] as const) {
-  test(`an applied job gets an interview prep from the profile, with a missing fact answered, edited and downloaded (${language})`, async ({ page }) => {
+  test(`an applied job gets an interview prep per round, with a sentence refused, a missing fact answered, the HR card, edits and a download (${language})`, async ({ page }) => {
     const words = {
-      en: { prepare: 'Prepare for the interview', write: 'Write my interview prep', questions: 'Likely questions', situation: 'Situation', production: 'broke in production', save: 'Save to my profile', saved: 'Saved to DevOps Engineer at Verde Cloud', edit: 'Edit', question: 'Question 1', done: 'Save', pdf: 'Download the interview prep as PDF' },
-      ro: { prepare: 'Pregătește-te de interviu', write: 'Scrie pregătirea pentru interviu', questions: 'Întrebări probabile', situation: 'Situația', production: 'stricat în producție', save: 'Salvează în profil', saved: 'Salvat la DevOps Engineer la Verde Cloud', edit: 'Editează', question: 'Întrebarea 1', done: 'Salvează', pdf: 'Descarcă pregătirea pentru interviu ca PDF' },
+      en: {
+        prepare: 'Prepare for the interview', rounds: 'Interview round', technical: 'Technical', hr: 'HR', write: 'Write my interview prep', questions: 'Likely questions',
+        checklist: 'Technical checklist', story: 'Story: Built and maintained', point: 'As DevOps Engineer at Verde Cloud, this is work I do every week.', refuse: 'I can\'t defend this: ',
+        production: 'broke in production', save: 'Save to my profile', saved: 'Saved to DevOps Engineer at Verde Cloud', edit: 'Edit', question: 'Question 1', done: 'Save',
+        notice: 'Your notice period is 4 weeks.', salary: 'Ask for the role\'s salary band first.', pitch: 'I work as DevOps Engineer at Verde Cloud.', pdf: 'Download the interview prep as PDF',
+      },
+      ro: {
+        prepare: 'Pregătește-te de interviu', rounds: 'Etapa interviului', technical: 'Tehnic', hr: 'HR', write: 'Scrie pregătirea pentru interviu', questions: 'Întrebări probabile',
+        checklist: 'Listă tehnică', story: 'Poveste: Built and maintained', point: 'Ca DevOps Engineer la Verde Cloud, fac asta în fiecare săptămână.', refuse: 'Nu pot susține asta: ',
+        production: 'stricat în producție', save: 'Salvează în profil', saved: 'Salvat la DevOps Engineer la Verde Cloud', edit: 'Editează', question: 'Întrebarea 1', done: 'Salvează',
+        notice: 'Preavizul tău e de 4 săptămâni.', salary: 'Întreabă mai întâi de bugetul rolului.', pitch: 'Lucrez ca DevOps Engineer la Verde Cloud.', pdf: 'Descarcă pregătirea pentru interviu ca PDF',
+      },
     }[language];
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -468,12 +478,18 @@ for (const language of ['en', 'ro'] as const) {
     await page.getByRole('link', { name: words.prepare }).click();
     await expect(page).toHaveURL(new RegExp(`/jobs/${seedId(3)}/interview$`));
 
+    const rounds = page.getByRole('tablist', { name: words.rounds });
+    await expect(rounds.getByRole('tab', { name: words.technical })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('heading', { name: words.checklist })).toBeVisible();
     await page.getByRole('button', { name: words.write }).click();
     await expect(page.getByRole('heading', { name: words.questions })).toBeVisible();
-    await expect(page.locator('[data-test="interview-question"]').first()).toBeVisible();
-    const story = page.locator('[data-test="interview-story"]').first();
-    await expect(story).toContainText(words.situation);
-    await expect(story).toContainText('cut release time from 2 hours to 15 minutes');
+    const first = page.locator('[data-test="interview-question"]').first();
+    await expect(first.locator('[data-test="question-story"]')).toContainText(words.story);
+    await expect(first).toContainText(words.point);
+
+    await first.getByRole('button', { name: `${words.refuse}${words.point}` }).click();
+    await expect(page.locator('[data-test="interview-questions"]')).not.toContainText(words.point);
+    expect(cv.refusedClaims.map(claim => claim.text)).toEqual([words.point]);
 
     const missing = page.locator('[data-test="missing-fact"]').filter({ hasText: words.production });
     await missing.locator('textarea').fill('Restored the billing database from backup after a failed migration.');
@@ -485,11 +501,47 @@ for (const language of ['en', 'ro'] as const) {
     await page.getByLabel(words.question, { exact: true }).fill('Why this role, and why now?');
     await page.getByRole('button', { name: words.done, exact: true }).click();
     await expect(page.locator('[data-test="interview-question"]').first()).toContainText('Why this role, and why now?');
-    expect(cv.preps.get(`${seedId(3)}:${language}`)!.prep.edited_at).not.toBeNull();
+    expect(cv.preps.get(`${seedId(3)}:${language}:technical`)!.prep.edited_at).not.toBeNull();
 
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: words.pdf }).click();
     expect((await download).suggestedFilename()).toMatch(/Interview\.pdf$/);
+
+    await rounds.getByRole('tab', { name: words.hr, exact: true }).click();
+    const card = page.locator('[data-test="hr-card"]');
+    await expect(card.locator('[data-test="hr-notice"]')).toContainText(words.notice);
+    await expect(card.locator('[data-test="hr-salary"]')).toContainText(words.salary);
+    await page.getByRole('button', { name: words.write }).click();
+    await expect(card.locator('[data-test="interview-pitch"]')).toContainText(words.pitch);
+    expect(cv.preps.has(`${seedId(3)}:${language}:hr`)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test(`the story bank is written once, edited in the person's words and reached from the interview prep (${language})`, async ({ page }) => {
+    const words = {
+      en: { bank: 'Your story bank', write: 'Write my stories', edit: 'Edit Built and maintained deployment pipelines for internal services.', title: 'Title', save: 'Save', edited: 'Edited by you', learned: 'What I learned' },
+      ro: { bank: 'Banca ta de povești', write: 'Scrie-mi poveștile', edit: 'Editează Built and maintained deployment pipelines for internal services.', title: 'Titlu', save: 'Salvează', edited: 'Editată de tine', learned: 'Ce am învățat' },
+    }[language];
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const profile = await mockProfileService(page, { ...sampleProfile(), app_language: language });
+    const jobs = await mockJobsService(page);
+    await mockApplicationsService(page);
+    const cv = await mockCvService(page, profile, jobs);
+    await page.goto(`/jobs/${seedId(3)}/interview`);
+    await page.getByRole('link', { name: words.bank }).click();
+    await expect(page).toHaveURL(/\/stories$/);
+    await expect(page.getByRole('heading', { name: words.bank, level: 1 })).toBeVisible();
+
+    await page.getByRole('button', { name: words.write }).click();
+    const story = page.locator('[data-test="story"]').first();
+    await expect(story).toContainText(words.learned);
+    await story.getByRole('button', { name: words.edit }).click();
+    await story.getByLabel(words.title).fill('The pipeline rebuild');
+    await story.getByRole('button', { name: words.save, exact: true }).click();
+    await expect(story).toContainText('The pipeline rebuild');
+    await expect(story).toContainText(words.edited);
+    expect(cv.banks.get(language)!.bank.stories[0]!.title).toBe('The pipeline rebuild');
     expect(errors).toEqual([]);
   });
 }

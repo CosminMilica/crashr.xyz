@@ -1,8 +1,32 @@
 {
+  "pitch": [
+    {
+      "text": "I am a DevOps Engineer at Verde Cloud, where I build and maintain deployment pipelines for internal services.",
+      "facts": [
+        "E1",
+        "E1.B1"
+      ]
+    },
+    {
+      "text": "Before that I maintained the servers and user accounts of a small office at Bonbon Labs.",
+      "facts": [
+        "E2",
+        "E2.B1"
+      ]
+    },
+    {
+      "text": "This role automates deployment through CI/CD pipelines, which is my current work.",
+      "facts": [
+        "J6",
+        "E1.B1"
+      ]
+    }
+  ],
   "questions": [
     {
       "id": "q1",
       "kind": "role",
+      "source": "ad",
       "text": "Tell us about the delivery work you do today.",
       "why": {
         "text": "The role automates deployment through CI/CD pipelines, which is your current work.",
@@ -11,13 +35,24 @@
           "E1.B1"
         ]
       },
-      "story": "s1",
+      "answer": [
+        {
+          "text": "I build and maintain the deployment pipelines for the internal services at Verde Cloud.",
+          "facts": [
+            "E1",
+            "E1.B1"
+          ]
+        }
+      ],
+      "story": "b1",
+      "fit": "strong",
       "entry": "E1",
       "hint": "How often the pipelines ran."
     },
     {
       "id": "q2",
       "kind": "technical",
+      "source": "ad",
       "text": "How do you build CI/CD pipelines?",
       "why": {
         "text": "The ad asks to automate deployment through CI/CD pipelines.",
@@ -25,27 +60,52 @@
           "J6"
         ]
       },
-      "story": "s1",
+      "answer": [
+        {
+          "text": "I built the deployment pipelines for our internal services and I maintain them.",
+          "facts": [
+            "E1.B1"
+          ]
+        }
+      ],
+      "story": "b1",
+      "fit": "partial",
       "entry": "E1",
       "hint": "Which steps the pipelines ran."
     },
     {
       "id": "q3",
       "kind": "behavioral",
+      "source": "round",
       "text": "Tell us about a time you made sure a routine task really ran.",
       "why": {
-        "text": "The role is responsible for platform reliability.",
-        "facts": [
-          "J2"
-        ]
+        "text": "Interviewers often ask how you check that routine work really happens.",
+        "facts": []
       },
-      "story": "s2",
+      "answer": [
+        {
+          "text": "At Bonbon Labs I set up the backups and checked that they ran every night.",
+          "facts": [
+            "E2",
+            "E2.B2"
+          ]
+        },
+        {
+          "text": "I restored every test backup within an hour.",
+          "facts": [
+            "E2.B2"
+          ]
+        }
+      ],
+      "story": "b2",
+      "fit": "strong",
       "entry": "E2",
       "hint": "What you checked and how often."
     },
     {
       "id": "q4",
       "kind": "gap",
+      "source": "ad",
       "text": "What is your experience with Terraform?",
       "why": {
         "text": "The ad asks for Terraform modules and reusable deployment templates.",
@@ -53,13 +113,24 @@
           "J8"
         ]
       },
+      "answer": [
+        {
+          "text": "At Verde Cloud I automated server setup and configuration with scripts.",
+          "facts": [
+            "E1",
+            "E1.B2"
+          ]
+        }
+      ],
       "story": "",
+      "fit": "none",
       "entry": "E1",
       "hint": "Whether you have written infrastructure as code in any tool, and where."
     },
     {
       "id": "q5",
       "kind": "technical",
+      "source": "ad",
       "text": "How do you monitor services?",
       "why": {
         "text": "The role monitors platform usage, performance and reliability.",
@@ -67,139 +138,34 @@
           "J9"
         ]
       },
+      "answer": [],
       "story": "",
+      "fit": "none",
       "entry": "E1",
       "hint": "What you watched and how you were alerted."
     },
     {
       "id": "q6",
       "kind": "behavioral",
+      "source": "round",
       "text": "What do you run outside work?",
       "why": {
-        "text": "The role builds and operates a platform, and your home lab shows the same habit.",
-        "facts": [
-          "J2",
-          "P1"
-        ]
+        "text": "Interviewers often ask what you build in your own time.",
+        "facts": []
       },
-      "story": "s3",
+      "answer": [
+        {
+          "text": "I keep a home lab that runs 12 containers.",
+          "facts": [
+            "P1",
+            "P1.B1"
+          ]
+        }
+      ],
+      "story": "b3",
+      "fit": "strong",
       "entry": "P1",
       "hint": "Why you keep the lab."
-    }
-  ],
-  "stories": [
-    {
-      "id": "s1",
-      "title": "Deployment pipelines for internal services",
-      "entry": "E1",
-      "situation": [
-        {
-          "text": "At Verde Cloud I work on internal services.",
-          "facts": [
-            "E1",
-            "E1.B1"
-          ]
-        }
-      ],
-      "task": [
-        {
-          "text": "The internal services needed a way to reach production.",
-          "facts": [
-            "E1.B1"
-          ]
-        }
-      ],
-      "action": [
-        {
-          "text": "I built and maintained the deployment pipelines for them.",
-          "facts": [
-            "E1.B1"
-          ]
-        }
-      ],
-      "result": [
-        {
-          "text": "The internal services are deployed through the pipelines I maintain.",
-          "facts": [
-            "E1.B1"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "s2",
-      "title": "Nightly backups",
-      "entry": "E2",
-      "situation": [
-        {
-          "text": "At Bonbon Labs I looked after the servers and user accounts of a small office.",
-          "facts": [
-            "E2",
-            "E2.B1"
-          ]
-        }
-      ],
-      "task": [
-        {
-          "text": "The backups had to run every night.",
-          "facts": [
-            "E2.B2"
-          ]
-        }
-      ],
-      "action": [
-        {
-          "text": "I set up the backups and checked that they ran every night.",
-          "facts": [
-            "E2.B2"
-          ]
-        }
-      ],
-      "result": [
-        {
-          "text": "I restored every test backup within an hour.",
-          "facts": [
-            "E2.B2"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "s3",
-      "title": "A home lab",
-      "entry": "P1",
-      "situation": [
-        {
-          "text": "I keep a home lab.",
-          "facts": [
-            "P1"
-          ]
-        }
-      ],
-      "task": [
-        {
-          "text": "The lab runs 12 containers.",
-          "facts": [
-            "P1.B1"
-          ]
-        }
-      ],
-      "action": [
-        {
-          "text": "I run those containers myself.",
-          "facts": [
-            "P1.B1"
-          ]
-        }
-      ],
-      "result": [
-        {
-          "text": "They keep an uptime of 99.9%.",
-          "facts": [
-            "P1.B1"
-          ]
-        }
-      ]
     }
   ],
   "ask": [

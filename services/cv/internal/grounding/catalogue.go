@@ -61,6 +61,9 @@ type Catalogue struct {
 	// Language is the CV's language; the rules write English only, so a refused sentence of a Romanian CV is left
 	// out rather than replaced by their English rewrite.
 	Language string
+	// Refused are the claims the person refused (WithRefused).
+	Refused []string
+	refused map[string]bool
 }
 
 // Build numbers the facts of the profile for one CV: the roles the request

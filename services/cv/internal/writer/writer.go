@@ -129,7 +129,7 @@ func (w *Writer) Write(ctx context.Context, task *repositories.Task) (models.Wri
 	// The analysis reads the ad's requirements better than the rules: the CV is written around its reading.
 	job = cvdoc.ReadJob(analysis.Apply(task.Job))
 	rules = cvdoc.Write(task.Profile, job, task.Request, task.CreatedAt)
-	catalogue := grounding.Build(task.Profile, job, task.Request, task.CreatedAt)
+	catalogue := grounding.Build(task.Profile, job, task.Request, task.CreatedAt).WithRefused(task.Refused)
 	if w.pipeline == pipeline.Name {
 		return w.writeV2(ctx, logID, task, job, rules, catalogue, analysis)
 	}
@@ -586,7 +586,7 @@ func (w *Writer) Letter(ctx context.Context, task *repositories.Task, cv models.
 		return failed(stop.reason, stop.until)
 	}
 	job := cvdoc.ReadJob(analysis.Apply(task.Job))
-	catalogue := grounding.Build(task.Profile, job, task.Request, task.CreatedAt).WithJob(job)
+	catalogue := grounding.Build(task.Profile, job, task.Request, task.CreatedAt).WithJob(job).WithRefused(task.Refused)
 	document := models.CvDocument{}
 	if cv.Tailored != nil {
 		document = *cv.Tailored
@@ -626,13 +626,14 @@ func (w *Writer) Letter(ctx context.Context, task *repositories.Task, cv models.
 
 var errLetterRefused = errors.New("every sentence of the letter was refused")
 
-// Interview writes the interview prep for a job (prompts/interview-system.md), from the job's analysis, the current
-// profile's facts with the ad's, and the latest ready CV for the job. A prep that cannot be written now is failed,
-// with the reason; a prep is never written by the rules.
+// Interview writes the interview prep for a job and round (prompts/interview-system.md), from the job's analysis, the
+// current profile's facts with the ad's, the latest ready CV for the job and the person's story bank. A bank story
+// whose cited facts no longer hold is not offered and comes back in Rewrite. A prep that cannot be written now is
+// failed, with the reason; a prep is never written by the rules.
 func (w *Writer) Interview(ctx context.Context, source models.InterviewSource) models.InterviewPrep {
 	language := cvdoc.LanguageOf(source.Language)
 	failed := func(reason string, until *time.Time) models.InterviewPrep {
-		return models.InterviewPrep{JobID: source.Job.ID, Language: language, Status: models.InterviewFailed, Reason: reason, LimitUntil: until}
+		return models.InterviewPrep{JobID: source.Job.ID, Language: language, Round: source.Round, Status: models.InterviewFailed, Reason: reason, LimitUntil: until}
 	}
 	if w.claude == nil {
 		return failed(models.RulesOff, nil)
@@ -646,7 +647,7 @@ func (w *Writer) Interview(ctx context.Context, source models.InterviewSource) m
 		return failed(stop.reason, stop.until)
 	}
 	job := cvdoc.ReadJob(analysis.Apply(source.Job))
-	catalogue := grounding.Build(source.Profile, job, models.CvRequest{Language: language}, w.now()).WithJob(job)
+	catalogue := grounding.Build(source.Profile, job, models.CvRequest{Language: language}, w.now()).WithJob(job).WithRefused(source.Refused)
 	var document *models.CvDocument
 	if source.CV != nil && source.CV.Tailored != nil {
 		document = source.CV.Tailored
@@ -654,18 +655,30 @@ func (w *Writer) Interview(ctx context.Context, source models.InterviewSource) m
 			catalogue = catalogue.WithEquivalents(grounding.Closes(source.CV.Tailoring.Close))
 		}
 	}
+	prep := grounding.Prep{Round: source.Round}
+	rewrite := []uuid.UUID{}
+	for _, story := range source.Bank {
+		if story.Status != models.StoryOK {
+			continue
+		}
+		if held, ok := catalogue.HoldStory(story); ok {
+			prep.Bank = append(prep.Bank, held)
+		} else {
+			rewrite = append(rewrite, story.ID)
+		}
+	}
 	type assembled struct {
 		content  models.InterviewContent
 		refusals []string
 	}
-	prep, ok, stop := ask(ctx, w, logID, "interview", claude.Request{
-		System: grounding.InterviewSystem, Schema: grounding.InterviewSchema(), Prompt: catalogue.InterviewPrompt(analysis, job, document),
+	written, ok, stop := ask(ctx, w, logID, "interview", claude.Request{
+		System: grounding.InterviewSystem, Schema: grounding.InterviewSchema(), Prompt: catalogue.InterviewPrompt(analysis, job, document, prep),
 	}, func(raw json.RawMessage) (assembled, error) {
 		answer, err := grounding.ParseInterview(raw)
 		if err != nil {
 			return assembled{}, err
 		}
-		content, refusals := catalogue.AssembleInterview(answer)
+		content, refusals := catalogue.AssembleInterview(answer, prep)
 		for _, reason := range refusals {
 			slog.Info("claude sentence refused", "for", logID, "reason", reason)
 		}
@@ -674,14 +687,66 @@ func (w *Writer) Interview(ctx context.Context, source models.InterviewSource) m
 		}
 		return assembled{content, refusals}, nil
 	})
+	result := failed(models.ClaudeFailed, nil)
+	switch {
+	case stop != nil:
+		result = failed(stop.reason, stop.until)
+	case ok:
+		result = models.InterviewPrep{JobID: source.Job.ID, Language: language, Round: source.Round, Status: models.InterviewReady, Model: w.claude.Model(),
+			Refused: len(written.refusals), Written: &models.InterviewWritten{InterviewContent: written.content}}
+	}
+	result.Rewrite = rewrite
+	return result
+}
+
+// Stories writes the person's story bank (prompts/stories-system.md) from the current profile's facts, beside the
+// stories they edited. A bank that cannot be written now is failed, with the reason.
+func (w *Writer) Stories(ctx context.Context, source models.StorySource) models.StoryBank {
+	language := cvdoc.LanguageOf(source.Language)
+	failed := func(reason string, until *time.Time) models.StoryBank {
+		return models.StoryBank{Language: language, Status: models.InterviewFailed, Reason: reason, LimitUntil: until}
+	}
+	if w.claude == nil {
+		return failed(models.RulesOff, nil)
+	}
+	if until := w.limit(); !until.IsZero() {
+		return failed(models.UsageLimit, &until)
+	}
+	limit := grounding.StoriesToWrite(len(source.Kept))
+	if limit == 0 {
+		return models.StoryBank{Language: language, Status: models.InterviewReady, Model: w.claude.Model(), Stories: []models.Story{}}
+	}
+	catalogue := grounding.Build(source.Profile, cvdoc.Job{}, models.CvRequest{Language: language}, w.now()).WithRefused(source.Refused)
+	type assembled struct {
+		stories  []models.Story
+		refusals []string
+	}
+	logID := "stories " + language
+	bank, ok, stop := ask(ctx, w, logID, "stories", claude.Request{
+		System: grounding.StoriesSystem, Schema: grounding.StoriesSchema(), Prompt: catalogue.StoriesPrompt(source.Kept),
+	}, func(raw json.RawMessage) (assembled, error) {
+		answer, err := grounding.ParseStories(raw)
+		if err != nil {
+			return assembled{}, err
+		}
+		stories, refusals := catalogue.AssembleStories(answer, limit)
+		for _, reason := range refusals {
+			slog.Info("claude sentence refused", "for", logID, "reason", reason)
+		}
+		if len(stories) == 0 {
+			return assembled{}, errStoriesRefused
+		}
+		return assembled{stories, refusals}, nil
+	})
 	if stop != nil {
 		return failed(stop.reason, stop.until)
 	}
 	if !ok {
 		return failed(models.ClaudeFailed, nil)
 	}
-	return models.InterviewPrep{JobID: source.Job.ID, Language: language, Status: models.InterviewReady, Model: w.claude.Model(),
-		Refused: len(prep.refusals), Written: &models.InterviewWritten{InterviewContent: prep.content}}
+	return models.StoryBank{Language: language, Status: models.InterviewReady, Model: w.claude.Model(), Refused: len(bank.refusals), Stories: bank.stories}
 }
+
+var errStoriesRefused = errors.New("every story of the bank was refused")
 
 var errInterviewRefused = errors.New("every question of the interview prep was refused")

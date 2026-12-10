@@ -3,40 +3,35 @@ package unit_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"cv/internal/apperrors"
 	"cv/internal/claude"
 	"cv/internal/cvdoc"
 	"cv/internal/grounding"
-	"cv/internal/identity"
 	"cv/internal/models"
 	"cv/internal/render"
-	"cv/internal/routes"
-	"cv/internal/services"
 	"cv/internal/writer"
-	"cv/tests/testutil"
 )
 
-// interviewOutput is tests/testdata/agents/interview.json, a recorded prep for the sample profile and the first seed job: every sentence rests on the facts
-// it cites.
-var interviewOutput = func() json.RawMessage {
-	raw, err := os.ReadFile("../testdata/agents/interview.json")
+// interviewOutput is tests/testdata/agents/interview.json, a recorded prep for the sample profile and the first seed job,
+// with the stories of storiesOutput as its bank: every sentence rests on the facts it cites.
+var interviewOutput = readAgent("interview.json")
+
+// storiesOutput is tests/testdata/agents/stories.json, a recorded story bank for the sample profile with its project.
+var storiesOutput = readAgent("stories.json")
+
+func readAgent(name string) json.RawMessage {
+	raw, err := os.ReadFile("../testdata/agents/" + name)
 	if err != nil {
 		panic(err)
 	}
 	return raw
-}()
+}
 
 func interviewCatalogue(t *testing.T, language string) grounding.Catalogue {
 	t.Helper()
@@ -53,37 +48,53 @@ func recordedInterview(t *testing.T) grounding.InterviewAnswer {
 	return answer
 }
 
+// sampleBank is the recorded bank as kept: its stories with ids, as the catalogue of a prep holds them.
+func sampleBank(t *testing.T) []models.Story {
+	t.Helper()
+	answer, err := grounding.ParseStories(storiesOutput)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stories, refusals := grounding.Build(richProfile(t), cvdoc.Job{}, request(), now).AssembleStories(answer, grounding.MaxBankStories)
+	equal(t, refusals, []string{})
+	for i := range stories {
+		stories[i].ID = uuid.New()
+	}
+	return stories
+}
+
 func assembleWith(t *testing.T, change func(*grounding.InterviewAnswer)) (models.InterviewContent, []string) {
 	t.Helper()
 	answer := recordedInterview(t)
 	change(&answer)
-	return interviewCatalogue(t, "en").AssembleInterview(answer)
+	return interviewCatalogue(t, "en").AssembleInterview(answer, grounding.Prep{Round: models.RoundFinal, Bank: sampleBank(t)})
 }
 
-func storyIDs(content models.InterviewContent) []string {
-	ids := []string{}
-	for _, story := range content.Stories {
-		ids = append(ids, story.Title)
-	}
-	return ids
-}
+func ptr(value string) *string { return &value }
 
-func TestACleanPrepKeepsEverythingAndListsTheQuestionsWithoutAStory(t *testing.T) {
-	content, refusals := assembleWith(t, func(*grounding.InterviewAnswer) {})
+func TestACleanPrepKeepsEverythingAndMapsTheBank(t *testing.T) {
+	answer := recordedInterview(t)
+	bank := sampleBank(t)
+	content, refusals := interviewCatalogue(t, "en").AssembleInterview(answer, grounding.Prep{Round: models.RoundFinal, Bank: bank})
 	equal(t, refusals, []string{})
+	equal(t, content.Pitch, []string{"I am a DevOps Engineer at Verde Cloud, where I build and maintain deployment pipelines for internal services.",
+		"Before that I maintained the servers and user accounts of a small office at Bonbon Labs.",
+		"This role automates deployment through CI/CD pipelines, which is my current work."})
 	equal(t, len(content.Questions), 6)
-	s1, s2, s3 := "s1", "s2", "s3"
-	equal(t, content.Questions[0], models.InterviewQuestion{ID: "q1", Kind: "role", Text: "Tell us about the delivery work you do today.",
-		Why: "The role automates deployment through CI/CD pipelines, which is your current work.", Story: &s1, Facts: []string{"J6", "E1.B1"}})
-	equal(t, content.Questions[2].Story, &s2)
+	equal(t, content.Questions[0], models.InterviewQuestion{ID: "q1", Kind: "role", Source: "ad", Text: "Tell us about the delivery work you do today.",
+		Why:    "The role automates deployment through CI/CD pipelines, which is your current work.",
+		Answer: []string{"I build and maintain the deployment pipelines for the internal services at Verde Cloud."}, Story: ptr(bank[0].ID.String()),
+		Fit: "strong", Facts: []string{"J6", "E1.B1"}})
+	equal(t, content.Questions[1].Fit, "partial")
+	equal(t, content.Questions[2].Source, "round")
+	equal(t, content.Questions[2].Facts, []string{})
+	equal(t, len(content.Questions[2].Answer), 2)
+	equal(t, *content.Questions[2].Story, bank[1].ID.String())
 	equal(t, content.Questions[3].Story, (*string)(nil))
-	equal(t, content.Questions[5].Story, &s3)
-	equal(t, content.Stories[0], models.InterviewStory{ID: "s1", Title: "Deployment pipelines for internal services", From: "DevOps Engineer at Verde Cloud",
-		About: "experience:r1", Situation: "At Verde Cloud I work on internal services.",
-		Task: "The internal services needed a way to reach production.", Action: "I built and maintained the deployment pipelines for them.",
-		Result: "The internal services are deployed through the pipelines I maintain.", Facts: []string{"E1", "E1.B1"}})
-	equal(t, content.Stories[2].About, "projects:p1")
-	equal(t, content.Stories[2].From, "Home lab")
+	equal(t, content.Questions[3].Fit, "none")
+	equal(t, content.Questions[4].Answer, []string{})
+	equal(t, *content.Questions[5].Story, bank[2].ID.String())
+	equal(t, content.Stories, []models.InterviewStory{})
 	equal(t, content.Ask, []string{"Which Knowledge Domains would the team onboard first?",
 		"How is the work on Terraform modules split across the team?", "How do you track cost consumption on the platform today?"})
 	equal(t, content.Missing, []models.InterviewMissing{
@@ -91,8 +102,8 @@ func TestACleanPrepKeepsEverythingAndListsTheQuestionsWithoutAStory(t *testing.T
 		{Question: "How do you monitor services?", About: "experience:r1", Hint: "What you watched and how you were alerted."},
 		{Question: "How have you worked with Snowflake?", About: "", Hint: "Any work with a data warehouse."}})
 	equal(t, content.Sources["J8"], "Develop and maintain Terraform modules and reusable deployment templates.")
+	equal(t, content.Sources["E2.B2"], "Set up backups and checked that they ran every night, restored every test backup within an hour.")
 	equal(t, content.Sources["P1.B1"], "Runs 12 containers, uptime of 99.9%.")
-	equal(t, len(content.Sources), 11)
 
 	var schema map[string]any
 	if err := json.Unmarshal([]byte(grounding.InterviewSchema()), &schema); err != nil {
@@ -101,122 +112,144 @@ func TestACleanPrepKeepsEverythingAndListsTheQuestionsWithoutAStory(t *testing.T
 	if _, err := grounding.ParseInterview(json.RawMessage(`[]`)); err == nil {
 		t.Fatal("a prep is an object")
 	}
-	if strings.Contains(grounding.InterviewSystem, "{{") || !strings.Contains(grounding.InterviewSystem, "STAR") {
-		t.Fatal("the prompt keeps a placeholder")
+	if strings.Contains(grounding.InterviewSystem, "{{") || !strings.Contains(grounding.InterviewSystem, "`technical`, peers") {
+		t.Fatal("the prompt keeps a placeholder or lacks the rounds")
 	}
 	for _, cliche := range cvdoc.LetterCliches {
 		if !strings.Contains(grounding.InterviewSystem, `"`+cliche+`"`) {
 			t.Fatalf("interview prompt does not forbid %q", cliche)
 		}
 	}
-	prompt := interviewCatalogue(t, "ro").InterviewPrompt(nil, engineJob(t, 0), nil)
-	for _, want := range []string{`"language":"ro"`, `"cv":null`, `"missing":["Snowflake","Terraform","Infrastructure as Code","RBAC"]`, `"id":"J8"`, `"related":[]`} {
+	prompt := interviewCatalogue(t, "ro").WithRefused([]string{"I led a team of 20."}).InterviewPrompt(nil, engineJob(t, 0), nil,
+		grounding.Prep{Round: models.RoundHR, Bank: bank})
+	for _, want := range []string{`"language":"ro"`, `"round":"hr"`, `"cv":null`, `"missing":["Snowflake","Terraform","Infrastructure as Code","RBAC"]`,
+		`"id":"J8"`, `"related":[]`, `"bank":[{"id":"b1","title":"Deployment pipelines for internal services","entry":"E1","topics":["delivery","ownership"]`,
+		`"reflection":"I keep the pipelines as the one way the internal services reach production."`, `"refused":["I led a team of 20."]`} {
 		if !strings.Contains(prompt, want) {
 			t.Fatalf("prompt lacks %s: %s", want, prompt)
 		}
 	}
-}
-
-func TestAnInventedNumberLosesItsSentenceOrItsQuestion(t *testing.T) {
-	content, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
-		a.Stories[0].Action = append(a.Stories[0].Action, grounding.Sentence{Text: "I cut the deploy time by 50%.", Facts: []string{"E1.B1"}})
-		a.Questions[1].Why.Text = "The ad asks to automate deployment for 40 teams."
-		a.Questions[4].Text = "How do you monitor 30 services?"
-	})
-	equal(t, len(refusals), 3)
-	equal(t, strings.Contains(refusals[0], "names 50, which no cited fact holds"), true)
-	equal(t, strings.Contains(refusals[1], "question q2: why: names 40"), true)
-	equal(t, strings.Contains(refusals[2], "question q5: names 30"), true)
-	equal(t, content.Stories[0].Action, "I built and maintained the deployment pipelines for them.")
-	equal(t, len(content.Questions), 4)
-	equal(t, content.Questions[1].ID, "q2")
-	equal(t, content.Questions[1].Text, "Tell us about a time you made sure a routine task really ran.")
-}
-
-func TestAnUnknownFactOrAFactOfAnotherRoleDropsTheWholeStory(t *testing.T) {
-	content, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
-		a.Stories[0].Situation = append(a.Stories[0].Situation, grounding.Sentence{Text: "I also wrote the runbooks.", Facts: []string{"E1.B9"}})
-		a.Stories[1].Task = []grounding.Sentence{{Text: "I responded to incidents on call.", Facts: []string{"E1.B3"}}}
-		a.Stories = append(a.Stories, grounding.InterviewStory{ID: "s9", Entry: "E7"})
-	})
-	equal(t, refusals, []string{"story s1 situation sentence 2: cites an unknown fact E1.B9",
-		"story s2 task sentence 1: cites E1.B3, which is not about E2", "story s2: task is empty after the checks", "story s9: comes from an unknown entry E7"})
-	equal(t, storyIDs(content), []string{"Deployment pipelines for internal services", "A home lab"})
-	equal(t, content.Stories[1].ID, "s2")
-	s2 := "s2"
-	equal(t, content.Questions[5].Story, &s2)
-	equal(t, content.Questions[2].Story, (*string)(nil))
-	equal(t, content.Missing[0], models.InterviewMissing{Question: "Tell us about a time you made sure a routine task really ran.",
-		About: "experience:r2", Hint: "What you checked and how often."})
-	if _, ok := content.Sources["E2.B2"]; ok {
-		t.Fatal("a dropped story's facts are no source")
+	if bare := interviewCatalogue(t, "en").InterviewPrompt(nil, engineJob(t, 0), nil, grounding.Prep{Round: "other"}); !strings.Contains(bare, `"bank":[]`) ||
+		strings.Contains(bare, `"refused"`) {
+		t.Fatalf("a prep without a bank or refusals: %s", bare)
 	}
-
-	c := interviewCatalogue(t, "en")
-	equal(t, c.CheckStory(grounding.Sentence{Text: "I speak at local meetups.", Facts: []string{"A1", "S1"}}, ""), "")
-	equal(t, c.CheckStory(grounding.Sentence{Text: "I speak at local meetups about my lab.", Facts: []string{"P1", "A1"}}, "P1"), "cites A1, which is not about P1")
-	equal(t, c.CheckStory(grounding.Sentence{Text: "I keep notes.", Facts: []string{"E1.B1"}}, ""), "cites E1.B1, which is not about the person as a whole")
-	equal(t, c.CheckStory(grounding.Sentence{Text: "I keep notes.", Facts: []string{"J1"}}, ""), "cites J1, which is not about the person as a whole")
-	equal(t, c.CheckStory(grounding.Sentence{Text: "The ad wants it.", Facts: []string{"J1"}}, "E1"), "cites J1, which is not about E1")
-	equal(t, c.CheckStory(grounding.Sentence{Text: "Nothing cited."}, "E1"), "cites no fact")
-	equal(t, c.CheckStory(grounding.Sentence{Text: "I built pipelines like Capgemini Romania does.", Facts: []string{"E1.B1"}}, "E1"),
-		"names Capgemini Romania, the company being applied to")
 }
 
-func TestAGapAnswerThatClaimsTheMissingSkillIsRefused(t *testing.T) {
-	gap := grounding.InterviewStory{ID: "s4", Title: "Automating server setup", Entry: "E1",
-		Situation: []grounding.Sentence{{Text: "At Verde Cloud servers were set up by hand.", Facts: []string{"E1", "E1.B2"}}},
-		Task:      []grounding.Sentence{{Text: "I had to make their setup repeatable.", Facts: []string{"E1.B2"}}},
-		Action: []grounding.Sentence{{Text: "I have not used it, so I automated server setup and configuration with scripts.", Facts: []string{"E1.B2"}},
-			{Text: "I wrote Terraform modules for our servers.", Facts: []string{"E1.B2"}}},
-		Result: []grounding.Sentence{{Text: "Server setup and configuration ran from scripts.", Facts: []string{"E1.B2"}}}}
+func TestThePitchIsOnlyInHRAndFinalPrepsOfTwoToFiveSentences(t *testing.T) {
+	for _, round := range []string{models.RoundTechnical, models.RoundManager, models.RoundOther} {
+		content, refusals := interviewCatalogue(t, "en").AssembleInterview(recordedInterview(t), grounding.Prep{Round: round, Bank: sampleBank(t)})
+		equal(t, refusals, []string{"pitch: only an hr or final prep holds one"})
+		equal(t, content.Pitch, []string{})
+	}
+	content, refusals := interviewCatalogue(t, "en").AssembleInterview(recordedInterview(t), grounding.Prep{Round: models.RoundHR, Bank: sampleBank(t)})
+	equal(t, len(content.Pitch), 3)
+	equal(t, len(refusals), 0)
+
+	short, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
+		a.Pitch[1].Text = "I cut the deploy time by 50%."
+		a.Pitch = a.Pitch[:2]
+	})
+	equal(t, refusals, []string{"pitch sentence 2: names 50, which no cited fact holds", "pitch: fewer than 2 sentences left"})
+	equal(t, short.Pitch, []string{})
+
+	long, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
+		a.Pitch = append(a.Pitch, a.Pitch...)
+	})
+	equal(t, refusals, []string{"pitch sentence 6: over 5 sentences"})
+	equal(t, len(long.Pitch), 5)
+
+}
+
+func TestAnAnswerSentenceThatFailsIsDroppedAndAnEmptyAnswerKeepsItsQuestion(t *testing.T) {
 	content, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
-		a.Stories = append(a.Stories, gap)
-		a.Questions[3].Story = "s4"
+		a.Questions[0].Answer = append(a.Questions[0].Answer, grounding.Sentence{Text: "I cut the deploy time by 50%.", Facts: []string{"E1.B1"}},
+			grounding.Sentence{Text: "I am passionate about pipelines.", Facts: []string{"E1.B1"}})
+		a.Questions[5].Answer = []grounding.Sentence{{Text: "I run Kubernetes at home.", Facts: []string{"P1.B1"}}}
+		for len(a.Questions[2].Answer) <= grounding.MaxAnswer {
+			a.Questions[2].Answer = append(a.Questions[2].Answer, a.Questions[2].Answer[0])
+		}
 	})
-	equal(t, refusals, []string{"story s4 action sentence 2: claims Terraform, which the profile does not show"})
-	equal(t, content.Stories[3].Action, "I have not used it, so I automated server setup and configuration with scripts.")
-	s4 := "s4"
-	equal(t, content.Questions[3].Story, &s4)
-	equal(t, content.Questions[3].Kind, "gap")
-
-	claimed, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
-		gap.Action = gap.Action[1:]
-		a.Stories = append(a.Stories, gap)
-		a.Questions[3].Story = "s4"
-	})
-	equal(t, len(refusals), 2)
-	equal(t, len(claimed.Stories), 3)
-	equal(t, claimed.Missing[0].Question, "What is your experience with Terraform?")
-	equal(t, claimed.Missing[0].About, "experience:r1")
+	equal(t, refusals, []string{"question q1 answer sentence 2: names 50, which no cited fact holds", `question q1 answer sentence 3: says "passionate"`,
+		"question q3 answer sentence 6: over 5 sentences", "question q6 answer sentence 1: names Kubernetes, which the profile does not show"})
+	equal(t, content.Questions[0].Answer, []string{"I build and maintain the deployment pipelines for the internal services at Verde Cloud."})
+	equal(t, len(content.Questions[2].Answer), grounding.MaxAnswer)
+	equal(t, content.Questions[5].Answer, []string{})
+	equal(t, content.Questions[5].Text, "What do you run outside work?")
+	equal(t, len(content.Questions), 6)
 }
 
-func TestARoleStoryCitesOnlyItsOwnFacts(t *testing.T) {
+func TestAQuestionsSourceDecidesWhatItsWhyMustCite(t *testing.T) {
 	content, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
-		a.Stories[0].Action = append(a.Stories[0].Action, grounding.Sentence{Text: "As a DevOps Engineer I also ran the on-call rota.", Facts: []string{"S1"}})
-		a.Stories[1].Result = []grounding.Sentence{{Text: "I have 6 years of experience.", Facts: []string{"Y"}}}
+		a.Questions[0].Why = grounding.Sentence{Text: "Interviewers ask about delivery.", Facts: []string{"E1.B1"}}
+		a.Questions[2].Why.Text = "Interviewers often ask about the 40 services you run."
+		a.Questions[5].Why.Text = "Interviewers often ask about Snowflake."
+		a.Questions[1].Source = "reported"
 	})
-	equal(t, refusals, []string{"story s1 action sentence 2: cites S1, which is not about E1",
-		"story s2 result sentence 1: cites Y, which is not about E2", "story s2: result is empty after the checks"})
-	equal(t, content.Stories[0].Action, "I built and maintained the deployment pipelines for them.")
-	equal(t, storyIDs(content), []string{"Deployment pipelines for internal services", "A home lab"})
+	equal(t, refusals, []string{"question q1: why: cites no J fact", "question q2: unknown source reported",
+		"question q3: why: names 40, which no cited fact holds", "question q6: why: claims Snowflake, which the profile does not show"})
+	equal(t, len(content.Questions), 2)
+	equal(t, content.Questions[0].Text, "What is your experience with Terraform?")
+
+	kept, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
+		a.Questions[2].Why = grounding.Sentence{Text: "Interviewers ask about your home lab, which runs 12 containers.", Facts: []string{"P1.B1"}}
+	})
+	equal(t, refusals, []string{})
+	equal(t, kept.Questions[2].Facts, []string{"P1.B1"})
 }
 
-func TestAWhyClaimsNothingItsFactsDoNotHold(t *testing.T) {
+func TestAStoryOutsideTheBankOrWithoutAFitIsDropped(t *testing.T) {
+	content, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
+		a.Questions[0].Story = "b9"
+		a.Questions[1].Fit = "none"
+		a.Questions[2].Fit = "great"
+		a.Questions[5].Story = " b3 "
+	})
+	equal(t, refusals, []string{"question q1: story b9 is not in the bank", "question q2: story b1 fits none", "question q3: story b2 fits great"})
+	for _, i := range []int{0, 1, 2} {
+		equal(t, content.Questions[i].Story, (*string)(nil))
+		equal(t, content.Questions[i].Fit, "none")
+	}
+	equal(t, content.Questions[5].Fit, "strong")
+	equal(t, content.Missing[0], models.InterviewMissing{Question: "Tell us about the delivery work you do today.", About: "experience:r1",
+		Hint: "How often the pipelines ran."})
+	equal(t, len(content.Missing), 6)
+
+	alone, _ := interviewCatalogue(t, "en").AssembleInterview(recordedInterview(t), grounding.Prep{Round: models.RoundFinal})
+	for _, question := range alone.Questions {
+		equal(t, question.Story, (*string)(nil))
+	}
+}
+
+func TestARefusedClaimIsNeverWrittenInAPrep(t *testing.T) {
+	c := interviewCatalogue(t, "en").WithRefused([]string{" i BUILD and maintain the deployment pipelines for the internal services, at Verde Cloud ",
+		"Before that I maintained the servers and user accounts of a small office at Bonbon Labs.", "", "...", "I BUILD and maintain the deployment pipelines for the internal services at Verde Cloud!"})
+	equal(t, c.Refused, []string{"i BUILD and maintain the deployment pipelines for the internal services, at Verde Cloud",
+		"Before that I maintained the servers and user accounts of a small office at Bonbon Labs."})
+	content, refusals := c.AssembleInterview(recordedInterview(t), grounding.Prep{Round: models.RoundHR, Bank: sampleBank(t)})
+	equal(t, refusals, []string{"pitch sentence 2: is a claim the person refused", "question q1 answer sentence 1: is a claim the person refused"})
+	equal(t, len(content.Pitch), 2)
+	equal(t, content.Questions[0].Answer, []string{})
+	equal(t, grounding.Fold("  Hello,   WORLD — ok?! "), "hello world ok")
+	equal(t, grounding.Fold("Am lucrat 2,5 ani în Iași."), "am lucrat 2 5 ani în iași")
+}
+
+func TestAWhyAndAQuestionClaimNothingTheirFactsDoNotHold(t *testing.T) {
 	content, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
 		a.Questions[0].Why.Text = "The role automates deployment, and you built your pipelines with Jenkins."
 		a.Questions[1].Why.Text = "You have run Snowflake before."
+		a.Questions[3].Why.Text = "The ad asks for Terraform modules for 40 teams."
+		a.Questions[4].Text = "How do you monitor 30 services?"
 	})
 	equal(t, refusals, []string{"question q1: why: names Jenkins, which the profile does not show",
-		"question q2: why: claims Snowflake, which the profile does not show"})
-	equal(t, content.Questions[1].Why, "The ad asks for Terraform modules and reusable deployment templates.")
-	equal(t, content.Questions[1].Kind, "gap")
+		"question q2: why: claims Snowflake, which the profile does not show", "question q4: why: names 40, which no cited fact holds",
+		"question q5: names 30, which no cited fact holds"})
+	equal(t, len(content.Questions), 2)
 
 	related := interviewCatalogue(t, "en").WithEquivalents([]grounding.Equivalent{{Skill: "Terraform", Via: []string{"Bash"}, Category: "Infrastructure as Code"}})
 	answer := recordedInterview(t)
 	answer.Questions[3].Why = grounding.Sentence{Text: "The ad asks for Terraform modules, and you automate server setup with Bash scripts.", Facts: []string{"J8", "E1.B2"}}
 	answer.Questions[4].Why = grounding.Sentence{Text: "You know Terraform through Bash.", Facts: []string{"J9"}}
-	content, refusals = related.AssembleInterview(answer)
+	content, refusals = related.AssembleInterview(answer, grounding.Prep{Round: models.RoundFinal, Bank: sampleBank(t)})
 	equal(t, refusals, []string{"question q5: why: names Terraform, which the person knows only through Bash",
 		"ask 2: names Terraform, which the person knows only through Bash"})
 	equal(t, content.Questions[3].Why, "The ad asks for Terraform modules, and you automate server setup with Bash scripts.")
@@ -244,108 +277,89 @@ func TestAQuestionToAskMustCiteTheAdAndPassTheLetterChecks(t *testing.T) {
 	equal(t, content.Ask, []string{"How do you track cost consumption on the platform today?", "Which team runs the Snowflake warehouses?"})
 }
 
-func TestAnItemOverItsEditLimitIsRefusedWhole(t *testing.T) {
-	long := strings.Repeat("The home lab runs containers. ", 9)
+func TestAnItemOverItsLimitIsRefusedWhole(t *testing.T) {
 	content, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
 		a.Questions[0].Text = strings.Repeat("a", grounding.MaxQuestionText+1)
 		a.Questions[1].Why.Text = strings.Repeat("b", grounding.MaxWhy+1)
-		a.Stories[1].Title = strings.Repeat("c", grounding.MaxStoryTitle+1)
-		a.Stories[2].Action = []grounding.Sentence{{Text: long, Facts: []string{"P1.B1"}}, {Text: long, Facts: []string{"P1.B1"}},
-			{Text: long, Facts: []string{"P1.B1"}}, {Text: long, Facts: []string{"P1.B1"}}}
 		a.Ask[0].Text = strings.Repeat("Which domain comes first ", 13) + "?"
 		for len(a.Questions) <= grounding.MaxQuestions {
 			a.Questions = append(a.Questions, a.Questions[4])
 		}
+		for len(a.Ask) <= grounding.MaxAsks {
+			a.Ask = append(a.Ask, a.Ask[1])
+		}
 	})
-	equal(t, refusals, []string{"story s2: title over 120 characters", "story s3: action over 1000 characters",
-		"question q1: over 300 characters", "question q2: why: over 500 characters", "question q5: over 12 questions", "ask 1: over 300 characters"})
-	equal(t, storyIDs(content), []string{"Deployment pipelines for internal services"})
+	for _, want := range []string{"question q1: over 300 characters", "question q2: why: over 500 characters", "question q5: over 12 questions",
+		"ask 1: over 300 characters", "ask 7: over 6 questions to ask"} {
+		if !strings.Contains(strings.Join(refusals, "\n"), want) {
+			t.Fatalf("no %q in %v", want, refusals)
+		}
+	}
 	equal(t, len(content.Questions), 10)
 	equal(t, content.Questions[0].Text, "Tell us about a time you made sure a routine task really ran.")
-	equal(t, content.Missing[0].About, "experience:r2")
-	equal(t, content.Missing[3].Question, "What do you run outside work?")
-	equal(t, content.Missing[3].About, "projects:p1")
-	equal(t, len(content.Ask), 2)
+	equal(t, len(content.Ask), 5)
 
-	tooMany, refusals := assembleWith(t, func(a *grounding.InterviewAnswer) {
-		for len(a.Stories) <= grounding.MaxStories {
-			copied := a.Stories[0]
-			copied.ID = "s" + string(rune('a'+len(a.Stories)))
-			a.Stories = append(a.Stories, copied)
-		}
-		a.Stories = append(a.Stories, a.Stories[0], grounding.InterviewStory{ID: "s9", Entry: "E7"})
-		for len(a.Ask) <= grounding.MaxAsks {
-			a.Ask = append(a.Ask, a.Ask[0])
-		}
+	_, refusals = assembleWith(t, func(a *grounding.InterviewAnswer) {
 		a.Questions[0].Kind = "trivia"
 		a.Questions[1].Text = " "
 		a.Questions[2].Why.Facts = []string{"J77"}
 		a.Questions[3].Why.Text = ""
 	})
-	equal(t, len(tooMany.Stories), grounding.MaxStories)
-	equal(t, len(tooMany.Ask), grounding.MaxAsks)
-	for _, want := range []string{"over 6 stories", "story s1: its id is used twice", "story s9: over 6 stories", "over 6 questions to ask",
-		"question q1: unknown kind trivia", "question q2: empty", "question q3: why: cites an unknown fact J77", "question q4: why: empty"} {
-		if !strings.Contains(strings.Join(refusals, "\n"), want) {
-			t.Fatalf("no %q in %v", want, refusals)
-		}
-	}
+	equal(t, refusals[:4], []string{"question q1: unknown kind trivia", "question q2: empty", "question q3: why: cites an unknown fact J77", "question q4: why: empty"})
 }
 
 func TestARomanianPrepIsCheckedWithRomanianDecimals(t *testing.T) {
 	answer := grounding.InterviewAnswer{
-		Questions: []grounding.InterviewQuestion{{ID: "q1", Kind: "behavioral", Text: "Ce rulați în afara serviciului?",
-			Why: grounding.Sentence{Text: "Rolul construiește și operează o platformă.", Facts: []string{"J2"}}, Story: "s1", Entry: "P1"}},
-		Stories: []grounding.InterviewStory{{ID: "s1", Title: "Laboratorul de acasă", Entry: "P1",
-			Situation: []grounding.Sentence{{Text: "Am un laborator acasă.", Facts: []string{"P1"}}},
-			Task:      []grounding.Sentence{{Text: "Laboratorul rulează 12 containere.", Facts: []string{"P1.B1"}}},
-			Action:    []grounding.Sentence{{Text: "Le administrez singur.", Facts: []string{"P1.B1"}}},
-			Result: []grounding.Sentence{{Text: "Au o disponibilitate de 99,9%.", Facts: []string{"P1.B1"}},
+		Pitch: []grounding.Sentence{{Text: "Lucrez ca DevOps Engineer la Verde Cloud.", Facts: []string{"E1"}},
+			{Text: "Acasă am un laborator cu o disponibilitate de 99,9%.", Facts: []string{"P1", "P1.B1"}}},
+		Questions: []grounding.InterviewQuestion{{ID: "q1", Kind: "behavioral", Source: "round", Text: "Ce rulați în afara serviciului?",
+			Why: grounding.Sentence{Text: "Intervievatorii întreabă des ce construiești în timpul liber."}, Story: "b3", Fit: "strong", Entry: "P1",
+			Answer: []grounding.Sentence{{Text: "Laboratorul meu rulează 12 containere.", Facts: []string{"P1.B1"}},
 				{Text: "Disponibilitatea a crescut la 99,95%.", Facts: []string{"P1.B1"}}}}},
 		Ask: []grounding.Sentence{{Text: "Ce domenii de cunoaștere preia echipa mai întâi?", Facts: []string{"J2"}}},
 	}
-	content, refusals := interviewCatalogue(t, "ro").AssembleInterview(answer)
-	equal(t, refusals, []string{"story s1 result sentence 2: names 99,95, which no cited fact holds"})
-	equal(t, content.Stories[0].Result, "Au o disponibilitate de 99,9%.")
-	equal(t, content.Ask, []string{"Ce domenii de cunoaștere preia echipa mai întâi?"})
+	bank := sampleBank(t)
+	content, refusals := interviewCatalogue(t, "ro").AssembleInterview(answer, grounding.Prep{Round: models.RoundFinal, Bank: bank})
+	equal(t, refusals, []string{"question q1 answer sentence 2: names 99,95, which no cited fact holds"})
+	equal(t, content.Questions[0].Answer, []string{"Laboratorul meu rulează 12 containere."})
+	equal(t, len(content.Pitch), 2)
 
-	file := render.Interview{Header: sampleDocument(t), Language: "ro", Content: content}
+	file := render.Interview{Header: sampleDocument(t), Language: "ro", Content: content, Bank: bank}
 	page, err := render.InterviewHTML(file, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`<html lang="ro">`, "<h2>Întrebări probabile</h2>", "<h2>Poveștile tale</h2>", `<span class="label">Rezultatul:</span>`,
-		"<h2>Întrebări pentru intervievator</h2>", `<span class="label">Răspunde cu:</span> Laboratorul de acasă`,
-		`<p class="source">Sursa: Home lab: Runs 12 containers, uptime of 99.9%</p>`} {
+	for _, want := range []string{`<html lang="ro">`, "<h2>Prezentarea ta</h2>", "<h2>Întrebări probabile</h2>", "<h2>Întrebări pentru intervievator</h2>",
+		`<span class="label">Răspunsul tău:</span> Laboratorul meu rulează 12 containere.`, `<span class="label">Răspunde cu:</span> A home lab`} {
 		if !strings.Contains(page, want) {
-			t.Fatalf("Romanian page lacks %q", want)
+			t.Fatalf("Romanian page lacks %q: %s", want, page)
 		}
 	}
 	raw, err := render.InterviewDOCX(file, "elegant")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if document := docxPart(t, raw, "word/document.xml"); !strings.Contains(document, ">Situația: <") || !strings.Contains(document, ">Pregătire pentru interviu<") {
+	if document := docxPart(t, raw, "word/document.xml"); !strings.Contains(document, ">Răspunsul tău: <") || !strings.Contains(document, ">Prezentarea ta<") {
 		t.Fatalf("Romanian DOCX: %s", document)
 	}
 }
 
 func TestThePrepIsExportedWithTheCVsHeaderInEveryTemplate(t *testing.T) {
-	content, _ := assembleWith(t, func(a *grounding.InterviewAnswer) {
-		a.Ask[0].Text = "Which <Knowledge Domains> would the team onboard first?"
-	})
-	content.Sources["E1.B1"] = strings.Repeat("Built and maintained deployment pipelines. ", 4)
-	file := render.Interview{Header: sampleDocument(t), Language: "en", Content: content}
+	answer := recordedInterview(t)
+	answer.Ask[0].Text = "Which <Knowledge Domains> would the team onboard first?"
+	bank := sampleBank(t)
+	content, _ := interviewCatalogue(t, "en").AssembleInterview(answer, grounding.Prep{Round: models.RoundFinal, Bank: bank})
+	file := render.Interview{Header: sampleDocument(t), Language: "en", Content: content, Bank: bank}
 	for _, template := range render.Templates {
 		page, err := render.InterviewHTML(file, template)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, want := range []string{"<title>Andrei Popescu – Interview prep</title>", "<h2>Likely questions</h2>", "<h2>Your stories</h2>",
-			"<h2>Questions to ask</h2>", `<span class="label">Situation:</span> At Verde Cloud I work on internal services.`, `<span class="label">Why they ask:</span>`,
-			"<li>Which &lt;Knowledge Domains&gt; would the team onboard first?</li>",
-			`<p class="source">Source: DevOps Engineer at Verde Cloud: Built and maintained deployment pipelines. Built and maintained deployment pipel…</p>`,
-			`<p class="source">Source: Home lab: Runs 12 containers, uptime of 99.9%</p>`} {
+		for _, want := range []string{"<title>Andrei Popescu – Interview prep</title>", "<h2>Your pitch</h2>", "<h2>Likely questions</h2>",
+			"<h2>Questions to ask</h2>", `<span class="label">Why they ask:</span>`,
+			`<span class="label">Your answer:</span> I build and maintain the deployment pipelines for the internal services at Verde Cloud.`,
+			`<span class="label">Answer with:</span> Deployment pipelines for internal services`,
+			"<li>Which &lt;Knowledge Domains&gt; would the team onboard first?</li>"} {
 			if !strings.Contains(page, want) {
 				t.Errorf("%s lacks %q", template, want)
 			}
@@ -355,7 +369,7 @@ func TestThePrepIsExportedWithTheCVsHeaderInEveryTemplate(t *testing.T) {
 			t.Fatal(err)
 		}
 		document := docxPart(t, raw, "word/document.xml")
-		for _, want := range []string{">Andrei Popescu<", ">Likely questions<", ">Answer with: <", ">Result: <", "<w:i/>", "Which &lt;Knowledge Domains&gt;"} {
+		for _, want := range []string{">Andrei Popescu<", ">Your pitch<", ">Likely questions<", ">Your answer: <", ">Answer with: <", "Which &lt;Knowledge Domains&gt;"} {
 			if !strings.Contains(document, want) {
 				t.Errorf("%s DOCX lacks %q", template, want)
 			}
@@ -368,28 +382,71 @@ func TestThePrepIsExportedWithTheCVsHeaderInEveryTemplate(t *testing.T) {
 	if raw, err := render.InterviewDOCX(bare, ""); err != nil || !strings.Contains(docxPart(t, raw, "word/document.xml"), ">Engineer<") {
 		t.Fatalf("an empty prep DOCX: %v", err)
 	}
+
+	story := "s1"
+	first := models.InterviewContent{Questions: []models.InterviewQuestion{{ID: "q1", Kind: "role", Text: "Why?", Story: &story}},
+		Stories: []models.InterviewStory{{ID: "s1", Title: "Pipelines", From: "DevOps Engineer at Verde Cloud", Situation: "S", Task: "T", Action: "A", Result: "R",
+			Facts: []string{"E1.B1"}}}, Sources: map[string]string{"E1.B1": strings.Repeat("Built and maintained deployment pipelines. ", 4)}}.NonNil()
+	page, err := render.InterviewHTML(render.Interview{Header: sampleDocument(t), Language: "en", Content: first}, "")
+	if err != nil || !strings.Contains(page, "<h2>Your stories</h2>") || !strings.Contains(page, `<span class="label">Answer with:</span> Pipelines`) ||
+		!strings.Contains(page, `<p class="source">Source: DevOps Engineer at Verde Cloud: Built and maintained deployment pipelines. Built and maintained deployment pipel…</p>`) {
+		t.Fatalf("a version 1 prep prints its stories: %v %s", err, page)
+	}
+	raw, err := render.InterviewDOCX(render.Interview{Header: sampleDocument(t), Language: "en", Content: first}, "")
+	if document := docxPart(t, raw, "word/document.xml"); err != nil || !strings.Contains(document, ">Result: <") || !strings.Contains(document, "<w:i/>") {
+		t.Fatalf("a version 1 prep DOCX: %v", err)
+	}
+}
+
+func TestAVersionOnePrepShowsAsTheOtherRoundWithItsStories(t *testing.T) {
+	story := "s1"
+	prep := (&models.InterviewPrep{Written: &models.InterviewWritten{InterviewContent: models.InterviewContent{
+		Questions: []models.InterviewQuestion{{ID: "q1", Kind: "role", Text: "Why?", Story: &story}, {ID: "q2", Kind: "gap", Text: "Terraform?"}},
+		Stories:   []models.InterviewStory{{ID: "s1", Title: "Pipelines"}}}}}).Show()
+	equal(t, prep.Questions[0].Source, "")
+	equal(t, prep.Questions[0].Fit, "none")
+	equal(t, prep.Questions[0].Answer, []string{})
+	equal(t, prep.Questions[1].Fit, "none")
+	equal(t, prep.Pitch, []string{})
+	equal(t, len(prep.Stories), 1)
 }
 
 func interviewSource(t *testing.T) models.InterviewSource {
 	t.Helper()
 	cv := readyCv(t)
-	return models.InterviewSource{Job: catalogJob(t, 0), Profile: richProfile(t), CV: &cv, Language: "en"}
+	return models.InterviewSource{Job: catalogJob(t, 0), Profile: richProfile(t), CV: &cv, Language: "en", Round: models.RoundFinal, Bank: sampleBank(t)}
 }
 
-func TestWriterWritesThePrepAndSaysWhyNot(t *testing.T) {
+func TestWriterWritesThePrepFromTheBankAndSaysWhyNot(t *testing.T) {
 	store := &memoryAnalyses{kept: map[uuid.UUID]json.RawMessage{}}
 	model := &fakeModel{replies: []modelReply{{output: analysisOutput}, {output: interviewOutput}}}
-	prep := writer.New(model).KeepAnalyses(store).Interview(context.Background(), interviewSource(t))
+	source := interviewSource(t)
+	at := time.Now()
+	changed, edited, rewriting := source.Bank[1], source.Bank[2], source.Bank[0]
+	changed.Sources = map[string]string{"E2.B2": "Set up backups every week."}
+	edited.EditedAt, edited.Sources, edited.Situation = &at, map[string]string{"P1.B1": "A fact since removed."}, "My own words."
+	rewriting.Status = models.StoryRewrite
+	source.Bank = []models.Story{rewriting, changed, edited, source.Bank[0]}
+	source.Refused = []string{"I keep a home lab that runs 12 containers."}
+	prep := writer.New(model).KeepAnalyses(store).Interview(context.Background(), source)
 	equal(t, prep.Status, models.InterviewReady)
 	equal(t, prep.Model, "claude-sonnet-5-5")
-	equal(t, prep.Refused, 0)
-	equal(t, len(prep.Written.Questions), 6)
-	equal(t, prep.Language, "en")
+	equal(t, prep.Round, models.RoundFinal)
+	equal(t, prep.Rewrite, []uuid.UUID{changed.ID})
+	equal(t, prep.Refused, 2)
+	equal(t, prep.Written.Questions[5].Answer, []string{})
+	equal(t, *prep.Written.Questions[0].Story, edited.ID.String())
 	equal(t, model.last.Task, "interview")
-	equal(t, strings.Contains(model.last.System, "STAR"), true)
-	equal(t, strings.Contains(model.last.Prompt, `"cv":{"name":"Andrei Popescu"`), true)
+	for _, want := range []string{`"round":"final"`, `"cv":{"name":"Andrei Popescu"`, `"situation":"My own words."`, `"refused":["I keep a home lab that runs 12 containers."]`} {
+		if !strings.Contains(model.last.Prompt, want) {
+			t.Fatalf("prompt lacks %s", want)
+		}
+	}
+	if strings.Contains(model.last.Prompt, "Set up backups every week") {
+		t.Fatal("a story whose facts changed is not offered")
+	}
 
-	source := interviewSource(t)
+	source = interviewSource(t)
 	source.CV.Tailoring.Close = []models.CloseSkill{{Skill: "Terraform", Via: []string{"Bash"}, Category: "Infrastructure as Code"}}
 	again := &fakeModel{replies: []modelReply{{output: interviewOutput}}}
 	if prep := writer.New(again).KeepAnalyses(store).Interview(context.Background(), source); prep.Status != models.InterviewReady ||
@@ -399,7 +456,7 @@ func TestWriterWritesThePrepAndSaysWhyNot(t *testing.T) {
 	equal(t, again.calls, 1)
 
 	equal(t, writer.New(nil).Interview(context.Background(), interviewSource(t)),
-		models.InterviewPrep{JobID: source.Job.ID, Language: "en", Status: models.InterviewFailed, Reason: models.RulesOff})
+		models.InterviewPrep{JobID: source.Job.ID, Language: "en", Round: models.RoundFinal, Status: models.InterviewFailed, Reason: models.RulesOff})
 	for _, tc := range []struct {
 		replies []modelReply
 		reason  string
@@ -407,7 +464,7 @@ func TestWriterWritesThePrepAndSaysWhyNot(t *testing.T) {
 		{[]modelReply{{err: claude.ErrNoToken}}, models.NoToken},
 		{[]modelReply{{err: claude.ErrLoginNeeded}}, models.LoginNeeded},
 		{[]modelReply{{output: analysisOutput}, {err: claude.ErrFailed}}, models.ClaudeFailed},
-		{[]modelReply{{output: analysisOutput}, {output: json.RawMessage(`[]`)}, {output: json.RawMessage(`{"questions":[{"id":"q1","kind":"role","text":"Why?","why":{"text":"No reason.","facts":["E1"]}}]}`)}}, models.ClaudeFailed},
+		{[]modelReply{{output: analysisOutput}, {output: json.RawMessage(`[]`)}, {output: json.RawMessage(`{"questions":[{"id":"q1","kind":"role","source":"ad","text":"Why?","why":{"text":"No reason.","facts":["E1"]}}]}`)}}, models.ClaudeFailed},
 	} {
 		prep := writer.New(&fakeModel{replies: tc.replies}).Interview(context.Background(), interviewSource(t))
 		equal(t, prep.Status, models.InterviewFailed)
@@ -420,362 +477,4 @@ func TestWriterWritesThePrepAndSaysWhyNot(t *testing.T) {
 		t.Fatalf("a known limit: %+v", prep)
 	}
 	equal(t, limited.calls, 2)
-}
-
-// memoryInterviews keeps interview preps in memory, one per tenant, job and language.
-type memoryInterviews struct {
-	mu   sync.Mutex
-	kept map[uuid.UUID]*models.InterviewPrep
-	fail error
-}
-
-func (m *memoryInterviews) find(ident identity.IdentityContext, match func(*models.InterviewPrep) bool) *models.InterviewPrep {
-	for _, prep := range m.kept {
-		if match(prep) {
-			copied := *prep
-			return &copied
-		}
-	}
-	return nil
-}
-
-func (m *memoryInterviews) Interview(_ context.Context, ident identity.IdentityContext, jobID uuid.UUID, language string) (*models.InterviewPrep, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.find(ident, func(p *models.InterviewPrep) bool { return p.JobID == jobID && p.Language == language }), m.fail
-}
-
-func (m *memoryInterviews) InterviewByID(_ context.Context, ident identity.IdentityContext, id uuid.UUID) (*models.InterviewPrep, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.find(ident, func(p *models.InterviewPrep) bool { return *p.ID == id }), m.fail
-}
-
-func (m *memoryInterviews) StartInterview(_ context.Context, ident identity.IdentityContext, jobID uuid.UUID, language string) (*models.InterviewPrep, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if m.fail != nil {
-		return nil, m.fail
-	}
-	id, at := uuid.New(), time.Now()
-	if found := m.find(ident, func(p *models.InterviewPrep) bool { return p.JobID == jobID && p.Language == language }); found != nil {
-		id = *found.ID
-	}
-	prep := &models.InterviewPrep{ID: &id, JobID: jobID, Language: language, Status: models.InterviewWriting, UpdatedAt: &at}
-	m.kept[id] = prep
-	copied := *prep
-	return &copied, nil
-}
-
-func (m *memoryInterviews) FinishInterview(_ context.Context, _ identity.IdentityContext, id uuid.UUID, prep models.InterviewPrep) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	kept := m.kept[id]
-	kept.Status, kept.Written, kept.Model, kept.Refused, kept.Reason, kept.LimitUntil = prep.Status, prep.Written, prep.Model, prep.Refused, prep.Reason, prep.LimitUntil
-	return nil
-}
-
-func (m *memoryInterviews) EditInterview(_ context.Context, _ identity.IdentityContext, id uuid.UUID, edited models.InterviewContent) (*models.InterviewPrep, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	kept, ok := m.kept[id]
-	if !ok || kept.Status != models.InterviewReady {
-		return nil, nil
-	}
-	at := time.Now()
-	kept.Edited, kept.EditedAt = &edited, &at
-	copied := *kept
-	return &copied, nil
-}
-
-func (m *memoryInterviews) DeleteInterview(_ context.Context, _ identity.IdentityContext, id uuid.UUID) (bool, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	_, ok := m.kept[id]
-	delete(m.kept, id)
-	return ok, m.fail
-}
-
-// fakeInterviewWriter writes the recorded prep once released, in the language asked for.
-type fakeInterviewWriter struct {
-	t       *testing.T
-	release chan struct{}
-	state   models.WriterStatus
-	sources []models.InterviewSource
-}
-
-func (f *fakeInterviewWriter) Status() models.WriterStatus { return f.state }
-
-func (f *fakeInterviewWriter) Interview(_ context.Context, source models.InterviewSource) models.InterviewPrep {
-	<-f.release
-	f.sources = append(f.sources, source)
-	content, _ := interviewCatalogue(f.t, source.Language).AssembleInterview(recordedInterview(f.t))
-	return models.InterviewPrep{Status: models.InterviewReady, Model: "claude-sonnet-5-5", Refused: 1, Written: &models.InterviewWritten{InterviewContent: content}}
-}
-
-func interviewHarness(t *testing.T) (*cvHarness, *memoryInterviews, *fakeInterviewWriter, *services.CvService, http.Handler, chan struct{}) {
-	t.Helper()
-	h := &cvHarness{repo: newMemoryCvs(), sources: newFakeSources(t), printer: &fakePrinter{}}
-	store := &memoryInterviews{kept: map[uuid.UUID]*models.InterviewPrep{}}
-	author := &fakeInterviewWriter{t: t, release: make(chan struct{}), state: models.WriterStatus{State: "ok"}}
-	service := services.NewCvService(h.repo, h.sources, h.printer, func() {}).WithInterviews(store, author)
-	settled := make(chan struct{}, 4)
-	service.OnProbeSettled(func() { settled <- struct{}{} })
-	router := chi.NewRouter()
-	routes.Register(router, routes.Deps{DB: okPinger{}, Cvs: service, Writer: writer.New(nil)})
-	dev := identity.Dev()
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		router.ServeHTTP(w, r.WithContext(identity.WithContext(r.Context(), dev)))
-	})
-	return h, store, author, service, handler, settled
-}
-
-func TestInterviewPrepThroughRoutes(t *testing.T) {
-	h, store, author, _, handler, settled := interviewHarness(t)
-	path := "/api/v1/jobs/" + jobID + "/interview-prep"
-	status, none := testutil.Do(t, handler, http.MethodGet, path, nil)
-	if status != http.StatusOK || none["status"] != "none" || none["id"] != nil || none["language"] != "en" || none["job_id"] != jobID ||
-		len(none["questions"].([]any)) != 0 || len(none["sources"].(map[string]any)) != 0 || none["edited_at"] != nil {
-		t.Fatalf("none yet: %d %v", status, none)
-	}
-	for _, tc := range []struct {
-		method, path string
-		body         any
-		field        string
-	}{
-		{http.MethodGet, path + "?language=de", nil, "language"},
-		{http.MethodPost, path, map[string]any{"language": "fr"}, "language"},
-		{http.MethodPost, "/api/v1/jobs/nope/interview-prep", nil, "job_id"},
-		{http.MethodGet, "/api/v1/jobs/nope/interview-prep", nil, "job_id"},
-	} {
-		if status, body := testutil.Do(t, handler, tc.method, tc.path, tc.body); status != http.StatusUnprocessableEntity || errorField(body) != tc.field {
-			t.Fatalf("%s %s: %d %v", tc.method, tc.path, status, body)
-		}
-	}
-	if status, _ := testutil.Do(t, handler, http.MethodPost, path, "{"); status != http.StatusUnprocessableEntity {
-		t.Fatalf("bad JSON: %d", status)
-	}
-	if status, _ := testutil.Do(t, handler, http.MethodPost, "/api/v1/jobs/"+uuid.NewString()+"/interview-prep", nil); status != http.StatusNotFound {
-		t.Fatalf("unknown job: %d", status)
-	}
-
-	_, cv := testutil.Do(t, handler, http.MethodPost, cvsPath, map[string]any{"job_id": jobID})
-	h.repo.ready(t, cv["id"].(string))
-	var id string
-	for range 2 {
-		status, body := testutil.Do(t, handler, http.MethodPost, path, nil)
-		if status != http.StatusAccepted || body["status"] != "writing" || body["id"] == nil || (id != "" && body["id"] != id) {
-			t.Fatalf("writing: %d %v", status, body)
-		}
-		id = body["id"].(string)
-	}
-	close(author.release)
-	<-settled
-	equal(t, len(author.sources), 1)
-	equal(t, author.sources[0].CV.ID.String(), cv["id"])
-	equal(t, author.sources[0].Profile.Name, "Andrei Popescu")
-	status, ready := testutil.Do(t, handler, http.MethodGet, path+"?language=en", nil)
-	if status != http.StatusOK || ready["status"] != "ready" || ready["id"] != id || ready["model"] != "claude-sonnet-5-5" || ready["refused"] != float64(1) ||
-		len(ready["questions"].([]any)) != 6 || len(ready["stories"].([]any)) != 3 || len(ready["missing"].([]any)) != 3 || ready["updated_at"] == nil ||
-		ready["sources"].(map[string]any)["J8"] == nil {
-		t.Fatalf("ready: %d %v", status, ready)
-	}
-	if _, file := ready["file_name"]; file {
-		t.Fatal("the file's header and name stay out of the API")
-	}
-
-	edit := path[:len("/api/v1/")] + "interview-prep/" + id
-	for _, tc := range []struct {
-		body  map[string]any
-		field string
-	}{
-		{map[string]any{"questions": []map[string]any{{"id": "q9", "text": "Why?"}}}, "questions"},
-		{map[string]any{"questions": []map[string]any{{"id": "q1", "text": "Why?"}, {"id": "q1", "text": "Again?"}}}, "questions"},
-		{map[string]any{"questions": []map[string]any{{"id": "q1", "text": strings.Repeat("a", 301)}}}, "questions"},
-		{map[string]any{"questions": []map[string]any{{"id": "q1", "text": "Why?", "why": strings.Repeat("a", 501)}}}, "questions"},
-		{map[string]any{"questions": []map[string]any{{"id": "q1", "text": "  "}}}, "questions"},
-		{map[string]any{"questions": make([]map[string]any, 13)}, "questions"},
-		{map[string]any{"stories": []map[string]any{{"id": "s7", "title": "T"}}}, "stories"},
-		{map[string]any{"stories": []map[string]any{{"id": "s1", "title": strings.Repeat("a", 121)}}}, "stories"},
-		{map[string]any{"stories": []map[string]any{{"id": "s1", "title": "T", "result": strings.Repeat("a", 1001)}}}, "stories"},
-		{map[string]any{"stories": make([]map[string]any, 7)}, "stories"},
-		{map[string]any{"ask": []string{strings.Repeat("a", 301)}}, "ask"},
-		{map[string]any{"ask": []string{"1", "2", "3", "4", "5", "6", "7"}}, "ask"},
-	} {
-		if status, body := testutil.Do(t, handler, http.MethodPut, edit, tc.body); status != http.StatusUnprocessableEntity || errorField(body) != tc.field {
-			t.Fatalf("%v: %d %v", tc.body, status, body)
-		}
-	}
-	if status, _ := testutil.Do(t, handler, http.MethodPut, edit, "{"); status != http.StatusUnprocessableEntity {
-		t.Fatalf("bad JSON: %d", status)
-	}
-	status, edited := testutil.Do(t, handler, http.MethodPut, edit, map[string]any{
-		"questions": []map[string]any{{"id": "q3", "text": " My own question? ", "why": "Mine."}, {"id": "q1", "text": "First?", "why": ""}},
-		"stories":   []map[string]any{{"id": "s1", "title": "My title", "situation": "S", "task": "T", "action": "A", "result": "R"}},
-		"ask":       []string{" Mine? ", " "},
-	})
-	questions, _ := edited["questions"].([]any)
-	if status != http.StatusOK || edited["edited_at"] == nil || len(questions) != 2 || len(edited["stories"].([]any)) != 1 ||
-		len(edited["ask"].([]any)) != 1 || edited["ask"].([]any)[0] != "Mine?" || len(edited["missing"].([]any)) != 3 {
-		t.Fatalf("edited: %d %v", status, edited)
-	}
-	first, second := questions[0].(map[string]any), questions[1].(map[string]any)
-	if first["id"] != "q3" || first["text"] != "My own question?" || first["story"] != nil || first["kind"] != "behavioral" ||
-		second["id"] != "q1" || second["story"] != "s1" || second["why"] != "" {
-		t.Fatalf("ids, order and story links: %v", questions)
-	}
-	if story := edited["stories"].([]any)[0].(map[string]any); story["title"] != "My title" || story["from"] != "DevOps Engineer at Verde Cloud" || story["result"] != "R" {
-		t.Fatalf("story: %v", story)
-	}
-	if status, body := testutil.Do(t, handler, http.MethodPut, edit, map[string]any{"questions": []map[string]any{{"id": "q2", "text": "Gone?"}}}); status != http.StatusUnprocessableEntity {
-		t.Fatalf("a question removed by an edit is unknown: %d %v", status, body)
-	}
-	if _, again := testutil.Do(t, handler, http.MethodGet, path, nil); again["edited_at"] == nil || len(again["questions"].([]any)) != 2 {
-		t.Fatalf("GET returns the edits: %v", again)
-	}
-
-	file := edit + "/file"
-	for _, tc := range []struct{ query, contentType, name, prefix string }{
-		{"?format=pdf&template=modern", "application/pdf", "Andrei_Popescu_Interview_Capgemini_Romania.pdf", "%PDF"},
-		{"?format=docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Andrei_Popescu_Interview_Capgemini_Romania.docx", "PK"},
-	} {
-		res := httptest.NewRecorder()
-		handler.ServeHTTP(res, httptest.NewRequest(http.MethodGet, file+tc.query, nil))
-		if res.Code != http.StatusOK || res.Header().Get("Content-Type") != tc.contentType ||
-			res.Header().Get("Content-Disposition") != `attachment; filename=`+tc.name || !strings.HasPrefix(res.Body.String(), tc.prefix) {
-			t.Fatalf("%s: %d %v", tc.query, res.Code, res.Header())
-		}
-	}
-	if !strings.Contains(h.printer.page, "My own question?") || !strings.Contains(h.printer.page, "Carlito") || !strings.Contains(h.printer.page, "andrei@example.com") {
-		t.Fatalf("the printer gets the edited prep with the CV's header in its template: %q", h.printer.page)
-	}
-	for _, tc := range []struct{ query, field string }{{"?format=txt", "format"}, {"?format=pdf&template=fancy", "template"}} {
-		if status, body := testutil.Do(t, handler, http.MethodGet, file+tc.query, nil); status != http.StatusUnprocessableEntity || errorField(body) != tc.field {
-			t.Fatalf("%s: %d %v", tc.query, status, body)
-		}
-	}
-	h.printer.err = errors.New("down")
-	if status, _ := testutil.Do(t, handler, http.MethodGet, file+"?format=pdf", nil); status == http.StatusOK {
-		t.Fatal("a printer failure fails")
-	}
-
-	author.release = make(chan struct{})
-	if status, body := testutil.Do(t, handler, http.MethodPost, path, map[string]any{"language": "en"}); status != http.StatusAccepted ||
-		body["id"] != id || body["edited_at"] != nil || len(body["questions"].([]any)) != 0 {
-		t.Fatalf("writing again replaces the prep and its edits: %d %v", status, body)
-	}
-	if status, _ := testutil.Do(t, handler, http.MethodPut, edit, map[string]any{}); status != http.StatusConflict {
-		t.Fatalf("an edit while writing: %d", status)
-	}
-	if status, _ := testutil.Do(t, handler, http.MethodGet, file+"?format=docx", nil); status != http.StatusConflict {
-		t.Fatalf("a file while writing: %d", status)
-	}
-	close(author.release)
-	<-settled
-	if _, body := testutil.Do(t, handler, http.MethodGet, path, nil); body["status"] != "ready" || body["edited_at"] != nil {
-		t.Fatalf("rewritten: %v", body)
-	}
-
-	status, ro := testutil.Do(t, handler, http.MethodPost, path, map[string]any{"language": "ro"})
-	if status != http.StatusAccepted || ro["language"] != "ro" || ro["id"] == id {
-		t.Fatalf("one prep per language: %d %v", status, ro)
-	}
-	<-settled
-	equal(t, author.sources[2].Language, "ro")
-
-	parsed := uuid.MustParse(id)
-	store.mu.Lock()
-	old := time.Now().Add(-time.Hour)
-	store.kept[parsed].Status, store.kept[parsed].UpdatedAt = models.InterviewWriting, &old
-	store.mu.Unlock()
-	if _, body := testutil.Do(t, handler, http.MethodGet, path, nil); body["status"] != "failed" || body["reason"] != "claude_failed" {
-		t.Fatalf("left writing by a stopped service: %v", body)
-	}
-
-	if status, _ := testutil.Do(t, handler, http.MethodDelete, edit, nil); status != http.StatusNoContent {
-		t.Fatalf("DELETE: %d", status)
-	}
-	unknown := "/api/v1/interview-prep/" + uuid.NewString()
-	for _, tc := range []struct {
-		method, path string
-		body         any
-	}{{http.MethodDelete, edit, nil}, {http.MethodPut, unknown, map[string]any{}}, {http.MethodGet, unknown + "/file?format=pdf", nil}, {http.MethodDelete, unknown, nil}} {
-		if status, _ := testutil.Do(t, handler, tc.method, tc.path, tc.body); status != http.StatusNotFound {
-			t.Fatalf("%s %s: %d", tc.method, tc.path, status)
-		}
-	}
-	for _, method := range []string{http.MethodPut, http.MethodDelete} {
-		if status, _ := testutil.Do(t, handler, method, "/api/v1/interview-prep/nope", map[string]any{}); status != http.StatusUnprocessableEntity {
-			t.Fatalf("%s bad id: %d", method, status)
-		}
-	}
-	if status, _ := testutil.Do(t, handler, http.MethodGet, "/api/v1/interview-prep/nope/file", nil); status != http.StatusUnprocessableEntity {
-		t.Fatal("bad id on the file")
-	}
-	store.fail = errors.New("down")
-	for _, method := range []string{http.MethodGet, http.MethodPost} {
-		if status, _ := testutil.Do(t, handler, method, path, nil); status == http.StatusOK || status == http.StatusAccepted {
-			t.Fatalf("%s: a store failure fails", method)
-		}
-	}
-	if status, _ := testutil.Do(t, handler, http.MethodDelete, "/api/v1/interview-prep/"+ro["id"].(string), nil); status == http.StatusNoContent {
-		t.Fatal("a delete failure fails")
-	}
-}
-
-func TestInterviewPrepWithoutClaudeOrACompleteProfile(t *testing.T) {
-	h, _, author, _, handler, _ := interviewHarness(t)
-	path := "/api/v1/jobs/" + jobID + "/interview-prep"
-	until := time.Now().Add(time.Hour).UTC().Truncate(time.Second)
-	for _, state := range []models.WriterStatus{{State: "off"}, {State: "no_token"}, {State: "usage_limit", LimitUntil: &until}} {
-		author.state = state
-		status, body := testutil.Do(t, handler, http.MethodPost, path, map[string]any{"language": "ro"})
-		if status != http.StatusAccepted || body["status"] != "failed" || body["reason"] != state.State || body["id"] != nil || body["language"] != "ro" {
-			t.Fatalf("%s: %d %v", state.State, status, body)
-		}
-		if state.LimitUntil != nil && body["limit_until"] != until.Format(time.RFC3339) {
-			t.Fatalf("limit_until: %v", body)
-		}
-	}
-	if _, body := testutil.Do(t, handler, http.MethodGet, path+"?language=ro", nil); body["status"] != "none" {
-		t.Fatalf("a refusal at once keeps nothing: %v", body)
-	}
-
-	h.sources.jobErr = apperrors.NewDependencyUnavailable("jobs")
-	if status, _ := testutil.Do(t, handler, http.MethodPost, path, nil); status != http.StatusServiceUnavailable {
-		t.Fatalf("jobs down: %d", status)
-	}
-	h.sources.jobErr, h.sources.profileErr = nil, apperrors.NewDependencyUnavailable("profile")
-	if status, _ := testutil.Do(t, handler, http.MethodPost, path, nil); status != http.StatusServiceUnavailable {
-		t.Fatalf("profile down: %d", status)
-	}
-	h.sources.profileErr, h.sources.profile = nil, models.Profile{Name: "Ana"}
-	status, body := testutil.Do(t, handler, http.MethodPost, path, nil)
-	envelope, _ := body["error"].(map[string]any)
-	details, _ := envelope["context"].(map[string]any)
-	if status != http.StatusConflict || details["reason"] != "profile_incomplete" {
-		t.Fatalf("incomplete: %d %v", status, body)
-	}
-
-	bare, _ := newCvHarness(t)
-	_, plain := bare, bare.handler(func() *identity.IdentityContext { dev := identity.Dev(); return &dev }())
-	if _, body := testutil.Do(t, plain, http.MethodGet, path, nil); body["status"] != "none" {
-		t.Fatalf("no store: %v", body)
-	}
-	if _, body := testutil.Do(t, plain, http.MethodPost, path, nil); body["status"] != "failed" || body["reason"] != "off" {
-		t.Fatalf("no writer: %v", body)
-	}
-	if status, _ := testutil.Do(t, plain, http.MethodDelete, "/api/v1/interview-prep/"+uuid.NewString(), nil); status != http.StatusNotFound {
-		t.Fatalf("no store, nothing to delete: %d", status)
-	}
-	anonymous := bare.handler(nil)
-	if status, _ := testutil.Do(t, anonymous, http.MethodGet, path, nil); status != http.StatusUnauthorized {
-		t.Fatalf("signed out: %d", status)
-	}
-	prep := "/api/v1/interview-prep/" + uuid.NewString()
-	for _, tc := range []struct{ method, path string }{{http.MethodPost, path}, {http.MethodPut, prep}, {http.MethodGet, prep + "/file?format=pdf"}, {http.MethodDelete, prep}} {
-		if status, _ := testutil.Do(t, anonymous, tc.method, tc.path, map[string]any{}); status != http.StatusUnauthorized {
-			t.Fatalf("signed out %s %s: %d", tc.method, tc.path, status)
-		}
-	}
 }

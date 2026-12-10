@@ -12,14 +12,14 @@ import (
 	"cv/internal/models"
 )
 
-// Interviews keeps the interview prep of each of a person's jobs, one per language.
+// Interviews keeps the interview prep of each of a person's jobs, one per language and round.
 type Interviews interface {
-	// Interview is the prep for the job in language; nil when there is none.
-	Interview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language string) (*models.InterviewPrep, error)
+	// Interview is the prep for the job in language for round; nil when there is none.
+	Interview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language, round string) (*models.InterviewPrep, error)
 	// InterviewByID is the prep id; nil when the person has no such prep.
 	InterviewByID(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (*models.InterviewPrep, error)
-	// StartInterview marks the prep for the job and language writing, replacing what it held and its edits.
-	StartInterview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language string) (*models.InterviewPrep, error)
+	// StartInterview marks the prep for the job, language and round writing, replacing what it held and its edits.
+	StartInterview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language, round string) (*models.InterviewPrep, error)
 	// FinishInterview keeps how writing the prep id ended.
 	FinishInterview(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, prep models.InterviewPrep) error
 	// EditInterview keeps the person's edit of a ready prep; nil when there is no ready prep id.
@@ -27,7 +27,7 @@ type Interviews interface {
 	DeleteInterview(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error)
 }
 
-const interviewColumns = "id, job_id, language, status, written, edited, model, refused, reason, limit_until, edited_at, updated_at"
+const interviewColumns = "id, job_id, language, round, status, written, edited, model, refused, reason, limit_until, edited_at, updated_at"
 
 func scanInterview(row pgx.CollectableRow) (models.InterviewPrep, error) {
 	var (
@@ -35,7 +35,7 @@ func scanInterview(row pgx.CollectableRow) (models.InterviewPrep, error) {
 		id      uuid.UUID
 		updated time.Time
 	)
-	if err := row.Scan(&id, &prep.JobID, &prep.Language, &prep.Status, &prep.Written, &prep.Edited, &prep.Model, &prep.Refused,
+	if err := row.Scan(&id, &prep.JobID, &prep.Language, &prep.Round, &prep.Status, &prep.Written, &prep.Edited, &prep.Model, &prep.Refused,
 		&prep.Reason, &prep.LimitUntil, &prep.EditedAt, &updated); err != nil {
 		return prep, err
 	}
@@ -61,20 +61,20 @@ func (r *PgCvRepository) oneInterview(ctx context.Context, ident identity.Identi
 	return found, err
 }
 
-func (r *PgCvRepository) Interview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language string) (*models.InterviewPrep, error) {
-	return r.oneInterview(ctx, ident, "SELECT "+interviewColumns+" FROM interview_preps WHERE "+owner+" AND job_id = $2 AND language = $3",
-		ident.TenantID, jobID, language)
+func (r *PgCvRepository) Interview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language, round string) (*models.InterviewPrep, error) {
+	return r.oneInterview(ctx, ident, "SELECT "+interviewColumns+" FROM interview_preps WHERE "+owner+" AND job_id = $2 AND language = $3 AND round = $4",
+		ident.TenantID, jobID, language, round)
 }
 
 func (r *PgCvRepository) InterviewByID(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (*models.InterviewPrep, error) {
 	return r.oneInterview(ctx, ident, "SELECT "+interviewColumns+" FROM interview_preps WHERE "+owner+" AND id = $2", ident.TenantID, id)
 }
 
-func (r *PgCvRepository) StartInterview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language string) (*models.InterviewPrep, error) {
-	return r.oneInterview(ctx, ident, `INSERT INTO interview_preps (customer_id, subject, job_id, language, status) VALUES ($1, $2, $3, $4, 'writing')
-ON CONFLICT (customer_id, job_id, language) DO UPDATE SET subject = EXCLUDED.subject, status = 'writing', written = NULL, edited = NULL,
+func (r *PgCvRepository) StartInterview(ctx context.Context, ident identity.IdentityContext, jobID uuid.UUID, language, round string) (*models.InterviewPrep, error) {
+	return r.oneInterview(ctx, ident, `INSERT INTO interview_preps (customer_id, subject, job_id, language, round, status) VALUES ($1, $2, $3, $4, $5, 'writing')
+ON CONFLICT (customer_id, job_id, language, round) DO UPDATE SET subject = EXCLUDED.subject, status = 'writing', written = NULL, edited = NULL,
 model = '', refused = 0, reason = '', limit_until = NULL, edited_at = NULL, updated_at = NOW() RETURNING `+interviewColumns,
-		ident.TenantID, ident.Subject, jobID, language)
+		ident.TenantID, ident.Subject, jobID, language, round)
 }
 
 func (r *PgCvRepository) FinishInterview(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, prep models.InterviewPrep) error {
@@ -92,11 +92,5 @@ WHERE `+owner+` AND id = $2 AND status = 'ready' RETURNING `+interviewColumns, i
 }
 
 func (r *PgCvRepository) DeleteInterview(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error) {
-	removed := false
-	err := r.run(ctx, ident, func(db DBTX) error {
-		tag, err := db.Exec(ctx, "DELETE FROM interview_preps WHERE "+owner+" AND id = $2", ident.TenantID, id)
-		removed = err == nil && tag.RowsAffected() > 0
-		return err
-	})
-	return removed, err
+	return r.remove(ctx, ident, "DELETE FROM interview_preps WHERE "+owner+" AND id = $2", id)
 }

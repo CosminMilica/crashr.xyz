@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw'
-import { cvRequestSchema, INTERVIEW_LIMITS, type Cv, type CvDocument, type InterviewPrep, type InterviewPrepEdit, type Letter, type Probe } from '@/features/cv/api/cv.schema'
+import { ROUNDS, type Round } from '@/features/applications/api/applications.schema'
+import { cvRequestSchema, INTERVIEW_LIMITS, type Cv, type CvDocument, type InterviewPrep, type InterviewPrepEdit, type Letter, type Probe, type RefusedClaim, type StoryBank } from '@/features/cv/api/cv.schema'
 import { jobSchema } from '@/features/jobs/api/jobs.schema'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import { buildDocument, generateCv } from './cv-engine/cv'
 import { toEngineJob } from './cv-engine/job'
-import { interviewPrep } from './cv-engine/interview'
+import { claimKey, interviewPrep, storyBank } from './cv-engine/interview'
 import { prepQuestions } from './cv-engine/questions'
 
 interface Answer { status: number, body?: unknown }
@@ -33,6 +34,10 @@ interface CvBackendOptions {
   interviewWriting?: number
   /** Why every interview prep fails, instead of being written. */
   interviewFailure?: InterviewPrep['reason']
+  /** How many reads of a story bank asked for answer that it is still being written. */
+  storyWriting?: number
+  /** Why every story bank fails, instead of being written. */
+  storyFailure?: StoryBank['reason']
 }
 
 const problem = (status: number, code: string, message: string, field?: string): Answer =>
@@ -59,6 +64,8 @@ export function createCvBackend(sources: CvSources, {
   letterFailure = '',
   interviewWriting = 0,
   interviewFailure = '',
+  storyWriting = 0,
+  storyFailure = '',
   profileProbe = { status: 'unavailable', questions: [] },
 }: CvBackendOptions = {}) {
   const cvs: { cv: Cv, pending: number }[] = []
@@ -67,13 +74,31 @@ export function createCvBackend(sources: CvSources, {
   const files: { id: string, format: string, version: string, template: string }[] = []
   const preps = new Map<string, { prep: InterviewPrep, pending: number }>()
   const prepFiles: { id: string, format: string, template: string }[] = []
+  const banks = new Map<'en' | 'ro', { bank: StoryBank, pending: number }>()
+  const refusedClaims: RefusedClaim[] = []
   let prepIds = 0
-  const blankPrep = (jobId: string, language: 'en' | 'ro'): InterviewPrep => ({
-    id: null, job_id: jobId, language, status: 'none', reason: '', limit_until: null, model: '', refused: 0,
-    questions: [], stories: [], ask: [], missing: [], sources: {}, edited_at: null, updated_at: null,
+  let claimIds = 0
+  const blankPrep = (jobId: string, language: 'en' | 'ro', round: Round): InterviewPrep => ({
+    id: null, job_id: jobId, language, round, status: 'none', reason: '', limit_until: null, model: '', refused: 0,
+    pitch: [], questions: [], stories: [], ask: [], missing: [], sources: {}, edited_at: null, updated_at: null,
   })
+  const blankBank = (language: 'en' | 'ro'): StoryBank => ({ language, status: 'none', reason: '', limit_until: null, stories: [] })
   const prepLanguage = (value: unknown) => (value === undefined || value === null || value === '' ? 'en' : value === 'en' || value === 'ro' ? value : null)
+  const prepRound = (value: unknown): Round | null => (value === undefined || value === null || value === '' ? 'other' : ROUNDS.find(round => round === value) ?? null)
+  const prepKey = (jobId: string, language: 'en' | 'ro', round: Round) => `${jobId}:${language}:${round}`
   const prepById = (id: string) => [...preps.values()].find(entry => entry.prep.id === id)
+  const storyOf = (id: string) => [...banks.values()].map(entry => entry.bank).find(bank => bank.stories.some(story => story.id === id))
+  const refusedKeys = () => new Set(refusedClaims.map(claim => claimKey(claim.text)))
+  const writeBank = (language: 'en' | 'ro', profile: Profile) => {
+    const before = banks.get(language)?.bank.stories ?? []
+    const edited = before.filter(story => story.edited_at)
+    const written = storyBank(profile, language).filter(story => !edited.some(item => item.id === story.id))
+    const bank: StoryBank = storyFailure
+      ? { ...blankBank(language), status: 'failed', reason: storyFailure, stories: before }
+      : { ...blankBank(language), status: 'ready', stories: [...edited, ...written] }
+    banks.set(language, { bank, pending: storyFailure ? 0 : storyWriting })
+    return bank
+  }
   const none: Letter = { status: 'none', recruiter: '', texts: null, model: '', refused: 0, reason: '', limit_until: null }
   const readyCv = (id: string) => {
     const entry = cvs.find(item => item.cv.id === id)
@@ -194,11 +219,13 @@ export function createCvBackend(sources: CvSources, {
     },
     preps,
     prepFiles,
-    interviewPrep(jobId: string, languageParam: unknown): Answer {
+    interviewPrep(jobId: string, languageParam: unknown, roundParam: unknown = null): Answer {
       const language = prepLanguage(languageParam)
       if (!language) return problem(422, 'VALIDATION_FAILED', "'language' must be en or ro", 'language')
-      const entry = preps.get(`${jobId}:${language}`)
-      if (!entry) return { status: 200, body: blankPrep(jobId, language) }
+      const round = prepRound(roundParam)
+      if (!round) return problem(422, 'VALIDATION_FAILED', "'round' must be hr, technical, manager, final or other", 'round')
+      const entry = preps.get(prepKey(jobId, language, round))
+      if (!entry) return { status: 200, body: blankPrep(jobId, language, round) }
       if (entry.pending > 0) {
         entry.pending -= 1
         return { status: 200, body: { ...entry.prep, status: 'writing' } }
@@ -208,17 +235,20 @@ export function createCvBackend(sources: CvSources, {
     writeInterviewPrep(jobId: string, body: unknown): Answer {
       const language = prepLanguage((body as { language?: unknown } | null)?.language)
       if (!language) return problem(422, 'VALIDATION_FAILED', "'language' must be en or ro", 'language')
+      const round = prepRound((body as { round?: unknown } | null)?.round)
+      if (!round) return problem(422, 'VALIDATION_FAILED', "'round' must be hr, technical, manager, final or other", 'round')
       const raw = sources.job(jobId)
       if (!raw) return problem(404, 'NOT_FOUND', 'Job not found')
       const profile = sources.profile()
       if (!profile) return problem(503, 'DEPENDENCY_UNAVAILABLE', 'profile is unavailable')
+      const bank = banks.get(language)?.bank.status === 'ready' ? banks.get(language)!.bank : interviewFailure ? blankBank(language) : writeBank(language, profile)
       const at = now().toISOString()
       const id = `00000000-0000-4000-9000-${String(prepIds += 1).padStart(12, '0')}`
-      const base = { ...blankPrep(jobId, language), id, updated_at: at }
+      const base = { ...blankPrep(jobId, language, round), id, updated_at: at }
       const prep: InterviewPrep = interviewFailure
         ? { ...base, status: 'failed', reason: interviewFailure }
-        : { ...base, status: 'ready', model: 'claude-sonnet-5-5', ...interviewPrep(jobSchema.parse(raw), profile, language) }
-      preps.set(`${jobId}:${language}`, { prep, pending: interviewFailure ? 0 : interviewWriting })
+        : { ...base, status: 'ready', model: 'claude-sonnet-5-5', ...interviewPrep(jobSchema.parse(raw), profile, language, round, bank.stories, refusedKeys()) }
+      preps.set(prepKey(jobId, language, round), { prep, pending: interviewFailure ? 0 : interviewWriting })
       return { status: 202, body: interviewFailure ? prep : { ...prep, status: 'writing' } }
     },
     editInterviewPrep(id: string, body: unknown): Answer {
@@ -227,25 +257,88 @@ export function createCvBackend(sources: CvSources, {
       if (entry.prep.status !== 'ready' || entry.pending > 0) return problem(409, 'CONSTRAINT_VIOLATION', 'the interview prep is not ready yet')
       const edit = body as InterviewPrepEdit
       const limits = INTERVIEW_LIMITS
-      if (!Array.isArray(edit?.questions) || !Array.isArray(edit.stories) || !Array.isArray(edit.ask)) return problem(422, 'VALIDATION_FAILED', 'questions, stories and ask are lists', 'questions')
-      if (edit.questions.length > limits.questions || edit.questions.some(item => !entry.prep.questions.some(question => question.id === item.id) || item.text.length > limits.question || item.why.length > limits.why)) {
+      const sentences = (list: unknown, most: number) => Array.isArray(list) && list.length <= most && list.every(item => typeof item === 'string' && item.length <= limits.sentence)
+      if (!Array.isArray(edit?.questions) || !Array.isArray(edit.ask) || !Array.isArray(edit.pitch)) return problem(422, 'VALIDATION_FAILED', 'questions, ask and pitch are lists', 'questions')
+      if (edit.questions.length > limits.questions || edit.questions.some(item => !entry.prep.questions.some(question => question.id === item.id) || item.text.length > limits.question || item.why.length > limits.why
+        || !sentences(item.answer, limits.sentences))) {
         return problem(422, 'VALIDATION_FAILED', 'a question is unknown or too long', 'questions')
       }
-      if (edit.stories.length > limits.stories || edit.stories.some(item => !entry.prep.stories.some(story => story.id === item.id) || item.title.length > limits.title
-        || [item.situation, item.task, item.action, item.result].some(part => part.length > limits.part))) {
-        return problem(422, 'VALIDATION_FAILED', 'a story is unknown or too long', 'stories')
-      }
       if (edit.ask.length > limits.asks || edit.ask.some(item => item.length > limits.ask)) return problem(422, 'VALIDATION_FAILED', 'a question to ask is too long', 'ask')
-      const kept = new Set(edit.stories.map(story => story.id))
+      if (!sentences(edit.pitch, limits.pitch) || (edit.pitch.length && entry.prep.round !== 'hr' && entry.prep.round !== 'final')) return problem(422, 'VALIDATION_FAILED', 'the pitch is only for hr and final rounds', 'pitch')
       entry.prep = {
         ...entry.prep,
-        questions: edit.questions.map(item => ({ ...entry.prep.questions.find(question => question.id === item.id)!, text: item.text, why: item.why }))
-          .map(question => ({ ...question, story: question.story && kept.has(question.story) ? question.story : null })),
-        stories: edit.stories.map(item => ({ ...entry.prep.stories.find(story => story.id === item.id)!, ...item })),
+        questions: edit.questions.map(item => ({ ...entry.prep.questions.find(question => question.id === item.id)!, text: item.text, why: item.why, answer: item.answer })),
         ask: edit.ask,
+        pitch: edit.pitch,
         edited_at: now().toISOString(),
       }
       return { status: 200, body: entry.prep }
+    },
+    banks,
+    refusedClaims,
+    stories(languageParam: unknown): Answer {
+      const language = prepLanguage(languageParam)
+      if (!language) return problem(422, 'VALIDATION_FAILED', "'language' must be en or ro", 'language')
+      const entry = banks.get(language)
+      if (!entry) return { status: 200, body: blankBank(language) }
+      if (entry.pending > 0) {
+        entry.pending -= 1
+        return { status: 200, body: { ...entry.bank, status: 'writing' } }
+      }
+      return { status: 200, body: entry.bank }
+    },
+    writeStories(body: unknown): Answer {
+      const language = prepLanguage((body as { language?: unknown } | null)?.language)
+      if (!language) return problem(422, 'VALIDATION_FAILED', "'language' must be en or ro", 'language')
+      const profile = sources.profile()
+      if (!profile) return problem(503, 'DEPENDENCY_UNAVAILABLE', 'profile is unavailable')
+      const bank = writeBank(language, profile)
+      return { status: 202, body: storyFailure ? bank : { ...bank, status: 'writing' } }
+    },
+    editStory(id: string, body: unknown): Answer {
+      const bank = storyOf(id)
+      if (!bank) return problem(404, 'NOT_FOUND', 'Story not found')
+      const edit = body as Record<string, unknown> | null
+      const parts = ['situation', 'task', 'action', 'result', 'reflection'] as const
+      if (typeof edit?.title !== 'string' || !edit.title.trim() || edit.title.length > INTERVIEW_LIMITS.title) return problem(422, 'VALIDATION_FAILED', "'title' must be 1 to 120 characters", 'title')
+      const long = parts.find(part => typeof edit[part] !== 'string' || (edit[part] as string).length > INTERVIEW_LIMITS.part)
+      if (long) return problem(422, 'VALIDATION_FAILED', `'${long}' must be at most 1000 characters`, long)
+      const at = bank.stories.findIndex(story => story.id === id)
+      const story = { ...bank.stories[at]!, title: edit.title, ...Object.fromEntries(parts.map(part => [part, edit[part] as string])), status: 'ok' as const, edited_at: now().toISOString() }
+      bank.stories.splice(at, 1, story)
+      return { status: 200, body: story }
+    },
+    deleteStory(id: string): Answer {
+      const bank = storyOf(id)
+      if (!bank) return problem(404, 'NOT_FOUND', 'Story not found')
+      bank.stories.splice(bank.stories.findIndex(story => story.id === id), 1)
+      return { status: 204 }
+    },
+    listRefusedClaims(): Answer {
+      return { status: 200, body: refusedClaims }
+    },
+    refuseClaim(body: unknown): Answer {
+      const input = body as { text?: unknown, interview_prep_id?: unknown } | null
+      const text = typeof input?.text === 'string' ? input.text.trim() : ''
+      if (!text || text.length > INTERVIEW_LIMITS.sentence) return problem(422, 'VALIDATION_FAILED', "'text' must be 1 to 500 characters", 'text')
+      const prepId = input?.interview_prep_id
+      const entry = typeof prepId === 'string' ? prepById(prepId) : undefined
+      if (prepId !== undefined && !entry) return problem(404, 'NOT_FOUND', 'Interview prep not found')
+      const key = claimKey(text)
+      const claim = refusedClaims.find(item => claimKey(item.text) === key)
+        ?? { id: `00000000-0000-4000-a000-${String(claimIds += 1).padStart(12, '0')}`, text, created_at: now().toISOString() }
+      if (!refusedClaims.includes(claim)) refusedClaims.push(claim)
+      if (entry) {
+        const kept = (sentences: string[]) => sentences.filter(sentence => claimKey(sentence) !== key)
+        entry.prep = { ...entry.prep, pitch: kept(entry.prep.pitch), questions: entry.prep.questions.map(question => ({ ...question, answer: kept(question.answer) })) }
+      }
+      return { status: 201, body: claim }
+    },
+    deleteRefusedClaim(id: string): Answer {
+      const at = refusedClaims.findIndex(claim => claim.id === id)
+      if (at < 0) return problem(404, 'NOT_FOUND', 'Refused claim not found')
+      refusedClaims.splice(at, 1)
+      return { status: 204 }
     },
     interviewPrepFile(id: string, format: string, template: string): Answer {
       const entry = prepById(id)
@@ -356,9 +449,19 @@ export function cvServiceHandlers(sources: CvSources, options: CvBackendOptions 
       http.put('*/api/cv/v1/cvs/:id/tailored', async ({ params, request }) => reply(backend.edit(String(params.id), await request.json().catch(() => null)))),
       http.get('*/api/cv/v1/cvs/:id/letter', ({ params }) => reply(backend.letter(String(params.id)))),
       http.post('*/api/cv/v1/cvs/:id/letter', async ({ params, request }) => reply(backend.writeLetter(String(params.id), await request.json().catch(() => null)))),
-      http.get('*/api/cv/v1/jobs/:jobId/interview-prep', ({ params, request }) => reply(backend.interviewPrep(String(params.jobId), new URL(request.url).searchParams.get('language')))),
+      http.get('*/api/cv/v1/jobs/:jobId/interview-prep', ({ params, request }) => {
+        const query = new URL(request.url).searchParams
+        return reply(backend.interviewPrep(String(params.jobId), query.get('language'), query.get('round')))
+      }),
       http.post('*/api/cv/v1/jobs/:jobId/interview-prep', async ({ params, request }) => reply(backend.writeInterviewPrep(String(params.jobId), await request.json().catch(() => null)))),
       http.put('*/api/cv/v1/interview-prep/:id', async ({ params, request }) => reply(backend.editInterviewPrep(String(params.id), await request.json().catch(() => null)))),
+      http.get('*/api/cv/v1/stories', ({ request }) => reply(backend.stories(new URL(request.url).searchParams.get('language')))),
+      http.post('*/api/cv/v1/stories', async ({ request }) => reply(backend.writeStories(await request.json().catch(() => null)))),
+      http.put('*/api/cv/v1/stories/:id', async ({ params, request }) => reply(backend.editStory(String(params.id), await request.json().catch(() => null)))),
+      http.delete('*/api/cv/v1/stories/:id', ({ params }) => reply(backend.deleteStory(String(params.id)))),
+      http.get('*/api/cv/v1/refused-claims', () => reply(backend.listRefusedClaims())),
+      http.post('*/api/cv/v1/refused-claims', async ({ request }) => reply(backend.refuseClaim(await request.json().catch(() => null)))),
+      http.delete('*/api/cv/v1/refused-claims/:id', ({ params }) => reply(backend.deleteRefusedClaim(String(params.id)))),
       http.get('*/api/cv/v1/interview-prep/:id/file', ({ params, request }) => {
         const query = new URL(request.url).searchParams
         const answer = backend.interviewPrepFile(String(params.id), query.get('format') ?? '', query.get('template') ?? '')

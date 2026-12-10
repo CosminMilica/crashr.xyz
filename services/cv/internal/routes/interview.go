@@ -1,14 +1,10 @@
 package routes
 
 import (
-	"encoding/json"
-	"errors"
-	"io"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
 
-	"cv/internal/apperrors"
 	"cv/internal/models"
 	"cv/internal/services"
 )
@@ -20,7 +16,7 @@ func registerJobInterview(router chi.Router, cvs *services.CvService) {
 		if err != nil {
 			return err
 		}
-		prep, err := cvs.Interview(r.Context(), requestIdentity(r), jobID, r.URL.Query().Get("language"))
+		prep, err := cvs.Interview(r.Context(), requestIdentity(r), jobID, r.URL.Query().Get("language"), r.URL.Query().Get("round"))
 		if err != nil {
 			return err
 		}
@@ -32,8 +28,8 @@ func registerJobInterview(router chi.Router, cvs *services.CvService) {
 			return err
 		}
 		var body models.InterviewRequest
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
-			return apperrors.NewValidation("invalid JSON body: " + err.Error())
+		if err := decodeOptional(r, &body); err != nil {
+			return err
 		}
 		prep, err := cvs.WriteInterview(r.Context(), requestIdentity(r), jobID, body)
 		if err != nil {

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ROUNDS } from '@/features/applications/api/applications.schema'
 
 export const cvRequestSchema = z.object({
   job_id: z.string(),
@@ -217,28 +218,38 @@ export const letterSchema = z.object({
 export type Letter = z.infer<typeof letterSchema>
 
 export const INTERVIEW_KINDS = ['role', 'technical', 'behavioral', 'gap'] as const
+export const STORY_FITS = ['strong', 'partial', 'none'] as const
+export type StoryFit = (typeof STORY_FITS)[number]
 
 const textOf = z.string().nullish().transform(value => value ?? '')
 const ids = z.array(z.string()).nullish().transform(value => value ?? [])
+const reasonOf = z.enum(['', 'off', 'no_token', 'login_needed', 'usage_limit', 'claude_failed']).catch('')
+const when = z.string().nullish().transform(value => value ?? null)
 
-/** What to prepare for an interview, written by Claude from the profile's facts (docs/plans/2026-12-09-interview-prep.md). */
+/** What to prepare for one round of an interview, written by Claude from the profile's facts (docs/plans/2026-12-10-interview-prep-v2.md). */
 export const interviewPrepSchema = z.object({
   id: z.string().nullish().transform(value => value ?? null),
   job_id: z.string(),
   language: z.enum(['en', 'ro']).catch('en'),
+  round: z.enum(ROUNDS).catch('other'),
   status: z.enum(['none', 'writing', 'ready', 'failed']),
-  reason: z.enum(['', 'off', 'no_token', 'login_needed', 'usage_limit', 'claude_failed']).catch(''),
-  limit_until: z.string().nullish().transform(value => value ?? null),
+  reason: reasonOf,
+  limit_until: when,
   model: textOf,
   refused: z.number().nullish().transform(value => value ?? 0),
+  pitch: ids,
   questions: z.array(z.object({
     id: z.string(),
     kind: z.enum(INTERVIEW_KINDS).catch('role'),
+    source: z.enum(['ad', 'round']).nullish().catch(null).transform(value => value ?? null),
     text: z.string(),
     why: textOf,
+    answer: ids,
     story: z.string().nullish().transform(value => value ?? null),
+    fit: z.enum(STORY_FITS).catch('none'),
     facts: ids,
   })).nullish().transform(value => value ?? []),
+  /** Only in a version 1 prep: its own stories, written for this job. */
   stories: z.array(z.object({
     id: z.string(),
     title: z.string(),
@@ -250,11 +261,11 @@ export const interviewPrepSchema = z.object({
     result: textOf,
     facts: ids,
   })).nullish().transform(value => value ?? []),
-  ask: z.array(z.string()).nullish().transform(value => value ?? []),
+  ask: ids,
   missing: z.array(z.object({ question: z.string(), about: textOf, hint: textOf })).nullish().transform(value => value ?? []),
   sources: z.record(z.string(), z.string()).nullish().transform(value => value ?? {}),
-  edited_at: z.string().nullish().transform(value => value ?? null),
-  updated_at: z.string().nullish().transform(value => value ?? null),
+  edited_at: when,
+  updated_at: when,
 })
 
 export type InterviewPrep = z.infer<typeof interviewPrepSchema>
@@ -263,13 +274,52 @@ export type InterviewStory = InterviewPrep['stories'][number]
 
 /** The person's own wording of a ready prep: ids kept, items left out are removed. */
 export interface InterviewPrepEdit {
-  questions: { id: string, text: string, why: string }[]
-  stories: { id: string, title: string, situation: string, task: string, action: string, result: string }[]
+  questions: { id: string, text: string, why: string, answer: string[] }[]
   ask: string[]
+  pitch: string[]
 }
 
-/** The edit limits of docs/api/cv.md. */
-export const INTERVIEW_LIMITS = { question: 300, why: 500, title: 120, part: 1000, ask: 300, questions: 12, stories: 6, asks: 6 } as const
+/** A STAR story of the person's bank, written once from the profile and reused by every prep. */
+export const storySchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  from: textOf,
+  about: textOf,
+  situation: textOf,
+  task: textOf,
+  action: textOf,
+  result: textOf,
+  reflection: textOf,
+  topics: ids,
+  facts: ids,
+  /** `rewrite` when the facts it cites changed and it no longer passes the check. */
+  status: z.enum(['ok', 'rewrite']).catch('ok'),
+  edited_at: when,
+})
+
+export type Story = z.infer<typeof storySchema>
+
+export const storyBankSchema = z.object({
+  language: z.enum(['en', 'ro']).catch('en'),
+  status: z.enum(['none', 'writing', 'ready', 'failed']),
+  reason: reasonOf,
+  limit_until: when,
+  stories: z.array(storySchema).nullish().transform(value => value ?? []),
+})
+
+export type StoryBank = z.infer<typeof storyBankSchema>
+
+export type StoryEdit = Pick<Story, 'title' | 'situation' | 'task' | 'action' | 'result' | 'reflection'>
+
+/** A sentence the person said they cannot defend: never written for them again. */
+export const refusedClaimSchema = z.object({ id: z.string(), text: z.string(), created_at: textOf })
+
+export type RefusedClaim = z.infer<typeof refusedClaimSchema>
+
+/** The edit limits of docs/api/cv.md; `sentence` is one sentence of an answer or of the pitch. */
+export const INTERVIEW_LIMITS = {
+  question: 300, why: 500, title: 120, part: 1000, ask: 300, questions: 12, stories: 6, asks: 6, sentence: 500, sentences: 8, pitch: 5,
+} as const
 
 /** LinkedIn's limit for the note of a connection request. */
 export const CONNECTION_NOTE_LIMIT = 300

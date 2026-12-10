@@ -86,6 +86,7 @@ type letterMessage struct {
 	Roles       []Entry                   `json:"roles"`
 	Projects    []Entry                   `json:"projects"`
 	Facts       []Fact                    `json:"facts"`
+	Refused     []string                  `json:"refused,omitempty"`
 }
 
 // LetterPrompt is the letter's message: the job's analysis, the CV as it will
@@ -93,7 +94,7 @@ type letterMessage struct {
 func (c Catalogue) LetterPrompt(analysis *Analysis, job cvdoc.Job, cv models.CvDocument, tailoring *models.Tailoring) string {
 	message := letterMessage{Language: cvdoc.LanguageOf(cv.Language), Analysis: analysis, CV: cv, Roles: nonEmpty(c.Roles), Projects: nonEmpty(c.Projects), Facts: c.FactList(),
 		Job:        letterJob{Title: job.Title, Company: job.Company, Matched: nonNil(c.Matched), Related: c.Related, Missing: nonNil(c.Missing)},
-		Priorities: []models.TailoredPriority{}}
+		Priorities: []models.TailoredPriority{}, Refused: c.Refused}
 	if message.Job.Related == nil {
 		message.Job.Related = []cvdoc.Related{}
 	}
@@ -142,6 +143,9 @@ func ParseLetter(raw json.RawMessage) (LetterAnswer, error) {
 // CheckLetter reports why a sentence cannot go in a letter or a message, or ""
 // when it can: Check's rules, where the company may be named, and no cliché.
 func (c Catalogue) CheckLetter(sentence Sentence) string {
+	if c.isRefused(sentence.Text) {
+		return refusedReason
+	}
 	lower := strings.ToLower(sentence.Text)
 	for _, cliche := range cvdoc.LetterCliches {
 		if strings.Contains(lower, cliche) {

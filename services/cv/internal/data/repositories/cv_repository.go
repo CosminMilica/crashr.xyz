@@ -56,6 +56,8 @@ type Task struct {
 	Profile   models.Profile
 	Job       models.Job
 	CreatedAt time.Time
+	// Refused are the claims the person refused, never to be written for them.
+	Refused []string
 }
 
 // Queue is the worker's persistence contract.
@@ -308,6 +310,16 @@ func (r *PgCvRepository) Claim(ctx context.Context) (*Task, error) {
 		}
 		return nil, fmt.Errorf("cv %s has unreadable snapshots and is failed: %w", task.ID, err)
 	}
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, "SELECT set_config('app.current_tenant', $1, true)", task.Tenant.String()); err != nil {
+			return err
+		}
+		task.Refused, err = refusedTexts(ctx, tx, task.Tenant)
+		return err
+	})
+	if err != nil {
+		return nil, apperrors.FromDatabase(err)
+	}
 	return &task, nil
 }
 
@@ -486,6 +498,9 @@ func (r *PgCvRepository) Source(ctx context.Context, ident identity.IdentityCont
 			return err
 		}
 		if err := task.decode(request, profile, jobRaw); err != nil {
+			return err
+		}
+		if task.Refused, err = refusedTexts(ctx, db, ident.TenantID); err != nil {
 			return err
 		}
 		found = &task

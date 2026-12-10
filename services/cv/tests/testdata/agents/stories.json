@@ -1,0 +1,152 @@
+{
+  "stories": [
+    {
+      "id": "s1",
+      "title": "Deployment pipelines for internal services",
+      "entry": "E1",
+      "topics": [
+        "delivery",
+        "ownership"
+      ],
+      "situation": [
+        {
+          "text": "At Verde Cloud I work on internal services.",
+          "facts": [
+            "E1",
+            "E1.B1"
+          ]
+        }
+      ],
+      "task": [
+        {
+          "text": "The internal services needed a way to reach production.",
+          "facts": [
+            "E1.B1"
+          ]
+        }
+      ],
+      "action": [
+        {
+          "text": "I built and maintained the deployment pipelines for them.",
+          "facts": [
+            "E1.B1"
+          ]
+        }
+      ],
+      "result": [
+        {
+          "text": "The internal services are deployed through the pipelines I maintain.",
+          "facts": [
+            "E1.B1"
+          ]
+        }
+      ],
+      "reflection": [
+        {
+          "text": "I keep the pipelines as the one way the internal services reach production.",
+          "facts": [
+            "E1.B1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Nightly backups",
+      "entry": "E2",
+      "topics": [
+        "ownership",
+        "pressure"
+      ],
+      "situation": [
+        {
+          "text": "At Bonbon Labs I looked after the servers and user accounts of a small office.",
+          "facts": [
+            "E2",
+            "E2.B1"
+          ]
+        }
+      ],
+      "task": [
+        {
+          "text": "The backups had to run every night.",
+          "facts": [
+            "E2.B2"
+          ]
+        }
+      ],
+      "action": [
+        {
+          "text": "I set up the backups and checked that they ran every night.",
+          "facts": [
+            "E2.B2"
+          ]
+        }
+      ],
+      "result": [
+        {
+          "text": "I restored every test backup within an hour.",
+          "facts": [
+            "E2.B2"
+          ]
+        }
+      ],
+      "reflection": [
+        {
+          "text": "I check that a backup ran instead of assuming it did.",
+          "facts": [
+            "E2.B2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "A home lab",
+      "entry": "P1",
+      "topics": [
+        "learning"
+      ],
+      "situation": [
+        {
+          "text": "I keep a home lab.",
+          "facts": [
+            "P1"
+          ]
+        }
+      ],
+      "task": [
+        {
+          "text": "The lab runs 12 containers.",
+          "facts": [
+            "P1.B1"
+          ]
+        }
+      ],
+      "action": [
+        {
+          "text": "I run those containers myself.",
+          "facts": [
+            "P1.B1"
+          ]
+        }
+      ],
+      "result": [
+        {
+          "text": "They keep an uptime of 99.9%.",
+          "facts": [
+            "P1.B1"
+          ]
+        }
+      ],
+      "reflection": [
+        {
+          "text": "Running the lab myself keeps me close to the work.",
+          "facts": [
+            "P1.B1"
+          ]
+        }
+      ]
+    }
+  ]
+}

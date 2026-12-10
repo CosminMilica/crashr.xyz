@@ -97,6 +97,8 @@ func (c Catalogue) Check(sentence Sentence, owner string) string {
 		return "too long"
 	case len(sentence.Facts) == 0:
 		return "cites no fact"
+	case c.isRefused(text):
+		return refusedReason
 	}
 	person, job := []string{}, []string{}
 	for _, id := range sentence.Facts {
@@ -259,7 +261,7 @@ func (c Catalogue) section(sections []Section, entry Entry, job cvdoc.Job, limit
 		if c.Language == cvdoc.Romanian {
 			continue
 		}
-		if fallback := c.rewrite(sentence, entry.ID, job, index); fallback != "" && !contains(bullets, fallback) {
+		if fallback := c.rewrite(sentence, entry.ID, job, index); fallback != "" && !contains(bullets, fallback) && !c.isRefused(fallback) {
 			bullets = append(bullets, fallback)
 		}
 	}

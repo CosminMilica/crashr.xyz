@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -57,6 +58,8 @@ func Register(router chi.Router, deps Deps) {
 		})
 		api.Route("/cvs", func(router chi.Router) { registerCvs(router, deps.Cvs) })
 		api.Route("/interview-prep", func(router chi.Router) { registerInterview(router, deps.Cvs) })
+		api.Route("/stories", func(router chi.Router) { registerStories(router, deps.Cvs) })
+		api.Route("/refused-claims", func(router chi.Router) { registerRefusedClaims(router, deps.Cvs) })
 		api.Get("/probe", handle(func(w http.ResponseWriter, r *http.Request) error {
 			probe, err := deps.Cvs.ProfileProbe(r.Context(), requestIdentity(r))
 			if err != nil {
@@ -89,6 +92,14 @@ func writeJSON(w http.ResponseWriter, status int, value any) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	return json.NewEncoder(w).Encode(value)
+}
+
+// decodeOptional is decode for a body that may be left out.
+func decodeOptional(r *http.Request, target any) error {
+	if err := json.NewDecoder(r.Body).Decode(target); err != nil && !errors.Is(err, io.EOF) {
+		return apperrors.NewValidation("invalid JSON body: " + err.Error())
+	}
+	return nil
 }
 
 func decode(r *http.Request, target any) error {

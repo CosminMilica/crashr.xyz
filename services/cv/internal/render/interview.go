@@ -9,24 +9,26 @@ import (
 	"cv/internal/models"
 )
 
-// Interview is an interview prep to export: the CV's header, the prep's language and its content as the person
-// edited it.
+// Interview is an interview prep to export: the CV's header, the prep's language, its content as the person edited it
+// and the person's story bank its questions point to.
 type Interview struct {
 	Header   models.CvDocument
 	Language string
 	Content  models.InterviewContent
+	Bank     []models.Story
 }
 
 // interviewWords are the prep's headings and labels in its language.
 type interviewWords struct {
-	Title, Questions, Why, Answer, Stories, Situation, Task, Action, Result, Ask, Source string
+	Title, Pitch, Questions, Why, Reply, Answer, Stories, Situation, Task, Action, Result, Ask, Source string
 }
 
 var interviewIn = map[string]interviewWords{
-	cvdoc.English: {Title: "Interview prep", Questions: "Likely questions", Why: "Why they ask", Answer: "Answer with",
+	cvdoc.English: {Title: "Interview prep", Pitch: "Your pitch", Questions: "Likely questions", Why: "Why they ask", Reply: "Your answer", Answer: "Answer with",
 		Stories: "Your stories", Situation: "Situation", Task: "Task", Action: "Action", Result: "Result",
 		Ask: "Questions to ask", Source: "Source"},
-	cvdoc.Romanian: {Title: "Pregătire pentru interviu", Questions: "Întrebări probabile", Why: "De ce întreabă", Answer: "Răspunde cu",
+	cvdoc.Romanian: {Title: "Pregătire pentru interviu", Pitch: "Prezentarea ta", Questions: "Întrebări probabile", Why: "De ce întreabă",
+		Reply: "Răspunsul tău", Answer: "Răspunde cu",
 		Stories: "Poveștile tale", Situation: "Situația", Task: "Sarcina", Action: "Acțiunea", Result: "Rezultatul",
 		Ask: "Întrebări pentru intervievator", Source: "Sursa"},
 }
@@ -36,7 +38,7 @@ const MaxSourceFact = 80
 
 // interviewQuestion is a question as printed, with the title of the story that answers it.
 type interviewQuestion struct {
-	Text, Why, Answer string
+	Text, Why, Reply, Answer string
 }
 
 // interviewStory is a story as printed, with its source line.
@@ -48,6 +50,9 @@ type interviewStory struct {
 func (i Interview) printable() (interviewWords, []interviewQuestion, []interviewStory) {
 	words := interviewIn[cvdoc.LanguageOf(i.Language)]
 	titles := map[string]string{}
+	for _, story := range i.Bank {
+		titles[story.ID.String()] = story.Title
+	}
 	stories := []interviewStory{}
 	for _, story := range i.Content.Stories {
 		titles[story.ID] = story.Title
@@ -56,7 +61,7 @@ func (i Interview) printable() (interviewWords, []interviewQuestion, []interview
 	}
 	questions := []interviewQuestion{}
 	for _, question := range i.Content.Questions {
-		printed := interviewQuestion{Text: question.Text, Why: question.Why}
+		printed := interviewQuestion{Text: question.Text, Why: question.Why, Reply: strings.Join(question.Answer, " ")}
 		if question.Story != nil {
 			printed.Answer = titles[*question.Story]
 		}
@@ -118,6 +123,12 @@ var interviewPage = htmltemplate.Must(htmltemplate.New("interview").Funcs(htmlte
 {{- end}}
 </header>
 <p class="title">{{.Words.Title}}</p>
+{{- if .Pitch}}
+<section>
+  <h2>{{.Words.Pitch}}</h2>
+  <p>{{join .Pitch " "}}</p>
+</section>
+{{- end}}
 {{- if .Questions}}
 <section>
   <h2>{{.Words.Questions}}</h2>
@@ -126,6 +137,9 @@ var interviewPage = htmltemplate.Must(htmltemplate.New("interview").Funcs(htmlte
     <h3>{{.Text}}</h3>
 {{- if .Why}}
     <p><span class="label">{{$.Words.Why}}:</span> {{.Why}}</p>
+{{- end}}
+{{- if .Reply}}
+    <p><span class="label">{{$.Words.Reply}}:</span> {{.Reply}}</p>
 {{- end}}
 {{- if .Answer}}
     <p><span class="label">{{$.Words.Answer}}:</span> {{.Answer}}</p>
@@ -169,11 +183,12 @@ func InterviewHTML(interview Interview, template string) (string, error) {
 		Header    models.CvDocument
 		Language  string
 		Words     interviewWords
+		Pitch     []string
 		Questions []interviewQuestion
 		Stories   []interviewStory
 		Ask       []string
 		CSS       htmltemplate.CSS
-	}{interview.Header, cvdoc.LanguageOf(interview.Language), words, questions, stories, interview.Content.Ask,
+	}{interview.Header, cvdoc.LanguageOf(interview.Language), words, interview.Content.Pitch, questions, stories, interview.Content.Ask,
 		htmltemplate.CSS(baseCSS) + lookOf(template).css + interviewCSS})
 	return out.String(), err
 }
@@ -204,12 +219,19 @@ func InterviewDOCX(interview Interview, template string) ([]byte, error) {
 	add("Contact", strings.Join(h.Contact, " · "), false)
 	add("Contact", strings.Join(h.Links, " · "), false)
 	add("Heading2", words.Title, false)
+	if len(interview.Content.Pitch) > 0 {
+		add("Heading1", words.Pitch, false)
+		add("Normal", strings.Join(interview.Content.Pitch, " "), false)
+	}
 	if len(questions) > 0 {
 		add("Heading1", words.Questions, false)
 		for _, question := range questions {
 			add("Heading2", question.Text, false)
 			if question.Why != "" {
 				b.WriteString(labeled(words.Why, question.Why))
+			}
+			if question.Reply != "" {
+				b.WriteString(labeled(words.Reply, question.Reply))
 			}
 			if question.Answer != "" {
 				b.WriteString(labeled(words.Answer, question.Answer))
