@@ -146,7 +146,7 @@ func TestInterviewPrepsAreKeptPerJobLanguageAndOwner(t *testing.T) {
 func TestInterviewPrepThroughTheServiceOnPostgres(t *testing.T) {
 	_, pool := application(t, isolatedSchema(t))
 	cfg := config.Defaults()
-	model := recordedClaude{analysis: json.RawMessage(`{"role":"Run the Snowflake platform","requirements":[{"name":"Terraform","importance":"must"}]}`),
+	model := recordedClaude{analysis: json.RawMessage(`{"role":"Run the Snowflake platform","requirements":[{"name":"Terraform","importance":"must","quote":"Terraform"}]}`),
 		stories: testdata(t, "agents/stories.json"), interview: testdata(t, "agents/interview.json")}
 	printer := &pdfPrinter{}
 	service := app.BuildWith(&cfg, pool, newSeedSources(t), writer.New(model), printer)

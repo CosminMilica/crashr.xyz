@@ -432,6 +432,8 @@ services:
       CV_EFFORT: "high"
       # v2 writes in small steps (services/cv/internal/pipeline); v1 is the one-call writer.
       CV_PIPELINE: "${CV_PIPELINE:-v1}"
+      # Catalog job ads Claude reads in the background each day when the rules read no requirement; 0 turns it off.
+      CATALOG_READS_PER_DAY: "${CATALOG_READS_PER_DAY:-40}"
       GOTENBERG_URL: "http://gotenberg:3000"
     labels:
       - "traefik.enable=true"

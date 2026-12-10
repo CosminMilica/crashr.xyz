@@ -179,7 +179,7 @@ func TestAKeptAnalysisIsFinalOnceVersioned(t *testing.T) {
 	old, _ := grounding.ParseAnalysis(empty, job)
 	equal(t, old.Final(), false)
 	marked := grounding.Versioned(empty)
-	equal(t, strings.Contains(string(marked), `"version":1`), true)
+	equal(t, strings.Contains(string(marked), `"version":2`), true)
 	kept, _ := grounding.ParseAnalysis(marked, job)
 	equal(t, kept.Version, grounding.AnalysisVersion)
 	equal(t, kept.Final(), true)
@@ -203,7 +203,7 @@ func TestTheWriterReadsAJobOnceEvenWhenItAsksForNothing(t *testing.T) {
 		}
 	}
 	equal(t, model.calls, 1)
-	equal(t, strings.Contains(string(store.kept[job.ID]), `"version":1`), true)
+	equal(t, strings.Contains(string(store.kept[job.ID]), `"version":2`), true)
 
 	old := &memoryAnalyses{kept: map[uuid.UUID]json.RawMessage{job.ID: empty}}
 	again := &fakeModel{replies: []modelReply{{output: analysisOutput}}}

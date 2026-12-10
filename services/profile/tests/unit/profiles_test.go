@@ -375,7 +375,7 @@ func TestCleanPatchTextFields(t *testing.T) {
 	}{
 		{"name", 120, func(p *models.ProfilePatch, v *string) { p.Name = v }},
 		{"headline", 120, func(p *models.ProfilePatch, v *string) { p.Headline = v }},
-		{"about", 280, func(p *models.ProfilePatch, v *string) { p.About = v }},
+		{"about", 500, func(p *models.ProfilePatch, v *string) { p.About = v }},
 		{"phone", 200, func(p *models.ProfilePatch, v *string) { p.Phone = v }},
 		{"github", 200, func(p *models.ProfilePatch, v *string) { p.GitHub = v }},
 		{"linkedin", 200, func(p *models.ProfilePatch, v *string) { p.LinkedIn = v }},

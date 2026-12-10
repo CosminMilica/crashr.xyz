@@ -28,7 +28,7 @@ func TestInterviewPrepEndToEnd(t *testing.T) {
 		}
 		var run map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&run)
-		output := json.RawMessage(`{"role":"Run the Snowflake platform","requirements":[{"name":"Terraform","importance":"must"}]}`)
+		output := json.RawMessage(`{"role":"Run the Snowflake platform","requirements":[{"name":"Terraform","importance":"must","quote":"Terraform"}]}`)
 		switch run["task"] {
 		case "interview":
 			output = interview

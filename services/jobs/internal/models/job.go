@@ -173,6 +173,14 @@ type JobList struct {
 	Total int       `json:"total"`
 }
 
+// UnreadJobs are catalog jobs whose ad the rules read no requirement from, whole, for the CV service to read.
+type UnreadJobs struct {
+	Items []Job `json:"items"`
+}
+
+// UnreadAd is the shortest ad text (about, responsibilities and qualifications) worth reading for requirements.
+const UnreadAd = 300
+
 // RequirementsInput replaces a job's requirements with Claude's reading of its ad.
 type RequirementsInput struct {
 	MustHave   []string `json:"must_have"`

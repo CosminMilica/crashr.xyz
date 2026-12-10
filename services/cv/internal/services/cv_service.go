@@ -293,6 +293,12 @@ func background(ident identity.IdentityContext, timeout time.Duration) (context.
 	return context.WithTimeout(identity.WithContext(context.Background(), ident), timeout)
 }
 
+// AnalysesIdle reports whether no person's job analysis is waiting or running.
+func (s *CvService) AnalysesIdle() bool { return s.analyses.idle() }
+
+// Analyzing reports whether a person's analysis of the job is under way.
+func (s *CvService) Analyzing(jobID uuid.UUID) bool { return s.isAsking("analysis/" + jobID.String()) }
+
 func (s *CvService) isAsking(key string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()

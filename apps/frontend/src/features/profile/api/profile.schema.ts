@@ -127,7 +127,7 @@ export const bulletInputSchema = z.object({
 export const profilePatchSchema = z.object({
   name: short(120),
   headline: short(120),
-  about: short(280),
+  about: short(500),
   email: z.union([z.literal(''), z.email(say(() => t.value.profile.validation.email))]),
   phone: short(200),
   github: short(200),

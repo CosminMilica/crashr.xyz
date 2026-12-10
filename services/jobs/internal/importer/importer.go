@@ -399,6 +399,7 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 		return nil
 	}
 	defer unlock()
+	im.relabel(ctx)
 	if l, ok := im.lister.(interface{ NewRun() }); ok {
 		l.NewRun()
 	}
@@ -433,7 +434,6 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 			slog.Info("jobs of boards no longer listed closed", "closed", closed)
 		}
 	}
-	im.relabel(ctx)
 	if closed, err := im.store.CloseExpired(ctx, im.now()); err != nil {
 		slog.Error("jobs past their deadline could not be closed", "error", err)
 	} else if closed > 0 {
@@ -449,8 +449,8 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 	return results
 }
 
-// relabel puts the open imported jobs under the current title rules, so a rule fixed later also reaches the jobs kept
-// before: a job the rules put in no domain closes, one whose field changed takes the new one. A public-sector post
+// relabel puts the open imported jobs under the current title rules at the start of each run, so a rule fixed later
+// reaches the jobs kept before without waiting for every board: a job the rules put in no domain closes, one whose field changed takes the new one. A public-sector post
 // whose field only its announcement names keeps what the announcement gave it.
 func (im *Importer) relabel(ctx context.Context) {
 	open, err := im.store.OpenImported(ctx)

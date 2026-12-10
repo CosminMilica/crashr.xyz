@@ -31,7 +31,7 @@ func TestPracticeEndToEnd(t *testing.T) {
 		_ = json.NewDecoder(r.Body).Decode(&run)
 		output, ok := recorded[run["task"].(string)]
 		if !ok {
-			output = json.RawMessage(`{"role":"Run the Snowflake platform","requirements":[{"name":"Terraform","importance":"must"}]}`)
+			output = json.RawMessage(`{"role":"Run the Snowflake platform","requirements":[{"name":"Terraform","importance":"must","quote":"Terraform"}]}`)
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"output": output, "model": "claude-sonnet-5-5"})
 	}))

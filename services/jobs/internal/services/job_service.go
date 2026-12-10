@@ -188,6 +188,47 @@ func (s *JobService) SetRequirements(ctx context.Context, ident identity.Identit
 	return job, nil
 }
 
+const (
+	// DefaultUnread and MaxUnread bound GET /jobs/unread's limit.
+	DefaultUnread = 10
+	MaxUnread     = 50
+)
+
+// Unread lists the catalog jobs whose requirements the CV service should read (repositories.JobRepository.Unread).
+func (s *JobService) Unread(ctx context.Context, ident identity.IdentityContext, rawLimit string) (*models.UnreadJobs, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	limit := DefaultUnread
+	if raw := strings.TrimSpace(rawLimit); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed < 1 || parsed > MaxUnread {
+			return nil, invalid("limit", fmt.Sprintf("'limit' must be from 1 to %d", MaxUnread))
+		}
+		limit = parsed
+	}
+	jobs, err := s.repo.Unread(ctx, ident, limit)
+	if err != nil {
+		return nil, err
+	}
+	return &models.UnreadJobs{Items: jobs}, nil
+}
+
+// ReadTried records that the CV service tried to read a catalog job's requirements; any other job is 404.
+func (s *JobService) ReadTried(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) error {
+	if err := requireSubject(ident); err != nil {
+		return err
+	}
+	marked, err := s.repo.ReadTried(ctx, ident, id)
+	if err != nil {
+		return err
+	}
+	if !marked {
+		return apperrors.NewNotFound("Job", id.String())
+	}
+	return nil
+}
+
 // Delete removes the caller's own job; a catalog job or anyone else's is 404.
 func (s *JobService) Delete(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) error {
 	if err := requireSubject(ident); err != nil {

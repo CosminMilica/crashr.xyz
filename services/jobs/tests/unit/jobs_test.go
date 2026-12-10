@@ -39,6 +39,8 @@ type memoryJobs struct {
 	owners map[uuid.UUID]string
 	filter models.JobFilter
 	fail   error
+	limit  int
+	tried  map[uuid.UUID]bool
 }
 
 func newMemoryJobs() *memoryJobs {
@@ -130,6 +132,40 @@ func (m *memoryJobs) SetRequirements(_ context.Context, ident identity.IdentityC
 		}
 	}
 	return nil, nil
+}
+
+func (m *memoryJobs) Unread(_ context.Context, _ identity.IdentityContext, limit int) ([]models.Job, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.fail != nil {
+		return nil, m.fail
+	}
+	m.limit = limit
+	jobs := []models.Job{}
+	for _, job := range m.jobs {
+		if _, owned := m.owners[job.ID]; !owned && len(job.MustHave)+len(job.NiceToHave) == 0 && !m.tried[job.ID] && len(jobs) < limit {
+			jobs = append(jobs, job)
+		}
+	}
+	return jobs, nil
+}
+
+func (m *memoryJobs) ReadTried(_ context.Context, _ identity.IdentityContext, id uuid.UUID) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.fail != nil {
+		return false, m.fail
+	}
+	for _, job := range m.jobs {
+		if _, owned := m.owners[job.ID]; job.ID == id && !owned {
+			if m.tried == nil {
+				m.tried = map[uuid.UUID]bool{}
+			}
+			m.tried[id] = true
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func (m *memoryJobs) Delete(_ context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error) {
@@ -582,6 +618,81 @@ func TestRequirementsFromTheAnalysisThroughRoutes(t *testing.T) {
 	repo.fail = apperrors.New(apperrors.DatabaseUnavailable, "down")
 	if status, _ := testutil.Do(t, cv, http.MethodPut, path, map[string]any{}); status != http.StatusServiceUnavailable {
 		t.Fatalf("database down: %d", status)
+	}
+}
+
+func TestUnreadJobsForTheAnalysisThroughRoutes(t *testing.T) {
+	repo := newMemoryJobs()
+	unread := models.Job{ID: uuid.New(), Title: "Platform Engineer", About: strings.Repeat("Run the platform. ", 20), MustHave: []string{},
+		NiceToHave: []string{}, Responsibilities: []string{}, Perks: []string{}, Areas: []string{"DevOps"}, RequirementsFrom: "rules", CreatedAt: time.Now()}
+	repo.jobs = append(repo.jobs, unread)
+	issuer, as := analysisHandler(t, repo)
+	serviceToken := func(subject, azp string, scopes ...string) string {
+		options := issuer.Options(platformAuthAudience, subject, platformAuthTenant)
+		options.Scopes = scopes
+		options.ExtraClaims = map[string]any{"azp": azp}
+		return issuer.Token(options)
+	}
+	cv := as(serviceToken("svc-cv", "svc-cv", "jobs:read", "jobs:write"))
+	unreadPath := jobsPath + "/unread"
+	status, list := testutil.Do(t, cv, http.MethodGet, unreadPath, nil)
+	items, _ := list["items"].([]any)
+	if status != http.StatusOK || len(items) != 1 || repo.limit != services.DefaultUnread {
+		t.Fatalf("unread: %d %v (limit %d)", status, list, repo.limit)
+	}
+	if first := items[0].(map[string]any); first["id"] != unread.ID.String() || first["about"] != unread.About {
+		t.Fatalf("the whole ad: %v", first)
+	}
+	if status, _ := testutil.Do(t, cv, http.MethodGet, unreadPath+"?limit=50", nil); status != http.StatusOK || repo.limit != services.MaxUnread {
+		t.Fatalf("limit 50: %d %d", status, repo.limit)
+	}
+	for _, limit := range []string{"0", "51", "x", "-1"} {
+		if status, body := testutil.Do(t, cv, http.MethodGet, unreadPath+"?limit="+limit, nil); status != http.StatusUnprocessableEntity || testutil.ErrorCode(body) != "VALIDATION_FAILED" {
+			t.Errorf("limit %s: %d %v", limit, status, body)
+		}
+	}
+
+	tried := jobsPath + "/" + unread.ID.String() + "/read-tried"
+	if status, body := testutil.Do(t, cv, http.MethodPut, tried, nil); status != http.StatusNoContent {
+		t.Fatalf("read tried: %d %v", status, body)
+	}
+	if _, list := testutil.Do(t, cv, http.MethodGet, unreadPath, nil); len(list["items"].([]any)) != 0 {
+		t.Fatalf("a tried job is not listed again: %v", list)
+	}
+	_, created := testutil.Do(t, devJobs(repo, &fakeReader{}), http.MethodPost, jobsPath, validJob())
+	for _, path := range []string{jobsPath + "/" + uuid.NewString() + "/read-tried", jobsPath + "/nope/read-tried", jobsPath + "/" + created["id"].(string) + "/read-tried"} {
+		if status, _ := testutil.Do(t, cv, http.MethodPut, path, nil); status != http.StatusNotFound {
+			t.Errorf("%s: %d", path, status)
+		}
+	}
+
+	user := issuer.Options(platformAuthAudience, platformAuthSubject, platformAuthTenant)
+	user.Scopes = []string{"jobs:read", "jobs:write"}
+	user.ExtraClaims = map[string]any{"azp": "hoply-web"}
+	for name, handler := range map[string]http.Handler{
+		"dev identity":           as(""),
+		"a person":               as(issuer.Token(user)),
+		"cv without jobs:write":  as(serviceToken("svc-cv", "svc-cv", "jobs:read")),
+		"another service":        as(serviceToken("svc-profile", "svc-profile", "jobs:write")),
+		"identity without token": devJobs(repo, &fakeReader{}),
+	} {
+		for _, tc := range []struct{ method, path string }{{http.MethodGet, unreadPath}, {http.MethodPut, tried}} {
+			if status, body := testutil.Do(t, handler, tc.method, tc.path, nil); status != http.StatusForbidden || testutil.ErrorCode(body) != "PERMISSION_DENIED" {
+				t.Errorf("%s %s %s: %d %v", name, tc.method, tc.path, status, body)
+			}
+		}
+	}
+	anonymous := jobsHandler(repo, &fakeReader{}, nil)
+	for _, tc := range []struct{ method, path string }{{http.MethodGet, unreadPath}, {http.MethodPut, tried}} {
+		if status, _ := testutil.Do(t, anonymous, tc.method, tc.path, nil); status != http.StatusUnauthorized {
+			t.Errorf("without identity %s %s: %d", tc.method, tc.path, status)
+		}
+	}
+	repo.fail = apperrors.New(apperrors.DatabaseUnavailable, "down")
+	for _, tc := range []struct{ method, path string }{{http.MethodGet, unreadPath}, {http.MethodPut, tried}} {
+		if status, _ := testutil.Do(t, cv, tc.method, tc.path, nil); status != http.StatusServiceUnavailable {
+			t.Errorf("database down %s %s: %d", tc.method, tc.path, status)
+		}
 	}
 }
 

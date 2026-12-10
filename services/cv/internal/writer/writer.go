@@ -310,6 +310,9 @@ func (w *Writer) analyzeOnce(ctx context.Context, logID string, jobID uuid.UUID,
 		slog.Warn("claude analysis unreadable", "for", logID, "error", err)
 		return nil, nil
 	}
+	if analysis.Dropped > 0 {
+		slog.Info("claude requirements dropped: their quote is not in the ad", "for", logID, "dropped", analysis.Dropped)
+	}
 	if w.analyses != nil {
 		if err := w.analyses.SaveAnalysis(ctx, jobID, grounding.Versioned(raw), w.claude.Model()); err != nil {
 			slog.Warn("job analysis not kept", "job_id", jobID, "error", err)
@@ -494,14 +497,25 @@ var ErrNoAnalysis = errors.New("writer: no analysis now")
 // Analyze reads the job's ad, once per job: its analysis is kept and its
 // requirements written back to the job.
 func (w *Writer) Analyze(ctx context.Context, job models.Job) error {
+	_, err := w.read(ctx, "analysis "+job.ID.String(), job)
+	return err
+}
+
+// ReadAd reads a catalog job's ad as Analyze does and says how many requirements it kept and dropped.
+func (w *Writer) ReadAd(ctx context.Context, job models.Job) (models.AdReading, error) {
+	return w.read(ctx, "catalog "+job.ID.String(), job)
+}
+
+func (w *Writer) read(ctx context.Context, logID string, job models.Job) (models.AdReading, error) {
 	if w.claude == nil || !w.limit().IsZero() {
-		return ErrNoAnalysis
+		return models.AdReading{}, ErrNoAnalysis
 	}
-	analysis, stop := w.analyze(ctx, "analysis "+job.ID.String(), job.ID, cvdoc.ReadJob(job))
+	analysis, stop := w.analyze(ctx, logID, job.ID, cvdoc.ReadJob(job))
 	if stop != nil || analysis == nil {
-		return ErrNoAnalysis
+		return models.AdReading{}, ErrNoAnalysis
 	}
-	return nil
+	must, nice, _ := analysis.Split()
+	return models.AdReading{Kept: len(must) + len(nice), Dropped: analysis.Dropped}, nil
 }
 
 // Available reports whether Claude can be asked now.

@@ -33,6 +33,11 @@ type JobRepository interface {
 	Create(ctx context.Context, ident identity.IdentityContext, data models.JobInput, areas, domains []string) (*models.Job, error)
 	Delete(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error)
 	SetRequirements(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, data models.RequirementsInput) (*models.Job, error)
+	// Unread lists, newest first and at most limit, the open catalog jobs on the rules' requirements with none read,
+	// an ad of at least models.UnreadAd characters, and no try to read them within the last week.
+	Unread(ctx context.Context, ident identity.IdentityContext, limit int) ([]models.Job, error)
+	// ReadTried records a try to read a catalog job's requirements now; false when no catalog job has the id.
+	ReadTried(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error)
 }
 
 // ImportStore keeps the jobs the importer reads from company boards.
@@ -236,6 +241,34 @@ func (r *PgJobRepository) SetRequirements(ctx context.Context, ident identity.Id
 		ident.TenantID, id, nonNil(d.MustHave), nonNil(d.NiceToHave))
 }
 
+const unread = "customer_id IS NULL AND closed_at IS NULL AND requirements_from = 'rules' AND must_have = '{}' AND nice_to_have = '{}' " +
+	"AND length(about) + length(array_to_string(responsibilities, ' ')) + length(array_to_string(qualifications, ' ')) >= $2 " +
+	"AND (read_tried_at IS NULL OR read_tried_at < now() - interval '7 days')"
+
+func (r *PgJobRepository) Unread(ctx context.Context, ident identity.IdentityContext, limit int) ([]models.Job, error) {
+	var jobs []models.Job
+	err := r.run(ctx, ident, func(db DBTX) error {
+		rows, err := db.Query(ctx, "SELECT "+jobColumns+" FROM jobs WHERE "+unread+
+			" ORDER BY posted_at DESC NULLS LAST, created_at DESC, id LIMIT $1", limit, models.UnreadAd)
+		if err != nil {
+			return err
+		}
+		jobs, err = pgx.CollectRows(rows, scanJob)
+		return err
+	})
+	return nonNil(jobs), err
+}
+
+func (r *PgJobRepository) ReadTried(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error) {
+	marked := false
+	err := r.run(ctx, ident, func(db DBTX) error {
+		tag, err := db.Exec(ctx, "UPDATE jobs SET read_tried_at = now() WHERE id = $1 AND customer_id IS NULL", id)
+		marked = err == nil && tag.RowsAffected() > 0
+		return err
+	})
+	return marked, err
+}
+
 func (r *PgJobRepository) Delete(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error) {
 	removed := false
 	err := r.run(ctx, ident, func(db DBTX) error {
@@ -270,6 +303,7 @@ func (r *PgJobRepository) Import(ctx context.Context, j models.ImportedJob, seen
 			"must_have = CASE WHEN jobs.requirements_from = 'analysis' AND "+sameAd+" THEN jobs.must_have ELSE EXCLUDED.must_have END, "+
 			"nice_to_have = CASE WHEN jobs.requirements_from = 'analysis' AND "+sameAd+" THEN jobs.nice_to_have ELSE EXCLUDED.nice_to_have END, "+
 			"requirements_from = CASE WHEN "+sameAd+" THEN jobs.requirements_from ELSE 'rules' END, ad_hash = EXCLUDED.ad_hash, "+
+			"read_tried_at = CASE WHEN "+sameAd+" THEN jobs.read_tried_at END, "+
 			"responsibilities = EXCLUDED.responsibilities, about = EXCLUDED.about, areas = EXCLUDED.areas, domains = EXCLUDED.domains, url = EXCLUDED.url, "+
 			"qualifications = EXCLUDED.qualifications, bonuses = EXCLUDED.bonuses, about_company = EXCLUDED.about_company, perks = EXCLUDED.perks, "+
 			"read_from = EXCLUDED.read_from, board = EXCLUDED.board, posted_at = COALESCE(EXCLUDED.posted_at, jobs.posted_at), "+

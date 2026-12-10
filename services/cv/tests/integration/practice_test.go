@@ -103,7 +103,7 @@ func TestPracticeSessionsAndTheirMessagesAreKeptPerOwner(t *testing.T) {
 func TestPracticeThroughTheServiceOnPostgres(t *testing.T) {
 	_, pool := application(t, isolatedSchema(t))
 	cfg := config.Defaults()
-	model := recordedClaude{analysis: json.RawMessage(`{"role":"Run the Snowflake platform","requirements":[{"name":"Terraform","importance":"must"}]}`),
+	model := recordedClaude{analysis: json.RawMessage(`{"role":"Run the Snowflake platform","requirements":[{"name":"Terraform","importance":"must","quote":"Terraform"}]}`),
 		stories: testdata(t, "agents/stories.json"), interview: testdata(t, "agents/interview.json"), practice: testdata(t, "agents/practice.json")}
 	service := app.BuildWith(&cfg, pool, newSeedSources(t), writer.New(model), &pdfPrinter{})
 	prep, practice := "/api/v1/jobs/"+jobID+"/interview-prep", "/api/v1/jobs/"+jobID+"/practice"

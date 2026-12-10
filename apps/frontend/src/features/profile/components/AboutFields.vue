@@ -27,11 +27,11 @@ function save(field: 'name' | 'headline' | 'about', value: string) {
     <UInput v-model="headline" :placeholder="t.profile.about.headlinePlaceholder" maxlength="120" class="w-full" @change="save('headline', headline)" />
   </UFormField>
   <UFormField :label="t.profile.about.about" :ui="{ label: 'sr-only' }">
-    <UTextarea v-model="about" :rows="3" maxlength="280" class="w-full" @change="save('about', about)" />
+    <UTextarea v-model="about" :rows="3" maxlength="500" class="w-full" @change="save('about', about)" />
   </UFormField>
   <div class="flex justify-between gap-2 text-[13px] font-medium text-muted">
     <span>{{ t.profile.about.hint }}</span>
-    <span>{{ about.length }}/280</span>
+    <span>{{ about.length }}/500</span>
   </div>
   <PhotoField :profile="profile" />
 </template>

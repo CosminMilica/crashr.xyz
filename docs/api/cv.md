@@ -125,6 +125,25 @@ made). The count is kept in `analysis_requests` (migration `00110_analysis_reque
 person's rows older than 24 hours pruned on the next request), so a restart does not reset it. CVs, questions,
 letters and interview preps are not counted.
 
+Each requirement the analysis reads carries `quote`, the ad's words that ask for it. Code keeps a requirement only
+when its quote, folded (lower case, no diacritics, its letters and digits in words joined by one space) and at least 2
+characters long, is in the ad folded the same way, as whole words: the title, `about`, `about_company`, `product`,
+`responsibilities`, `qualifications`, `bonuses`, `must_have` and `nice_to_have`. An analysis left with none writes no
+requirements back, and the job stays as the rules read it. New analyses are kept with version 2 and checked again when
+used; those kept with version 1, read before quotes were asked for, are used as they were. The evaluation
+(`internal/eval`) measures Claude's own reading, before the check.
+
+A background reader also reads the ads of catalog jobs (no owner) whose ad the rules read no requirement from. Every
+15 minutes, and while it can, it takes the newest job the jobs service lists (`GET /jobs/unread`), skipping one a
+person's analysis is reading, analyzes it as above, then marks it tried (`PUT /jobs/{id}/read-tried`) so it waits a
+week whatever the reading gave. It reads one ad at a time, at most `CATALOG_READS_PER_DAY` (default 40; 0 turns it off)
+in any 24 hours, and only while Claude can be asked and no person's analysis is waiting or running. A reading that
+fails because Claude stopped being available is neither counted nor marked. Its reads are kept in `catalog_reads`
+(migration `00113_catalog_reads.sql`, one row per read with its outcome, `read` or `failed`, and the requirements kept
+and dropped; rows older than 30 days pruned on the next read), so a restart does not reset the count. Catalog jobs
+belong to no person, so the reader calls the jobs service with the nil tenant and the table has no tenant, like
+`job_analyses`.
+
 The person's skills are the profile's `skills`, the `tools` of every role and project, and the `skills` of every
 highlight and note. A requirement is matched against them through `services/cv/internal/cvdoc/skillmap.json` (the web
 app holds an identical copy, checked by a test):

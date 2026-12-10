@@ -180,7 +180,7 @@ version in `services/agents/tests/testdata/claude/`.
 | Done | Next |
 | --- | --- |
 | Profile, adding jobs from links and text, matching, saved jobs and applications | Search by meaning, and ranking by Claude's reading of each ad |
-| A fit score from 1 to 5 on every job, with its reasons, sorting, a fit filter and a skip suggestion under the person's own bar that they can overrule | Calibration on more rated jobs from the 3–5 range |
+| A fit score from 1 to 5 on every job, with its reasons, sorting, a fit filter and a skip suggestion under the person's own bar that they can overrule. A job whose ad gives no requirements is not scored; Claude reads in the background the catalog ads the rules could not (up to 40 a day), and keeps a requirement only when its quote is in the ad | Calibration on more rated jobs from the 3–5 range |
 | Finding tech and finance jobs in Romania from the job boards of 93 companies (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, BambooHR, Recruitee, Workable), and of the companies people follow | |
 | A Send to crashr bookmarklet that brings a job from LinkedIn, eJobs or any site into Add a job | |
 | CVs tailored by Claude in three steps, checked sentence by sentence | An evaluation set to tune the prompts on more people and jobs |
@@ -198,8 +198,9 @@ The design lives in [docs/design/](docs/design/), the plan for the cv service in
 [docs/plans/2026-12-10-interview-prep-v2.md](docs/plans/2026-12-10-interview-prep-v2.md), the follow-ups' and stats' in
 [docs/plans/2026-12-09-follow-ups-and-stats.md](docs/plans/2026-12-09-follow-ups-and-stats.md), adding many links' in
 [docs/plans/2026-12-09-batch-links.md](docs/plans/2026-12-09-batch-links.md), the UI components' in
-[docs/plans/2026-12-10-ui-kit.md](docs/plans/2026-12-10-ui-kit.md), and practice on A2UI in
-[docs/plans/2026-12-09-a2ui.md](docs/plans/2026-12-09-a2ui.md).
+[docs/plans/2026-12-10-ui-kit.md](docs/plans/2026-12-10-ui-kit.md), practice on A2UI in
+[docs/plans/2026-12-09-a2ui.md](docs/plans/2026-12-09-a2ui.md), and reading the catalog's requirements in
+[docs/plans/2026-12-10-catalog-requirements.md](docs/plans/2026-12-10-catalog-requirements.md).
 
 ## Licence
 

@@ -91,7 +91,8 @@
         "additionalProperties": false,
         "required": [
           "name",
-          "importance"
+          "importance",
+          "quote"
         ],
         "properties": {
           "name": {
@@ -103,6 +104,9 @@
               "must",
               "nice"
             ]
+          },
+          "quote": {
+            "type": "string"
           }
         }
       }

@@ -381,7 +381,7 @@ func parse(result AnalysisResult, job cvdoc.Job) (grounding.Analysis, error) {
 	if result.Error != "" || len(result.Output) == 0 {
 		return grounding.Analysis{}, errors.New("no analysis")
 	}
-	return grounding.ParseAnalysis(result.Output, job)
+	return grounding.ReadAnalysis(result.Output, job)
 }
 
 // AnalysisTable is a report as a table.

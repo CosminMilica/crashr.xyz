@@ -64,3 +64,9 @@ func (q *analysisQueue) done(person uuid.UUID) {
 	q.total--
 	q.dispatch()
 }
+
+func (q *analysisQueue) idle() bool {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	return q.total == 0 && len(q.waiting) == 0
+}

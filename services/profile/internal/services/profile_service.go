@@ -451,7 +451,7 @@ func CleanPatch(patch models.ProfilePatch) (models.ProfilePatch, error) {
 	var c cleaner
 	c.optionalText("name", patch.Name, 120)
 	c.optionalText("headline", patch.Headline, 120)
-	c.optionalText("about", patch.About, 280)
+	c.optionalText("about", patch.About, 500)
 	c.optionalText("phone", patch.Phone, 200)
 	c.optionalText("github", patch.GitHub, 200)
 	c.optionalText("linkedin", patch.LinkedIn, 200)

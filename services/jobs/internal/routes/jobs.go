@@ -60,6 +60,16 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		}
 		return writeJSON(w, http.StatusOK, draft)
 	}))
+	router.Get("/unread", handle(func(w http.ResponseWriter, r *http.Request) error {
+		if err := analysisOnly(r, "lists the jobs to read"); err != nil {
+			return err
+		}
+		list, err := jobs.Unread(r.Context(), requestIdentity(r), r.URL.Query().Get("limit"))
+		if err != nil {
+			return err
+		}
+		return writeJSON(w, http.StatusOK, list)
+	}))
 	router.Get("/{id}", handle(func(w http.ResponseWriter, r *http.Request) error {
 		id, err := pathID(r)
 		if err != nil {
@@ -72,8 +82,8 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		return writeJSON(w, http.StatusOK, job)
 	}))
 	router.Put("/{id}/requirements", handle(func(w http.ResponseWriter, r *http.Request) error {
-		if requestIdentity(r).Subject != "" && !AnalysisCaller(r) {
-			return apperrors.New(apperrors.PermissionDenied, "only the CV service's analysis sets a job's requirements")
+		if err := analysisOnly(r, "sets a job's requirements"); err != nil {
+			return err
 		}
 		id, err := pathID(r)
 		if err != nil {
@@ -89,6 +99,20 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		}
 		return writeJSON(w, http.StatusOK, job)
 	}))
+	router.Put("/{id}/read-tried", handle(func(w http.ResponseWriter, r *http.Request) error {
+		if err := analysisOnly(r, "records a try to read a job"); err != nil {
+			return err
+		}
+		id, err := pathID(r)
+		if err != nil {
+			return err
+		}
+		if err := jobs.ReadTried(r.Context(), requestIdentity(r), id); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}))
 	router.Delete("/{id}", handle(func(w http.ResponseWriter, r *http.Request) error {
 		id, err := pathID(r)
 		if err != nil {
@@ -100,6 +124,14 @@ func registerJobs(router chi.Router, jobs *services.JobService) {
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
+}
+
+// analysisOnly refuses a caller with an identity that is not AnalysisClient; one without is left to the service.
+func analysisOnly(r *http.Request, what string) error {
+	if requestIdentity(r).Subject != "" && !AnalysisCaller(r) {
+		return apperrors.New(apperrors.PermissionDenied, "only the CV service's analysis "+what)
+	}
+	return nil
 }
 
 // AnalysisClient is the gatekeeper service client whose analysis sets a job's requirements.
