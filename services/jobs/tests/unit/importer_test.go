@@ -283,6 +283,8 @@ type memoryImports struct {
 	unlistedErr error
 	expiredErr  error
 	backfillErr error
+	lastSeen    map[repositories.BoardKey]time.Time
+	lastSeenErr error
 	// stale records each CloseStale call as its cut-off and the platforms kept; links are the added jobs due for a
 	// check, and checks what each check recorded.
 	stale      []string
@@ -347,6 +349,10 @@ func (m *memoryImports) MarkBackfilled(_ context.Context, origin, board string, 
 	}
 	m.backfilled[origin+"/"+board] = true
 	return m.failWith
+}
+
+func (m *memoryImports) LastSeen(context.Context) (map[repositories.BoardKey]time.Time, error) {
+	return m.lastSeen, m.lastSeenErr
 }
 
 func (m *memoryImports) Fresh(context.Context, string, string, time.Time) (map[string]bool, error) {

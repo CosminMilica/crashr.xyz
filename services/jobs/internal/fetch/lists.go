@@ -208,18 +208,37 @@ const maxListJobs = 5000
 
 // json calls a board API and returns its JSON answer.
 func (r *Reader) json(ctx context.Context, method, api string, body any) ([]byte, error) {
+	call, err := r.jsonCall(method, api, body)
+	if err != nil {
+		return nil, err
+	}
+	answer, _, _, err := r.exchange(ctx, call)
+	return answer, err
+}
+
+// guardedJSON is json through a guarded site's pacing and pause.
+func (r *Reader) guardedJSON(ctx context.Context, g *guard, pause time.Duration, method, api string, body any) ([]byte, error) {
+	call, err := r.jsonCall(method, api, body)
+	if err != nil {
+		return nil, err
+	}
+	answer, _, err := r.guarded(ctx, g, pause, call)
+	return answer, err
+}
+
+func (r *Reader) jsonCall(method, api string, body any) (request, error) {
 	target, err := url.Parse(api)
 	if err != nil {
-		return nil, fail(FetchFailed, err)
+		return request{}, fail(FetchFailed, err)
 	}
 	var payload []byte
 	if body != nil {
 		if payload, err = json.Marshal(body); err != nil {
-			return nil, fail(FetchFailed, err)
+			return request{}, fail(FetchFailed, err)
 		}
 	}
-	answer, _, err := r.send(ctx, method, target, payload, r.opts.MaxAPIBytes, "application/json")
-	return answer, err
+	return request{method: method, target: target, body: payload, kind: "application/json", limit: r.opts.MaxAPIBytes,
+		media: []string{"application/json"}}, nil
 }
 
 type greenhouseJob struct {

@@ -661,7 +661,7 @@ func TestListsCutShortSayTheyAreIncomplete(t *testing.T) {
 	if jobs, complete, err := reader.List(context.Background(), "smartrecruiters", "Big", importer.Romania); err != nil || complete || len(jobs) != 5000 {
 		t.Fatalf("smartrecruiters stops at 5000 jobs: %d %v %v", len(jobs), complete, err)
 	}
-	polite := fetch.New(fetch.Options{AllowLoopback: true, Hosts: hosts, PagePause: time.Hour})
+	polite := fetch.New(fetch.Options{AllowLoopback: true, Hosts: hosts, PagePause: time.Hour, WorkdayPause: time.Hour})
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 	for _, board := range []struct{ platform, name string }{{"workday", "big.wd1.myworkdayjobs.com/Careers"}, {"smartrecruiters", "Big"}} {

@@ -341,7 +341,8 @@ func FromEnv(store repositories.ImportStore, followed Followed, pool *pgxpool.Po
 	if err != nil {
 		return nil, 0, err
 	}
-	reader := fetch.New(fetch.Options{Timeout: 30 * time.Second, MaxAPIBytes: 32 << 20, PagePause: 200 * time.Millisecond})
+	reader := fetch.New(fetch.Options{Timeout: 30 * time.Second, MaxAPIBytes: 32 << 20, PagePause: 200 * time.Millisecond,
+		WorkdayPause: 2 * time.Second})
 	im := New(store, reader, boards, followed, PgLock(pool), time.Second).WithSnapshots(repositories.NewPgInsightRepository(pool))
 	return im, interval, nil
 }
@@ -404,6 +405,7 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 		l.NewRun()
 	}
 	boards, complete := im.allBoards(ctx)
+	im.oldestFirst(ctx, boards)
 	results := []Result{}
 	paused := map[string]bool{}
 	for i, b := range boards {
@@ -447,6 +449,19 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 	im.checkLinks(ctx)
 	im.snapshot(ctx)
 	return results
+}
+
+// oldestFirst orders the boards by when a list last showed one of their jobs, the oldest and the never shown first, so
+// the boards a paused platform skipped come first in the next run.
+func (im *Importer) oldestFirst(ctx context.Context, boards []Board) {
+	seen, err := im.store.LastSeen(ctx)
+	if err != nil {
+		slog.Error("when the boards were last read could not be read; they run in the listed order", "error", err)
+		return
+	}
+	slices.SortStableFunc(boards, func(a, b Board) int {
+		return seen[repositories.BoardKey{Platform: a.Platform, Board: a.Board}].Compare(seen[repositories.BoardKey{Platform: b.Platform, Board: b.Board}])
+	})
 }
 
 // relabel puts the open imported jobs under the current title rules at the start of each run, so a rule fixed later
@@ -610,7 +625,7 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 			listed = append(listed, keys(b, posting)...)
 			continue
 		}
-		if announcer, can := im.lister.(Announcer); maybe && can {
+		if announcer, can := im.lister.(Announcer); public[b.Platform] && can {
 			if err := announcer.Announce(ctx, &posting); errors.Is(err, fetch.ErrPaused) {
 				paused = err
 				break
@@ -699,7 +714,8 @@ func wanted(b Board, p fetch.Posting) (maybe, ok bool) {
 // not based in Romania or its title names none of the domains. A public-sector
 // post shows its kept posts and department as its title and its grade as its
 // level; a maybe is in the domains its announcement names (Page.Announcement,
-// else the page's text).
+// else the page's text). The ad is read from the longer of the announcement and
+// the page's text.
 func Job(b Board, p fetch.Posting) (models.ImportedJob, bool) {
 	where := strings.Join(append(slices.Clone(p.Places), p.Page.Location, p.Page.City), " · ")
 	city, country := extract.Place(where)
@@ -715,7 +731,11 @@ func Job(b Board, p fetch.Posting) (models.ImportedJob, bool) {
 	if country != "Romania" || len(c.Domains) == 0 || p.ID == "" {
 		return models.ImportedJob{}, false
 	}
-	read := extract.Read(p.Page.Text, extract.Hints{Title: title, Company: b.Company})
+	ad := p.Page.Text
+	if len(p.Page.Announcement) > len(ad) {
+		ad = p.Page.Announcement
+	}
+	read := extract.Read(ad, extract.Hints{Title: title, Company: b.Company})
 	level := extract.FirstOf(read.Level, p.Page.Level)
 	if public[b.Platform] {
 		level = extract.FirstOf(p.Page.Level, read.Level)
@@ -729,7 +749,7 @@ func Job(b Board, p fetch.Posting) (models.ImportedJob, bool) {
 			AboutCompany: read.AboutCompany, Perks: read.Perks, URL: p.URL, Source: "import", ReadFrom: p.Page.ReadFrom,
 		},
 		Areas: c.Areas, Domains: c.Domains, Origin: b.Platform, ExternalID: p.ID, FormerID: p.FormerID, Board: b.Board,
-		PostedAt: p.PostedAt, ClosesAt: p.Page.ClosesAt, AdHash: AdHash(p.Page.Text),
+		PostedAt: p.PostedAt, ClosesAt: p.Page.ClosesAt, AdHash: AdHash(ad),
 	}, true
 }
 
