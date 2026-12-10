@@ -254,13 +254,13 @@ func TestEntryBuildersPrintAsThePlainCv(t *testing.T) {
 	cv := cvdoc.Write(profile, engineJob(t, 0), request(), now)
 	roles, projects, education := []models.RoleSection{}, []models.ProjectSection{}, []models.EducationLine{}
 	for _, role := range profile.Experience {
-		roles = append(roles, cvdoc.RoleEntry(role))
+		roles = append(roles, cvdoc.RoleEntry(role, cvdoc.English))
 	}
 	for _, project := range profile.Projects {
-		projects = append(projects, cvdoc.ProjectEntry(project))
+		projects = append(projects, cvdoc.ProjectEntry(project, cvdoc.English))
 	}
 	for _, item := range profile.Education {
-		education = append(education, cvdoc.EducationEntry(item))
+		education = append(education, cvdoc.EducationEntry(item, cvdoc.English))
 	}
 	equal(t, roles, cv.Profile.Experience)
 	equal(t, projects, cv.Profile.Projects)
@@ -316,10 +316,11 @@ func TestWriteCopesWithAThinProfile(t *testing.T) {
 }
 
 func TestDates(t *testing.T) {
-	equal(t, cvdoc.CvDates("2022-03", ""), "03/2022 – Present")
-	equal(t, cvdoc.CvDates("2022-03", "2023-11"), "03/2022 – 11/2023")
-	equal(t, cvdoc.CvDates("", "2023-11"), "")
-	equal(t, cvdoc.CvDates("2022", ""), "2022 – Present")
+	equal(t, cvdoc.CvDates("2022-03", "", cvdoc.English), "03/2022 – Present")
+	equal(t, cvdoc.CvDates("2022-03", "2023-11", cvdoc.English), "03/2022 – 11/2023")
+	equal(t, cvdoc.CvDates("", "2023-11", cvdoc.English), "")
+	equal(t, cvdoc.CvDates("2022", "", cvdoc.English), "2022 – Present")
+	equal(t, cvdoc.CvDates("2022-03", "", cvdoc.Romanian), "03/2022 – Prezent")
 	equal(t, cvdoc.YearsOfExperience(sampleProfile(t), time.Date(2026, 8, 31, 0, 0, 0, 0, time.UTC)), 5)
 	equal(t, cvdoc.YearsOfExperience(sampleProfile(t), time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)), 6)
 	equal(t, cvdoc.YearsOfExperience(models.Profile{}, now), 0)

@@ -67,9 +67,10 @@ type Queue interface {
 	Checking(ctx context.Context, id uuid.UUID, preview *models.Preview) error
 	Complete(ctx context.Context, id uuid.UUID, written models.Written, by models.Authorship) error
 	Fail(ctx context.Context, id uuid.UUID) error
-	// Recover puts the CVs a stopped worker left in writing or checking back in
-	// the queue, or fails those already tried MaxAttempts times.
-	Recover(ctx context.Context) error
+	// Release puts a CV the worker was writing back in the queue, or fails it once tried MaxAttempts times.
+	Release(ctx context.Context, id uuid.UUID) error
+	// Recover does what Release does for every CV left in writing or checking longer than olderThan ago.
+	Recover(ctx context.Context, olderThan time.Duration) error
 }
 
 // Analyses keeps each job's analysis, so it is read once per job.
@@ -102,6 +103,10 @@ type Letters interface {
 
 // MaxAttempts is how many times the worker takes a CV before it gives up.
 const MaxAttempts = 3
+
+// StaleAfter is how long a CV may stay in writing or checking before Recover takes it back: longer than any write,
+// so a CV another live worker is writing is never queued again.
+const StaleAfter = 30 * time.Minute
 
 const (
 	cvColumns = "id, job_id, status, created_at, updated_at, job_title, company, file_name, preview, written, written_by, model, refused, rules_reason, limit_until, edited_at"
@@ -318,7 +323,7 @@ func (r *PgCvRepository) Claim(ctx context.Context) (*Task, error) {
 		return err
 	})
 	if err != nil {
-		return nil, apperrors.FromDatabase(err)
+		return nil, errors.Join(apperrors.FromDatabase(err), r.Release(ctx, task.ID))
 	}
 	return &task, nil
 }
@@ -337,12 +342,12 @@ func (t *Task) decode(request, profile, job []byte) error {
 }
 
 func (r *PgCvRepository) Checking(ctx context.Context, id uuid.UUID, preview *models.Preview) error {
-	return r.update(ctx, id, "UPDATE cvs SET status = 'checking', preview = $2, updated_at = NOW() WHERE id = $1", id, preview)
+	return r.update(ctx, id, "UPDATE cvs SET status = 'checking', preview = $2, updated_at = NOW() WHERE id = $1 AND status = 'writing'", id, preview)
 }
 
 func (r *PgCvRepository) Complete(ctx context.Context, id uuid.UUID, written models.Written, by models.Authorship) error {
 	return r.update(ctx, id, `UPDATE cvs SET status = 'ready', written = $2, written_by = $3, model = $4, refused = $5, rules_reason = $6,
-limit_until = $7, trace = $8, updated_at = NOW() WHERE id = $1`, id, written, by.WrittenBy, by.Model, by.Refused, by.RulesReason, by.LimitUntil, trace(by.Trace))
+limit_until = $7, trace = $8, updated_at = NOW() WHERE id = $1 AND status IN ('writing', 'checking')`, id, written, by.WrittenBy, by.Model, by.Refused, by.RulesReason, by.LimitUntil, trace(by.Trace))
 }
 
 // trace is a CV's trace as the column takes it: NULL when there is none.
@@ -357,8 +362,13 @@ func (r *PgCvRepository) Fail(ctx context.Context, id uuid.UUID) error {
 	return r.update(ctx, id, "UPDATE cvs SET status = 'failed', updated_at = NOW() WHERE id = $1", id)
 }
 
-func (r *PgCvRepository) Recover(ctx context.Context) error {
-	if _, err := r.pool.Exec(ctx, "SELECT cv_recover($1)", MaxAttempts); err != nil {
+func (r *PgCvRepository) Release(ctx context.Context, id uuid.UUID) error {
+	return r.update(ctx, id, `UPDATE cvs SET status = CASE WHEN attempts >= $2 THEN 'failed' ELSE 'queued' END, updated_at = NOW()
+WHERE id = $1 AND status IN ('writing', 'checking')`, id, MaxAttempts)
+}
+
+func (r *PgCvRepository) Recover(ctx context.Context, olderThan time.Duration) error {
+	if _, err := r.pool.Exec(ctx, "SELECT cv_recover($1, make_interval(secs => $2))", MaxAttempts, olderThan.Seconds()); err != nil {
 		return apperrors.FromDatabase(err)
 	}
 	return nil

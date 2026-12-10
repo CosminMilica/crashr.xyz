@@ -176,7 +176,15 @@ func TestQueueTakesTheOldestAndRecoversWhatAStoppedWorkerLeft(t *testing.T) {
 	if err := repo.Checking(ctx, first.ID, &models.Preview{From: "a", To: "b"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := repo.Recover(ctx); err != nil {
+	if err := repo.Recover(ctx, repositories.StaleAfter); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []uuid.UUID{first.ID, second.ID} {
+		if cv, _ := repo.Get(ctx, me, id); cv.Status == models.StatusQueued {
+			t.Fatalf("a CV a live worker is writing stays its own: %+v", cv)
+		}
+	}
+	if err := repo.Recover(ctx, 0); err != nil {
 		t.Fatal(err)
 	}
 	for _, id := range []uuid.UUID{first.ID, second.ID} {
@@ -218,6 +226,13 @@ func TestQueueTakesTheOldestAndRecoversWhatAStoppedWorkerLeft(t *testing.T) {
 		t.Fatalf("source: %+v %v", source, err)
 	}
 
+	if err := repo.Complete(ctx, claimed.ID, models.Written{}, models.Authorship{WrittenBy: "rules"}); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := repo.Get(ctx, me, claimed.ID); again.Tailored.Summary != "My own words." {
+		t.Fatalf("a late worker does not overwrite a CV it no longer holds: %+v", again)
+	}
+
 	failing, _ := repo.Claim(ctx)
 	if err := repo.Fail(ctx, failing.ID); err != nil {
 		t.Fatal(err)
@@ -237,7 +252,7 @@ func TestQueueGivesUpAfterMaxAttempts(t *testing.T) {
 		if claimed, err := repo.Claim(ctx); err != nil || claimed == nil {
 			t.Fatalf("attempt %d: %v %v", attempt, claimed, err)
 		}
-		if err := repo.Recover(ctx); err != nil {
+		if err := repo.Release(ctx, cv.ID); err != nil {
 			t.Fatal(err)
 		}
 	}

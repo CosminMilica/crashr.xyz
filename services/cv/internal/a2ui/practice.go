@@ -67,8 +67,12 @@ func actions(names ...string) []Component {
 }
 
 func question(asked Asked) Component {
-	return Component{"id": "question", "component": "PracticeQuestion", "number": asked.Number, "total": asked.Total, "text": asked.Question.Text,
-		"why": asked.Question.Why, "source": asked.Question.Source}
+	c := Component{"id": "question", "component": "PracticeQuestion", "number": asked.Number, "total": asked.Total, "text": asked.Question.Text,
+		"why": asked.Question.Why}
+	if asked.Question.Source != "" {
+		c["source"] = asked.Question.Source
+	}
+	return c
 }
 
 // given is the person's answer, as they sent it.

@@ -28,3 +28,16 @@ func HeadingsFor(language string) Headings {
 	return Headings{Summary: "Summary", Skills: "Skills", Experience: "Experience", Projects: "Projects",
 		Education: "Education", Certifications: "Certifications", Languages: "Languages", Additional: "Additional information"}
 }
+
+// Labels are the words a CV prints beside its dates, in its language.
+type Labels struct {
+	Present, Issued, Expires string
+}
+
+// LabelsFor gives the date words of a language.
+func LabelsFor(language string) Labels {
+	if LanguageOf(language) == Romanian {
+		return Labels{Present: "Prezent", Issued: "Emis", Expires: "Expiră"}
+	}
+	return Labels{Present: "Present", Issued: "Issued", Expires: "Expires"}
+}

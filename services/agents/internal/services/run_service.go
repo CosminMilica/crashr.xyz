@@ -109,6 +109,10 @@ func (s *RunService) Run(ctx context.Context, ident identity.IdentityContext, ca
 	var output json.RawMessage
 	var model string
 	if provider == models.ProviderLocal {
+		if in.Provider == "" {
+			// The caller asked for Claude's model; the setting moved its task to the gateway, which knows its own.
+			in.Model = ""
+		}
 		output, model, err = s.runLocal(ctx, in)
 	} else {
 		model = cmp.Or(in.Model, s.model.Model())

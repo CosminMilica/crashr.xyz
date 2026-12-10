@@ -31,6 +31,7 @@ type memoryQueue struct {
 	written     *models.Written
 	by          models.Authorship
 	recovered   int
+	olderThan   time.Duration
 	claimErr    error
 	checkingErr error
 	failErr     error
@@ -82,10 +83,18 @@ func (q *memoryQueue) Fail(context.Context, uuid.UUID) error {
 	return q.failErr
 }
 
-func (q *memoryQueue) Recover(context.Context) error {
+func (q *memoryQueue) Release(context.Context, uuid.UUID) error {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	q.steps = append(q.steps, "queued")
+	return nil
+}
+
+func (q *memoryQueue) Recover(_ context.Context, olderThan time.Duration) error {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	q.recovered++
+	q.olderThan = olderThan
 	return q.claimErr
 }
 
@@ -145,7 +154,25 @@ func TestWorkerRunRecoversThenWritesWhatItIsWokenFor(t *testing.T) {
 	queue.mu.Lock()
 	defer queue.mu.Unlock()
 	equal(t, queue.recovered, 1)
+	equal(t, queue.olderThan, repositories.StaleAfter)
 	equal(t, queue.steps, []string{"writing", "checking", "ready"})
+}
+
+// stoppingWriter is a writer whose service stops while it writes.
+type stoppingWriter struct{ stop context.CancelFunc }
+
+func (s stoppingWriter) Write(ctx context.Context, _ *repositories.Task) (models.Written, models.Authorship, error) {
+	s.stop()
+	return models.Written{}, models.Authorship{}, ctx.Err()
+}
+
+func TestWorkerPutsBackTheCVItWasWritingWhenItStops(t *testing.T) {
+	queue := &memoryQueue{tasks: []*repositories.Task{task(t)}}
+	ctx, cancel := context.WithCancel(context.Background())
+	if worker.New(queue, stoppingWriter{cancel}, time.Hour).Next(ctx) {
+		t.Fatal("a stopped worker takes nothing more")
+	}
+	equal(t, queue.steps, []string{"writing", "queued"})
 }
 
 func TestWorkerRunPollsAndSurvivesARecoveryError(t *testing.T) {

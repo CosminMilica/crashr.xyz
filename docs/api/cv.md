@@ -85,8 +85,9 @@ ProfileEntries { experience: [{ id, role, meta, bullets: [string] }], projects: 
 | `WriterStatus.state` | `ok`, `off`, `no_token`, `login_needed` or `usage_limit` (`docs/claude-setup.md`) |
 | `file_name` | `<Name>_CV_<Company>.pdf`, every run of characters other than letters and digits replaced by `_`; `CV_<Company>.pdf` without a name |
 
-A CV left in `writing` or `checking` when the service stops goes back to `queued` when it starts again. A CV that
-cannot be written is `failed`; the web app offers to try again.
+A CV the worker is writing when the service stops goes back to `queued`. A CV left in `writing` or `checking` for 30
+minutes, by a service that crashed, goes back to `queued` too, or `failed` after 3 tries. A CV that cannot be written
+is `failed`; the web app offers to try again.
 
 ## Waiting CVs
 
@@ -185,7 +186,7 @@ The CV comes in two versions from one snapshot: `profile` as the profile reads, 
 - roles in `skip_roles` are left out.
 
 Facts the person confirms in Prepare your CV live in the profile (highlights or additional information), not in the
-request. Dates print as `MM/YYYY – Present`, bullets as their text followed by their result, education as its degree
+request. Dates print as `MM/YYYY – Present` (`Prezent` in Romanian, with `Emis` and `Expiră` on certifications), bullets as their text followed by their result, education as its degree
 title, else its level and field. The contact line carries the city and country.
 
 ## ATS checks
@@ -478,7 +479,7 @@ and `answerPlaceholder` with its own words. The submit button sends `context: { 
 | summary | `PracticeSummary` | none |
 
 ```text
-PracticeQuestion { number, total, text, why, source: ad | round }
+PracticeQuestion { number, total, text, why, source?: ad | round }
 AnswerFeedback   { verdict: strong | solid | gap, landed: [string], sharpen: [string], stronger: [string] }
 PracticeStatus   { state: thinking | failed, reason? }
 PracticeSummary  { items: [{ number, text, verdict: strong | solid | gap | skipped }] }

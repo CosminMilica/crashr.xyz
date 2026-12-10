@@ -38,14 +38,19 @@ func (w *Worker) Wake() {
 	}
 }
 
-// Run recovers what a stopped worker left, then writes every queued CV until
-// ctx ends.
+// sweepEvery is how often the worker takes back CVs left in writing or checking for repositories.StaleAfter.
+const sweepEvery = time.Minute
+
+// releaseDeadline is how long a stopping worker has to put its CV back in the queue.
+const releaseDeadline = 5 * time.Second
+
+// Run writes every queued CV until ctx ends, and takes back the CVs a worker left behind: at start and every
+// sweepEvery.
 func (w *Worker) Run(ctx context.Context) {
-	if err := w.queue.Recover(ctx); err != nil {
-		slog.Error("cv queue recovery failed", "error", err)
-	}
+	w.recover(ctx)
 	ticker := time.NewTicker(w.poll)
 	defer ticker.Stop()
+	swept := time.Now()
 	for {
 		for w.Next(ctx) {
 		}
@@ -54,12 +59,22 @@ func (w *Worker) Run(ctx context.Context) {
 			return
 		case <-w.wake:
 		case <-ticker.C:
+			if time.Since(swept) >= sweepEvery {
+				w.recover(ctx)
+				swept = time.Now()
+			}
 		}
 	}
 }
 
-// Next writes the oldest queued CV and reports whether there was one. A CV
-// interrupted by ctx ending stays where it is, for Recover to queue again.
+func (w *Worker) recover(ctx context.Context) {
+	if err := w.queue.Recover(ctx, repositories.StaleAfter); err != nil && ctx.Err() == nil {
+		slog.Error("cv queue recovery failed", "error", err)
+	}
+}
+
+// Next writes the oldest queued CV and reports whether there was one. A CV interrupted by ctx ending goes back in
+// the queue.
 func (w *Worker) Next(ctx context.Context) bool {
 	task, err := w.queue.Claim(ctx)
 	if err != nil {
@@ -73,7 +88,13 @@ func (w *Worker) Next(ctx context.Context) bool {
 	}
 	// The CV is written for its tenant: the services it calls see that person.
 	ctx = identity.WithContext(ctx, identity.New(task.Tenant, "svc-cv"))
-	if err := w.write(ctx, task); err != nil && ctx.Err() == nil {
+	if err := w.write(ctx, task); err != nil && ctx.Err() != nil {
+		released, cancel := context.WithTimeout(context.WithoutCancel(ctx), releaseDeadline)
+		defer cancel()
+		if err := w.queue.Release(released, task.ID); err != nil {
+			slog.Error("cv could not be queued again", "cv_id", task.ID, "error", err)
+		}
+	} else if err != nil {
 		slog.Error("cv writing failed", "cv_id", task.ID, "error", err)
 		if err := w.queue.Fail(ctx, task.ID); err != nil {
 			slog.Error("cv could not be marked failed", "cv_id", task.ID, "error", err)

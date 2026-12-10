@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"os"
 	"strconv"
@@ -141,7 +142,7 @@ func (c *CatalogReader) Next(ctx context.Context) bool {
 	readCtx, cancel := context.WithTimeout(ctx, CatalogTimeout)
 	reading, err := c.reader.ReadAd(readCtx, *job)
 	cancel()
-	if ctx.Err() != nil || (err != nil && !c.reader.Available()) {
+	if ctx.Err() != nil || errors.Is(err, models.ErrClaudeUnavailable) || (err != nil && !c.reader.Available()) {
 		return false
 	}
 	outcome := "read"

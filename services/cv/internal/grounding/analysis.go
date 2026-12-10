@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"cv/internal/cvdoc"
 	"cv/internal/models"
@@ -191,15 +192,18 @@ func (a Analysis) Indexes() []int {
 	return indexes
 }
 
+// MaxRequirementName is the longest requirement the jobs service keeps.
+const MaxRequirementName = 60
+
 // Split is the analysis's requirements as must-haves and nice-to-haves, each
-// named once; ok is false when the analysis read none.
+// named once and no longer than MaxRequirementName; ok is false when the analysis read none.
 func (a Analysis) Split() (must, nice []string, ok bool) {
 	must, nice = []string{}, []string{}
 	seen := map[string]bool{}
 	for _, requirement := range a.Requirements {
 		name := strings.TrimSpace(requirement.Name)
 		key := strings.ToLower(name)
-		if name == "" || seen[key] {
+		if name == "" || seen[key] || utf8.RuneCountInString(name) > MaxRequirementName {
 			continue
 		}
 		seen[key] = true

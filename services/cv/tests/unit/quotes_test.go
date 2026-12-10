@@ -4,12 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 
 	"github.com/google/uuid"
 
+	"cv/internal/claude"
 	"cv/internal/grounding"
+	"cv/internal/models"
 	"cv/internal/writer"
 )
 
@@ -61,6 +64,11 @@ func TestAKeptAnalysisIsCheckedOnlySinceQuotesWereAskedFor(t *testing.T) {
 
 	fresh, _ := grounding.ParseAnalysis(json.RawMessage(`{"role":"r",`+unquoted+`}`), job)
 	equal(t, fresh.Dropped, 2)
+
+	long := strings.Repeat("x", grounding.MaxRequirementName+1)
+	sent := grounding.Analysis{Requirements: []grounding.Requirement{{Name: "Terraform", Importance: "must"}, {Name: long, Importance: "must"}}}
+	must, _, _ := sent.Split()
+	equal(t, must, []string{"Terraform"})
 	if _, err := grounding.ParseAnalysis(json.RawMessage(`"no"`), job); err == nil {
 		t.Fatal("an answer that is not an object is unreadable")
 	}
@@ -118,5 +126,11 @@ func TestReadingAnAdSaysWhatItKeptAndDropped(t *testing.T) {
 	}
 	if _, err := writer.New(&fakeModel{replies: []modelReply{{err: errors.New("down")}}}).ReadAd(context.Background(), job); !errors.Is(err, writer.ErrNoAnalysis) {
 		t.Fatalf("a failed run: %v", err)
+	}
+	if _, err := writer.New(&fakeModel{replies: []modelReply{{err: claude.ErrLoginNeeded}}}).ReadAd(context.Background(), job); !errors.Is(err, models.ErrClaudeUnavailable) {
+		t.Fatalf("a dead login is no failed read: %v", err)
+	}
+	if _, err := writer.New(&fakeModel{replies: []modelReply{{err: errors.New("down")}}}).ReadAd(context.Background(), job); errors.Is(err, models.ErrClaudeUnavailable) {
+		t.Fatalf("a failed run is a failed read: %v", err)
 	}
 }

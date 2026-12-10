@@ -1,8 +1,10 @@
 package grounding
 
 import (
+	"cmp"
 	"math/big"
 	"regexp"
+	"slices"
 	"strings"
 
 	"cv/internal/cvdoc"
@@ -22,6 +24,56 @@ var scales = map[string]int64{
 	"billion": 1e9, "billions": 1e9, "miliard": 1e9, "miliarde": 1e9,
 }
 
+// numberWords are quantities written as words, by language: a value ("twelve" is 12), a multiplier ("x2" for doubled)
+// or an order of magnitude ("~1000" for thousands of). "one", "first" and Romanian "nouă" (also "new") are left out.
+var numberWords = map[string]map[string]string{
+	cvdoc.English: {"two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
+		"ten": "10", "eleven": "11", "twelve": "12", "fifteen": "15", "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50",
+		"dozen": "12", "doubled": "x2", "doubling": "x2", "twice": "x2", "twofold": "x2",
+		"tripled": "x3", "tripling": "x3", "threefold": "x3", "quadrupled": "x4", "fourfold": "x4", "tenfold": "x10",
+		"halve": "/2", "halved": "/2", "halving": "/2", "dozens": "~12", "hundreds": "~100", "thousands": "~1000",
+		"millions": "~1000000"},
+	cvdoc.Romanian: {"doi": "2", "două": "2", "doua": "2", "trei": "3", "patru": "4", "cinci": "5", "șase": "6", "sase": "6",
+		"șapte": "7", "sapte": "7", "opt": "8", "zece": "10", "doisprezece": "12", "douăsprezece": "12", "douăzeci": "20",
+		"dublat": "x2", "dublată": "x2", "dublând": "x2", "triplat": "x3", "triplată": "x3",
+		"înjumătățit": "/2", "înjumătățită": "/2", "injumatatit": "/2", "zeci": "~10", "sute": "~100", "mii": "~1000",
+		"milioane": "~1000000"},
+}
+
+// magnitudes are the orders of magnitude a number of the facts holds, so "thousands of users" rests on "40,000 users".
+var magnitudes = []struct {
+	key   string
+	value int64
+}{{"~10", 10}, {"~12", 12}, {"~100", 100}, {"~1000", 1e3}, {"~1000000", 1e6}}
+
+var letters = regexp.MustCompile(`\p{L}+`)
+
+// wordFigures are the quantities text writes as words in language (both languages for the facts), outside the spans
+// the digits took ("2 million").
+func wordFigures(text, language string, taken [][2]int) []figure {
+	found := []figure{}
+	words := letters.FindAllStringIndex(text, -1)
+	for i, at := range words {
+		if slices.ContainsFunc(taken, func(span [2]int) bool { return at[0] >= span[0] && at[0] < span[1] }) {
+			continue
+		}
+		word := strings.ToLower(text[at[0]:at[1]])
+		value := ""
+		for _, lang := range []string{cvdoc.English, cvdoc.Romanian} {
+			if language == facts || language == lang {
+				value = cmp.Or(value, numberWords[lang][word])
+			}
+		}
+		if word == "half" && i > 0 && strings.ToLower(text[words[i-1][0]:words[i-1][1]]) == "in" && language != cvdoc.Romanian {
+			value = "/2"
+		}
+		if value != "" {
+			found = append(found, figure{text: text[at[0]:at[1]], value: value})
+		}
+	}
+	return found
+}
+
 // facts reads a number of the facts: the facts may be in either language, so a single separator before exactly
 // three digits ("1,500", "1.500") is read as thousands.
 const facts = ""
@@ -36,9 +88,10 @@ type figure struct {
 // figures reads the numbers of text. language is the text's ("en" or "ro"), which decides what "1,500" and "1.500"
 // are, or facts.
 func figures(text, language string) []figure {
-	found := []figure{}
+	found, taken := []figure{}, [][2]int{}
 	for _, at := range numberToken.FindAllStringIndex(text, -1) {
 		token := text[at[0]:at[1]]
+		taken = append(taken, [2]int{at[0], at[1]})
 		parts := []string{token}
 		if strings.ContainsAny(token, "   ") && !spacedThousands(token, text[at[1]:]) {
 			parts = strings.FieldsFunc(token, isSpace)
@@ -48,6 +101,7 @@ func figures(text, language string) []figure {
 			if i == len(parts)-1 {
 				if m := scale.FindStringSubmatch(text[at[1]:]); m != nil {
 					written = m[0]
+					taken[len(taken)-1][1] = at[1] + len(m[0])
 					multiplier = scales[m[1]+strings.ToLower(m[2])]
 				}
 			}
@@ -65,7 +119,7 @@ func figures(text, language string) []figure {
 			found = append(found, number)
 		}
 	}
-	return found
+	return append(found, wordFigures(text, language, taken)...)
 }
 
 func isSpace(r rune) bool { return r == ' ' || r == ' ' || r == ' ' }
@@ -175,6 +229,13 @@ func heldNumbers(texts []string) map[string]bool {
 		for _, number := range figures(text, facts) {
 			if number.value != "" {
 				held[number.value] = true
+			}
+			if value, ok := new(big.Rat).SetString(number.value); ok {
+				for _, m := range magnitudes {
+					if value.Cmp(new(big.Rat).SetInt64(m.value)) >= 0 {
+						held[m.key] = true
+					}
+				}
 			}
 			if number.literal != "" {
 				held["="+number.literal], held["="+otherSeparators.Replace(number.literal)] = true, true

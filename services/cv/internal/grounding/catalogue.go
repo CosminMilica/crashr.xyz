@@ -103,7 +103,7 @@ func Build(profile models.Profile, job cvdoc.Job, request models.CvRequest, now 
 	for k, project := range profile.Projects {
 		id := fmt.Sprintf("P%d", k+1)
 		entry := Entry{ID: id, Title: project.Name, Tools: nonNil(project.Tools), Facts: []string{}, Ref: "projects:" + project.ID}
-		add(id, strings.Join(keep(project.Name, project.Role, project.URL, cvdoc.CvDates(project.Start, project.End)), ", "), id, project.Tools)
+		add(id, strings.Join(keep(project.Name, project.Role, project.URL, cvdoc.CvDates(project.Start, project.End, cvdoc.English)), ", "), id, project.Tools)
 		entry.Facts = append(entry.Facts, id)
 		entry.Facts = append(entry.Facts, addEntryFacts(add, c.Facts, id, project.Tools, project.Bullets, project.Notes)...)
 		c.Projects = append(c.Projects, entry)
@@ -165,7 +165,7 @@ func roleFact(role models.Experience) string {
 	if role.Industry != "" {
 		industry = role.Industry + " industry"
 	}
-	return strings.Join(keep(strings.Join(keep(role.Role, role.Company), " at "), role.Location, cvdoc.CvDates(role.Start, role.End),
+	return strings.Join(keep(strings.Join(keep(role.Role, role.Company), " at "), role.Location, cvdoc.CvDates(role.Start, role.End, cvdoc.English),
 		strings.ReplaceAll(role.EmploymentType, "_", "-"), industry, team, managed), ", ")
 }
 

@@ -25,6 +25,13 @@ func TestRomanianCVFromTheRules(t *testing.T) {
 	equal(t, cvdoc.LanguageOf("fr"), cvdoc.English)
 	equal(t, cvdoc.HeadingsFor(cvdoc.Romanian).Experience, "Experiență profesională")
 	equal(t, cvdoc.HeadingsFor("").Experience, "Experience")
+
+	profile := sampleProfile(t)
+	profile.Experience[0].End = ""
+	profile.Certifications = []models.Certification{{Name: "CKA", Issuer: "CNCF", Issued: "2024-05", Expires: "2027-05"}}
+	dated := cvdoc.Write(profile, engineJob(t, 1), romanian, time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC))
+	equal(t, strings.HasSuffix(dated.Tailored.Experience[0].Meta, " – Prezent"), true)
+	equal(t, dated.Tailored.Certifications, []string{"CKA | CNCF | Emis 05/2024 | Expiră 05/2027"})
 }
 
 func TestRomanianHeadingsInThePDFAndTheWordDocument(t *testing.T) {

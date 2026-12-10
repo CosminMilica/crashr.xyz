@@ -101,7 +101,7 @@ var catalog = map[string]map[string]prop{
 	"Button":    {"child": {kind: child, required: true}, "variant": {kind: text, enum: []string{"default", "primary", "borderless"}}, "action": {kind: action, required: true}},
 	"TextField": {"label": {kind: dynamic, required: true}, "value": {kind: dynamic, required: true}, "placeholder": {kind: dynamic}, "variant": {kind: text, enum: []string{"longText"}}},
 	"PracticeQuestion": {"number": {kind: integer, required: true}, "total": {kind: integer, required: true}, "text": {kind: text, required: true},
-		"why": {kind: text}, "source": {kind: text, required: true, enum: []string{"ad", "round"}}},
+		"why": {kind: text}, "source": {kind: text, enum: []string{"ad", "round"}}},
 	"AnswerFeedback": {"verdict": {kind: text, required: true, enum: []string{"strong", "solid", "gap"}}, "landed": {kind: texts, required: true},
 		"sharpen": {kind: texts, required: true}, "stronger": {kind: texts, required: true}},
 	"PracticeStatus":  {"state": {kind: text, required: true, enum: []string{"thinking", "failed"}}, "reason": {kind: text}},
