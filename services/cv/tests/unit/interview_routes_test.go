@@ -332,6 +332,19 @@ func settled(t *testing.T, handler http.Handler, path string) map[string]any {
 	return nil
 }
 
+// bankWriting waits for the prep's goroutine to mark the story bank writing.
+func bankWriting(t *testing.T, handler http.Handler) {
+	t.Helper()
+	var bank map[string]any
+	for range 2000 {
+		if _, bank = testutil.Do(t, handler, http.MethodGet, "/api/v1/stories", nil); bank["status"] == "writing" {
+			return
+		}
+		time.Sleep(time.Millisecond)
+	}
+	t.Fatalf("the bank is written first: %v", bank)
+}
+
 func TestInterviewPrepRoundsThroughRoutes(t *testing.T) {
 	kit := interviewHarness(t)
 	handler := kit.handler
@@ -373,9 +386,7 @@ func TestInterviewPrepRoundsThroughRoutes(t *testing.T) {
 		}
 		technical = body["id"].(string)
 	}
-	if _, bank := testutil.Do(t, handler, http.MethodGet, "/api/v1/stories", nil); bank["status"] != "writing" {
-		t.Fatalf("the bank is written first: %v", bank)
-	}
+	bankWriting(t, handler)
 	if status, again := testutil.Do(t, handler, http.MethodPost, "/api/v1/stories", map[string]any{"language": "en"}); status != http.StatusAccepted ||
 		again["status"] != "writing" {
 		t.Fatalf("the bank already being written: %d %v", status, again)
