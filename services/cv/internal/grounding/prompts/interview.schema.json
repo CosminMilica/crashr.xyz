@@ -2,8 +2,8 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "pitch",
     "questions",
-    "stories",
     "ask",
     "unanswered"
   ],
@@ -26,30 +26,32 @@
           }
         }
       }
-    },
-    "part": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 3,
-      "items": {
-        "$ref": "#/$defs/sentence"
-      }
     }
   },
   "properties": {
+    "pitch": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/sentence"
+      }
+    },
     "questions": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 10,
+      "maxItems": 12,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "id",
           "kind",
+          "source",
           "text",
           "why",
+          "answer",
           "story",
+          "fit",
           "entry",
           "hint"
         ],
@@ -66,60 +68,42 @@
               "gap"
             ]
           },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ad",
+              "round"
+            ]
+          },
           "text": {
             "type": "string"
           },
           "why": {
             "$ref": "#/$defs/sentence"
           },
+          "answer": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/$defs/sentence"
+            }
+          },
           "story": {
             "type": "string"
+          },
+          "fit": {
+            "type": "string",
+            "enum": [
+              "strong",
+              "partial",
+              "none"
+            ]
           },
           "entry": {
             "type": "string"
           },
           "hint": {
             "type": "string"
-          }
-        }
-      }
-    },
-    "stories": {
-      "type": "array",
-      "maxItems": 5,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "title",
-          "entry",
-          "situation",
-          "task",
-          "action",
-          "result"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "entry": {
-            "type": "string"
-          },
-          "situation": {
-            "$ref": "#/$defs/part"
-          },
-          "task": {
-            "$ref": "#/$defs/part"
-          },
-          "action": {
-            "$ref": "#/$defs/part"
-          },
-          "result": {
-            "$ref": "#/$defs/part"
           }
         }
       }

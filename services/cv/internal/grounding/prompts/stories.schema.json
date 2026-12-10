@@ -1,0 +1,109 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stories"
+  ],
+  "$defs": {
+    "sentence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "facts"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "part": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/sentence"
+      }
+    }
+  },
+  "properties": {
+    "stories": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "entry",
+          "topics",
+          "situation",
+          "task",
+          "action",
+          "result",
+          "reflection"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "leadership",
+                "teamwork",
+                "conflict",
+                "failure",
+                "pressure",
+                "ownership",
+                "delivery",
+                "problem_solving",
+                "learning",
+                "communication"
+              ]
+            }
+          },
+          "situation": {
+            "$ref": "#/$defs/part"
+          },
+          "task": {
+            "$ref": "#/$defs/part"
+          },
+          "action": {
+            "$ref": "#/$defs/part"
+          },
+          "result": {
+            "$ref": "#/$defs/part"
+          },
+          "reflection": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/sentence"
+            }
+          }
+        }
+      }
+    }
+  }
+}

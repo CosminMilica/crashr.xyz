@@ -182,7 +182,7 @@ func repair(ctx context.Context, ask Ask, in Input, c grounding.Catalogue, plan 
 				facts = append(facts, fact)
 			}
 		}
-		prompt := message(map[string]any{"language": cvdoc.LanguageOf(in.Request.Language), "analysis": view(in.Analysis),
+		prompt := message(in, map[string]any{"language": cvdoc.LanguageOf(in.Request.Language), "analysis": view(in.Analysis),
 			"angle": plan.Angle, "items": items, "facts": facts})
 		var answered struct {
 			Fixes []fix `json:"fixes"`
@@ -281,7 +281,7 @@ func review(ctx context.Context, ask Ask, in Input, c grounding.Catalogue, plan 
 		cv.Entries = append(cv.Entries, entryCV{ID: where, Title: titles[where], Bullets: number(all[where])})
 	}
 	findings := style.Lint(document(answer), c.Known).Findings
-	prompt := message(map[string]any{"language": cvdoc.LanguageOf(in.Request.Language), "analysis": view(in.Analysis),
+	prompt := message(in, map[string]any{"language": cvdoc.LanguageOf(in.Request.Language), "analysis": view(in.Analysis),
 		"angle": plan.Angle, "cv": cv, "style": findings, "facts": c.FactList()})
 	var answered struct {
 		Order []struct {

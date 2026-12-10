@@ -65,6 +65,7 @@ func TestTheAnalysisRequestsMigrationRollsBackAndAppliesAgain(t *testing.T) {
 	p := openMigrator(t, schema.URL, migrations.Embedded())
 	ctx := context.Background()
 	runMigrate(t, p, "up")
+	latest := migrationVersion(t, p)
 	if !schema.HasTable(t, "analysis_requests") {
 		t.Fatal("up creates analysis_requests")
 	}
@@ -75,7 +76,7 @@ func TestTheAnalysisRequestsMigrationRollsBackAndAppliesAgain(t *testing.T) {
 		t.Fatal("down to 109 removes it")
 	}
 	runMigrate(t, p, "up")
-	if migrationVersion(t, p) != 110 || !schema.HasTable(t, "analysis_requests") {
+	if migrationVersion(t, p) != latest || !schema.HasTable(t, "analysis_requests") {
 		t.Fatal("up again restores it")
 	}
 }

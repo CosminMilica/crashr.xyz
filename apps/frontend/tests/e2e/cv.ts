@@ -31,8 +31,13 @@ export async function mockCvService(page: Page, profile: object, jobs: { jobs: {
         : { status: file.status, json: file.body });
       return;
     }
-    const answer = kind === 'jobs' && rest === 'interview-prep' ? (method === 'POST' ? backend.writeInterviewPrep(id ?? '', request.postDataJSON()) : backend.interviewPrep(id ?? '', url.searchParams.get('language')))
+    const answer = kind === 'jobs' && rest === 'interview-prep' ? (method === 'POST' ? backend.writeInterviewPrep(id ?? '', request.postDataJSON()) : backend.interviewPrep(id ?? '', url.searchParams.get('language'), url.searchParams.get('round')))
       : kind === 'interview-prep' && method === 'PUT' ? backend.editInterviewPrep(id ?? '', request.postDataJSON())
+      : kind === 'stories' ? (method === 'POST' ? backend.writeStories(request.postDataJSON())
+        : method === 'PUT' ? backend.editStory(id ?? '', request.postDataJSON())
+          : method === 'DELETE' ? backend.deleteStory(id ?? '') : backend.stories(url.searchParams.get('language')))
+      : kind === 'refused-claims' ? (method === 'POST' ? backend.refuseClaim(request.postDataJSON())
+        : method === 'DELETE' ? backend.deleteRefusedClaim(id ?? '') : backend.listRefusedClaims())
       : kind === 'cvs' && rest === 'letter' ? (method === 'POST' ? backend.writeLetter(id ?? '', request.postDataJSON()) : backend.letter(id ?? ''))
       : kind === 'jobs' && rest === 'questions' ? backend.questions(id ?? '')
       : kind === 'probe' ? backend.profileProbe()

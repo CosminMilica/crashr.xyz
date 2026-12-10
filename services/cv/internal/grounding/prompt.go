@@ -64,6 +64,7 @@ type promptMessage struct {
 	Facts     []Fact          `json:"facts"`
 	Draft     *Answer         `json:"draft,omitempty"`
 	Style     []style.Finding `json:"style,omitempty"`
+	Refused   []string        `json:"refused,omitempty"`
 }
 
 // Prompt is the message: the analysis of the job (nil without one), the job (as
@@ -106,6 +107,7 @@ func (c Catalogue) message(job cvdoc.Job, request models.CvRequest, skills []str
 		Roles:    nonEmpty(c.Roles),
 		Projects: nonEmpty(c.Projects),
 		Facts:    c.FactList(),
+		Refused:  c.Refused,
 	}
 	raw, err := json.Marshal(message)
 	if err != nil {

@@ -1,6 +1,7 @@
 import { fileName, type DownloadedFile } from '@/features/common/download'
 import { getApiClient } from '@/shared/api/client'
-import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type TailoredEdit } from './cv.schema'
+import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, storyBankSchema, storySchema, refusedClaimSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type StoryEdit, type TailoredEdit } from './cv.schema'
+import type { Round } from '@/features/applications/api/applications.schema'
 
 const BASE = '/api/cv/v1'
 
@@ -49,16 +50,40 @@ export const cvApi = {
     const response = await getApiClient().post(`${BASE}/cvs/${encodeURIComponent(cvId)}/letter/file`, { json: { text }, searchParams: { format, template } })
     return { name: fileName(response, `Cover_Letter.${format}`), blob: await response.blob() }
   },
-  /** The interview prep for a job in a language; `status: none` before one is asked for. */
-  async interviewPrep(jobId: string, language: 'en' | 'ro') {
-    return interviewPrepSchema.parse(await getApiClient().get(`${BASE}/jobs/${encodeURIComponent(jobId)}/interview-prep`, { searchParams: { language } }).json())
+  /** The interview prep for a job's round in a language; `status: none` before one is asked for. */
+  async interviewPrep(jobId: string, language: 'en' | 'ro', round: Round) {
+    return interviewPrepSchema.parse(await getApiClient().get(`${BASE}/jobs/${encodeURIComponent(jobId)}/interview-prep`, { searchParams: { language, round } }).json())
   },
-  /** Starts writing the interview prep; follow it with `interviewPrep`. */
-  async writeInterviewPrep(jobId: string, language: 'en' | 'ro') {
-    return interviewPrepSchema.parse(await getApiClient().post(`${BASE}/jobs/${encodeURIComponent(jobId)}/interview-prep`, { json: { language } }).json())
+  /** Starts writing the round's prep, and the story bank first when there is none; follow it with `interviewPrep`. */
+  async writeInterviewPrep(jobId: string, language: 'en' | 'ro', round: Round) {
+    return interviewPrepSchema.parse(await getApiClient().post(`${BASE}/jobs/${encodeURIComponent(jobId)}/interview-prep`, { json: { language, round } }).json())
   },
   async editInterviewPrep(id: string, edit: InterviewPrepEdit) {
     return interviewPrepSchema.parse(await getApiClient().put(`${BASE}/interview-prep/${encodeURIComponent(id)}`, { json: edit }).json())
+  },
+  async stories(language: 'en' | 'ro') {
+    return storyBankSchema.parse(await getApiClient().get(`${BASE}/stories`, { searchParams: { language } }).json())
+  },
+  /** Writes the story bank again; stories the person edited are kept. Follow it with `stories`. */
+  async writeStories(language: 'en' | 'ro') {
+    return storyBankSchema.parse(await getApiClient().post(`${BASE}/stories`, { json: { language } }).json())
+  },
+  async editStory(id: string, edit: StoryEdit) {
+    return storySchema.parse(await getApiClient().put(`${BASE}/stories/${encodeURIComponent(id)}`, { json: edit }).json())
+  },
+  async deleteStory(id: string) {
+    await getApiClient().delete(`${BASE}/stories/${encodeURIComponent(id)}`)
+  },
+  async refusedClaims() {
+    return refusedClaimSchema.array().parse(await getApiClient().get(`${BASE}/refused-claims`).json())
+  },
+  /** Refuses a sentence for good; with a prep, it is also taken out of that prep's pitch and answers. */
+  async refuseClaim(text: string, interviewPrepId?: string) {
+    const json = interviewPrepId ? { text, interview_prep_id: interviewPrepId } : { text }
+    return refusedClaimSchema.parse(await getApiClient().post(`${BASE}/refused-claims`, { json }).json())
+  },
+  async deleteRefusedClaim(id: string) {
+    await getApiClient().delete(`${BASE}/refused-claims/${encodeURIComponent(id)}`)
   },
   async interviewPrepFile(id: string, format: 'pdf' | 'docx', template: CvTemplate): Promise<DownloadedFile> {
     const response = await getApiClient().get(`${BASE}/interview-prep/${encodeURIComponent(id)}/file`, { searchParams: { format, template } })

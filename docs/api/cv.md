@@ -29,15 +29,22 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | POST | `/api/v1/cvs/{id}/letter` | `{ recruiter? }` (at most 80 characters) | 202 `Letter` with `status: writing`, or `failed` without Claude; 404; 409 not ready; 422 bad `recruiter` |
 | POST | `/api/v1/cvs/{id}/letter/file` | `{ text }` (1–8000 characters), query `format` (`pdf` or `docx`), `template` | 200 the cover letter as an attachment named like `file_name` with `Cover_Letter` for `CV`; 404; 409 not ready; 422 bad `format`, `template` or `text`; 503 PDF printer unavailable |
 | DELETE | `/api/v1/cvs/{id}` | | 204; 404 |
-| GET | `/api/v1/jobs/{job_id}/interview-prep` | query `language` (`en`, the default, or `ro`) | 200 `InterviewPrep`; `status: none` and `id: null` when there is none; 422 bad `language` |
-| POST | `/api/v1/jobs/{job_id}/interview-prep` | `{ language }` | 202 `InterviewPrep` with `status: writing` (or the one already writing for the job and language); `failed` with a `reason` at once without Claude; 404 unknown job; 409 profile incomplete; 422 bad `language`; 503 profile or jobs unavailable |
-| PUT | `/api/v1/interview-prep/{id}` | `InterviewPrepEdit` | 200 `InterviewPrep` with the person's text and `edited_at`; 404; 409 not ready; 422 an unknown id or a field over its limit |
+| GET | `/api/v1/jobs/{job_id}/interview-prep` | query `language` (`en`, the default, or `ro`), `round` (`hr`, `technical`, `manager`, `final` or `other`, the default) | 200 `InterviewPrep`; `status: none` and `id: null` when there is none; 422 bad `language` or `round` |
+| POST | `/api/v1/jobs/{job_id}/interview-prep` | `{ language, round }` | 202 `InterviewPrep` with `status: writing` (or the one already writing for the job, language and round); the story bank is written first when the person has no story in the language; `failed` with a `reason` at once without Claude; 404 unknown job; 409 profile incomplete; 422 bad `language` or `round`; 503 profile or jobs unavailable |
+| PUT | `/api/v1/interview-prep/{id}` | `InterviewPrepEdit` | 200 `InterviewPrep` with the person's text and `edited_at`; 404; 409 not ready; 422 an unknown id, a pitch in a prep of another round than `hr` or `final`, or a field over its limit |
 | GET | `/api/v1/interview-prep/{id}/file` | query `format` (`pdf` or `docx`), `template` (as the CV's) | 200 attachment `<Name>_Interview_<Company>.pdf` (`.docx` for DOCX); 404; 409 not ready; 422 bad `format` or `template`; 503 PDF printer unavailable |
 | DELETE | `/api/v1/interview-prep/{id}` | | 204; 404 |
+| GET | `/api/v1/stories` | query `language` (`en`, the default, or `ro`) | 200 `StoryBank`; `status: none` and no stories when it was never written; 422 bad `language` |
+| POST | `/api/v1/stories` | `{ language }` | 202 `StoryBank` with `status: writing` (or the bank already being written); stories the person edited are kept, the others replaced; `failed` with a `reason` at once without Claude; 409 profile incomplete; 422 bad `language`; 503 profile unavailable |
+| PUT | `/api/v1/stories/{id}` | `StoryEdit` | 200 `Story` with `edited_at` and `status: ok`; 404; 422 a field empty or over its limit |
+| DELETE | `/api/v1/stories/{id}` | | 204; 404 |
+| GET | `/api/v1/refused-claims` | | 200 `[RefusedClaim]`, oldest first |
+| POST | `/api/v1/refused-claims` | `{ text, interview_prep_id? }` | 201 `RefusedClaim`, the one already kept when the same text was refused before; with a prep id, the sentence is also taken out of that prep's pitch and answers; 404 unknown prep; 409 prep not ready; 422 empty `text` or over 1,000 characters |
+| DELETE | `/api/v1/refused-claims/{id}` | | 204; 404 |
 | GET | `/api/v1/writer` | | 200 `WriterStatus` |
 
-`{job_id}`, `{id}`, `job_id` and `CvRequest.job_id` must be UUIDs (422 with `context.field` otherwise). Every CV
-and interview prep belongs to the caller; another person's are never visible or changed.
+`{job_id}`, `{id}`, `job_id` and `CvRequest.job_id` must be UUIDs (422 with `context.field` otherwise). Every CV,
+interview prep, story and refused claim belongs to the caller; another person's are never visible or changed.
 
 ## Shapes
 
@@ -279,55 +286,93 @@ LetterTexts { cover_letter, connection_note, message: { subject, body }, follow_
 
 ## Interview prep
 
-`POST /jobs/{job_id}/interview-prep` asks Claude, in the background, for an interview prep for the job in the language
-asked (`prompts/interview-system.md`): the questions the interviewer is likely to ask, STAR stories that answer them and
-questions the person can ask. The web app asks again every two seconds while it is `writing`
-([the plan](../plans/2026-12-09-interview-prep.md)).
+`POST /jobs/{job_id}/interview-prep` asks Claude, in the background, for the prep of one round of the job's interviews
+in the language asked (`prompts/interview-system.md`): the questions that interviewer is likely to ask, each with an
+answer and the story of the person's bank that fits it, the questions the person can ask and, for `hr` and `final`, a
+pitch. The web app asks again every two seconds while it is `writing`
+([the plan](../plans/2026-12-10-interview-prep-v2.md)).
 
 ```text
-InterviewPrep     { id | null, job_id, language: "en" | "ro", status: none | writing | ready | failed,
+InterviewPrep     { id | null, job_id, language: "en" | "ro", round: hr | technical | manager | final | other,
+                    status: none | writing | ready | failed,
                     reason: "" | off | no_token | login_needed | usage_limit | claude_failed, limit_until | null,
-                    model, refused, questions: [Question], stories: [Story], ask: [string], missing: [Missing],
-                    sources: { fact id: text }, edited_at | null, updated_at | null }
-Question          { id: "q1", kind: role | technical | behavioral | gap, text, why, story: "s1" | null, facts: [fact id] }
-Story             { id: "s1", title, from, about, situation, task, action, result, facts: [fact id] }
+                    model, refused, pitch: [string], questions: [Question], stories: [V1Story], ask: [string],
+                    missing: [Missing], sources: { fact id: text }, edited_at | null, updated_at | null }
+Question          { id: "q1", kind: role | technical | behavioral | gap, source: ad | round, text, why,
+                    answer: [string], story: story id | null, fit: strong | partial | none, facts: [fact id] }
+V1Story           { id: "s1", title, from, about, situation, task, action, result, facts: [fact id] }
 Missing           { question, about, hint }
-InterviewPrepEdit { questions: [{ id, text, why }], stories: [{ id, title, situation, task, action, result }], ask: [string] }
+InterviewPrepEdit { questions: [{ id, text, why, answer?: [string] }], ask: [string], pitch?: [string] }
+StoryBank         { language, status: none | writing | ready | failed, reason, limit_until | null, stories: [Story] }
+Story             { id, title, from, about, situation, task, action, result, reflection, topics: [topic],
+                    facts: [fact id], sources: { fact id: text }, status: ok | rewrite, edited_at | null }
+StoryEdit         { title, situation, task, action, result, reflection }
+RefusedClaim      { id, text, created_at }
 ```
 
-- There is one prep per job and language, kept in `interview_preps`. It is written from the current profile, not a
-  CV's snapshot, so an answer saved as a note counts in the next prep. One Claude call reads the job's kept analysis,
-  the numbered facts with the ad's `J` facts, and the newest ready CV for the job (in the prep's language when there
-  is one) as what the interviewer has read; that CV's close skills are named the way it names them.
+- There is one prep per job, language and round, kept in `interview_preps`. It is written from the current profile,
+  not a CV's snapshot. One Claude call reads the round, the job's kept analysis, the numbered facts with the ad's `J`
+  facts, the newest ready CV for the job (in the prep's language when there is one) and the person's stories, which
+  it knows as `b1`, `b2`…; that CV's close skills are named the way it names them.
+- The round picks the pack: `hr` 4–6 questions without technical depth and the pitch; `technical` 6–8 questions on
+  the ad's stack; `manager` why this role, the first 90 days and teamwork; `final` and `other` some of each, and
+  `final` the pitch. Preps written before rounds are `other` and keep their own `stories` (`V1Story`), shown as
+  written; their questions have no `source` and `fit: none`.
 - Code checks what Claude wrote (`grounding.AssembleInterview`, rules in `docs/cv-writing.md`) and leaves out what
-  fails; nothing is replaced. A likely question is left out when its `why` cites no `J` fact, an unknown fact, a
-  number no cited fact holds, a missing or related requirement no cited fact names, or a tool neither the profile nor
-  a cited fact shows, or when a `technical` question names a skill-map tool the ad neither requires nor names. A
-  story sentence from a role or project passes the CV's check for that entry's bullet; one about the person as a
-  whole cites only facts about the person. A story with any of its four parts left empty, or a title that fails, is
-  left out whole. A question to ask must cite a `J` fact and pass the letter's checks. `refused` counts the
-  sentences, stories and questions left out.
-- Everything written already fits the edit limits below: an item over one (a question over 300 characters, a `why`
-  over 500, a title over 120, a STAR part over 1,000, a question to ask over 300, or past 12 questions, 6 stories or
-  6 questions to ask) is refused whole, never cut, so the web app can send the prep back as an edit unchanged.
-- `from` is the role or project as the CV names it ("DevOps Engineer at Verde Cloud"); `about` and `Missing.about` are
-  its profile reference (`experience:<id>`, `projects:<id>`), or "" for the person as a whole. `missing` lists every
-  likely question without a story, Claude's own and those whose story was left out, then the questions Claude marked
-  as unanswerable from the facts; `hint` says what kind of fact would answer it. `facts` are the ids the question's
-  `why` or the story's sentences cite, and `sources` holds the text of every fact cited.
-- `POST` replaces the prep kept for the job and language, its edits included, and keeps its `id`; while one is being
-  written it answers that one. Without Claude it answers `failed` at once (`off`, `no_token`, `usage_limit` with
-  `limit_until`) and keeps nothing; `login_needed` and `claude_failed` come from the run. A prep left `writing` by a
-  service that stopped reads as `failed` (`claude_failed`) after ten minutes, as the letter does.
+  fails; nothing is replaced. A question from the `ad` must cite a `J` fact in its `why`; a question usual for the
+  `round` may cite none. Either is left out when its `why` cites an unknown fact, a number no cited fact holds, a
+  missing or related requirement no cited fact names, or a tool neither the profile nor a cited fact shows, or when a
+  `technical` question names a skill-map tool the ad neither requires nor names. Each answer sentence and pitch
+  sentence passes the letter's checks and is not a refused claim; an answer left empty keeps its question. A story id
+  not in the bank is dropped, and `fit` is `none` without a story. The pitch is kept only in an `hr` or `final` prep,
+  with 2 to 5 sentences left. A question to ask must cite a `J` fact and pass the letter's checks. `refused` counts
+  what was left out.
+- Limits: a question over 300 characters, a `why` over 500, a question to ask over 300, past 12 questions, 5 answer
+  sentences, 5 pitch sentences or 6 questions to ask is refused whole, never cut.
+- `missing` lists every likely question without a story, then the questions Claude marked as unanswerable from the
+  facts; `about` is the profile reference of the role or project that could hold one (`experience:<id>`,
+  `projects:<id>`, or ""), and `hint` says what kind of fact would answer it. `sources` holds the text of every fact
+  cited.
+- `POST` replaces the prep kept for the job, language and round, its edits included, and keeps its `id`; while one is
+  being written it answers that one. When the person has no story in the language, the bank is written first, in the
+  same run; a bank that cannot be written leaves the prep without stories. Without Claude it answers `failed` at once
+  (`off`, `no_token`, `usage_limit` with `limit_until`) and keeps nothing; `login_needed` and `claude_failed` come
+  from the run. A prep left `writing` by a service that stopped reads as `failed` (`claude_failed`) after seventeen
+  minutes (ten for the prep, seven for the bank).
 - `PUT` saves the person's words as `edited`, not checked again, and the API returns them in place of what was
-  written, with `edited_at`. Ids stay and the order is the one sent; a question or story left out is removed, and a
-  question whose story was removed has `story: null`. `missing` and `sources` stay as written. Text is trimmed and
-  empty questions to ask dropped. An id the prep does not show, an id sent twice, an empty question or title, or a
-  field over its limit is 422 on `questions`, `stories` or `ask`.
+  written, with `edited_at`. Ids stay and the order is the one sent; a question left out is removed. A question sent
+  without `answer` keeps its answer, and an edit without `pitch` keeps the pitch. Text is trimmed and empty sentences
+  dropped. An answer holds at most 8 sentences and the pitch 5, each at most 500 characters. An id the prep does not
+  show, an id sent twice, an empty question, a non-empty pitch outside `hr` and `final`, or a field over its limit is
+  422 on `questions`, `pitch` or `ask`. `missing`, `sources` and a version 1 prep's stories stay as written.
 - `GET /interview-prep/{id}/file` prints the prep as shown, with the header of the CV it was written with (else the
-  profile's) in the CV's template: the likely questions with why they are asked and the story that answers each, the
-  stories with their STAR labels and a short source line (where the story comes from and the cited facts, each cut
-  to 80 characters), and the questions to ask, with Romanian headings and labels for `ro`.
+  profile's) in the CV's template: the pitch, the likely questions with why they are asked, the answer and the title
+  of the story that fits, a version 1 prep's stories, and the questions to ask, with Romanian headings for `ro`.
+
+### Story bank
+
+- `POST /stories` asks Claude (`prompts/stories-system.md`) for up to 10 STAR stories in all from the person's facts,
+  beside the stories they edited, which are kept; the other stories are replaced. Each story comes from one role or
+  project, every sentence passes the CV's check for that entry's bullet, and a story with any of its five parts
+  (`situation`, `task`, `action`, `result`, `reflection`) left empty, a part over 1,000 characters, or a title over
+  120 characters or failing the check is left out whole. `topics` are among `leadership`, `teamwork`, `conflict`, `failure`, `pressure`,
+  `ownership`, `delivery`, `problem_solving`, `learning`, `communication`.
+- `sources` keeps the text of each fact a story cites. When a prep is written, a story the person did not edit is
+  offered only while its role or project is still in the profile and each cited fact still says the same; one that
+  does not, or that holds a refused claim, is marked `rewrite` and left out until the bank is written again. Its fact
+  ids are renumbered to the profile's current ones. An edited story is the person's words and is always offered.
+- `PUT /stories/{id}` keeps the person's words with `edited_at` and `status: ok`; a title is 1 to 120 characters, the
+  four STAR parts 1 to 1,000 and the reflection at most 1,000. A bank left `writing` by a service that stopped reads
+  as `failed` after seven minutes.
+
+### Refused claims
+
+- "I can't defend this": `POST /refused-claims` keeps a sentence the person refuses, its spaces folded. It is sent to
+  Claude as a claim never to write in every later CV, letter, story bank and prep, and the checks refuse a sentence
+  with the same text, compared lowercased with spaces and punctuation folded: a CV bullet refused that way is not
+  replaced by the rules' version when that version is a refused claim too. A text refused twice is kept once.
+- With `interview_prep_id`, the prep must be ready; each sentence of its pitch and answers with the same text is taken
+  out and the prep saved as an edit. `DELETE` takes a refusal back.
 
 ## Editing a tailored CV
 

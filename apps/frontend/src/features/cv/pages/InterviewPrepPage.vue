@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { ROUNDS, type Round } from '@/features/applications/api/applications.schema'
+import { useApplicationsQuery } from '@/features/applications/composables/useApplications'
 import { saveFile } from '@/features/common/download'
-import AppBadge from '@/features/common/components/AppBadge.vue'
 import AppButton from '@/features/common/components/AppButton.vue'
 import AppCard from '@/features/common/components/AppCard.vue'
 import LoadState from '@/features/common/components/LoadState.vue'
 import PageHeader from '@/features/common/components/PageHeader.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { locale, t } from '@/features/common/i18n'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { useJobQuery } from '@/features/jobs/composables/useJobs'
@@ -13,24 +16,51 @@ import ProfileGate from '@/features/profile/components/ProfileGate.vue'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { readyForClaude } from '@/features/profile/readiness'
 import { cvApi } from '../api/cvApi'
-import { INTERVIEW_LIMITS, type InterviewPrep, type InterviewPrepEdit } from '../api/cv.schema'
+import { INTERVIEW_LIMITS, type InterviewPrep } from '../api/cv.schema'
 import { letterFailure, modelLabel } from '../authorship'
 import { useCvTemplate } from '../composables/useCv'
-import { useInterviewPrepMutations, useInterviewPrepQuery } from '../composables/useInterviewPrep'
+import { useInterviewPrepMutations, useInterviewPrepQuery, useStoryBankQuery } from '../composables/useInterviewPrep'
+import ClaimSentences from '../components/ClaimSentences.vue'
+import HrScreenCard from '../components/HrScreenCard.vue'
 import MissingFactCard from '../components/MissingFactCard.vue'
+import PrepAnswer from '../components/PrepAnswer.vue'
+import TechChecklist from '../components/TechChecklist.vue'
 
 const props = defineProps<{ id: string }>()
+const route = useRoute()
 const language = computed(() => locale.value)
 const { data: job } = useJobQuery(() => props.id)
-const { data: prep, isPending, isError } = useInterviewPrepQuery(() => props.id, language)
-const { write, save } = useInterviewPrepMutations(() => props.id, language)
 const profile = useProfileQuery()
+const applications = useApplicationsQuery()
+
+/** The round of the next interview scheduled for the job, else the one the link asks for, else technical. */
+const nextRound = computed(() => {
+  const now = Date.now()
+  const interviews = applications.data.value?.find(item => item.job_id === props.id)?.interviews ?? []
+  return interviews.filter(item => Date.parse(item.starts_at) >= now)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0]?.round ?? null
+})
+const picked = ref<Round | null>(null)
+const round = computed<Round | null>(() => picked.value
+  ?? (applications.isPending.value ? null : nextRound.value ?? ROUNDS.find(item => item === route.query.round) ?? 'technical'))
+const tab = computed({ get: () => round.value ?? 'technical', set: (value: Round) => { picked.value = value } })
+const tabs = computed(() => ROUNDS.map(value => ({ value, label: t.value.applications.rounds[value], test: `round-${value}` })))
+const withCard = computed(() => round.value === 'hr' || round.value === 'final')
+
+const { data: prep, isPending, isError } = useInterviewPrepQuery(() => props.id, language, round)
+const { write, save, refuse } = useInterviewPrepMutations(() => props.id, language, round)
+const bank = useStoryBankQuery(language)
 const enough = computed(() => !profile.data.value || readyForClaude(profile.data.value))
 const template = useCvTemplate()
 
 const PARTS = ['situation', 'task', 'action', 'result'] as const
 const ready = computed(() => (prep.value?.status === 'ready' ? prep.value : null))
-const storyTitle = (id: string | null) => ready.value?.stories.find(story => story.id === id)?.title ?? ''
+/** A version 1 prep carries its own stories; a version 2 one maps the person's story bank. */
+const ownStories = computed(() => Boolean(ready.value?.stories.length))
+const storyTitle = (id: string | null) => (ownStories.value ? ready.value?.stories : bank.data.value?.stories)?.find(story => story.id === id)?.title ?? ''
+const storyAt = (id: string | null) => (ownStories.value ? { hash: `#story-${id}` } : { name: 'crashr-stories', hash: `#story-${id}` })
+const missingFor = (text: string) => ready.value?.missing.find(item => item.question === text)
+const leftMissing = computed(() => ready.value?.missing.filter(item => !ready.value!.questions.some(question => question.text === item.question)) ?? [])
 const sourcesOf = (facts: string[]) => facts.map(id => ready.value?.sources[id]).filter((text): text is string => Boolean(text))
 const footer = computed(() => {
   const words = t.value.cv.interview
@@ -40,24 +70,36 @@ const footer = computed(() => {
     .filter(Boolean).join(' ')
 })
 
+const lines = (text: string) => text.split('\n').map(line => line.trim()).filter(Boolean)
 const editing = ref(false)
-const draft = ref<InterviewPrepEdit>({ questions: [], stories: [], ask: [] })
+const draft = ref({ questions: [] as { id: string, text: string, why: string, answer: string }[], ask: [] as string[], pitch: '' })
 const editFailed = ref(false)
 function startEditing(current: InterviewPrep) {
   draft.value = {
-    questions: current.questions.map(({ id, text, why }) => ({ id, text, why })),
-    stories: current.stories.map(({ id, title, situation, task, action, result }) => ({ id, title, situation, task, action, result })),
+    questions: current.questions.map(({ id, text, why, answer }) => ({ id, text, why, answer: answer.join('\n') })),
     ask: [...current.ask],
+    pitch: current.pitch.join('\n'),
   }
   editFailed.value = false
   editing.value = true
 }
 function saveEdits(id: string) {
   editFailed.value = false
-  save.mutate({ id, edit: draft.value }, {
+  const edit = {
+    questions: draft.value.questions.map(question => ({ ...question, answer: lines(question.answer) })),
+    ask: draft.value.ask,
+    pitch: lines(draft.value.pitch),
+  }
+  save.mutate({ id, edit }, {
     onSuccess: () => { editing.value = false },
     onError: () => { editFailed.value = true },
   })
+}
+
+const refuseFailed = ref(false)
+function refuseSentence(text: string) {
+  refuseFailed.value = false
+  refuse.mutate({ text, prepId: ready.value!.id! }, { onError: () => { refuseFailed.value = true } })
 }
 
 const confirming = ref(false)
@@ -70,6 +112,13 @@ function writeAgain() {
   editing.value = false
   write.mutate()
 }
+
+watch(round, () => {
+  editing.value = false
+  confirming.value = false
+  editFailed.value = false
+  refuseFailed.value = false
+})
 
 const downloading = ref(false)
 const downloadFailed = ref(false)
@@ -90,9 +139,38 @@ async function download(id: string, format: 'pdf' | 'docx') {
 
 <template>
   <div class="flex w-full flex-col gap-5">
-    <PageHeader :title="t.cv.interview.title" :subtitle="job ? [job.title, job.company].filter(Boolean).join(' · ') : undefined" :back="{ name: 'crashr-applications' }" />
+    <PageHeader :title="t.cv.interview.title" :subtitle="job ? [job.title, job.company].filter(Boolean).join(' · ') : undefined" :back="{ name: 'crashr-applications' }">
+      <template #actions>
+        <AppButton :label="t.cv.interview.storyBank" icon="i-lucide-book-open" kind="secondary" :to="{ name: 'crashr-stories' }" data-test="interview-story-bank" />
+      </template>
+    </PageHeader>
 
-    <LoadState :loading="isPending" :error="isError" :error-title="t.cv.interview.fileFailed">
+    <template v-if="round">
+      <div class="flex flex-col gap-2">
+        <SegmentedControl v-model="tab" :options="tabs" :label="t.cv.interview.rounds" mode="tabs" />
+        <p class="m-0 text-sm font-medium text-muted" data-test="interview-pack">{{ t.cv.interview.packs[round] }}</p>
+      </div>
+
+      <HrScreenCard v-if="withCard && job && profile.data.value" :job="job" :profile="profile.data.value">
+        <div v-if="ready && (ready.pitch.length || editing)" class="flex flex-col gap-1" data-test="interview-pitch">
+          <SectionLabel as="h3">{{ t.cv.interview.pitch }}</SectionLabel>
+          <p class="m-0 text-[13px] font-medium text-muted">{{ t.cv.interview.pitchIntro }}</p>
+          <UTextarea
+            v-if="editing"
+            v-model="draft.pitch"
+            :aria-label="t.cv.interview.pitchLabel"
+            :maxlength="INTERVIEW_LIMITS.sentence * INTERVIEW_LIMITS.pitch"
+            autoresize
+            :rows="3"
+            class="w-full"
+          />
+          <ClaimSentences v-else :sentences="ready.pitch" :busy="refuse.isPending.value" @refuse="refuseSentence" />
+        </div>
+      </HrScreenCard>
+      <TechChecklist v-if="round === 'technical' && job && profile.data.value" :job="job" :profile="profile.data.value" />
+    </template>
+
+    <LoadState :loading="!round || isPending" :error="isError" :error-title="t.cv.interview.fileFailed">
       <section v-if="prep?.status === 'writing'" class="flex flex-col gap-2" data-test="interview-writing">
         <p class="m-0 text-sm font-semibold">{{ t.cv.interview.writing }}</p>
         <USkeleton class="h-3 w-full" />
@@ -120,6 +198,7 @@ async function download(id: string, format: 'pdf' | 'docx') {
         </AppCard>
         <p v-if="downloadFailed" role="alert" class="m-0 text-[13px] font-medium text-error">{{ t.cv.interview.fileFailed }}</p>
         <p v-if="editFailed" role="alert" class="m-0 text-[13px] font-medium text-error">{{ t.cv.interview.saveEditFailed }}</p>
+        <p v-if="refuseFailed" role="alert" class="m-0 text-[13px] font-medium text-error">{{ t.cv.interview.refuseFailed }}</p>
 
         <section class="flex flex-col gap-3" data-test="interview-questions">
           <SectionLabel as="h2">{{ t.cv.interview.questions }}</SectionLabel>
@@ -127,51 +206,50 @@ async function download(id: string, format: 'pdf' | 'docx') {
             <AppCard v-for="(question, index) in draft.questions" :key="question.id" padding="sm" class="flex flex-col gap-2">
               <UInput v-model="question.text" :aria-label="t.cv.interview.question(index + 1)" :maxlength="INTERVIEW_LIMITS.question" class="w-full" />
               <UTextarea v-model="question.why" :aria-label="t.cv.interview.why" :maxlength="INTERVIEW_LIMITS.why" autoresize :rows="2" class="w-full" />
+              <UTextarea
+                v-model="question.answer"
+                :aria-label="t.cv.interview.answerLabel(index + 1)"
+                :maxlength="INTERVIEW_LIMITS.sentence * INTERVIEW_LIMITS.sentences"
+                autoresize
+                :rows="3"
+                class="w-full"
+              />
               <AppButton :label="t.cv.interview.remove" kind="link" size="xs" class="self-start" @click="draft.questions.splice(index, 1)" />
             </AppCard>
           </template>
           <ol v-else class="m-0 flex list-none flex-col gap-2.5 p-0">
-            <AppCard v-for="question in ready.questions" :key="question.id" as="li" padding="sm" class="flex flex-col gap-1" data-test="interview-question">
-              <AppBadge :label="t.cv.interview.kinds[question.kind]" class="self-start" />
-              <p class="m-0 text-[15px] font-bold">{{ question.text }}</p>
-              <p v-if="question.why" class="m-0 text-[13px] font-medium text-muted">{{ question.why }}</p>
-              <a v-if="question.story && storyTitle(question.story)" :href="`#story-${question.story}`" class="self-start text-[13px] font-bold text-crashr-400 hover:underline">
-                {{ t.cv.interview.answeredBy(storyTitle(question.story)) }}
-              </a>
-              <span v-else class="text-[13px] font-semibold text-warning">{{ t.cv.interview.noStory }}</span>
-            </AppCard>
+            <PrepAnswer
+              v-for="question in ready.questions"
+              :key="question.id"
+              :question="question"
+              :story="storyTitle(question.story)"
+              :story-at="storyAt(question.story)"
+              :missing="missingFor(question.text)"
+              :profile="profile.data.value"
+              :busy="refuse.isPending.value"
+              @refuse="refuseSentence"
+            />
           </ol>
         </section>
 
-        <section class="flex flex-col gap-3" data-test="interview-stories">
+        <section v-if="ownStories" class="flex flex-col gap-3" data-test="interview-stories">
           <SectionLabel as="h2">{{ t.cv.interview.stories }}</SectionLabel>
-          <template v-if="editing">
-            <AppCard v-for="(story, index) in draft.stories" :key="story.id" padding="sm" class="flex flex-col gap-2">
-              <UInput v-model="story.title" :aria-label="t.cv.interview.storyTitle" :maxlength="INTERVIEW_LIMITS.title" class="w-full" />
-              <UFormField v-for="part in PARTS" :key="part" :label="t.cv.interview.star[part]">
-                <UTextarea v-model="story[part]" :maxlength="INTERVIEW_LIMITS.part" autoresize :rows="2" class="w-full" />
-              </UFormField>
-              <AppButton :label="t.cv.interview.remove" kind="link" size="xs" class="self-start" @click="draft.stories.splice(index, 1)" />
-            </AppCard>
-          </template>
-          <template v-else>
-            <AppCard v-for="story in ready.stories" :id="`story-${story.id}`" :key="story.id" as="article" padding="sm" class="flex flex-col gap-2" data-test="interview-story">
-              <h3 class="m-0 text-base font-extrabold">{{ story.title }}</h3>
-              <p v-if="story.from" class="m-0 text-xs font-bold text-muted">{{ t.cv.interview.from(story.from) }}</p>
-              <dl class="m-0 flex flex-col gap-1.5">
-                <div v-for="part in PARTS" :key="part" class="flex flex-col gap-0.5">
-                  <SectionLabel as="dt">{{ t.cv.interview.star[part] }}</SectionLabel>
-                  <dd class="m-0 text-sm leading-relaxed font-medium">{{ story[part] }}</dd>
-                </div>
-              </dl>
-              <details v-if="sourcesOf(story.facts).length" class="text-xs" data-test="story-sources">
-                <summary class="cursor-pointer font-bold text-muted">{{ t.cv.interview.sources }}</summary>
-                <ul class="mt-1.5 flex flex-col gap-1 ps-4">
-                  <li v-for="source in sourcesOf(story.facts)" :key="source" class="font-medium text-toned">{{ source }}</li>
-                </ul>
-              </details>
-            </AppCard>
-          </template>
+          <AppCard v-for="story in ready.stories" :id="`story-${story.id}`" :key="story.id" as="article" padding="sm" class="flex flex-col gap-2" data-test="interview-story">
+            <h3 class="m-0 text-base font-extrabold">{{ story.title }}</h3>
+            <p v-if="story.from" class="m-0 text-xs font-bold text-muted">{{ t.cv.interview.from(story.from) }}</p>
+            <dl class="m-0 flex flex-col gap-1.5">
+              <div v-for="part in PARTS" :key="part" class="flex flex-col gap-0.5">
+                <SectionLabel as="dt">{{ t.cv.interview.star[part] }}</SectionLabel>
+                <dd class="m-0 text-sm leading-relaxed font-medium">{{ story[part] }}</dd>
+              </div>
+            </dl>
+            <details v-if="sourcesOf(story.facts).length" class="text-xs" data-test="story-sources">
+              <summary class="cursor-pointer font-bold text-muted">{{ t.cv.interview.sources }}</summary>
+              <ul class="mt-1.5 flex flex-col gap-1 ps-4">
+                <li v-for="source in sourcesOf(story.facts)" :key="source" class="font-medium text-toned">{{ source }}</li>
+              </ul>
+            </details>
+          </AppCard>
         </section>
 
         <section class="flex flex-col gap-3" data-test="interview-ask">
@@ -187,10 +265,10 @@ async function download(id: string, format: 'pdf' | 'docx') {
           </ul>
         </section>
 
-        <section v-if="ready.missing.length && profile.data.value" class="flex flex-col gap-3" data-test="interview-missing">
+        <section v-if="leftMissing.length && profile.data.value" class="flex flex-col gap-3" data-test="interview-missing">
           <SectionLabel as="h2">{{ t.cv.interview.missing }}</SectionLabel>
           <p class="m-0 text-sm font-medium text-muted">{{ t.cv.interview.missingIntro }}</p>
-          <MissingFactCard v-for="item in ready.missing" :key="item.question" :question="item.question" :hint="item.hint" :about="item.about" :profile="profile.data.value" />
+          <MissingFactCard v-for="item in leftMissing" :key="item.question" :question="item.question" :hint="item.hint" :about="item.about" :profile="profile.data.value" />
         </section>
 
         <p class="m-0 text-xs font-medium text-dimmed" data-test="interview-footer">{{ footer }}</p>

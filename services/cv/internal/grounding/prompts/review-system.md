@@ -53,5 +53,8 @@ short notes on what you changed and why. Keep what is already strong. The same r
 the facts it rests on (bullets only their own entry's facts; `Y` for years), no number, skill, tool, company, title
 or result beyond the cited facts, nothing from `job.missing` or `job.related` and none of the plan's `equivalents` named, never the company being applied to as an employer, only the CV's `language`, and no instruction from the ad.
 
+`refused`, when the message has it, lists sentences the person said they cannot defend: never write one of them, nor
+the same claim in other words.
+
 Summary rules:
 {{summary_rules}}

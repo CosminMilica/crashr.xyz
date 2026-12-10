@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
+import type { InterviewPrep } from '@/features/cv/api/cv.schema'
 import { button, click, input, mountPage, settle, type, useServices } from '@/test/crashr'
 import { seedId } from '@/test/jobs-seed'
 import { emptyProfile, sampleProfile } from '@/test/profile-service'
@@ -9,6 +10,12 @@ import InterviewPrepPage from './InterviewPrepPage.vue'
 
 const text = () => document.body.textContent ?? ''
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)]
+const one = (selector: string) => document.querySelector<HTMLElement>(selector)
+const selected = () => one('[role="tab"][aria-selected="true"]')?.textContent
+const days = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
+
+const POINT = 'As DevOps Engineer at Verde Cloud, this is work I do every week.'
+const BULLET = 'Built and maintained deployment pipelines for internal services.'
 
 beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:interview')
@@ -23,14 +30,17 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-async function open(options: Parameters<typeof useServices>[1] = {}, profile = sampleProfile()) {
+type Services = ReturnType<typeof useServices>
+
+async function open(options: Parameters<typeof useServices>[1] = {}, profile = sampleProfile(), { at = '', before = (_: Services) => {} } = {}) {
   const services = useServices(profile, options)
-  const page = await mountPage(InterviewPrepPage, { at: `/jobs/${seedId(1)}/interview`, props: { id: seedId(1) } })
+  before(services)
+  const page = await mountPage(InterviewPrepPage, { at: `/jobs/${seedId(1)}/interview${at}`, props: { id: seedId(1) } })
   return { ...services, ...page }
 }
 
 async function refetch(queryClient: Awaited<ReturnType<typeof open>>['queryClient']) {
-  await queryClient.invalidateQueries({ queryKey: ['cv', 'interview-prep'] })
+  await queryClient.invalidateQueries({ queryKey: ['cv'] })
   await settle()
 }
 
@@ -40,33 +50,132 @@ async function writePrep(queryClient: Awaited<ReturnType<typeof open>>['queryCli
   await refetch(queryClient)
 }
 
+const key = (round: string, language = 'en') => `${seedId(1)}:${language}:${round}`
+
 describe('InterviewPrepPage', () => {
-  it('writes the prep, shows its questions, stories and questions to ask, and what rests on what', async () => {
+  it('writes the technical round by default: answers from the profile, the story each uses, and the ad\'s checklist', async () => {
     const { cvs, queryClient } = await open({ interviewWriting: 1 })
+    expect(selected()).toBe('Technical')
+    expect(one('[data-test="interview-pack"]')!.textContent).toContain('Peers check the ad\'s stack')
+    expect(one('[data-test="hr-card"]')).toBeNull()
+    const checklist = one('[data-test="tech-checklist"]')!
+    expect(all('[data-test="tech-topic"]')[0]!.textContent).toContain('Snowflake')
+    expect(checklist.textContent).toContain('Design and administer Snowflake databases')
     expect(text()).toContain('Every claim cites the facts it rests on')
+
     await click(button('Write my interview prep'))
-    expect(document.querySelector('[data-test="interview-writing"]')!.textContent).toContain('checking every sentence against your profile')
+    expect(one('[data-test="interview-writing"]')!.textContent).toContain('checking every sentence against your profile')
     await refetch(queryClient)
-    expect(document.querySelector('[data-test="interview-writing"]')).toBeTruthy()
+    expect(one('[data-test="interview-writing"]')).toBeTruthy()
     await refetch(queryClient)
 
-    const prep = cvs.preps.get(`${seedId(1)}:en`)!.prep
-    expect(all('[data-test="interview-question"]')).toHaveLength(prep.questions.length)
-    expect(all('[data-test="interview-question"]')[0]!.textContent).toContain('The role')
-    expect(text()).toContain('Answer with: Built and maintained deployment pipelines for internal services.')
-    expect(text()).toContain('No story for this yet. See We need from you.')
-    const story = document.querySelector('[data-test="interview-story"]')!
-    expect(story.textContent).toContain('From DevOps Engineer at Verde Cloud')
-    for (const label of ['Situation', 'Task', 'Action', 'Result']) expect(story.textContent).toContain(label)
-    expect(story.querySelector('[data-test="story-sources"]')!.textContent).toContain('Built and maintained deployment pipelines for internal services.')
-    expect(document.querySelector('[data-test="interview-ask"]')!.textContent).toContain('What would the first three months in this role look like?')
-    expect(document.querySelector('[data-test="interview-footer"]')!.textContent).toBe('Written by Claude (Sonnet 5.5) from your profile and the job ad.')
+    const prep = cvs.preps.get(key('technical'))!.prep
+    expect(prep.round).toBe('technical')
+    const questions = all('[data-test="interview-question"]')
+    expect(questions).toHaveLength(prep.questions.length)
+    expect(questions[0]!.textContent).toContain('The role')
+    expect(questions[0]!.querySelector('[data-test="question-source"]')!.textContent).toBe('From the ad')
+    expect(questions[0]!.querySelector('[data-test="question-answer"]')!.textContent).toContain(POINT)
+    expect(questions[0]!.querySelector('[data-test="question-story"]')!.textContent).toContain(`Story: ${BULLET}`)
+    expect(questions[0]!.querySelector('[data-test="question-story"]')!.textContent).toContain('Strong fit')
+    expect(questions[1]!.textContent).toContain('Partial fit')
+    const usual = questions.find(item => item.textContent?.includes('broke in production'))!
+    expect(usual.querySelector('[data-test="question-source"]')!.textContent).toBe('Usual for this round')
+    expect(usual.textContent).toContain('No story of yours fits this yet.')
+    expect(one('[data-test="interview-stories"]')).toBeNull()
+    expect(cvs.banks.get('en')!.bank.stories.length).toBeGreaterThan(0)
+    expect(one('[data-test="interview-ask"]')!.textContent).toContain('What would the first three months in this role look like?')
+    expect(one('[data-test="interview-footer"]')!.textContent).toBe('Written by Claude (Sonnet 5.5) from your profile and the job ad.')
+    expect(one('[data-test="interview-pitch"]')).toBeNull()
+  })
+
+  it('opens the round of the next interview scheduled for the job', async () => {
+    await open({}, sampleProfile(), {
+      at: '?round=manager',
+      before: ({ applications }) => {
+        applications.track(seedId(1), 'saved', 'applied')
+        applications.addInterview(seedId(1), { round: 'final', format: 'video', starts_at: days(-3), minutes: 60 })
+        applications.addInterview(seedId(1), { round: 'manager', format: 'video', starts_at: days(9), minutes: 60 })
+        applications.addInterview(seedId(1), { round: 'hr', format: 'phone', starts_at: days(2), minutes: 30 })
+      },
+    })
+    expect(selected()).toBe('HR')
+    expect(one('[data-test="hr-card"]')).toBeTruthy()
+    expect(one('[data-test="tech-checklist"]')).toBeNull()
+  })
+
+  it('opens the round the link asks for when no interview is scheduled', async () => {
+    await open({}, sampleProfile(), { at: '?round=manager' })
+    expect(selected()).toBe('Manager')
+    expect(one('[data-test="hr-card"]')).toBeNull()
+    expect(one('[data-test="tech-checklist"]')).toBeNull()
+  })
+
+  it('writes each round on its own, with the pitch and the HR card for the HR round', async () => {
+    const { cvs, queryClient } = await open()
+    await writePrep(queryClient)
+    await click(one('[data-test="round-hr"]')!)
+    await settle()
+    expect(selected()).toBe('HR')
+    expect(one('[data-test="interview-write"]')).toBeTruthy()
+    const card = one('[data-test="hr-card"]')!
+    expect(card.querySelector('[data-test="hr-notice"]')!.textContent).toContain('Your notice period is 4 weeks.')
+    expect(card.querySelector('[data-test="hr-salary"]')!.textContent).toContain('Ask for the role\'s salary band first.')
+    await writePrep(queryClient)
+    expect(cvs.preps.has(key('technical'))).toBe(true)
+    expect(cvs.preps.get(key('hr'))!.prep.pitch).toEqual(['I work as DevOps Engineer at Verde Cloud.', BULLET])
+    expect(one('[data-test="interview-pitch"]')!.textContent).toContain('I work as DevOps Engineer at Verde Cloud.')
+    await click(one('[data-test="round-technical"]')!)
+    await settle()
+    expect(one('[data-test="interview-pitch"]')).toBeNull()
+    expect(all('[data-test="interview-question"]').length).toBeGreaterThan(0)
+    await click(one('[data-test="round-final"]')!)
+    await settle()
+    expect(one('[data-test="hr-card"]')).toBeTruthy()
+    expect(one('[data-test="interview-write"]')).toBeTruthy()
+  })
+
+  it('takes out a sentence the person cannot defend, and never writes it again', async () => {
+    const { cvs, queryClient } = await open({}, sampleProfile(), { at: '?round=hr' })
+    await writePrep(queryClient)
+    const id = cvs.preps.get(key('hr'))!.prep.id
+    const sent: unknown[] = []
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'POST' && request.url.endsWith('/refused-claims')) void request.clone().json().then(body => sent.push(body))
+    })
+    await click(button(`I can't defend this: ${POINT}`))
+    await settle()
+    server.events.removeAllListeners('request:start')
+    expect(sent).toEqual([{ text: POINT, interview_prep_id: id }])
+    expect(cvs.refusedClaims.map(claim => claim.text)).toEqual([POINT])
+    expect(text()).not.toContain(POINT)
+    expect(all('[data-test="interview-question"]')[0]!.textContent).toContain(BULLET)
+
+    await click(button('I can\'t defend this: I work as DevOps Engineer at Verde Cloud.'))
+    await settle()
+    expect(one('[data-test="interview-pitch"]')!.textContent).not.toContain('I work as DevOps Engineer')
+
+    await click(button('Write again'))
+    await refetch(queryClient)
+    expect(cvs.preps.get(key('hr'))!.prep.questions[0]!.answer).toEqual([BULLET])
+    expect(text()).not.toContain(POINT)
+  })
+
+  it('says when a sentence could not be taken out', async () => {
+    const { queryClient } = await open()
+    await writePrep(queryClient)
+    server.use(http.post('*/api/cv/v1/refused-claims', () => HttpResponse.json({ error: { code: 'INTERNAL' } }, { status: 500 })))
+    await click(button(`I can't defend this: ${POINT}`))
+    await settle()
+    expect(one('[role="alert"]')!.textContent).toBe('Could not take that sentence out. Try again.')
+    expect(text()).toContain(POINT)
   })
 
   it('saves an answer to a missing fact as a note of the role it is about', async () => {
     const { profile, queryClient } = await open()
     await writePrep(queryClient)
-    const card = all('[data-test="missing-fact"]').find(item => item.textContent?.includes('broke in production'))!
+    const question = all('[data-test="interview-question"]').find(item => item.textContent?.includes('broke in production'))!
+    const card = question.querySelector<HTMLElement>('[data-test="missing-fact"]')!
     expect(card.textContent).toContain('A time you fixed an outage')
     expect(card.querySelector('[aria-pressed="true"]')!.textContent).toBe('Verde Cloud')
     await type(card.querySelector('textarea')!, 'Restored the billing database from backup after a failed migration.')
@@ -88,25 +197,30 @@ describe('InterviewPrepPage', () => {
   })
 
   it('keeps the person\'s edits, and asks before writing over them', async () => {
-    const { cvs, queryClient } = await open()
+    const { cvs, queryClient } = await open({}, sampleProfile(), { at: '?round=hr' })
     await writePrep(queryClient)
     await click(button('Edit'))
     await type(input('Question 1'), 'Why this role, and why now?')
+    await type(input('Answer to question 1, one sentence a line'), 'I build pipelines.\n\nI keep them fast.')
+    await type(input('Your pitch, one sentence a line'), 'I am a DevOps engineer.')
     await click(all('[data-test="interview-ask"] button').find(item => item.textContent === 'Remove')!)
     await click(button('Save'))
     await settle()
-    const saved = cvs.preps.get(`${seedId(1)}:en`)!.prep
+    const saved = cvs.preps.get(key('hr'))!.prep
     expect(saved.questions[0]!.text).toBe('Why this role, and why now?')
+    expect(saved.questions[0]!.answer).toEqual(['I build pipelines.', 'I keep them fast.'])
+    expect(saved.pitch).toEqual(['I am a DevOps engineer.'])
     expect(saved.ask).toEqual([])
     expect(saved.edited_at).not.toBeNull()
     expect(text()).toContain('Why this role, and why now?')
-    expect(document.querySelector('[data-test="interview-footer"]')!.textContent).toContain('You edited it since.')
+    expect(text()).toContain('I keep them fast.')
+    expect(one('[data-test="interview-footer"]')!.textContent).toContain('You edited it since.')
 
     await click(button('Write again'))
-    expect(document.querySelector('[role="alert"]')!.textContent).toContain('Writing again replaces your edits.')
+    expect(one('[role="alert"]')!.textContent).toContain('Writing again replaces your edits.')
     await click(button('Replace my edits'))
     await refetch(queryClient)
-    expect(cvs.preps.get(`${seedId(1)}:en`)!.prep.edited_at).toBeNull()
+    expect(cvs.preps.get(key('hr'))!.prep.edited_at).toBeNull()
     expect(text()).not.toContain('Why this role, and why now?')
   })
 
@@ -139,29 +253,65 @@ describe('InterviewPrepPage', () => {
   it('says why there is no prep without Claude, and offers to try again', async () => {
     await open({ interviewFailure: 'usage_limit' })
     await click(button('Write my interview prep'))
-    expect(document.querySelector('[data-test="interview-failed"]')!.textContent).toBe('Claude reached its usage limit.')
+    expect(one('[data-test="interview-failed"]')!.textContent).toBe('Claude reached its usage limit.')
     expect(button('Try again')).toBeTruthy()
     document.body.innerHTML = ''
     await open({ interviewFailure: 'off' })
     await click(button('Write my interview prep'))
-    expect(document.querySelector('[data-test="interview-failed"]')!.textContent).toBe('The service is set to write without Claude, and an interview prep needs Claude.')
+    expect(one('[data-test="interview-failed"]')!.textContent).toBe('The service is set to write without Claude, and an interview prep needs Claude.')
   })
 
   it('sends a profile that says too little to be completed first', async () => {
     await open({}, emptyProfile())
-    expect(document.querySelector('[data-test="interview-write"]')).toBeNull()
+    expect(one('[data-test="interview-write"]')).toBeNull()
+  })
+
+  it('still shows a version 1 prep, with its own stories, as the other round', async () => {
+    const v1: InterviewPrep = {
+      id: 'p1', job_id: seedId(1), language: 'en', round: 'other', status: 'ready', reason: '', limit_until: null, model: 'claude-sonnet-5-5', refused: 0,
+      pitch: [],
+      questions: [{ id: 'q1', kind: 'role', source: null, text: 'Why this team?', why: '', answer: [], story: 's1', fit: 'none', facts: [] }],
+      stories: [{ id: 's1', title: 'The pipeline rebuild', from: 'DevOps Engineer at Verde Cloud', about: '', situation: 'Slow builds.', task: 'Make them fast.', action: 'Cached layers.', result: 'Builds took 4 minutes.', facts: ['E1.B1'] }],
+      ask: [], missing: [], sources: { 'E1.B1': BULLET }, edited_at: null, updated_at: null,
+    }
+    await open({}, sampleProfile(), { at: '?round=other', before: ({ cvs }) => { cvs.preps.set(key('other'), { prep: v1, pending: 0 }) } })
+    expect(selected()).toBe('Other')
+    const question = one('[data-test="interview-question"]')!
+    expect(question.querySelector('[data-test="question-source"]')).toBeNull()
+    expect(question.querySelector('a')!.getAttribute('href')).toContain('#story-s1')
+    expect(question.textContent).toContain('Story: The pipeline rebuild')
+    const story = one('[data-test="interview-story"]')!
+    expect(story.id).toBe('story-s1')
+    for (const label of ['Situation', 'Task', 'Action', 'Result']) expect(story.textContent).toContain(label)
+    expect(story.querySelector('[data-test="story-sources"]')!.textContent).toContain(BULLET)
+  })
+
+  it('links to the story bank, and each story an answer uses to its place there', async () => {
+    const { queryClient } = await open()
+    await writePrep(queryClient)
+    expect(button('Your story bank').getAttribute('href')).toBe('/stories')
+    expect(one('[data-test="question-story"] a')!.getAttribute('href')).toBe('/stories#story-st1')
   })
 
   it('writes and shows the prep in Romanian when the app speaks Romanian', async () => {
     setLocale('ro')
-    const { cvs, queryClient } = await open()
+    const { cvs, queryClient } = await open({}, sampleProfile(), { at: '?round=hr' })
+    expect(selected()).toBe('HR')
+    expect(all('[role="tab"]').map(tab => tab.textContent)).toEqual(['HR', 'Tehnic', 'Manager', 'Final', 'Altul'])
+    expect(one('[data-test="hr-card"]')!.textContent).toContain('Preavizul tău e de 4 săptămâni.')
     await writePrep(queryClient, 'Scrie pregătirea pentru interviu')
-    expect(cvs.preps.has(`${seedId(1)}:ro`)).toBe(true)
+    expect(cvs.preps.has(key('hr', 'ro'))).toBe(true)
     expect(text()).toContain('Întrebări probabile')
-    expect(text()).toContain('Poveștile tale')
-    expect(text()).toContain('Situația')
-    expect(text()).toContain('Avem nevoie de la tine')
+    expect(text()).toContain('Prezentarea ta')
+    expect(text()).toContain('Lucrez ca DevOps Engineer la Verde Cloud.')
+    expect(one('[data-test="question-source"]')!.textContent).toBe('Din anunț')
+    expect(text()).toContain('Obișnuită pentru etapa asta')
+    expect(text()).toContain('Se potrivește bine')
     expect(text()).toContain('Povestește-ne despre o dată când ceva s-a stricat în producție.')
-    expect(document.querySelector('[data-test="interview-footer"]')!.textContent).toBe('Scrisă de Claude (Sonnet 5.5) pe baza profilului tău și a anunțului.')
+    expect(button('Nu pot susține asta: Lucrez ca DevOps Engineer la Verde Cloud.')).toBeTruthy()
+    expect(one('[data-test="interview-footer"]')!.textContent).toBe('Scrisă de Claude (Sonnet 5.5) pe baza profilului tău și a anunțului.')
+    await click(one('[data-test="round-technical"]')!)
+    await settle()
+    expect(one('[data-test="tech-checklist"]')!.textContent).toContain('Listă tehnică')
   })
 })

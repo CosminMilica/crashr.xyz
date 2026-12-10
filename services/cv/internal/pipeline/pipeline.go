@@ -112,8 +112,12 @@ func compact(raw []byte) string {
 	return out.String()
 }
 
-func message(value any) string {
-	raw, err := json.Marshal(value)
+// message is a step's message, with the claims the person refused when there are any.
+func message(in Input, fields map[string]any) string {
+	if len(in.Catalogue.Refused) > 0 {
+		fields["refused"] = in.Catalogue.Refused
+	}
+	raw, err := json.Marshal(fields)
 	if err != nil {
 		panic(err)
 	}
@@ -267,7 +271,7 @@ func writeSummary(ctx context.Context, ask Ask, in Input, plan grounding.Plan, t
 	if plan.Angle != nil {
 		avoid = plan.Angle.Avoid
 	}
-	prompt := message(map[string]any{
+	prompt := message(in, map[string]any{
 		"language":    cvdoc.LanguageOf(in.Request.Language),
 		"role":        role,
 		"positioning": plan.Positioning,
@@ -308,7 +312,7 @@ func writeEntry(ctx context.Context, ask Ask, in Input, plan grounding.Plan, ent
 			evidence = append(evidence, grounding.Evidence{Theme: e.Theme, Facts: cited, Strength: e.Strength})
 		}
 	}
-	prompt := message(map[string]any{
+	prompt := message(in, map[string]any{
 		"language": cvdoc.LanguageOf(in.Request.Language),
 		"analysis": view(in.Analysis),
 		"plan":     map[string]any{"angle": plan.Angle, "evidence": evidence},
