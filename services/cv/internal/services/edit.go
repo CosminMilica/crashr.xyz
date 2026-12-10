@@ -74,22 +74,24 @@ func (s *CvService) EditTailored(ctx context.Context, ident identity.IdentityCon
 
 // ProfileEntries are the roles, projects and schools of the person's current profile, as a ready CV would print them.
 func (s *CvService) ProfileEntries(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (*models.ProfileEntries, error) {
-	if _, err := s.editable(ctx, ident, id); err != nil {
+	cv, err := s.editable(ctx, ident, id)
+	if err != nil {
 		return nil, err
 	}
+	language := cv.Tailored.Language
 	profile, _, err := s.sources.Profile(ctx)
 	if err != nil {
 		return nil, err
 	}
 	entries := &models.ProfileEntries{Experience: []models.ProfileRole{}, Projects: []models.ProfileProject{}, Education: []models.ProfileEducation{}}
 	for _, role := range profile.Experience {
-		entries.Experience = append(entries.Experience, models.ProfileRole{ID: role.ID, RoleSection: cvdoc.RoleEntry(role)})
+		entries.Experience = append(entries.Experience, models.ProfileRole{ID: role.ID, RoleSection: cvdoc.RoleEntry(role, language)})
 	}
 	for _, project := range profile.Projects {
-		entries.Projects = append(entries.Projects, models.ProfileProject{ID: project.ID, ProjectSection: cvdoc.ProjectEntry(project)})
+		entries.Projects = append(entries.Projects, models.ProfileProject{ID: project.ID, ProjectSection: cvdoc.ProjectEntry(project, language)})
 	}
 	for _, item := range profile.Education {
-		entries.Education = append(entries.Education, models.ProfileEducation{ID: item.ID, EducationLine: cvdoc.EducationEntry(item)})
+		entries.Education = append(entries.Education, models.ProfileEducation{ID: item.ID, EducationLine: cvdoc.EducationEntry(item, language)})
 	}
 	return entries, nil
 }
@@ -180,7 +182,7 @@ func edited(document models.CvDocument, edit models.TailoredEdit, profile func()
 				}
 				for _, role := range current.Experience {
 					if role.ID == id {
-						return cvdoc.RoleEntry(role), true, nil
+						return cvdoc.RoleEntry(role, document.Language), true, nil
 					}
 				}
 				return models.RoleSection{}, false, nil
@@ -210,7 +212,7 @@ func edited(document models.CvDocument, edit models.TailoredEdit, profile func()
 				}
 				for _, project := range current.Projects {
 					if project.ID == id {
-						return cvdoc.ProjectEntry(project), true, nil
+						return cvdoc.ProjectEntry(project, document.Language), true, nil
 					}
 				}
 				return models.ProjectSection{}, false, nil
@@ -240,7 +242,7 @@ func edited(document models.CvDocument, edit models.TailoredEdit, profile func()
 				}
 				for _, item := range current.Education {
 					if item.ID == id {
-						return cvdoc.EducationEntry(item), true, nil
+						return cvdoc.EducationEntry(item, document.Language), true, nil
 					}
 				}
 				return models.EducationLine{}, false, nil

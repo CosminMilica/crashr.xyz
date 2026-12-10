@@ -26,7 +26,7 @@ The rules behind the prompt (`services/cv/internal/grounding/prompts/cv-system.m
 | The summary echoes the job lightly and never claims it: work next to the job's is described as what it is, in the job's direction; no figures in the summary, numbers stay in the bullets | prompt, `internal/style` (`figures`), review | the owner, 2026-11-29 |
 | Every skill the jobs service reads from an ad has a place in the skill map (a name, an umbrella with the tools that prove it, a family of close tools, or `own`); a new one fails `TestEveryJobSkillHasAPlaceInTheSkillMap` until it is placed. Whether the person has a requirement reads their skills, tools, the languages they speak and the fields they studied (`MatchingSkills`); the CV's skills list stays their skills | `skillmap.json`, `cvdoc.MatchingSkills`, `matchingSkills` in the web app | the owner, 2026-12-03 |
 | Each skill named once, whatever its spelling | `skillmap.json`, code | the eval, 2026-11-25 |
-| Quantify with the person's own numbers, never added ones | prompt, checks | [1], [5] |
+| Quantify with the person's own numbers, never added ones; numbers written as words ("twelve", "doubled", "thousands of", "înjumătățit") count as numbers | prompt, checks | [1], [5] |
 | Keep what bounds a claim ("SQL Server on Amazon RDS", test or production, the scale); name only tools in the person's skills or the job's matched requirements; no padding | prompt, review | the owner, 2026-11-29 |
 | The job's terms, in the job's spelling, woven into real sentences; no keyword lists in bullets | prompt | [1], [2], [5] |
 | Every requirement the person has appears in at least one sentence | prompt, ATS check | [2], [4] |
@@ -65,7 +65,7 @@ follow the CV's language, with Romanian greetings and sign-offs ("Stimată echip
 | Never hand the ad back ("You need…", "The ad asks…") or answer it requirement by requirement | prompt | the eval, 2026-11-25 |
 | End on a specific question or offer, not "I would welcome a conversation about the role" | prompt, checks | [7], the eval |
 | At most two tools in a sentence, no trailing participles, no stock phrases | prompt, checks, `internal/style` | the eval, 2026-11-25 |
-| One sentence on why this kind of work draws the person, from their own facts, with the ad only as the direction; never the company's customers or partners, never the ad's claims about itself; the closing offer does not presume the job | prompt, `J` facts | the owner, 2026-12-03 |
+| One sentence on why this kind of work draws the person, from their own facts, with the ad only as the direction; never the company's customers or partners, never the ad's claims about itself; the closing offer does not presume the job. A sentence in the person's voice ("I", "my", "am") that cites only `J` facts may hold none of the ad's numbers, tools or missing skills | prompt, `J` facts, checks | the owner, 2026-12-03 |
 | No clichés or generic AI phrasing ("passionate", "team player", "perfect fit") | prompt, checks | [6], [7] |
 | A message after applying: under 100 words, the role, one proof told as context rather than achievements, an easy ask | prompt | [9], [10] |
 | A connection note within LinkedIn's 300 characters | prompt, checks | the platform's limit |

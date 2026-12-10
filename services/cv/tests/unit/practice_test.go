@@ -240,6 +240,10 @@ func TestEveryPracticeScreenIsValidA2UI(t *testing.T) {
 			t.Fatalf("screen %d lacks %s: %s", i, want, built[i][0])
 		}
 	}
+	unsourced := a2ui.Question(surface, a2ui.Asked{Question: models.PracticeQuestion{Text: "Why us?"}, Number: 1, Total: 3})
+	if err := a2ui.Validate(unsourced[0]); err != nil || strings.Contains(string(unsourced[0]), `"source"`) {
+		t.Fatalf("a question written before rounds has no source: %v %s", err, unsourced[0])
+	}
 	if !strings.Contains(string(built[4][0]), `"name":"next"`) || !strings.Contains(string(built[3][0]), `"name":"retry"`) {
 		t.Fatal("feedback offers next, a failure retry")
 	}

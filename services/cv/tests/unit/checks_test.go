@@ -72,6 +72,14 @@ func TestNumbersAreComparedByValue(t *testing.T) {
 		{"en", "Moved 1,234.5 TB", "Moved 1,234.5 TB.", true},
 		{"ro", "Moved 1,234.5 TB", "A mutat 1.234,5 TB.", true},
 		{"en", "Upgraded to Python 3.12.1", "Upgraded to Python 3.12.1.", true},
+		{"en", "Built pipelines for 12 services", "Built pipelines for twelve services.", true},
+		{"en", "Doubled release frequency", "Doubled how often the team released.", true},
+		{"en", "Served 40,000 users", "Served thousands of users.", true},
+		{"en", "Reached 2 million users", "Reached 2 million users across two regions.", false},
+		{"ro", "Built pipelines for 5 teams", "A construit pipeline-uri pentru cinci echipe.", true},
+		{"ro", "Built a new platform", "A construit o platformă nouă.", true},
+		{"en", "Opt-in onboarding for every team", "Built opt-in onboarding.", true},
+		{"en", "Reviewed every release", "Double-checked every release.", true},
 
 		{"en", "Handled 15 tickets", "Handled 150 tickets.", false},
 		{"en", "Handled 150 tickets", "Handled 15 tickets.", false},
@@ -86,6 +94,13 @@ func TestNumbersAreComparedByValue(t *testing.T) {
 		{"en", "Kept 99.9% uptime", "Kept 9.99% uptime.", false},
 		{"en", "Upgraded to Python 3.12.1", "Upgraded to Python 3.12.2.", false},
 		{"en", "Served 180,000 users", "Served 18,000 users.", false},
+		{"en", "Built internal services", "Built pipelines for twelve internal services.", false},
+		{"en", "Automated releases", "Automated releases, cutting release time in half.", false},
+		{"en", "Automated releases for five teams", "Automated releases for five teams, tripling release frequency.", false},
+		{"en", "Automated releases", "Doubled deployment frequency.", false},
+		{"en", "Served 400 users", "Served thousands of users.", false},
+		{"ro", "Automated releases", "A înjumătățit timpul de livrare.", false},
+		{"ro", "Built pipelines", "A construit pipeline-uri pentru cinci echipe.", false},
 	} {
 		c := factCatalogue(tc.language, tc.fact, "")
 		got := c.Check(grounding.Sentence{Text: tc.sentence, Facts: []string{"E1.B1"}}, "E1")
@@ -105,6 +120,8 @@ func TestALetterTakesThePersonsNumbersOnlyFromTheirOwnFacts(t *testing.T) {
 			"names 5, which no cited fact holds"},
 		{grounding.Sentence{Text: "Your platform serves 2 million users.", Facts: []string{"J2"}}, ""},
 		{grounding.Sentence{Text: "I built 3 deployment pipelines.", Facts: []string{"J2", "E1.B1"}}, ""},
+		{grounding.Sentence{Text: "I have served 2 million users.", Facts: []string{"J2"}}, "names 2 million, which no cited fact holds"},
+		{grounding.Sentence{Text: "Am lucrat 5 ani cu Python.", Facts: []string{"J2"}}, "names 5, which no cited fact holds"},
 	} {
 		if got := c.CheckLetter(tc.sentence); got != tc.want {
 			t.Errorf("%q: %q, want %q", tc.sentence.Text, got, tc.want)
@@ -124,7 +141,7 @@ func TestSkillsAreRecognisedUnderEveryName(t *testing.T) {
 		{"Built JS widgets.", "claims JavaScript, which the profile does not show"},
 		{"Deployed with ArgoCD.", "names Argo CD, which the person knows only through FluxCD"},
 		{"Helped the team go live in March.", ""},
-		{"Go-live came two weeks early.", ""},
+		{"Go-live came early.", ""},
 		{"Delivered with FluxCD.", ""},
 	} {
 		if got := c.Check(grounding.Sentence{Text: tc.text, Facts: []string{"E1.B1"}}, "E1"); got != tc.want {
@@ -137,7 +154,7 @@ func TestSkillsAreRecognisedUnderEveryName(t *testing.T) {
 
 func TestASentenceNamesOnlyToolsThePersonShows(t *testing.T) {
 	c := factCatalogue("en", "Moved the builds from Jenkins to GitHub Actions", "Our stack runs on Kafka", "Python", "Docker", "EKS", "Postgres")
-	c.Company = "Oracle"
+	c.Company, c.JobTitle = "Oracle", "Kafka Platform Engineer"
 	for _, tc := range []struct {
 		text  string
 		facts []string
@@ -154,6 +171,9 @@ func TestASentenceNamesOnlyToolsThePersonShows(t *testing.T) {
 		{"Built dashboards that react to load.", []string{"E1.B1"}, ""},
 		{"Your team runs Kafka.", []string{"J2"}, ""},
 		{"I want to help Oracle grow.", []string{"J2"}, ""},
+		{"I have done this myself: run Kafka every day.", []string{"J2"}, "names Kafka, which the profile does not show"},
+		{"My years of Kafka are what you need.", []string{"J2"}, "names Kafka, which the profile does not show"},
+		{"I applied for the Kafka Platform Engineer role at Oracle.", []string{"J2"}, ""},
 	} {
 		if got := c.CheckLetter(grounding.Sentence{Text: tc.text, Facts: tc.facts}); got != tc.want {
 			t.Errorf("%q: %q, want %q", tc.text, got, tc.want)

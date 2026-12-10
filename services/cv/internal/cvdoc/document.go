@@ -22,12 +22,12 @@ func monthLabel(value string) string {
 	return value
 }
 
-// CvDates is "03/2022 – Present"; nothing without a start.
-func CvDates(start, end string) string {
+// CvDates is "03/2022 – Present" in language; nothing without a start.
+func CvDates(start, end, language string) string {
 	if start == "" {
 		return ""
 	}
-	to := "Present"
+	to := LabelsFor(language).Present
 	if end != "" {
 		to = monthLabel(end)
 	}
@@ -167,13 +167,13 @@ func buildDocument(profile models.Profile, job Job, request models.CvRequest, ta
 			bullets = bullets[:min(limit, len(bullets))]
 		}
 		kept++
-		entry := RoleEntry(role)
+		entry := RoleEntry(role, request.Language)
 		entry.Bullets = texts(bullets)
 		experience = append(experience, entry)
 	}
 	projects := []models.ProjectSection{}
 	for _, project := range profile.Projects {
-		entry := ProjectEntry(project)
+		entry := ProjectEntry(project, request.Language)
 		entry.Bullets = texts(rewrite(project.Bullets, project.Tools))
 		projects = append(projects, entry)
 	}
@@ -181,10 +181,10 @@ func buildDocument(profile models.Profile, job Job, request models.CvRequest, ta
 	for _, item := range profile.Certifications {
 		issued, expires, id := "", "", ""
 		if item.Issued != "" {
-			issued = "Issued " + monthLabel(item.Issued)
+			issued = LabelsFor(request.Language).Issued + " " + monthLabel(item.Issued)
 		}
 		if item.Expires != "" {
-			expires = "Expires " + monthLabel(item.Expires)
+			expires = LabelsFor(request.Language).Expires + " " + monthLabel(item.Expires)
 		}
 		if item.CredentialID != "" {
 			id = "ID " + item.CredentialID
@@ -193,7 +193,7 @@ func buildDocument(profile models.Profile, job Job, request models.CvRequest, ta
 	}
 	education := []models.EducationLine{}
 	for _, item := range profile.Education {
-		education = append(education, EducationEntry(item))
+		education = append(education, EducationEntry(item, request.Language))
 	}
 	languages := make([]string, 0, len(profile.Languages))
 	for _, language := range profile.Languages {
@@ -225,27 +225,27 @@ func buildDocument(profile models.Profile, job Job, request models.CvRequest, ta
 	}
 }
 
-// RoleEntry is a role as a CV prints it, its bullets as the profile reads.
-func RoleEntry(role models.Experience) models.RoleSection {
+// RoleEntry is a role as a CV in language prints it, its bullets as the profile reads.
+func RoleEntry(role models.Experience, language string) models.RoleSection {
 	return models.RoleSection{
 		Role:    role.Role,
-		Meta:    strings.Join(keepNonEmpty(role.Company, role.Location, CvDates(role.Start, role.End)), " | "),
+		Meta:    strings.Join(keepNonEmpty(role.Company, role.Location, CvDates(role.Start, role.End, language)), " | "),
 		Bullets: plainBullets(role.Bullets),
 	}
 }
 
-// ProjectEntry is a project as a CV prints it, its bullets as the profile reads.
-func ProjectEntry(project models.Project) models.ProjectSection {
+// ProjectEntry is a project as a CV in language prints it, its bullets as the profile reads.
+func ProjectEntry(project models.Project, language string) models.ProjectSection {
 	return models.ProjectSection{
 		Name:    project.Name,
-		Meta:    strings.Join(keepNonEmpty(project.Role, project.URL, CvDates(project.Start, project.End)), " | "),
+		Meta:    strings.Join(keepNonEmpty(project.Role, project.URL, CvDates(project.Start, project.End, language)), " | "),
 		Bullets: plainBullets(project.Bullets),
 	}
 }
 
-// EducationEntry is a school as a CV prints it.
-func EducationEntry(item models.Education) models.EducationLine {
-	years := strings.Replace(yearRange(item.StartYear, item.EndYear), "now", "Present", 1)
+// EducationEntry is a school as a CV in language prints it.
+func EducationEntry(item models.Education, language string) models.EducationLine {
+	years := strings.Replace(yearRange(item.StartYear, item.EndYear), "now", LabelsFor(language).Present, 1)
 	return models.EducationLine{
 		Degree: educationTitle(item),
 		Meta:   strings.Join(keepNonEmpty(item.School, years), " | "),

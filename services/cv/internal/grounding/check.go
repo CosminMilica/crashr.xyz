@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"cv/internal/cvdoc"
 	"cv/internal/models"
@@ -116,9 +117,13 @@ func (c Catalogue) Check(sentence Sentence, owner string) string {
 		}
 	}
 	// What the person did rests on their own facts: the ad's numbers and tools hold only for a sentence about the job.
+	// In the person's voice the ad backs nothing but the role's title ("I applied for the Kafka Engineer role").
 	cited := person
 	if len(person) == 0 {
 		cited = job
+		if firstPerson(text) {
+			cited, text = nil, without(text, c.JobTitle)
+		}
 	}
 	if value := unheld(text, c.Language, heldNumbers(cited)); value != "" {
 		return "names " + value + ", which no cited fact holds"
@@ -147,15 +152,37 @@ func (c Catalogue) Check(sentence Sentence, owner string) string {
 	return ""
 }
 
+// firstPersonWords are the English and Romanian words that make a sentence speak for the person.
+var firstPersonWords = map[string]bool{"i'm": true, "i've": true, "i'd": true, "i'll": true, "my": true, "me": true, "myself": true,
+	"mine": true, "eu": true, "meu": true, "mea": true, "mei": true, "mele": true, "mie": true, "am": true, "îmi": true, "imi": true,
+	"mi": true, "mă": true}
+
+// firstPerson reports whether the sentence speaks for the person ("I", "my", "am condus").
+func firstPerson(text string) bool {
+	words := strings.FieldsFunc(strings.ReplaceAll(text, "’", "'"), func(r rune) bool { return !unicode.IsLetter(r) && r != '\'' })
+	for _, word := range words {
+		if word == "I" || firstPersonWords[strings.ToLower(word)] {
+			return true
+		}
+	}
+	return false
+}
+
+// without is text with every mention of name taken out, whatever its case.
+func without(text, name string) string {
+	if name = strings.TrimSpace(name); name == "" {
+		return text
+	}
+	return regexp.MustCompile(`(?i)`+regexp.QuoteMeta(name)).ReplaceAllString(text, "")
+}
+
 // jobOwner owns the facts of the job ad (WithJob).
 const jobOwner = "job"
 
 // unknownTool is a tool of the skill map that the sentence names, the person does not show, and no cited fact
 // names; "" when there is none. The company being applied to is not a tool.
 func (c Catalogue) unknownTool(text string, cited []string) string {
-	if company := strings.TrimSpace(c.Company); company != "" {
-		text = regexp.MustCompile(`(?i)`+regexp.QuoteMeta(company)).ReplaceAllString(text, "")
-	}
+	text = without(text, c.Company)
 	facts := strings.Join(cited, " ")
 	for _, tool := range cvdoc.ToolsNotShown(c.Known) {
 		if cvdoc.NamesSkill(text, tool) && !cvdoc.NamesSkill(facts, tool) {

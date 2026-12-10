@@ -50,7 +50,7 @@ func TestRLSKeepsEachTenantsCVsAndTheWorkerWritesForEach(t *testing.T) {
 	if done, err := repo.Get(ctx, ana, cv.ID); err != nil || done.Status != "ready" {
 		t.Fatalf("the worker's changes land on ana's CV: %+v %v", done, err)
 	}
-	if err := queue.Recover(ctx); err != nil {
+	if err := queue.Recover(ctx, 0); err != nil {
 		t.Fatal(err)
 	}
 	if !refused(t, pool, bob.TenantID, "UPDATE cvs SET customer_id = $1", bob.TenantID) &&

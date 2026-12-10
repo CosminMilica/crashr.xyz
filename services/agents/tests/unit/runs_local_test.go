@@ -65,6 +65,7 @@ func TestRunsPickTheProvider(t *testing.T) {
 		{"claude named over the task's local", "requirements", "claude", "", "claude", "claude-sonnet-5-5"},
 		{"local named over the task's claude", "analyze", "local", "fast", "local", "fast"},
 		{"local named for a task with no setting", "write", "local", "", "local", "fast-alt"},
+		{"a task set to local with Claude's model", "requirements", "", "claude-sonnet-5-5", "local", "fast-alt"},
 	} {
 		status, answer := ask(tc.task, tc.provider, tc.model)
 		if status != http.StatusOK || answer["provider"] != tc.wantFrom || answer["model"] != tc.wantModel ||
@@ -73,18 +74,19 @@ func TestRunsPickTheProvider(t *testing.T) {
 		}
 	}
 	equal(t, len(claudeModel.asked), 3)
-	equal(t, len(localModel.asked), 3)
+	equal(t, len(localModel.asked), 4)
 	equal(t, localModel.asked[1].Model, "fast")
+	equal(t, localModel.asked[3].Model, "")
 	var providers []string
 	for _, r := range repo.runs {
 		providers = append(providers, r.Provider)
 	}
-	equal(t, providers, []string{"local", "claude", "claude", "claude", "local", "local"})
+	equal(t, providers, []string{"local", "claude", "claude", "claude", "local", "local", "local"})
 
 	if status, body := ask("write", "gpt", ""); status != http.StatusUnprocessableEntity || testutil.ErrorCode(body) != "VALIDATION_FAILED" {
 		t.Errorf("an unknown provider: %d %v", status, body)
 	}
-	equal(t, len(repo.runs), 6)
+	equal(t, len(repo.runs), 7)
 }
 
 func TestLocalRunsNameEachFailure(t *testing.T) {

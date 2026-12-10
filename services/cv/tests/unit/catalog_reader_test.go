@@ -3,6 +3,7 @@ package unit_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -18,6 +19,7 @@ import (
 	"cv/internal/services"
 	"cv/internal/upstream"
 	"cv/internal/worker"
+	"cv/internal/writer"
 )
 
 // fakeCatalog lists its jobs, newest first, without those marked tried.
@@ -180,6 +182,12 @@ func TestAFailedReadWaitsAWeekUnlessClaudeStopped(t *testing.T) {
 
 	limited := &fakeAdReader{available: true, err: errors.New("usage limit"), limitHit: true}
 	reader = worker.NewCatalogReader(catalog, limited, &fakePeople{}, reads, 5, time.Hour)
+	equal(t, reader.Next(context.Background()), false)
+	equal(t, len(reads.reads), 1)
+	equal(t, catalog.tried, []uuid.UUID{jobs[0].ID})
+
+	loggedOut := &fakeAdReader{available: true, err: fmt.Errorf("%w: %w", writer.ErrNoAnalysis, models.ErrClaudeUnavailable)}
+	reader = worker.NewCatalogReader(catalog, loggedOut, &fakePeople{}, reads, 5, time.Hour)
 	equal(t, reader.Next(context.Background()), false)
 	equal(t, len(reads.reads), 1)
 	equal(t, catalog.tried, []uuid.UUID{jobs[0].ID})

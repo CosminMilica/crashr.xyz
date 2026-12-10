@@ -511,6 +511,9 @@ func (w *Writer) read(ctx context.Context, logID string, job models.Job) (models
 		return models.AdReading{}, ErrNoAnalysis
 	}
 	analysis, stop := w.analyze(ctx, logID, job.ID, cvdoc.ReadJob(job))
+	if stop != nil && stop.reason != models.ClaudeFailed {
+		return models.AdReading{}, fmt.Errorf("%w: %w", ErrNoAnalysis, models.ErrClaudeUnavailable)
+	}
 	if stop != nil || analysis == nil {
 		return models.AdReading{}, ErrNoAnalysis
 	}

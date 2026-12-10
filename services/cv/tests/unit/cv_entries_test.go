@@ -68,13 +68,13 @@ func TestProfileEntriesThroughRoutes(t *testing.T) {
 	profile := entriesProfile(t)
 	want := models.ProfileEntries{Experience: []models.ProfileRole{}, Projects: []models.ProfileProject{}, Education: []models.ProfileEducation{}}
 	for _, role := range profile.Experience {
-		want.Experience = append(want.Experience, models.ProfileRole{ID: role.ID, RoleSection: cvdoc.RoleEntry(role)})
+		want.Experience = append(want.Experience, models.ProfileRole{ID: role.ID, RoleSection: cvdoc.RoleEntry(role, cvdoc.English)})
 	}
 	for _, project := range profile.Projects {
-		want.Projects = append(want.Projects, models.ProfileProject{ID: project.ID, ProjectSection: cvdoc.ProjectEntry(project)})
+		want.Projects = append(want.Projects, models.ProfileProject{ID: project.ID, ProjectSection: cvdoc.ProjectEntry(project, cvdoc.English)})
 	}
 	for _, item := range profile.Education {
-		want.Education = append(want.Education, models.ProfileEducation{ID: item.ID, EducationLine: cvdoc.EducationEntry(item)})
+		want.Education = append(want.Education, models.ProfileEducation{ID: item.ID, EducationLine: cvdoc.EducationEntry(item, cvdoc.English)})
 	}
 	equal(t, decodeAs[models.ProfileEntries](t, body), want)
 	role := body["experience"].([]any)[0].(map[string]any)
@@ -109,14 +109,14 @@ func TestEditingEntriesKeepsMovesRemovesAndAdds(t *testing.T) {
 		t.Fatalf("edit: %d %v", status, body)
 	}
 	saved := decodeAs[models.CvDocument](t, body["tailored"])
-	added := cvdoc.RoleEntry(profile.Experience[0])
+	added := cvdoc.RoleEntry(profile.Experience[0], cvdoc.English)
 	equal(t, saved.Experience, []models.RoleSection{
 		{Role: added.Role, Meta: added.Meta, Bullets: []string{"Built the Terraform modules."}},
 		{Role: document.Experience[1].Role, Meta: document.Experience[1].Meta, Bullets: []string{"Kept the office servers patched."}},
 	})
-	project := cvdoc.ProjectEntry(profile.Projects[0])
+	project := cvdoc.ProjectEntry(profile.Projects[0], cvdoc.English)
 	equal(t, saved.Projects, []models.ProjectSection{{Name: project.Name, Meta: project.Meta, Bullets: []string{"Runs a home lab."}}})
-	equal(t, saved.Education, []models.EducationLine{cvdoc.EducationEntry(profile.Education[1]), document.Education[0]})
+	equal(t, saved.Education, []models.EducationLine{cvdoc.EducationEntry(profile.Education[1], cvdoc.English), document.Education[0]})
 
 	edit = baseEdit(saved)
 	edit["experience_entries"], edit["project_entries"], edit["education_entries"] = []map[string]any{{"cv": 1, "bullets": []string{"Moved first."}}},

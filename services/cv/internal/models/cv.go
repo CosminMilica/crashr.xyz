@@ -4,6 +4,7 @@ package models
 
 import (
 	"encoding/json"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -143,6 +144,9 @@ const (
 	UsageLimit   = "usage_limit"   // the subscription's usage limit was reached
 	ClaudeFailed = "claude_failed" // Claude failed twice or answered something unusable
 )
+
+// ErrClaudeUnavailable is a read Claude was not asked for: no token, a dead login or the usage limit.
+var ErrClaudeUnavailable = errors.New("claude cannot be asked now")
 
 // WriterStatus is how the service writes CVs now (GET /api/v1/writer).
 type WriterStatus struct {
