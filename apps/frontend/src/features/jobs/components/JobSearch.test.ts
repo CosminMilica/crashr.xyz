@@ -381,6 +381,32 @@ describe('JobSearch in grid view', () => {
     expect(document.querySelectorAll('[data-test="skip-badge"]')).toHaveLength(under)
   })
 
+  it('puts a job whose ad gave no requirements after the scored ones, unscored, out of the fit filters, and skips it without a score', async () => {
+    const { jobs, applications } = useServices()
+    const devops = jobs.jobs.find(job => job.id === seedId(2))!
+    const bare = { ...structuredClone(devops), id: '44444444-0000-4000-8000-000000000001', title: 'Specialitatea boli infecțioase', company: 'Spitalul Județean',
+      must_have: [], nice_to_have: [], qualifications: [], responsibilities: [], city: '', work_mode: '' as const }
+    jobs.jobs.push(bare)
+    await mountPage(JobSearch)
+    await settle()
+    const label = `${bare.title} at ${bare.company}`
+    expect(rows()).toHaveLength(5)
+    expect(rows().at(-1)).toBe(label)
+    const tile = () => [...document.querySelectorAll<HTMLElement>('[data-test="job-tile"]')].find(item => item.getAttribute('aria-label') === label)
+    expect(tile()!.querySelector('[data-test="fit"]')!.textContent).toBe('—')
+    expect(tile()!.querySelector('[data-test="fit-reasons"]')!.textContent).toBe('Not enough in the ad to score')
+    expect(tile()!.querySelector('[data-test="skip-badge"]')).toBeNull()
+    for (const floor of ['3+', '4+', 'My bar (4.0+)']) {
+      await click(button(floor))
+      expect(rows()).not.toContain(label)
+    }
+    await click(button('Any fit'))
+    await click(tile()!.querySelector<HTMLButtonElement>('[aria-label="Skip"]')!)
+    await settle()
+    expect(applications.skips).toContain(bare.id)
+    expect(applications.skipScores.has(bare.id)).toBe(false)
+  })
+
   it('suggests a skip only under the bar the person set', async () => {
     useAllServices(sampleProfile({ city: '', work_modes: [], target_seniority: [], fit_threshold: 1 }))
     await mountPage(JobSearch)

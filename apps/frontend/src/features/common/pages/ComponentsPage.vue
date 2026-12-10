@@ -188,6 +188,7 @@ const PROPS: Record<string, string> = {
           <ScoreTile v-for="tile in ['xs', 'sm', 'md', 'lg'] as const" :key="tile" :fit="4.2" :size="tile" :label="tile !== 'xs'" />
           <ScoreTile :fit="4.6" size="xs" tone="above" />
           <ScoreTile :fit="2.9" size="xs" tone="below" rough />
+          <ScoreTile :fit="null" size="xs" tone="below" />
         </div>
         <div class="flex flex-col gap-2">
           <ProgressBar v-for="bar in ['xs', 'sm', 'md'] as const" :key="bar" :value="72" :label="sample.progress" :size="bar" />

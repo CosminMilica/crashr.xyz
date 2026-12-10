@@ -52,6 +52,7 @@ var (
 		as      string
 	}{
 		{regexp.MustCompile(`contab|financiar|buget|\beconomic|finante`), "contabilitate"},
+		{regexp.MustCompile(`\btaxe\b|impozit|fiscal`), "fiscal"},
 		{regexp.MustCompile(`\baudit`), "audit"},
 		{regexp.MustCompile(`tehnologi\w* (?:a )?informatiei|informatic|\bit\b|\btic\b`), "sysadmin"},
 		{regexp.MustCompile(`resurse umane|\brunos\b|\bru\b|\brus\b|\bpersonal\b`), "resurse umane"},
@@ -251,7 +252,7 @@ func postsOf(function span) []post {
 			class: Classification{Domains: []string{}, Areas: []string{}}}
 		one.generic = genericFunction.MatchString(folded) && only(part, gradeWord, officeWord)
 		if !procurement.MatchString(folded) {
-			one.class = Classify(part.String())
+			one.class = ClassifyRomanian(part.String())
 		}
 		posts = append(posts, one)
 	}

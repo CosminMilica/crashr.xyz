@@ -38,6 +38,21 @@ describe('SavedPage', () => {
     expect(titles()).toEqual([...byMatch].reverse())
   })
 
+  it('lists a saved job whose ad gave no requirements last, unscored and not above the bar', async () => {
+    const { applications, jobs } = useServices()
+    const bare = jobs.jobs.find(job => job.id === seedId(4))!
+    Object.assign(bare, { must_have: [], nice_to_have: [], qualifications: [], responsibilities: [] })
+    for (const id of [4, 1, 2]) applications.track(seedId(id), 'saved')
+    await mountPage(SavedPage)
+    const shown = titles()
+    expect(shown).toHaveLength(3)
+    expect(shown.at(-1)).toBe(bare.title)
+    const fits = all('[data-test="saved-job"] [data-test="fit"]')
+    expect(fits.at(-1)).toBe('—')
+    const above = document.querySelectorAll('[data-test="saved-job"] [data-test="fit"].bg-crashr-600').length
+    expect(all('[data-test="saved-summary"] dd')[1]).toBe(String(above))
+  })
+
   it('moves a saved job whose CV got ready in the background on to Applications', async () => {
     const { applications, cvs } = useServices()
     applications.track(seedId(1), 'saved')

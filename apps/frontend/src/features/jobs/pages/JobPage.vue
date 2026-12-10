@@ -18,7 +18,7 @@ import FitBreakdown from '../components/FitBreakdown.vue'
 import FitVerdict from '../components/FitVerdict.vue'
 import FollowCompanyCard from '../components/FollowCompanyCard.vue'
 import { analyzeImported, useJobQuery } from '../composables/useJobs'
-import { fitReasons, scoreJob } from '../fit'
+import { fitReasons, scoreJob, seenOf } from '../fit'
 import { lookFor, matchBasis, matchNotes, personOf, placeOf, sourceLine, tagline } from '../match'
 
 const props = defineProps<{ id: string }>()
@@ -44,7 +44,7 @@ const prepareLabel = computed(() => (atLeast(status.value, 'cv_ready') ? t.value
 function toggleSave() {
   if (status.value === 'saved') remove.mutate(props.id)
   else if (!status.value) {
-    setStatus.mutate({ jobId: props.id, status: 'saved', seen: match.value ? { score: match.value.score, fit: match.value.fit } : undefined })
+    setStatus.mutate({ jobId: props.id, status: 'saved', seen: match.value ? seenOf(match.value) : undefined })
     if (job.value) analyzeImported(job.value)
   }
 }
@@ -66,7 +66,7 @@ function toggleSave() {
           <AppCard v-if="match" tone="accented" class="flex flex-col gap-3">
             <div class="flex items-center gap-3.5">
               <ScoreTile :fit="match.fit" :rough="match.rough" label />
-              <span class="text-[15px] leading-snug font-bold">{{ match.verdict }}</span>
+              <span class="text-[15px] leading-snug font-bold">{{ match.fit === null ? t.jobs.fit.notScoredVerdict : match.verdict }}</span>
             </div>
             <FitVerdict :job-id="job.id" :fit="match.fit" :reasons="reasons" />
             <p v-for="note in matchNotes(match)" :key="note" class="m-0 text-sm font-semibold text-warning" data-test="match-note">{{ note }}</p>

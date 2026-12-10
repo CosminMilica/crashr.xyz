@@ -17,6 +17,7 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
       </li>
     </ul>
     <p v-if="fit.parts.some(part => part.value === null)" class="m-0 mt-1.5 text-muted">– {{ t.jobs.fit.notCounted }}</p>
-    <p v-if="fit.capped" class="m-0 mt-1.5 font-semibold text-warning" data-test="fit-capped">{{ t.jobs.fit.capped(formatFit(FIT_CAP)) }}</p>
+    <p v-if="fit.fit === null" class="m-0 mt-1.5 font-semibold text-muted" data-test="fit-not-scored">{{ t.jobs.fit.notScored }}</p>
+    <p v-else-if="fit.capped" class="m-0 mt-1.5 font-semibold text-warning" data-test="fit-capped">{{ t.jobs.fit.capped(formatFit(FIT_CAP)) }}</p>
   </details>
 </template>

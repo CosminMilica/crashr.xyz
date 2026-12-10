@@ -8,7 +8,8 @@ import (
 
 // The fit score from 1 to 5, rule for rule as the web app's fit.ts (docs/plans/2026-12-09-fit-score.md): a weighted
 // sum of the match, the place and the preferences, put through a fixed curve and capped for a missing requirement or
-// a place ruled out. The shared cases (match-cases.json, "fits") keep both the same.
+// a place ruled out. A job whose ad gave no requirements is not scored. The shared cases (match-cases.json, "fits")
+// keep both the same.
 const (
 	weightMatch       = 0.85
 	weightPlace       = 0.1
@@ -21,9 +22,10 @@ const (
 
 var fitCurve = [][2]float64{{0, 0}, {0.2, 0.1}, {0.4, 0.3}, {0.55, 0.75}, {0.7, 0.9}, {1, 1}}
 
-// Fit is a job's fit for the person.
+// Fit is a job's fit for the person; Fit is 0 and Scored false when the ad gave no requirements to score against.
 type Fit struct {
 	Fit    float64
+	Scored bool
 	Raw    float64
 	Capped bool
 	Rough  bool
@@ -116,7 +118,8 @@ func fitPreferences(job Job, person Person) (float64, bool) {
 	return sum / float64(known), true
 }
 
-// FitOf is the fit Find jobs shows for the job, from 1.0 to 5.0 with one decimal.
+// FitOf is the fit Find jobs shows for the job, from 1.0 to 5.0 with one decimal; none for a job whose ad gave no
+// requirements, since place and preferences alone say nothing about whether the person can do it.
 func FitOf(job Job, skills []string, person Person) Fit {
 	read := len(job.Keywords)
 	lines := unread(job.Job, job.Keywords)
@@ -138,10 +141,13 @@ func FitOf(job Job, skills []string, person Person) Fit {
 		raw = sum / total
 	}
 	capped := hardMissing(job.Job, person) > 0 || placeRulesOut(job.Job, person)
+	if read+lines == 0 {
+		return Fit{Raw: raw, Capped: capped}
+	}
 	fit := math.Round((1+4*fitCurveAt(raw))*10) / 10
 	if capped {
 		fit = math.Min(fit, fitCap)
 	}
 	rough := read+lines > 0 && (read < fewRequirements || read < lines)
-	return Fit{Fit: fit, Raw: raw, Capped: capped, Rough: rough}
+	return Fit{Fit: fit, Scored: true, Raw: raw, Capped: capped, Rough: rough}
 }

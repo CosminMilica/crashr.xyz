@@ -433,6 +433,7 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 			slog.Info("jobs of boards no longer listed closed", "closed", closed)
 		}
 	}
+	im.relabel(ctx)
 	if closed, err := im.store.CloseExpired(ctx, im.now()); err != nil {
 		slog.Error("jobs past their deadline could not be closed", "error", err)
 	} else if closed > 0 {
@@ -446,6 +447,39 @@ func (im *Importer) RunOnce(ctx context.Context) []Result {
 	im.checkLinks(ctx)
 	im.snapshot(ctx)
 	return results
+}
+
+// relabel puts the open imported jobs under the current title rules, so a rule fixed later also reaches the jobs kept
+// before: a job the rules put in no domain closes, one whose field changed takes the new one. A public-sector post
+// whose field only its announcement names keeps what the announcement gave it.
+func (im *Importer) relabel(ctx context.Context) {
+	open, err := im.store.OpenImported(ctx)
+	if err != nil {
+		slog.Error("imported jobs could not be read to label again", "error", err)
+		return
+	}
+	changes := Relabels(open)
+	if len(changes) == 0 {
+		return
+	}
+	if closed, err := im.store.Relabel(ctx, changes); err != nil {
+		slog.Error("imported jobs could not be labelled again", "error", err)
+	} else {
+		slog.Info("imported jobs labelled again under the current title rules", "changed", len(changes)-int(closed), "closed", closed)
+	}
+}
+
+// Relabels are the changes the current title rules make to open imported jobs.
+func Relabels(open []repositories.ImportedTitle) []repositories.Relabel {
+	changes := []repositories.Relabel{}
+	for _, job := range open {
+		c, maybe := Classified(job.Origin, job.Title)
+		if maybe || (slices.Equal(c.Domains, job.Domains) && slices.Equal(c.Areas, job.Areas)) {
+			continue
+		}
+		changes = append(changes, repositories.Relabel{ID: job.ID, Domains: c.Domains, Areas: c.Areas})
+	}
+	return changes
 }
 
 // checkLinks opens the links of the jobs people added that were not checked within CheckEvery, at most CheckBatch,
@@ -634,17 +668,29 @@ func keys(b Board, p fetch.Posting) []string {
 // public are the platforms whose titles are public-sector posts (extract.Public): a function and its department.
 var public = map[string]bool{"posturi-gov": true, "bnr": true}
 
+// romanian are the other platforms whose titles are in Romanian (extract.ClassifyRomanian).
+var romanian = map[string]bool{"anofm": true}
+
+// Classified is what a board's job title says under the current rules; maybe is a public-sector post whose field only
+// its announcement names.
+func Classified(platform, title string) (c extract.Classification, maybe bool) {
+	switch {
+	case public[platform]:
+		post := extract.Public(title)
+		return post.Classification, post.Maybe
+	case romanian[platform]:
+		return extract.ClassifyRomanian(title), false
+	}
+	return extract.Classify(title), false
+}
+
 // wanted reports whether a listed job may be kept, before its description is
 // read: its title names a domain, or it is a public-sector maybe whose
 // announcement decides, and it is in Romania or the platform kept the list to
 // Romania.
 func wanted(b Board, p fetch.Posting) (maybe, ok bool) {
-	if public[b.Platform] {
-		post := extract.Public(p.Page.Title)
-		maybe, ok = post.Maybe, post.Maybe || len(post.Domains) > 0
-	} else {
-		ok = len(extract.Classify(p.Page.Title).Domains) > 0
-	}
+	c, maybe := Classified(b.Platform, p.Page.Title)
+	ok = maybe || len(c.Domains) > 0
 	_, country := extract.Place(strings.Join(append(slices.Clone(p.Places), p.Page.Location, p.Page.City), " · "))
 	return maybe, ok && (p.InCountry || country == "Romania" || extract.IsRomania(p.Page.Country))
 }
@@ -660,7 +706,8 @@ func Job(b Board, p fetch.Posting) (models.ImportedJob, bool) {
 	if country == "" && (p.InCountry || extract.IsRomania(p.Page.Country)) {
 		country = "Romania"
 	}
-	c, title := extract.Classify(p.Page.Title), p.Page.Title
+	c, _ := Classified(b.Platform, p.Page.Title)
+	title := p.Page.Title
 	if public[b.Platform] {
 		post := extract.Public(p.Page.Title).Announced(extract.FirstOf(p.Page.Announcement, p.Page.Text))
 		c, title = post.Classification, post.Title

@@ -12,7 +12,7 @@ import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { matchingSkills } from '@/features/profile/skills'
 import { UNREADABLE_REASONS, type Batch, type BatchLink, type JobCard, type UnreadableReason } from '../api/jobs.schema'
 import { useJobsQuery } from '../composables/useJobs'
-import { scoreJob } from '../fit'
+import { scoreJob, seenOf } from '../fit'
 import { hostOf, personOf } from '../match'
 import { unreadableMessage } from '../reading'
 
@@ -51,7 +51,7 @@ function reasonOf(link: BatchLink): UnreadableReason | 'unknown' {
 
 function save({ job, score }: Row) {
   if (!job) return
-  setStatus.mutate({ jobId: job.id, status: 'saved', seen: score && { score: score.score, fit: score.fit } })
+  setStatus.mutate({ jobId: job.id, status: 'saved', seen: score && seenOf(score) })
   // Claude reads a job's ad when the person saves it, as for an imported job; the service bounds how many a day.
   if (job.requirements_from !== 'rules') return
   cvApi.analyze(job.id).then((started) => {
@@ -60,7 +60,7 @@ function save({ job, score }: Row) {
 }
 
 function skipJob({ job, score }: Row) {
-  if (job) skip.mutate({ jobId: job.id, seen: score && { score: score.score, fit: score.fit } })
+  if (job) skip.mutate({ jobId: job.id, seen: score && seenOf(score) })
 }
 
 const limitedNote = computed(() => {

@@ -3,6 +3,7 @@ package extract
 import (
 	"regexp"
 	"slices"
+	"strings"
 )
 
 // Domains are the fields of work a person picks when they sign up, in the order the app shows them.
@@ -117,6 +118,14 @@ var (
 	// notEnglish are Romanian words that read as English terms, taken out of a title before it is classified: the
 	// genitive "ai" ("Membri ai Consiliului"), "asist. soc" (social), and a company's name ("SC Municipal Security SRL").
 	notEnglish = regexp.MustCompile(`\bai \p{L}+(?:ului|ei|lor|ii)\b|\b(?:asist(?:ent)?|lucrator)\.? soc\b|\bs\.?c\.? [^,;]*?\bs\.?r\.?l\b\.?`)
+	// notFinance are audits outside finance: environmental, energy and quality.
+	notFinance = regexp.MustCompile(`\baudit\w* (?:de |al |pentru )?(?:mediu\w*|energetic\w*|calitat\w*)|\b(?:energy|environmental|quality) audit\w*`)
+	// romanianShort are English abbreviations that Romanian titles use otherwise, taken out of a title from a Romanian
+	// source: the genitive "ai", Ambulatoriul Integrat (AI), Cabinet BI (boli infectioase), "as soc" (asistent social)
+	// and "masini mobile"; only "aplicatii mobile" is mobile development.
+	romanianShort = regexp.MustCompile(`\b(?:ai|bi|ml|soc|iam)\b|(?:\baplicatii )?\bmobile\b`)
+	// romanianAI is artificial intelligence in Romanian, read as AI once the short "ai" is taken out.
+	romanianAI = regexp.MustCompile(`\binteligent(?:a|ei) artificial(?:a|e)\b`)
 	// narrower names the areas a generic "developer" or "software engineer" title belongs to instead of Backend.
 	narrower = []string{"Frontend", "Full stack", "Mobile", "QA", "Embedded", "Design"}
 )
@@ -133,8 +142,22 @@ type Classification struct {
 // names none. A title is in IT when it names an IT area: Backend when it says back end, or when it names a
 // developer or a server language and no narrower area; Sysadmin only for a system administrator when it is also
 // in another domain.
-func Classify(title string) Classification {
-	folded := notIT.ReplaceAllString(notEnglish.ReplaceAllString(Fold(title), " "), " ")
+func Classify(title string) Classification { return classify(Fold(title)) }
+
+// ClassifyRomanian is Classify for a title from a Romanian source (public-sector posts, the employment agency), where
+// the English abbreviations of romanianShort name other things.
+func ClassifyRomanian(title string) Classification {
+	folded := romanianShort.ReplaceAllStringFunc(Fold(title), func(m string) string {
+		if strings.HasPrefix(m, "aplicatii ") {
+			return m
+		}
+		return " "
+	})
+	return classify(romanianAI.ReplaceAllString(folded, " ai "))
+}
+
+func classify(folded string) Classification {
+	folded = notFinance.ReplaceAllString(notIT.ReplaceAllString(notEnglish.ReplaceAllString(folded, " "), " "), " ")
 	inDomain := map[string]bool{}
 	for domain, pattern := range domainTitles {
 		inDomain[domain] = pattern.MatchString(folded)

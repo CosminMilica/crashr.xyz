@@ -2,9 +2,12 @@
 import { t } from '@/features/common/i18n'
 import { formatFit } from '@/features/jobs/fit'
 
-/** The fit score, 1.0 to 5.0; a tilde marks a rough guess. `above` and `below` colour it against the person's bar. */
+/**
+ * The fit score, 1.0 to 5.0; a tilde marks a rough guess, a dash a job not scored. `above` and `below` colour it
+ * against the person's bar.
+ */
 withDefaults(defineProps<{
-  fit: number
+  fit: number | null
   size?: 'xs' | 'sm' | 'md' | 'lg'
   tone?: 'default' | 'above' | 'below'
   label?: boolean
@@ -19,10 +22,11 @@ const TONE = { default: 'bg-crashr-900 text-crashr-200', above: 'bg-crashr-600 t
   <span
     class="flex shrink-0 flex-col items-center justify-center font-extrabold"
     :class="[SIZE[size], TONE[tone]]"
-    :aria-label="t.jobs.fit.aria(formatFit(fit), rough)"
+    :aria-label="fit === null ? t.jobs.fit.notScoredAria : t.jobs.fit.aria(formatFit(fit), rough)"
+    :title="fit === null ? t.jobs.fit.notScored : undefined"
     data-test="fit"
   >
-    <span aria-hidden="true" class="leading-none">{{ rough ? '~' : '' }}{{ formatFit(fit) }}</span>
+    <span aria-hidden="true" class="leading-none">{{ fit === null ? '—' : `${rough ? '~' : ''}${formatFit(fit)}` }}</span>
     <span v-if="label" aria-hidden="true" class="mt-0.5 text-[10px] tracking-wider uppercase">{{ t.jobs.fit.label }}</span>
   </span>
 </template>

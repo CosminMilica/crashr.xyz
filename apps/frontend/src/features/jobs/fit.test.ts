@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@/features/common/i18n'
-import { curve, DEFAULT_THRESHOLD, FIT_CAP, FIT_CURVE, FIT_WEIGHTS, fitLevel, fitOf, fitReasons, placePart, preferencesPart, scoreJob, suggestSkip } from './fit'
+import {
+  byFit, curve, DEFAULT_THRESHOLD, FIT_CAP, FIT_CURVE, FIT_WEIGHTS, fitLevel, fitOf, fitReasons, passesFit, placePart, preferencesPart, reaches, scoreJob, seenOf, suggestSkip,
+} from './fit'
 import type { Person } from './match'
 
 const match = (score: number, extra: Partial<Parameters<typeof fitOf>[1]> = {}) => ({ score, read: 6, unread: 0, rough: false, hard: [], place: '', ...extra })
@@ -70,7 +72,15 @@ describe('fitOf', () => {
     const matchOnly = fitOf({}, match(60), {})
     expect(matchOnly.raw).toBeCloseTo(0.6)
     expect(matchOnly.parts.map(part => part.value)).toEqual([0.6, null, null])
-    expect(fitOf({}, match(0, { read: 0 }), {})).toMatchObject({ raw: 0, fit: 1 })
+  })
+
+  it('does not score a job whose ad gave no requirements, whatever its place and field say', () => {
+    const person: Pick<Person, 'place' | 'levels' | 'domains'> = { place: home, levels: ['mid'], domains: ['it'] }
+    const bare = fitOf({ domains: ['it'] }, match(0, { read: 0 }), person)
+    expect(bare).toMatchObject({ fit: null, rough: false })
+    expect(bare.parts.map(part => part.value)).toEqual([null, null, 1])
+    expect(fitOf({ city: 'Bucharest', work_mode: 'hybrid', level: 'mid', domains: ['it'] }, match(0, { read: 0 }), person).fit).toBeNull()
+    expect(fitOf({}, match(0, { read: 0, unread: 2 }), {}).fit).toBe(1)
   })
 
   it('maps onto 1 to 5 with one decimal, and stays at the cap for a missing requirement or a place ruled out', () => {
@@ -90,6 +100,27 @@ describe('the skip suggestion', () => {
     expect(suggestSkip(3.9, 4, false)).toBe(true)
     expect(suggestSkip(4, 4, false)).toBe(false)
     expect(suggestSkip(2, 4, true)).toBe(false)
+    expect(suggestSkip(null, 4, false)).toBe(false)
+  })
+})
+
+describe('a job not scored', () => {
+  it('passes only the any-fit filter, or when kept', () => {
+    expect(passesFit(null, 'any', 4, false)).toBe(true)
+    expect(([3, 4, 'bar'] as const).map(floor => passesFit(null, floor, 4, false))).toEqual([false, false, false])
+    expect(passesFit(null, 4, 4, true)).toBe(true)
+    expect(reaches(null, 1)).toBe(false)
+    expect(reaches(4, 4)).toBe(true)
+  })
+
+  it('sorts after every scored job, then by the match', () => {
+    const jobs = [{ id: 'a', fit: null, score: 90 }, { id: 'b', fit: 1, score: 5 }, { id: 'c', fit: null, score: 0 }, { id: 'd', fit: 4.2, score: 70 }]
+    expect([...jobs].sort(byFit).map(job => job.id)).toEqual(['d', 'b', 'a', 'c'])
+  })
+
+  it('records nothing seen with a save or skip', () => {
+    expect(seenOf({ score: 0, fit: null })).toBeUndefined()
+    expect(seenOf({ score: 72, fit: 3.5 })).toEqual({ score: 72, fit: 3.5 })
   })
 })
 
@@ -114,7 +145,7 @@ describe('fitReasons', () => {
     const product = { ...job, title: 'Product Manager', areas: ['Product'], must_have: ['Jira'] }
     expect(fitReasons(product, scoreJob(product, [], person), person)).toEqual(['0 of 1 must-haves', 'Product role', 'rough guess'])
     const empty = { ...job, must_have: [] }
-    expect(fitReasons(empty, scoreJob(empty, [], person), person)).toEqual([])
+    expect(fitReasons(empty, scoreJob(empty, [], person), person)).toEqual(['Not enough in the ad to score'])
     const junior = { ...job, level: 'junior' as const }
     const veteran = { ...person, years: 9, levels: ['lead'] }
     expect(fitReasons(junior, scoreJob(junior, ['Kubernetes'], veteran), veteran)).toEqual(['1 of 3 must-haves', 'Junior role, below your level', 'Junior level, not one you want'])
@@ -131,5 +162,7 @@ describe('fitReasons', () => {
     setLocale('ro')
     const far = { ...job, city: 'Cluj-Napoca' }
     expect(fitReasons(far, scoreJob(far, ['Kubernetes'], person), person)).toEqual(['1 din 3 cerințe obligatorii', 'în Cluj-Napoca, cu mutare'])
+    const empty = { ...job, must_have: [] }
+    expect(fitReasons(empty, scoreJob(empty, [], person), person)).toEqual(['Anunțul nu spune destul ca să-l notăm'])
   })
 })

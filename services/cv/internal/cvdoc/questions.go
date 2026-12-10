@@ -72,11 +72,18 @@ func Questions(job Job, profile models.Profile, now time.Time) models.PrepQuesti
 	return models.PrepQuestions{
 		JobID:            job.ID,
 		BaseScore:        ScoreJob(job, known, person),
-		BaseFit:          FitOf(job, known, person).Fit,
+		BaseFit:          baseFit(FitOf(job, known, person)),
 		RoleSimilarity:   job.RoleSimilarity,
 		Covered:          match.Matched,
 		Gaps:             gaps,
 		Related:          related,
 		Responsibilities: responsibilities,
 	}
+}
+
+func baseFit(fit Fit) *float64 {
+	if !fit.Scored {
+		return nil
+	}
+	return &fit.Fit
 }
