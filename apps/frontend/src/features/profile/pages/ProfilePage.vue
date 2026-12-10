@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import LoadState from '@/features/common/components/LoadState.vue'
 import { t } from '@/features/common/i18n'
 import { useProfileQuery } from '../composables/useProfile'
 import AboutFields from '../components/AboutFields.vue'
@@ -43,60 +45,63 @@ const summaries = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1080px] flex-col gap-3.5">
-    <div v-if="isPending" class="flex flex-col gap-3" aria-busy="true">
-      <USkeleton class="h-40 w-full rounded-2xl" />
-      <USkeleton class="h-13 w-full" />
-      <USkeleton class="h-13 w-full" />
-    </div>
-    <UAlert
-      v-else-if="isError || !profile"
-      color="error"
-      variant="subtle"
-      :title="t.profile.page.loadError"
-      :description="t.profile.page.loadErrorHint"
-      :actions="[{ label: t.common.actions.retry, color: 'neutral', onClick: () => refetch() }]"
-    />
-    <template v-else-if="summaries">
-      <ReadinessCard :profile="profile" />
-      <ProfileProbeCard :profile="profile" />
-      <div class="flex flex-col gap-3.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:items-start min-[900px]:gap-x-12">
-        <div class="flex flex-col">
-          <ProfileSection v-model:open="open.about" :title="t.profile.page.sections.about" icon="i-lucide-pencil" :summary="summaries.about">
-            <AboutFields :profile="profile" />
-          </ProfileSection>
-          <ProfileSection v-model:open="open.contact" :title="t.profile.page.sections.contact" icon="i-lucide-contact" :summary="summaries.contact">
-            <ContactFields :profile="profile" />
-          </ProfileSection>
-          <ProfileSection v-model:open="open.preferences" :title="t.profile.page.sections.preferences" icon="i-lucide-sliders-horizontal" :summary="summaries.preferences">
-            <PreferencesFields :profile="profile" />
-          </ProfileSection>
-          <ProfileSection v-model:open="open.skills" :title="t.profile.page.sections.skills" icon="i-lucide-sparkle" :summary="summaries.skills">
-            <SkillsEditor :profile="profile" />
-          </ProfileSection>
-          <ProfileSection v-model:open="open.additional" :title="t.profile.page.sections.additional" icon="i-lucide-list-plus" :summary="summaries.additional">
-            <AdditionalInfoEditor :profile="profile" />
-          </ProfileSection>
+  <div class="flex w-full flex-col gap-3.5">
+    <LoadState
+      :loading="isPending"
+      :error="isError || !profile"
+      :error-title="t.profile.page.loadError"
+      :error-description="t.profile.page.loadErrorHint"
+      :retry-label="t.common.actions.retry"
+      @retry="refetch()"
+    >
+      <template #loading>
+        <div class="flex flex-col gap-3" aria-busy="true">
+          <USkeleton class="h-40 w-full rounded-[14px]" />
+          <USkeleton class="h-13 w-full" />
+          <USkeleton class="h-13 w-full" />
         </div>
-        <div class="flex flex-col">
-          <ProfileSection v-model:open="open.experience" :title="t.profile.page.sections.experience" icon="i-lucide-briefcase" :summary="summaries.experience">
-            <ExperienceEditor :profile="profile" />
-          </ProfileSection>
-          <ProfileSection v-model:open="open.projects" :title="t.profile.page.sections.projects" icon="i-lucide-folder-git-2" :summary="summaries.projects">
-            <ProjectsEditor :profile="profile" />
-          </ProfileSection>
-          <ProfileSection v-model:open="open.education" :title="t.profile.page.sections.education" icon="i-lucide-graduation-cap" :summary="summaries.education">
-            <EducationEditor :profile="profile" />
-          </ProfileSection>
-          <ProfileSection v-model:open="open.certifications" :title="t.profile.page.sections.certifications" icon="i-lucide-badge-check" :summary="summaries.certifications">
-            <CertificationsEditor :profile="profile" />
-          </ProfileSection>
-          <ProfileSection v-model:open="open.languages" :title="t.profile.page.sections.languages" icon="i-lucide-globe" :summary="summaries.languages">
-            <LanguagesEditor :profile="profile" />
-          </ProfileSection>
+      </template>
+      <template v-if="summaries && profile">
+        <ReadinessCard :profile="profile" />
+        <ProfileProbeCard :profile="profile" />
+        <div class="flex flex-col gap-3.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:items-start min-[900px]:gap-x-12">
+          <div class="flex flex-col">
+            <ProfileSection v-model:open="open.about" :title="t.profile.page.sections.about" icon="i-lucide-pencil" :summary="summaries.about">
+              <AboutFields :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.contact" :title="t.profile.page.sections.contact" icon="i-lucide-contact" :summary="summaries.contact">
+              <ContactFields :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.preferences" :title="t.profile.page.sections.preferences" icon="i-lucide-sliders-horizontal" :summary="summaries.preferences">
+              <PreferencesFields :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.skills" :title="t.profile.page.sections.skills" icon="i-lucide-sparkle" :summary="summaries.skills">
+              <SkillsEditor :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.additional" :title="t.profile.page.sections.additional" icon="i-lucide-list-plus" :summary="summaries.additional">
+              <AdditionalInfoEditor :profile="profile" />
+            </ProfileSection>
+          </div>
+          <div class="flex flex-col">
+            <ProfileSection v-model:open="open.experience" :title="t.profile.page.sections.experience" icon="i-lucide-briefcase" :summary="summaries.experience">
+              <ExperienceEditor :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.projects" :title="t.profile.page.sections.projects" icon="i-lucide-folder-git-2" :summary="summaries.projects">
+              <ProjectsEditor :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.education" :title="t.profile.page.sections.education" icon="i-lucide-graduation-cap" :summary="summaries.education">
+              <EducationEditor :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.certifications" :title="t.profile.page.sections.certifications" icon="i-lucide-badge-check" :summary="summaries.certifications">
+              <CertificationsEditor :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.languages" :title="t.profile.page.sections.languages" icon="i-lucide-globe" :summary="summaries.languages">
+              <LanguagesEditor :profile="profile" />
+            </ProfileSection>
+          </div>
         </div>
-      </div>
-      <UButton :to="{ name: 'crashr-job-add' }" :label="t.profile.page.addJob" size="lg" block class="justify-center min-[900px]:hidden" />
-    </template>
+        <AppButton kind="primary" :to="{ name: 'crashr-job-add' }" :label="t.profile.page.addJob" size="lg" block class="min-[900px]:hidden" />
+      </template>
+    </LoadState>
   </div>
 </template>

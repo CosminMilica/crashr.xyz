@@ -7,7 +7,8 @@ import SavedPage from './SavedPage.vue'
 import { seedId } from '@/test/jobs-seed'
 
 const text = () => document.body.textContent ?? ''
-const titles = () => [...document.querySelectorAll('[data-test="saved-job"] h2')].map(title => title.textContent)
+const titles = () => [...document.querySelectorAll('[data-test="saved-job"] [data-test="title"]')].map(title => title.textContent)
+const all = (selector: string) => [...document.querySelectorAll(selector)].map(node => node.textContent?.trim())
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -24,9 +25,13 @@ describe('SavedPage', () => {
     expect(button('Best match').getAttribute('aria-pressed')).toBe('true')
     const byMatch = titles()
     expect(byMatch).toHaveLength(2)
-    expect([...document.querySelectorAll('[data-test="since"]')].map(line => line.textContent)).toEqual(['Saved 25 Nov', 'Saved 25 Nov'])
-    expect(text()).toContain('Missing: Snowflake, Terraform, Infrastructure as Code, RBAC')
-    expect(text()).not.toContain('Skill gaps')
+    expect(all('[data-test="since"]')).toEqual(['25 Nov', '25 Nov'])
+    expect(all('[role="columnheader"]')).toEqual(['Fit', 'Job', 'Where', 'Must-haves', 'Saved', ''])
+    expect(all('[data-test="missing"]')).toContain('Missing: SnowflakeMissing: TerraformMissing: Infrastructure as Code+1')
+    expect(all('[data-test="saved-summary"] dd')[0]).toBe('2')
+    expect(text()).toContain('at or above your bar (4.0+)')
+    expect(text()).toContain('Most missing')
+    expect(button('All skill gaps').getAttribute('href')).toBe('/skills')
 
     await click(button('Newest'))
     expect(button('Newest').getAttribute('aria-pressed')).toBe('true')
@@ -63,7 +68,7 @@ describe('SavedPage', () => {
     const { applications } = useServices()
     applications.track(seedId(4), 'saved')
     const { router } = await mountPage(SavedPage)
-    expect(text()).toContain('Missing: Windows Server')
+    expect(all('[data-test="missing"]')).toEqual(['Missing: Windows ServerMissing: Active DirectoryMissing: Networking+2'])
     expect(() => button('Best match')).toThrow()
     await click(button('Prepare CV'))
     expect(router.currentRoute.value).toMatchObject({ name: 'crashr-prep', params: { id: seedId(4) } })
@@ -82,8 +87,10 @@ describe('SavedPage', () => {
     expect(text()).toContain('Joburi salvate')
     expect(button('Cele mai potrivite').getAttribute('aria-pressed')).toBe('true')
     expect(button('Cele mai noi')).toBeTruthy()
-    expect([...document.querySelectorAll('[data-test="since"]')].map(line => line.textContent)).toEqual(['Salvat pe 25 nov.', 'Salvat pe 25 nov.'])
-    expect(text()).toContain('Lipsă: Snowflake, Terraform, Infrastructure as Code, RBAC')
+    expect(all('[data-test="since"]')).toEqual(['25 nov.', '25 nov.'])
+    expect(all('[role="columnheader"]')).toEqual(['Potrivire', 'Job', 'Unde', 'Obligatorii', 'Salvat', ''])
+    expect(all('[data-test="missing"]')).toContain('Lipsă: SnowflakeLipsă: TerraformLipsă: Infrastructure as Code+1')
+    expect(text()).toContain('peste pragul tău (4,0+)')
     expect(button('Pregătește CV-ul')).toBeTruthy()
     expect(button('Scoate din salvate')).toBeTruthy()
   })

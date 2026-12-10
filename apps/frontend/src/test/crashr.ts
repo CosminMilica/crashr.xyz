@@ -30,6 +30,7 @@ export const ROUTE_PATHS: Record<string, string> = {
   'crashr-trends': '/trends',
   'crashr-learn': '/learn',
   'crashr-preferences': '/preferences',
+  'crashr-components': '/components',
   'crashr-onboarding': '/welcome',
 }
 
@@ -58,6 +59,16 @@ interface MountOptions {
   pages?: Partial<Record<string, Component>>
 }
 
+const queryClients: QueryClient[] = []
+
+/** Stops the queries of the pages a test mounted, so one left polling sends nothing into the next test. */
+export function stopPages() {
+  queryClients.splice(0).forEach((queryClient) => {
+    queryClient.getQueryCache().getAll().forEach(query => [...query.observers].forEach(observer => observer.destroy()))
+    queryClient.clear()
+  })
+}
+
 /** A page as the app renders it: inside UApp, with a router, Pinia and a query client of its own. */
 export async function mountPage(component: Component, { at = '/', props = {}, pages }: MountOptions = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 }, mutations: { retry: false } } })
@@ -68,6 +79,7 @@ export async function mountPage(component: Component, { at = '/', props = {}, pa
   await router.isReady()
   const Root = defineComponent({ setup: () => () => h(UApp, null, () => h(component, props)) })
   const wrapper = mount(Root, { global: { plugins: [router, pinia, [VueQueryPlugin, { queryClient }]] }, attachTo: document.body })
+  queryClients.push(queryClient)
   await settle()
   return { wrapper, router, queryClient }
 }

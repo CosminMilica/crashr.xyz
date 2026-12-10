@@ -1,8 +1,14 @@
 <script setup lang="ts">
+import AppAlert from '@/features/common/components/AppAlert.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import { serviceErrorMessage } from '@/features/common/errors'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
+import SkillChip from '@/features/common/components/SkillChip.vue'
 import { t } from '@/features/common/i18n'
 import { useApplicationMutations } from '@/features/applications/composables/useApplications'
 import BackButton from '@/features/common/components/BackButton.vue'
@@ -141,56 +147,45 @@ function addToProfile(skill: string) {
     :highlights="prep.matched.value"
     @back="stop"
   />
-  <div v-else class="mx-auto w-full max-w-[1080px]">
-    <UAlert v-if="failed" color="error" variant="subtle" :title="t.cv.prep.failedTitle" :description="t.cv.prep.failedDescription" />
+  <div v-else class="w-full">
+    <AppAlert v-if="failed" :title="t.cv.prep.failedTitle" :description="t.cv.prep.failedDescription" />
     <USkeleton v-else-if="!ready" class="h-64 w-full" />
     <div v-else-if="!enough && profile.data.value && job.data.value" class="mx-auto flex max-w-[720px] flex-col gap-4">
-      <BackButton :fallback="{ name: 'crashr-job', params: { id } }" />
-      <div class="-mt-2.5 flex flex-col gap-1">
-        <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.cv.prep.title }}</h1>
-        <p class="m-0 text-[15px] font-medium text-muted">{{ job.data.value.title }} · {{ job.data.value.company }}</p>
-      </div>
+      <PageHeader :title="t.cv.prep.title" :subtitle="`${job.data.value.title} · ${job.data.value.company}`" :back="{ name: 'crashr-job', params: { id } }" />
       <ProfileGate :profile="profile.data.value" />
     </div>
     <div v-else-if="job.data.value && questions.data.value" class="flex flex-col gap-4 min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:items-start min-[900px]:gap-x-12">
       <BackButton :fallback="{ name: 'crashr-job', params: { id } }" class="min-[900px]:col-span-2" />
-      <div class="-mt-2.5 flex flex-col gap-1 min-[900px]:col-start-1">
-        <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.cv.prep.title }}</h1>
-        <p class="m-0 text-[15px] font-medium text-muted">{{ job.data.value.title }} · {{ job.data.value.company }}</p>
-      </div>
+      <PageHeader :title="t.cv.prep.title" :subtitle="`${job.data.value.title} · ${job.data.value.company}`" class="-mt-2.5 min-[900px]:col-start-1" />
 
       <aside class="contents min-[900px]:sticky min-[900px]:top-0 min-[900px]:col-start-2 min-[900px]:row-span-2 min-[900px]:row-start-2 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-4" :aria-label="t.cv.prep.progressLabel">
-        <div class="flex flex-col gap-2.5 rounded-2xl border border-default bg-elevated p-4">
+        <AppCard class="flex flex-col gap-2.5">
           <div class="flex items-baseline justify-between">
-            <span class="text-xs font-extrabold tracking-wider text-ink-300 uppercase">{{ t.cv.prep.match }}</span>
+            <SectionLabel as="span" tone="default">{{ t.cv.prep.match }}</SectionLabel>
             <span class="text-2xl font-extrabold text-crashr-400" data-test="match">{{ prep.matchLabel.value }}</span>
           </div>
           <ProgressBar :value="prep.score.value" :label="t.cv.prep.match" />
           <span v-for="note in prep.notes.value" :key="note" class="text-[13px] leading-snug font-semibold text-warning" data-test="match-note">{{ note }}</span>
           <span class="text-[13px] leading-snug font-medium text-ink-300">{{ t.cv.prep.matchHint }}</span>
           <span class="text-[13px] font-extrabold">{{ prep.progress.value }}</span>
-        </div>
+        </AppCard>
         <div class="order-last flex flex-col gap-2 min-[900px]:order-none">
           <div class="flex items-center justify-between gap-3">
-            <span id="cv-language" class="text-xs font-extrabold tracking-wider text-ink-300 uppercase">{{ t.cv.prep.cvLanguage }}</span>
-            <div role="group" aria-labelledby="cv-language" class="flex gap-0.5 rounded-[10px] bg-accented p-0.5">
-              <UButton
-                v-for="option in CV_LANGUAGES"
-                :key="option.id"
-                :label="option.label"
-                :aria-pressed="prep.language.value === option.id"
-                size="sm"
-                color="neutral"
-                :variant="prep.language.value === option.id ? 'solid' : 'ghost'"
-                @click="prep.state.language = option.id"
-              />
-            </div>
+            <SectionLabel id="cv-language" as="span" tone="default">{{ t.cv.prep.cvLanguage }}</SectionLabel>
+            <SegmentedControl
+              :model-value="prep.language.value"
+              :options="CV_LANGUAGES.map(option => ({ value: option.id, label: option.label }))"
+              :label="t.cv.prep.cvLanguage"
+              aria-labelledby="cv-language"
+              size="sm"
+              @update:model-value="value => prep.state.language = value"
+            />
           </div>
           <div v-if="prep.adIn.value === 'ro' && prep.language.value !== 'ro'" class="flex flex-wrap items-center justify-between gap-2" data-test="ad-in-romanian">
             <span class="text-[13px] font-medium text-ink-300">{{ t.cv.prep.adInRomanian }}</span>
-            <UButton :label="t.cv.prep.writeInRomanian" size="sm" color="neutral" variant="outline" @click="prep.state.language = 'ro'" />
+            <AppButton :label="t.cv.prep.writeInRomanian" size="sm" @click="prep.state.language = 'ro'" />
           </div>
-          <UButton :label="t.cv.prep.generate(prep.score.value)" size="lg" block class="justify-center" :loading="saving || generateCv.isPending.value" @click="generate" />
+          <AppButton :label="t.cv.prep.generate(prep.score.value)" kind="primary" size="lg" block :loading="saving || generateCv.isPending.value" @click="generate" />
           <p v-if="writeFailed || generateError" role="alert" class="m-0 text-sm font-bold text-error">{{ generateError || t.cv.prep.writeFailed }}</p>
         </div>
       </aside>
@@ -199,7 +194,7 @@ function addToProfile(skill: string) {
         <section v-if="questions.data.value.covered.length" class="flex flex-col gap-2">
           <SectionLabel>{{ t.cv.prep.covered }}</SectionLabel>
           <ul class="flex flex-wrap gap-1.5">
-            <li v-for="skill in questions.data.value.covered" :key="skill" class="rounded-lg bg-crashr-900 px-2.5 py-1 text-[13px] font-bold text-crashr-300">{{ skill }}</li>
+            <SkillChip v-for="skill in questions.data.value.covered" :key="skill" as="li" :skill="skill" kind="have" />
           </ul>
         </section>
 
@@ -254,12 +249,14 @@ function addToProfile(skill: string) {
 
         <section class="flex flex-col gap-2">
           <SectionLabel>{{ t.cv.prep.roles }}</SectionLabel>
-          <button
+          <AppCard
             v-for="role in prep.roles.value"
             :key="role.id"
+            as="button"
             type="button"
+            padding="none"
             :aria-pressed="role.included"
-            class="flex min-h-14 items-center gap-2.5 rounded-[10px] border border-default bg-elevated px-3 py-2 text-left"
+            class="flex min-h-14 items-center gap-2.5 px-3 py-2 text-left"
             @click="prep.toggleRole(role.id)"
           >
             <span class="flex min-w-0 flex-1 flex-col">
@@ -271,7 +268,7 @@ function addToProfile(skill: string) {
               class="rounded-lg border-[1.5px] px-3 py-1 text-xs font-extrabold"
               :class="role.included ? 'border-crashr-600 bg-crashr-600 text-white' : 'border-ink-700 text-toned'"
             >{{ role.included ? t.cv.prep.included : t.cv.prep.leftOut }}</span>
-          </button>
+          </AppCard>
         </section>
 
         <section v-if="prep.focusChips.value.length" class="flex flex-col gap-2">

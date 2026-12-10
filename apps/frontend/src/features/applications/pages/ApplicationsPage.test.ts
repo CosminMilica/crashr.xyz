@@ -9,6 +9,20 @@ import { seedId } from '@/test/jobs-seed'
 const text = () => document.body.textContent ?? ''
 const stage = (id: string) => document.querySelector<HTMLElement>(`[data-test="stage-${id}"]`)!
 const titles = (id: string) => [...stage(id).querySelectorAll('h3')].map(title => title.textContent?.trim())
+/** Switches to Up next or to the board. */
+const show = (view: 'next' | 'board') => click(document.querySelector<HTMLElement>(`[data-test="view-${view}"]`)!)
+/** Shows one stage of the list, or the active ones. */
+const filter = (id: string) => click(document.querySelector<HTMLElement>(`[data-test="filter-${id}"]`)!)
+/** Opens a row's menu in `scope` and picks `item`, or returns it when `pick` is false. */
+async function fromMenu(scope: HTMLElement, item: string, pick = true) {
+  const trigger = scope.querySelector<HTMLElement>('[aria-label="More actions"]')!
+  trigger.focus()
+  trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  await settle()
+  const entry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(element => element.textContent?.trim() === item)!
+  if (pick) await click(entry)
+  return entry
+}
 const since = () => [...document.querySelectorAll('[data-test="since"]')].map(line => line.textContent?.trim())
 const field = (selector: string) => document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-test="${selector}"] input, input[data-test="${selector}"], [data-test="${selector}"] textarea, textarea[data-test="${selector}"]`)!
 async function type(element: HTMLInputElement | HTMLTextAreaElement, value: string) {
@@ -34,25 +48,31 @@ describe('ApplicationsPage', () => {
     applications.track(seedId(2), 'cv_ready')
     applications.track(seedId(3), 'applied')
     const { router } = await mountPage(ApplicationsPage)
+    await show('board')
     expect(titles('cv_ready')).toHaveLength(1)
     expect(titles('applied')).toHaveLength(1)
     expect(text()).not.toContain('Snowflake Administrator DevOps')
     expect(since()).toEqual(['CV ready 25 Nov', 'Applied 25 Nov · waiting for a reply'])
     expect(text()).toContain('2 applications open, 0 in talks.')
-    expect(button('CV ready 1').getAttribute('aria-pressed')).toBe('true')
-    expect(stage('applied').classList.contains('hidden')).toBe(true)
-    expect(stage('closed').classList.contains('min-[900px]:hidden')).toBe(true)
+    expect(button('Active 2').getAttribute('aria-pressed')).toBe('true')
+    expect(document.querySelector('[data-test="stage-closed"]')).toBeNull()
 
-    await click(button('Applied 1'))
-    expect(stage('applied').classList.contains('hidden')).toBe(false)
-    expect(stage('cv_ready').classList.contains('hidden')).toBe(true)
+    await filter('applied')
+    expect(router.currentRoute.value.query).toEqual({ view: 'board', stage: 'applied' })
+    expect(button('Applied 1').getAttribute('aria-pressed')).toBe('true')
+    expect(document.querySelector('[data-test="stage-cv_ready"]')).toBeNull()
+    expect(titles('applied')).toHaveLength(1)
 
+    await filter('cv_ready')
     await click(button('View CV'))
     expect(router.currentRoute.value.name).toBe('crashr-cv')
 
+    await show('board')
     await click(button('I applied'))
     expect(applications.applications.get(seedId(2))?.status).toBe('applied')
     await vi.waitFor(() => expect(titles('applied')).toHaveLength(2))
+    expect(document.querySelector('[data-test="stage-cv_ready"]')).toBeNull()
+    await filter('cv_ready')
     expect(stage('cv_ready').textContent).toContain('No CV waiting to be sent.')
   })
 
@@ -64,7 +84,9 @@ describe('ApplicationsPage', () => {
     expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain(`Follow up · ${job.company}`)
     expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain('1 day late')
 
-    await click(button('They contacted me'))
+    await show('board')
+    expect(stage('applied').querySelector('[data-test="follow-up"]')?.textContent).toContain('Follow-up due 1 day ago.')
+    await fromMenu(stage('applied'), 'They contacted me')
     expect(document.querySelector('[data-test="contacted-dialog"]')).not.toBeNull()
     expect(text()).toContain(`${job.title} · ${job.company}`)
     await click(button('Phone'))
@@ -83,12 +105,14 @@ describe('ApplicationsPage', () => {
     expect(applications.interviews.get(seedId(3))![0]).toMatchObject({ round: 'technical', format: 'video', minutes: 60 })
     expect(applications.applications.get(seedId(3))?.status).toBe('interview')
 
+    await show('next')
     await vi.waitFor(() => expect(document.querySelector('[data-test="up-next"]')?.textContent).toContain(`Technical interview · ${job.company}`))
     expect(document.querySelector('[data-test="up-next-follow-up"]')).toBeNull()
     expect(document.querySelector('[data-test="up-next"]')?.textContent).toContain('in 2 days')
+    await show('board')
     await vi.waitFor(() => expect(titles('in_talks')).toContain(job.title))
     expect(stage('in_talks').querySelector('[data-test="next-interview"]')?.textContent).toContain('Technical interview · Video')
-    expect(stage('in_talks').textContent).toContain('Contacted 25 Nov · Phone')
+    expect(stage('in_talks').textContent).toContain('0 of 1 interview done')
     expect(document.querySelector('[data-test="history"]')?.textContent).toContain('Contacted 25 Nov')
   })
 
@@ -109,9 +133,9 @@ describe('ApplicationsPage', () => {
     await click(button('Close application'))
     await click(button('Offer accepted'))
     await vi.waitFor(() => expect(applications.applications.get(seedId(3))).toMatchObject({ status: 'closed', outcome: 'accepted' }))
-    await vi.waitFor(() => expect(titles('closed')).toContain(job.title))
-    expect(button('Show closed (1)')).toBeTruthy()
-    await click(button('Show closed (1)'))
+    await vi.waitFor(() => expect(button('Closed 1')).toBeTruthy())
+    await filter('closed')
+    expect(titles('closed')).toContain(job.title)
     await click(button(job.title))
     expect(document.querySelector('[data-test="prepare-interview"]')).toBeNull()
   })
@@ -123,15 +147,18 @@ describe('ApplicationsPage', () => {
     applications.track(seedId(4), 'applied', 'closed')
     const job = jobs.jobs.find(item => item.id === seedId(3))!
     await mountPage(ApplicationsPage)
+    await show('board')
     const due = () => stage('applied').querySelector<HTMLElement>('[data-test="follow-up"]')
     expect(due()?.textContent).toContain('Follow-up due 8 days ago.')
-    expect(button('Open the message').getAttribute('href')).toBe(`/jobs/${seedId(3)}/cv?letter=follow_up`)
+    expect((await fromMenu(stage('applied'), 'Open the message', false)).getAttribute('href')).toBe(`/jobs/${seedId(3)}/cv?letter=follow_up`)
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await settle()
+    expect(document.querySelector('[data-test="stage-closed"]')).toBeNull()
+    await filter('closed')
     expect(stage('closed').textContent).toContain('Rejected')
-    await click(button('Show closed (1)'))
-    expect(stage('closed').classList.contains('min-[900px]:flex')).toBe(true)
-    await click(button('Hide closed'))
+    await filter('active')
 
-    await click(due()!.querySelector('button')!)
+    await click(button('I followed up'))
     expect(document.querySelector('[data-test="follow-up-dialog"]')).not.toBeNull()
     expect(text()).toContain(`${job.title} · ${job.company}`)
     await click(button('LinkedIn'))
@@ -141,7 +168,9 @@ describe('ApplicationsPage', () => {
     await vi.waitFor(() => expect(applications.followUps.get(seedId(3))).toHaveLength(1))
     expect(applications.followUps.get(seedId(3))![0]).toMatchObject({ channel: 'linkedin', sent_at: new Date('2026-12-09T12:00').toISOString(), note: 'Asked Ana for an update' })
     await vi.waitFor(() => expect(due()).toBeNull())
+    await show('next')
     expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain('in 6 days')
+    await show('board')
 
     await click(button(job.title))
     const panel = () => document.querySelector<HTMLElement>('[data-test="follow-ups"]')!
@@ -159,9 +188,9 @@ describe('ApplicationsPage', () => {
     await click(button('Remove follow-up'))
     await vi.waitFor(() => expect(applications.followUps.get(seedId(3))).toHaveLength(0))
     await vi.waitFor(() => expect(due()?.textContent).toContain('Follow-up due 8 days ago.'))
-    await click(button('Mark as no reply'))
+    await fromMenu(stage('applied'), 'Mark as no reply')
     await vi.waitFor(() => expect(applications.applications.get(seedId(3))).toMatchObject({ status: 'closed', outcome: 'no_reply' }))
-    await vi.waitFor(() => expect(button('Show closed (2)')).toBeTruthy())
+    await vi.waitFor(() => expect(button('Closed 2')).toBeTruthy())
   })
 
   it('offers No reply after two follow-ups, and says when a follow-up or a reminder cannot be saved', async () => {
@@ -173,12 +202,13 @@ describe('ApplicationsPage', () => {
     })))
     const job = jobs.jobs.find(item => item.id === seedId(3))!
     await mountPage(ApplicationsPage)
+    await show('board')
     const due = () => stage('applied').querySelector<HTMLElement>('[data-test="follow-up"]')!
     expect(due().textContent).toContain('No answer after 2 follow-ups. Mark it as no reply?')
     expect(due().textContent).not.toContain('Open the message')
 
     server.use(http.post('*/api/applications/v1/applications/:jobId/follow-ups', () => HttpResponse.json({ message: 'down' }, { status: 503 })))
-    await click(due().querySelector('button')!)
+    await click(button('I followed up'))
     await click(button('Save'))
     await vi.waitFor(() => expect(document.querySelector('[data-test="follow-up-dialog"] [role="alert"]')?.textContent).toBe('We could not save the follow-up.'))
     await click(button('Cancel'))
@@ -189,14 +219,51 @@ describe('ApplicationsPage', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-test="follow-ups"] [role="alert"]')?.textContent).toBe('We could not save the reminder.'))
   })
 
-  it('shows every card of a column in a box that scrolls on a wide screen', async () => {
+  it('opens on Up next when something is due, keeps the view picked in the address, and says when nothing is next', async () => {
+    const { applications } = useServices()
+    applications.track(seedId(2), 'cv_ready')
+    applications.track(seedId(3), 'applied')
+    const { router } = await mountPage(ApplicationsPage, { at: '/applications' })
+    const selected = () => [...document.querySelectorAll('[role="tab"]')].filter(tab => tab.getAttribute('aria-selected') === 'true').map(tab => tab.textContent)
+    expect(selected()).toEqual(['Up next1'])
+    expect(document.querySelector('[data-test="up-next-follow-up"]')).not.toBeNull()
+    expect(document.querySelector('[data-test="stage-applied"]')).toBeNull()
+    expect(document.querySelector('[role="tablist"]')!.getAttribute('aria-label')).toBe('View')
+    expect(document.querySelector('[data-test="filter-closed"]')).toBeNull()
+
+    await show('board')
+    expect(selected()).toEqual(['All applications2'])
+    expect(router.currentRoute.value.query.view).toBe('board')
+    expect(document.querySelector('[data-test="up-next-follow-up"]')).toBeNull()
+    expect(titles('applied')).toHaveLength(1)
+    expect(button('Closed 0')).toBeTruthy()
+
+    await router.replace({ query: { view: 'next' } })
+    await settle()
+    expect(selected()).toEqual(['Up next1'])
+    await click(button('Stats'))
+  })
+
+  it('opens on the board when nothing is due, and Up next points back to it', async () => {
+    const { applications } = useServices()
+    applications.track(seedId(2), 'cv_ready')
+    const { router } = await mountPage(ApplicationsPage, { at: '/applications' })
+    expect(titles('cv_ready')).toHaveLength(1)
+    await show('next')
+    expect(document.querySelector('[data-test="up-next-empty"]')!.textContent).toContain('Nothing to follow up and no interview coming up.')
+    await click(button('See all applications'))
+    expect(router.currentRoute.value.query.view).toBe('board')
+    expect(titles('cv_ready')).toHaveLength(1)
+  })
+
+  it('lists every application of a stage as a row, with no box of its own to scroll', async () => {
     const { applications } = useServices()
     for (const id of [1, 2, 3, 4] as const) applications.track(seedId(id), 'cv_ready')
     await mountPage(ApplicationsPage)
     const cards = document.querySelector<HTMLElement>('[data-test="cards-cv_ready"]')!
-    expect(cards.querySelectorAll('article')).toHaveLength(4)
-    expect(cards.className).toContain('min-[900px]:overflow-y-auto')
-    expect(document.querySelector('[data-test="cards-applied"]')).toBeNull()
+    expect(cards.querySelectorAll(':scope > li')).toHaveLength(4)
+    expect(cards.className).not.toContain('overflow-y-auto')
+    expect(document.querySelector('[data-test="stage-applied"]')).toBeNull()
     expect(text()).not.toMatch(/Show \d+ more/)
   })
 
@@ -216,12 +283,15 @@ describe('ApplicationsPage', () => {
     await mountPage(ApplicationsPage)
     setLocale('ro')
     await vi.waitFor(() => expect(text()).toContain('Aplicări'))
+    expect(document.querySelector('[data-test="view-next"]')!.textContent).toBe('Urmează1')
+    await show('board')
+    expect(document.querySelector('[data-test="view-board"]')!.textContent).toBe('Toate aplicările2')
     expect(text()).toContain('De la CV-ul gata până la răspuns. 2 aplicări deschise, 0 în discuții.')
     expect(since()).toEqual(['CV gata pe 25 nov.', 'Aplicat pe 25 nov. · aștepți răspuns'])
-    expect(button('CV gata 1').getAttribute('aria-pressed')).toBe('true')
+    expect(button('Active 2').getAttribute('aria-pressed')).toBe('true')
+    expect(button('Închise 0')).toBeTruthy()
     expect(button('Am aplicat')).toBeTruthy()
     expect(button('Vezi CV-ul')).toBeTruthy()
-    expect(button('M-au contactat')).toBeTruthy()
     expect(stage('applied').querySelector('[data-test="follow-up"]')?.textContent).toContain('Trebuia să revii acum 1 zi.')
     expect(button('Am revenit')).toBeTruthy()
     expect(button('Statistici').getAttribute('href')).toBe('/applications/stats')

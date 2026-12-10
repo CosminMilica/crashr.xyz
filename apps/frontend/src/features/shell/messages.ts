@@ -17,6 +17,7 @@ export const en = {
     trends: 'Market trends',
     learn: 'Roadmaps',
     preferences: 'Preferences',
+    components: 'Components',
   },
   /** The menus' items, by their id in the configuration (deploy/forge/stack.yaml). */
   menu: {
@@ -31,11 +32,14 @@ export const en = {
     'sign-out': 'Sign out',
   },
   mainMenu: 'Main',
+  hideMenu: 'Collapse the menu',
+  showMenu: 'Expand the menu',
   logo: 'crashr, go to your profile',
   addJob: 'Add a job',
   account: 'Your profile and menu',
   yourProfile: 'Your profile',
   profileComplete: 'Profile complete',
+  percentComplete: (percent: number) => `${percent}% complete`,
   footer: {
     label: 'Footer',
     about: 'Find the jobs that fit you, tailor your CV to each one, and follow every application to an answer.',
@@ -63,6 +67,7 @@ export const ro: typeof en = {
     trends: 'Tendințe pe piață',
     learn: 'Trasee',
     preferences: 'Preferințe',
+    components: 'Componente',
   },
   menu: {
     'jobs': 'Caută joburi',
@@ -76,11 +81,14 @@ export const ro: typeof en = {
     'sign-out': 'Ieși din cont',
   },
   mainMenu: 'Principal',
+  hideMenu: 'Restrânge meniul',
+  showMenu: 'Extinde meniul',
   logo: 'crashr, mergi la profil',
   addJob: 'Adaugă un job',
   account: 'Profilul tău și meniul',
   yourProfile: 'Profilul tău',
   profileComplete: 'Profil completat',
+  percentComplete: (percent: number) => `${percent}% completat`,
   footer: {
     label: 'Subsol',
     about: 'Găsește joburile potrivite pentru tine, adaptează CV-ul pentru fiecare și urmărește fiecare aplicare până la răspuns.',

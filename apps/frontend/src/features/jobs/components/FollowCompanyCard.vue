@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
 import { limitMessage } from '@/features/common/errors'
 import { t } from '@/features/common/i18n'
 import type { Job } from '../api/jobs.schema'
@@ -17,7 +19,7 @@ const failure = computed(() => (follow.isError.value ? limitMessage(follow.error
 </script>
 
 <template>
-  <div v-if="board.data.value" class="flex flex-col gap-2 rounded-[14px] border border-default bg-elevated p-3.5" data-test="follow-company">
+  <AppCard v-if="board.data.value" padding="sm" class="flex flex-col gap-2" data-test="follow-company">
     <p v-if="follow.isSuccess.value" class="m-0 text-sm font-medium">
       {{ t.jobs.followCompany.following(company) }}
     </p>
@@ -27,16 +29,14 @@ const failure = computed(() => (follow.isError.value ? limitMessage(follow.error
     <template v-else>
       <p class="m-0 text-sm font-bold">{{ t.jobs.followCompany.postsOn(company, platformLabel(board.data.value.platform)) }}</p>
       <p class="m-0 text-sm font-medium text-muted">{{ t.jobs.followCompany.pitch }}</p>
-      <UButton
+      <AppButton
         :label="t.jobs.followCompany.follow(company)"
         icon="i-lucide-bell-plus"
-        color="neutral"
-        variant="outline"
         :loading="follow.isPending.value"
         class="self-start"
         @click="follow.mutate({ url: job.url, company: sentCompany })"
       />
       <p v-if="failure" role="alert" class="m-0 text-sm font-medium text-error">{{ failure }}</p>
     </template>
-  </div>
+  </AppCard>
 </template>

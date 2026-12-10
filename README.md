@@ -188,13 +188,15 @@ version in `services/agents/tests/testdata/claude/`.
 | Interview prep for each job applied to: likely questions, STAR stories built only from profile facts and checked like the CV, questions to ask, and the facts still missing, answered straight into the profile. Editable, with PDF and DOCX export, in English or Romanian | An evaluation set to tune the prompt on more people and jobs |
 | Follow-ups a week after applying or after the last interview, recorded with a reminder day; stats on the funnel, the time to an answer, how applications ended and what got answers, from the person's own applications | |
 | Adding up to 50 job links at once: read in the background, two at a time, with each link's progress, its job and fit, or why it could not be read. Claude reads a job when it is saved, one at a time per person and at most 30 a day | |
+| Saved jobs as a table: fit against the person's bar, must-haves met, what is missing, and the skills most saved jobs miss. Every page built from one set of components, shown at `/components` | |
 
 The design lives in [docs/design/](docs/design/), the plan for the cv service in
 [docs/plans/2026-11-25-cv-service.md](docs/plans/2026-11-25-cv-service.md), the fit score's in
 [docs/plans/2026-12-09-fit-score.md](docs/plans/2026-12-09-fit-score.md), the interview prep's in
 [docs/plans/2026-12-09-interview-prep.md](docs/plans/2026-12-09-interview-prep.md), the follow-ups' and stats' in
-[docs/plans/2026-12-09-follow-ups-and-stats.md](docs/plans/2026-12-09-follow-ups-and-stats.md), and adding many links' in
-[docs/plans/2026-12-09-batch-links.md](docs/plans/2026-12-09-batch-links.md).
+[docs/plans/2026-12-09-follow-ups-and-stats.md](docs/plans/2026-12-09-follow-ups-and-stats.md), adding many links' in
+[docs/plans/2026-12-09-batch-links.md](docs/plans/2026-12-09-batch-links.md), and the UI components' in
+[docs/plans/2026-12-10-ui-kit.md](docs/plans/2026-12-10-ui-kit.md).
 
 ## Licence
 

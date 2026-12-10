@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
 import { t } from '@/features/common/i18n'
 import type { Profile } from '../api/profile.schema'
 import { hasWork, profileReadiness, READY_PERCENT } from '../readiness'
@@ -12,7 +14,7 @@ const next = computed(() => (hasWork(props.profile) ? readiness.value.hint : t.v
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 rounded-2xl border border-crashr-700 bg-crashr-950 p-5" data-test="profile-gate" role="status">
+  <AppCard as="section" tone="accent" padding="lg" class="flex flex-col gap-3" data-test="profile-gate" role="status">
     <div class="flex items-start gap-3">
       <span class="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-crashr-600 text-white">
         <UIcon name="i-lucide-user-round-pen" class="size-5" />
@@ -23,6 +25,6 @@ const next = computed(() => (hasWork(props.profile) ? readiness.value.hint : t.v
         <p class="m-0 text-[13px] leading-snug font-bold text-crashr-300" data-test="profile-gate-next">{{ next }}</p>
       </div>
     </div>
-    <UButton :to="{ name: 'crashr-profile' }" :label="t.profile.gate.action" trailing-icon="i-lucide-arrow-right" class="self-start" />
-  </section>
+    <AppButton kind="primary" :to="{ name: 'crashr-profile' }" :label="t.profile.gate.action" trailing-icon="i-lucide-arrow-right" class="self-start" />
+  </AppCard>
 </template>

@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import AppBadge from '@/features/common/components/AppBadge.vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { formatDate, formatTime, t } from '@/features/common/i18n'
 import { placeOf } from '@/features/jobs/match'
 import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
@@ -167,12 +171,12 @@ function removeApplication() {
     @update:open="emit('update:open', $event)"
   >
     <template #actions>
-      <UButton icon="i-lucide-x" :aria-label="t.applications.panel.close" color="neutral" variant="ghost" class="ms-auto" @click="emit('update:open', false)" />
+      <AppButton kind="ghost" icon="i-lucide-x" :aria-label="t.applications.panel.close" class="ms-auto" @click="emit('update:open', false)" />
     </template>
     <template #body>
       <div v-if="entry && application" class="flex flex-col gap-6" data-test="application-panel">
         <div class="flex flex-wrap items-center gap-2">
-          <UBadge v-if="application.status === 'closed'" :label="application.outcome ? t.applications.outcomes[application.outcome] : statusLabel('closed')" color="neutral" variant="soft" size="lg" />
+          <AppBadge v-if="application.status === 'closed'" :label="application.outcome ? t.applications.outcomes[application.outcome] : statusLabel('closed')" size="lg" />
           <USelect
             v-else
             :model-value="application.status"
@@ -182,10 +186,11 @@ function removeApplication() {
             data-test="stage-select"
             @update:model-value="(value: unknown) => changeStage(value as ApplicationStatus)"
           />
-          <UButton :to="{ name: 'crashr-cv', params: { id: entry.job.id } }" :label="t.applications.panel.viewCv" color="neutral" variant="outline" size="sm" />
-          <UButton :to="{ name: 'crashr-job', params: { id: entry.job.id } }" :label="t.applications.panel.jobAd" color="neutral" variant="outline" size="sm" />
-          <UButton
+          <AppButton :to="{ name: 'crashr-cv', params: { id: entry.job.id } }" :label="t.applications.panel.viewCv" size="sm" />
+          <AppButton :to="{ name: 'crashr-job', params: { id: entry.job.id } }" :label="t.applications.panel.jobAd" size="sm" />
+          <AppButton
             v-if="atLeast(application.status, 'applied') && application.status !== 'closed'"
+            kind="primary"
             :to="{ name: 'crashr-interview', params: { id: entry.job.id } }"
             :label="t.applications.panel.prepareInterview"
             icon="i-lucide-messages-square"
@@ -195,11 +200,11 @@ function removeApplication() {
         </div>
 
         <section class="flex flex-col gap-3" aria-labelledby="panel-interviews">
-          <h3 id="panel-interviews" class="m-0 text-[13px] font-extrabold tracking-wider text-muted uppercase">{{ t.applications.panel.interviews }}</h3>
+          <SectionLabel id="panel-interviews" as="h3">{{ t.applications.panel.interviews }}</SectionLabel>
           <p v-if="!interviews.length && editing !== 'new'" class="m-0 text-sm font-medium text-muted">{{ t.applications.panel.noInterviews }}</p>
           <template v-for="item in interviews" :key="item.interview.id">
             <InterviewForm v-if="editing === item.interview.id" :interview="item.interview" :saving="saving" :error="formError" @save="saveInterview" @cancel="editing = null" />
-            <article v-else class="flex gap-3.5 rounded-[14px] border border-default bg-elevated p-3.5" data-test="interview">
+            <AppCard v-else as="article" padding="sm" class="flex gap-3.5" data-test="interview">
               <div class="flex h-[66px] w-[58px] flex-none flex-col items-center justify-center rounded-[10px] bg-crashr-900" aria-hidden="true">
                 <span class="text-[11px] font-extrabold tracking-wider text-crashr-200 uppercase">{{ item.weekday }}</span>
                 <b class="text-2xl leading-none font-extrabold text-white">{{ item.day }}</b>
@@ -208,7 +213,7 @@ function removeApplication() {
               <div class="flex min-w-0 flex-1 flex-col gap-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <b class="text-base">{{ item.title }}</b>
-                  <UBadge v-if="item.soon" :label="item.soon" color="neutral" variant="soft" />
+                  <AppBadge v-if="item.soon" :label="item.soon" size="md" />
                 </div>
                 <span class="text-[13px] font-bold text-toned">
                   {{ item.when }}<template v-if="item.link"> · <a :href="item.link" target="_blank" rel="noopener noreferrer" class="text-crashr-300 underline">{{ t.applications.panel.openLink }}</a></template>
@@ -218,25 +223,25 @@ function removeApplication() {
                 <p v-if="item.interview.notes" class="m-0 text-[13px] leading-snug font-medium whitespace-pre-line text-muted">{{ item.interview.notes }}</p>
               </div>
               <UDropdownMenu :items="interviewMenu(item.interview)" :content="{ align: 'end' }">
-                <UButton icon="i-lucide-ellipsis" :aria-label="t.applications.panel.interviewActions" color="neutral" variant="ghost" />
+                <AppButton kind="ghost" icon="i-lucide-ellipsis" :aria-label="t.applications.panel.interviewActions" />
               </UDropdownMenu>
-            </article>
+            </AppCard>
           </template>
           <InterviewForm v-if="editing === 'new'" :saving="saving" :error="formError" @save="saveInterview" @cancel="editing = null" />
-          <UButton v-else-if="application.status !== 'closed'" icon="i-lucide-plus" :label="t.applications.panel.addInterview" color="neutral" variant="outline" class="self-start" @click="editing = 'new'" />
+          <AppButton v-else-if="application.status !== 'closed'" icon="i-lucide-plus" :label="t.applications.panel.addInterview" class="self-start" @click="editing = 'new'" />
         </section>
 
         <section v-if="canFollowUp || followUps.length" class="flex flex-col gap-3" aria-labelledby="panel-follow-ups" data-test="follow-ups">
-          <h3 id="panel-follow-ups" class="m-0 text-[13px] font-extrabold tracking-wider text-muted uppercase">{{ t.applications.panel.followUps }}</h3>
+          <SectionLabel id="panel-follow-ups" as="h3">{{ t.applications.panel.followUps }}</SectionLabel>
           <p v-if="!followUps.length" class="m-0 text-sm font-medium text-muted">{{ t.applications.panel.noFollowUps }}</p>
           <ul v-else class="m-0 flex list-none flex-col gap-2 p-0">
-            <li v-for="item in followUps" :key="item.followUp.id" class="flex items-start gap-3 rounded-[12px] border border-default bg-elevated p-3" data-test="follow-up-sent">
+            <AppCard v-for="item in followUps" :key="item.followUp.id" as="li" padding="sm" class="flex items-start gap-3" data-test="follow-up-sent">
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <b class="text-sm">{{ item.title }}</b>
                 <span v-if="item.followUp.note" class="text-[13px] font-semibold whitespace-pre-line text-muted">{{ item.followUp.note }}</span>
               </div>
-              <UButton icon="i-lucide-trash-2" :aria-label="t.applications.panel.removeFollowUp" color="neutral" variant="ghost" size="sm" @click="removeFollowUp.mutate({ jobId, id: item.followUp.id })" />
-            </li>
+              <AppButton kind="ghost" icon="i-lucide-trash-2" :aria-label="t.applications.panel.removeFollowUp" size="sm" @click="removeFollowUp.mutate({ jobId, id: item.followUp.id })" />
+            </AppCard>
           </ul>
           <template v-if="canFollowUp">
             <p class="m-0 text-sm font-semibold text-toned" data-test="next-follow-up">{{ nextFollowUp }}</p>
@@ -250,15 +255,15 @@ function removeApplication() {
                   @update:model-value="(value: unknown) => remindOn(String(value ?? ''))"
                 />
               </UFormField>
-              <UButton v-if="application.remind_on" :label="t.applications.panel.cadence(FOLLOW_UP_DAYS)" color="neutral" variant="ghost" size="sm" @click="remindOn(null)" />
-              <UButton icon="i-lucide-send" :label="t.applications.panel.followedUp" color="neutral" variant="outline" class="ms-auto" @click="emit('followUp', jobId)" />
+              <AppButton v-if="application.remind_on" kind="ghost" :label="t.applications.panel.cadence(FOLLOW_UP_DAYS)" size="sm" @click="remindOn(null)" />
+              <AppButton icon="i-lucide-send" :label="t.applications.panel.followedUp" class="ms-auto" @click="emit('followUp', jobId)" />
             </div>
             <p v-if="remindError" role="alert" class="m-0 text-xs font-semibold text-error">{{ t.applications.panel.remindError }}</p>
           </template>
         </section>
 
         <section class="flex flex-col gap-3" aria-labelledby="panel-history">
-          <h3 id="panel-history" class="m-0 text-[13px] font-extrabold tracking-wider text-muted uppercase">{{ t.applications.panel.history }}</h3>
+          <SectionLabel id="panel-history" as="h3">{{ t.applications.panel.history }}</SectionLabel>
           <ol class="m-0 flex list-none flex-col gap-3.5 p-0" data-test="history">
             <li v-for="moment in moments" :key="moment.key" class="flex items-start gap-3">
               <span class="mt-1 size-3 flex-none rounded-full" :class="moment.done ? 'bg-crashr-400' : 'border-2 border-accented'" aria-hidden="true" />
@@ -271,7 +276,7 @@ function removeApplication() {
         </section>
 
         <section class="flex flex-col gap-2" aria-labelledby="panel-notes">
-          <h3 id="panel-notes" class="m-0 text-[13px] font-extrabold tracking-wider text-muted uppercase">{{ t.applications.panel.notes }}</h3>
+          <SectionLabel id="panel-notes" as="h3">{{ t.applications.panel.notes }}</SectionLabel>
           <UTextarea
             :model-value="note"
             :aria-label="t.applications.panel.notesLabel"
@@ -292,15 +297,15 @@ function removeApplication() {
     <template #footer>
       <div v-if="application" class="flex w-full flex-wrap gap-2.5">
         <template v-if="application.status === 'closed'">
-          <UButton icon="i-lucide-rotate-ccw" :label="t.applications.panel.reopen" color="neutral" variant="outline" @click="setStatus.mutate({ jobId, status: 'applied' })" />
+          <AppButton icon="i-lucide-rotate-ccw" :label="t.applications.panel.reopen" @click="setStatus.mutate({ jobId, status: 'applied' })" />
         </template>
         <template v-else>
-          <UButton v-if="application.status !== 'offer'" icon="i-lucide-party-popper" :label="t.applications.panel.gotOffer" color="success" variant="outline" @click="setStatus.mutate({ jobId, status: 'offer' })" />
+          <AppButton v-if="application.status !== 'offer'" icon="i-lucide-party-popper" :label="t.applications.panel.gotOffer" kind="success" @click="setStatus.mutate({ jobId, status: 'offer' })" />
           <UDropdownMenu :items="closeItems" :content="{ align: 'start' }">
-            <UButton :label="t.applications.panel.closeApplication" trailing-icon="i-lucide-chevron-down" color="neutral" variant="outline" />
+            <AppButton :label="t.applications.panel.closeApplication" trailing-icon="i-lucide-chevron-down" />
           </UDropdownMenu>
         </template>
-        <UButton :label="t.applications.panel.removeApplication" color="error" variant="ghost" class="ms-auto" @click="confirmRemove = true" />
+        <AppButton kind="danger-ghost" :label="t.applications.panel.removeApplication" class="ms-auto" @click="confirmRemove = true" />
       </div>
       <ConfirmDialog
         v-model:open="confirmRemove"

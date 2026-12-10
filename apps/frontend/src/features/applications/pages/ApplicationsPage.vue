@@ -1,9 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import AppButton from '@/features/common/components/AppButton.vue'
+import EmptyState from '@/features/common/components/EmptyState.vue'
+import FilterChips from '@/features/common/components/FilterChips.vue'
+import ListCard from '@/features/common/components/ListCard.vue'
+import LoadState from '@/features/common/components/LoadState.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
+import SectionLabel from '@/features/common/components/SectionLabel.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { t } from '@/features/common/i18n'
 import type { Channel, FollowUpInput } from '../api/applications.schema'
 import { downloadIcs } from '../calendar'
-import ApplicationCard from '../components/ApplicationCard.vue'
+import ApplicationRow from '../components/ApplicationRow.vue'
 import ApplicationPanel from '../components/ApplicationPanel.vue'
 import ContactedDialog from '../components/ContactedDialog.vue'
 import FollowUpDialog from '../components/FollowUpDialog.vue'
@@ -20,10 +29,6 @@ const now = ref(new Date())
 const clock = setInterval(() => { now.value = new Date() }, 60_000)
 onBeforeUnmount(() => clearInterval(clock))
 
-// A phone shows one column at a time; a wide screen shows them side by side.
-const shown = ref<Column>('cv_ready')
-const showClosed = ref(false)
-
 const onBoard = computed(() => tracked.value.filter(entry => columnOf(entry.status) !== null))
 const columns = computed(() => COLUMNS.map((id) => {
   const entries = onBoard.value.filter(entry => columnOf(entry.status) === id)
@@ -35,12 +40,45 @@ const columns = computed(() => COLUMNS.map((id) => {
     total: entries.length,
   }
 }))
-const visible = computed(() => columns.value.filter(column => column.id !== 'closed' || showClosed.value))
 const count = (id: Column) => columns.value.find(column => column.id === id)?.total ?? 0
 const empty = computed(() => !onBoard.value.length)
 const summary = computed(() => t.value.applications.applicationsPage.summary(onBoard.value.length - count('closed'), count('in_talks')))
 const next = computed(() => upcoming(onBoard.value, now.value))
 const followUps = computed(() => followUpsAhead(onBoard.value, now.value))
+
+// Up next (follow-ups and interviews) and the board are two views; the address keeps the one picked.
+type View = 'next' | 'board'
+const route = useRoute()
+const router = useRouter()
+const view = computed<View>(() => {
+  const asked = route.query.view
+  if (asked === 'next' || asked === 'board') return asked
+  return next.value.length || followUps.value.length ? 'next' : 'board'
+})
+const viewOptions = computed(() => [
+  { value: 'next' as const, label: t.value.applications.applicationsPage.upNext, count: next.value.length + followUps.value.length, test: 'view-next' },
+  { value: 'board' as const, label: t.value.applications.applicationsPage.board, count: onBoard.value.length, test: 'view-board' },
+])
+function pick(id: View) {
+  router.replace({ query: { ...route.query, view: id } })
+}
+
+// The list shows the active stages, or one stage; the address keeps it too.
+type Stage = 'active' | Column
+const stage = computed<Stage>(() => {
+  const asked = route.query.stage
+  return typeof asked === 'string' && (asked === 'active' || (COLUMNS as readonly string[]).includes(asked)) ? asked as Stage : 'active'
+})
+const stageOptions = computed(() => [
+  { value: 'active' as Stage, label: t.value.applications.applicationsPage.active, count: onBoard.value.length - count('closed'), test: 'filter-active' },
+  ...columns.value.map(column => ({ value: column.id as Stage, label: column.label, count: column.total, test: `filter-${column.id}` })),
+])
+const listed = computed(() => (stage.value === 'active'
+  ? columns.value.filter(column => column.id !== 'closed' && column.total)
+  : columns.value.filter(column => column.id === stage.value)))
+function filter(id: Stage) {
+  router.replace({ query: { ...route.query, view: 'board', stage: id } })
+}
 
 function downloadAll() {
   const all = upcoming(onBoard.value, now.value, 366)
@@ -86,82 +124,58 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1280px] flex-col gap-6">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="flex flex-col gap-1">
-        <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.applications.applicationsPage.title }}</h1>
-        <p class="m-0 text-[15px] leading-snug font-medium text-muted">
-          {{ loading || error || empty ? t.applications.applicationsPage.subtitle : `${t.applications.applicationsPage.subtitle} ${summary}` }}
-        </p>
-      </div>
-      <div v-if="!loading && !error && !empty" class="flex flex-wrap gap-2">
-        <UButton icon="i-lucide-chart-no-axes-column" :to="{ name: 'crashr-stats' }" :label="t.applications.applicationsPage.stats" color="neutral" variant="outline" />
-        <UButton v-if="next.length" icon="i-lucide-calendar" :label="t.applications.applicationsPage.calendar" color="neutral" variant="outline" @click="downloadAll" />
-        <UButton
-          :label="showClosed ? t.applications.applicationsPage.hideClosed : t.applications.applicationsPage.showClosed(count('closed'))"
-          :aria-pressed="showClosed"
-          color="neutral"
-          variant="outline"
-          class="max-[899px]:hidden"
-          @click="showClosed = !showClosed"
-        />
-      </div>
-    </div>
+  <div class="flex w-full flex-col gap-6">
+    <PageHeader :title="t.applications.applicationsPage.title" :subtitle="loading || error || empty ? t.applications.applicationsPage.subtitle : `${t.applications.applicationsPage.subtitle} ${summary}`">
+      <template v-if="!loading && !error && !empty" #actions>
+        <AppButton icon="i-lucide-chart-no-axes-column" :to="{ name: 'crashr-stats' }" :label="t.applications.applicationsPage.stats" />
+        <AppButton v-if="next.length" icon="i-lucide-calendar" :label="t.applications.applicationsPage.calendar" @click="downloadAll" />
+      </template>
+    </PageHeader>
 
-    <USkeleton v-if="loading" class="h-40 w-full rounded-[14px]" />
-    <UAlert v-else-if="error" color="error" variant="subtle" :title="t.applications.applicationsPage.loadError" :description="t.applications.tryLater" />
-    <div v-else-if="empty" class="flex flex-col gap-2.5 rounded-[14px] border border-default bg-elevated p-[22px]">
-      <p class="m-0 text-[15px] leading-normal font-medium text-muted">{{ t.applications.applicationsPage.empty }}</p>
-      <UButton :to="{ name: 'crashr-saved' }" :label="t.applications.applicationsPage.goToSaved" size="lg" block class="justify-center" />
-    </div>
-    <template v-else>
-      <UpNext v-if="next.length || followUps.length" :items="next" :follow-ups="followUps" :now="now" @open="open" @follow-up="askFollowUp" />
+    <LoadState :loading="loading" :error="Boolean(error)" :error-title="t.applications.applicationsPage.loadError" :error-description="t.applications.tryLater">
+      <EmptyState v-if="empty" :message="t.applications.applicationsPage.empty">
+        <template #action>
+          <AppButton :to="{ name: 'crashr-saved' }" :label="t.applications.applicationsPage.goToSaved" kind="primary" size="lg" block />
+        </template>
+      </EmptyState>
+      <template v-else>
+        <SegmentedControl :model-value="view" mode="tabs" :options="viewOptions" :label="t.applications.applicationsPage.view" @update:model-value="pick" />
 
-      <div role="group" :aria-label="t.applications.applicationsPage.stage" class="flex gap-1.5 overflow-x-auto min-[900px]:hidden">
-        <UButton
-          v-for="column in columns"
-          :key="column.id"
-          :label="`${column.label} ${column.total}`"
-          :aria-pressed="shown === column.id"
-          color="neutral"
-          :variant="shown === column.id ? 'solid' : 'outline'"
-          class="flex-none rounded-full"
-          @click="shown = column.id"
-        />
-      </div>
-      <div class="grid grid-cols-1 items-start gap-4" :class="showClosed ? 'min-[900px]:grid-cols-4' : 'min-[900px]:grid-cols-3'">
-        <section
-          v-for="column in columns"
-          :key="column.id"
-          :aria-label="column.label"
-          class="flex-col gap-2.5 rounded-[16px] border p-3.5"
-          :class="[
-            shown === column.id ? 'flex' : 'hidden',
-            visible.some(item => item.id === column.id) ? 'min-[900px]:flex' : 'min-[900px]:hidden',
-            column.id === 'closed' ? 'border-dashed border-default' : 'border-default bg-muted',
-          ]"
-          :data-test="`stage-${column.id}`"
-        >
-          <div class="flex items-center gap-2.5 px-0.5 pb-1">
-            <span
-              class="size-2.5 rounded-full"
-              :class="{ cv_ready: 'bg-crashr-500', applied: 'bg-ink-400', in_talks: 'bg-crashr-300', closed: 'bg-ink-600' }[column.id]"
-              aria-hidden="true"
-            />
-            <h2 class="m-0 text-base font-extrabold">{{ column.label }}</h2>
-            <span class="text-sm font-bold text-dimmed">{{ column.total }}</span>
-          </div>
-          <p v-if="!column.total" class="m-0 px-0.5 py-1 text-sm leading-snug font-medium text-muted">{{ column.empty }}</p>
-          <div
-            v-if="column.total"
-            class="-me-1.5 flex flex-col gap-2.5 pe-1.5 [scrollbar-width:thin] min-[900px]:max-h-[calc(100dvh-18rem)] min-[900px]:min-h-64 min-[900px]:overflow-y-auto"
-            :data-test="`cards-${column.id}`"
+        <template v-if="view === 'next'">
+          <UpNext v-if="next.length || followUps.length" :items="next" :follow-ups="followUps" :now="now" @open="open" @follow-up="askFollowUp" />
+          <EmptyState v-else :message="t.applications.applicationsPage.nothingNext" data-test="up-next-empty">
+            <template #action>
+              <AppButton :label="t.applications.applicationsPage.openBoard" class="self-start" @click="pick('board')" />
+            </template>
+          </EmptyState>
+        </template>
+
+        <template v-else>
+          <FilterChips :model-value="stage" :options="stageOptions" :label="t.applications.applicationsPage.stage" @update:model-value="filter" />
+          <EmptyState v-if="!listed.length" :message="t.applications.applicationsPage.noActive" />
+          <section
+            v-for="column in listed"
+            :key="column.id"
+            :aria-label="column.label"
+            class="flex flex-col gap-2"
+            :data-test="`stage-${column.id}`"
           >
-            <ApplicationCard v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" @follow-up="askFollowUp" />
-          </div>
-        </section>
-      </div>
-    </template>
+            <SectionLabel :count="column.total" class="px-1">
+              <span
+                class="size-2 rounded-full"
+                :class="{ cv_ready: 'bg-crashr-500', applied: 'bg-ink-400', in_talks: 'bg-crashr-300', closed: 'bg-ink-600' }[column.id]"
+                aria-hidden="true"
+              />
+              {{ column.label }}
+            </SectionLabel>
+            <EmptyState v-if="!column.total" :message="column.empty" size="md" />
+            <ListCard v-else :data-test="`cards-${column.id}`">
+              <ApplicationRow v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" @follow-up="askFollowUp" />
+            </ListCard>
+          </section>
+        </template>
+      </template>
+    </LoadState>
 
     <ApplicationPanel v-model:open="panel.open" :entry="panelEntry" :add-interview="panel.addInterview" :now="now" @follow-up="askFollowUp" />
     <FollowUpDialog

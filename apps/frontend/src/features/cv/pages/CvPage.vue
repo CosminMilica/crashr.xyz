@@ -4,6 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { atLeast } from '@/features/applications/api/applications.schema'
 import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
 import { saveFile } from '@/features/common/download'
+import AppButton from '@/features/common/components/AppButton.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { t } from '@/features/common/i18n'
 import AtsCard from '../components/AtsCard.vue'
 import CvPaper from '../components/CvPaper.vue'
@@ -22,6 +25,7 @@ const { data: cv, isPending } = useLatestCvQuery(() => props.id)
 const { statuses } = useApplicationStatuses()
 const { setStatus } = useApplicationMutations()
 const mode = ref<'profile' | 'tailored'>('tailored')
+const modes = computed(() => [{ value: 'profile' as const, label: t.value.cv.cvPage.profileVersion }, { value: 'tailored' as const, label: t.value.cv.cvPage.tailored }])
 const template = useCvTemplate()
 
 const applied = computed(() => atLeast(statuses.value.get(props.id), 'applied'))
@@ -51,34 +55,19 @@ async function download(format: 'pdf' | 'docx') {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[1080px]">
+  <div class="w-full">
     <USkeleton v-if="isPending" class="h-64 w-full" />
     <div v-else-if="!cv || !document" class="flex flex-col gap-2.5 pt-6">
-      <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.cv.cvPage.emptyTitle }}</h1>
-      <p class="m-0 text-base leading-normal font-medium text-muted">{{ t.cv.cvPage.emptyText }}</p>
-      <UButton :to="{ name: 'crashr-job-add' }" :label="t.cv.cvPage.addJob" size="lg" block class="mt-2 justify-center" />
+      <PageHeader :title="t.cv.cvPage.emptyTitle" :subtitle="t.cv.cvPage.emptyText" />
+      <AppButton :to="{ name: 'crashr-job-add' }" :label="t.cv.cvPage.addJob" kind="primary" size="lg" block class="mt-2" />
     </div>
     <div v-else class="flex flex-col gap-4 min-[900px]:grid min-[900px]:grid-cols-[380px_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-x-12">
       <div class="contents min-[900px]:col-start-1 min-[900px]:row-start-1 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-4">
-        <UButton :to="{ name: 'crashr-applications' }" :label="t.cv.cvPage.applications" icon="i-lucide-chevron-left" variant="ghost" color="neutral" class="order-0 self-start px-1 text-toned" />
-        <div class="order-1 -mt-2.5 flex flex-col gap-1">
-          <h1 class="m-0 text-[26px] leading-tight font-extrabold tracking-tight">{{ t.cv.cvPage.ready }}</h1>
-          <p class="m-0 text-[15px] font-medium text-muted">{{ t.cv.cvPage.forJob(cv.job_title, cv.company) }}</p>
+        <AppButton :to="{ name: 'crashr-applications' }" :label="t.cv.cvPage.applications" icon="i-lucide-chevron-left" kind="ghost" class="order-0 self-start px-1 text-toned" />
+        <PageHeader :title="t.cv.cvPage.ready" :subtitle="t.cv.cvPage.forJob(cv.job_title, cv.company)" class="order-1 -mt-2.5">
           <p class="m-0 text-[13px] font-medium text-dimmed" data-test="written-by">{{ authorshipLine(cv) }}</p>
-        </div>
-        <div class="order-2 flex gap-1.5 rounded-[10px] bg-accented p-1" role="group" :aria-label="t.cv.cvPage.version">
-          <UButton
-            v-for="option in [{ id: 'profile', label: t.cv.cvPage.profileVersion }, { id: 'tailored', label: t.cv.cvPage.tailored }] as const"
-            :key="option.id"
-            :label="option.label"
-            :aria-pressed="mode === option.id"
-            color="neutral"
-            :variant="mode === option.id ? 'soft' : 'ghost'"
-            class="flex-1 justify-center text-[15px]"
-            :class="mode === option.id ? 'bg-ink-700' : ''"
-            @click="mode = option.id"
-          />
-        </div>
+        </PageHeader>
+        <SegmentedControl v-model="mode" :options="modes" :label="t.cv.cvPage.version" block class="order-2" />
         <div class="order-2 flex flex-col gap-1.5">
           <span class="text-[13px] font-bold text-muted">{{ t.cv.cvPage.template }}</span>
           <TemplatePicker v-model="template" />
@@ -87,31 +76,27 @@ async function download(format: 'pdf' | 'docx') {
         <TailoringCard v-if="mode === 'tailored' && cv.tailoring" :tailoring="cv.tailoring" class="order-3" />
         <div class="order-6 flex flex-col gap-2.5">
           <div class="flex gap-2">
-            <UButton :label="t.cv.cvPage.downloadPdf" :loading="downloading === 'pdf'" size="lg" class="flex-1 justify-center" @click="download('pdf')" />
-            <UButton label="DOCX" :loading="downloading === 'docx'" color="neutral" variant="outline" size="lg" class="justify-center" @click="download('docx')" />
+            <AppButton :label="t.cv.cvPage.downloadPdf" :loading="downloading === 'pdf'" kind="primary" size="lg" class="flex-1 justify-center" @click="download('pdf')" />
+            <AppButton label="DOCX" :loading="downloading === 'docx'" size="lg" @click="download('docx')" />
           </div>
           <p v-if="downloadFailed" role="alert" class="m-0 text-center text-[13px] font-bold text-ember-400">{{ t.cv.cvPage.downloadFailed }}</p>
           <span class="text-center text-xs font-medium text-muted">{{ cv.file_name }}</span>
-          <UButton
+          <AppButton
             :label="applied ? t.cv.cvPage.applied : t.cv.cvPage.markApplied"
-            color="neutral"
-            :variant="applied ? 'soft' : 'outline'"
+            :kind="applied ? 'soft' : 'secondary'"
             size="lg"
             block
-            class="justify-center"
             :disabled="applied"
             @click="setStatus.mutate({ jobId: id, status: 'applied' })"
           />
         </div>
       </div>
       <div class="contents min-[900px]:col-start-2 min-[900px]:row-start-1 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-4">
-        <UButton
+        <AppButton
           v-if="mode === 'tailored' && cv.tailored"
           :to="{ name: 'crashr-cv-edit', params: { id } }"
           :label="t.cv.editor.edit"
           icon="i-lucide-pencil"
-          color="neutral"
-          variant="outline"
           class="order-4 self-end"
         />
         <CvPaper class="order-4" :document="document" :template="template" :photo="photo" :highlights="mode === 'tailored' ? cv.highlights : []" />

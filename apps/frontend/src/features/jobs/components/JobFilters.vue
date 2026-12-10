@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
 import ToggleChip from '@/features/common/components/ToggleChip.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { t } from '@/features/common/i18n'
@@ -23,15 +26,13 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[620px] flex-col gap-4">
-    <div class="flex flex-col gap-1">
-      <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.jobs.search.title }}</h1>
-      <p class="m-0 text-[15px] leading-snug font-medium text-muted">{{ t.jobs.search.intro }}</p>
+  <div class="flex w-full flex-col gap-4">
+    <PageHeader :title="t.jobs.search.title" :subtitle="t.jobs.search.intro">
       <p v-if="note" class="m-0 mt-1.5 flex items-start gap-1.5 text-[13px] leading-snug font-semibold text-ink-300" data-test="market-note">
         <UIcon name="i-lucide-map-pin" class="mt-px size-4 shrink-0 text-crashr-400" />
         <span>{{ note }} <RouterLink :to="{ name: 'crashr-profile' }" class="underline">{{ t.jobs.search.changeInProfile }}</RouterLink></span>
       </p>
-    </div>
+    </PageHeader>
 
     <UFormField :label="t.jobs.search.what" :ui="{ label: 'text-xs font-extrabold tracking-wider text-muted uppercase' }">
       <UInput v-model="search.query" :placeholder="t.jobs.search.whatPlaceholder" size="lg" class="w-full" />
@@ -81,24 +82,23 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
     </div>
 
     <div class="mt-1 flex flex-col gap-2">
-      <UButton :label="showLabel" :disabled="!count" size="lg" block class="justify-center" @click="emit('show')" />
-      <UButton :label="t.jobs.search.reset" variant="link" color="neutral" class="justify-center text-muted underline" @click="search.reset()" />
+      <AppButton :label="showLabel" :disabled="!count" kind="primary" size="lg" block @click="emit('show')" />
+      <AppButton :label="t.jobs.search.reset" kind="link" class="justify-center" @click="search.reset()" />
     </div>
     <div class="flex items-center gap-3 text-xs font-extrabold tracking-wider text-ink-500 uppercase" aria-hidden="true">
       <span class="h-px flex-1 bg-(--ui-border)" />{{ t.jobs.search.alreadyFound }}<span class="h-px flex-1 bg-(--ui-border)" />
     </div>
-    <RouterLink
-      :to="{ name: 'crashr-job-add' }"
-      class="flex w-full items-center gap-3.5 rounded-[14px] border-[1.5px] border-dashed border-ink-600 bg-elevated px-4 py-3.5 text-left hover:bg-accented"
-    >
-      <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-accented text-crashr-400">
-        <UIcon name="i-lucide-link" class="size-5" />
+    <AppCard :to="{ name: 'crashr-job-add' }" border="dashed" class="block w-full text-left">
+      <span class="flex items-center gap-3.5">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-accented text-crashr-400">
+          <UIcon name="i-lucide-link" class="size-5" />
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="text-[15px] font-extrabold">{{ t.jobs.search.addTitle }}</span>
+          <span class="text-[13px] leading-snug font-medium text-muted">{{ t.jobs.search.addText }}</span>
+        </span>
+        <UIcon name="i-lucide-chevron-right" class="size-[18px] shrink-0 text-muted" />
       </span>
-      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span class="text-[15px] font-extrabold">{{ t.jobs.search.addTitle }}</span>
-        <span class="text-[13px] leading-snug font-medium text-muted">{{ t.jobs.search.addText }}</span>
-      </span>
-      <UIcon name="i-lucide-chevron-right" class="size-[18px] shrink-0 text-muted" />
-    </RouterLink>
+    </AppCard>
   </div>
 </template>

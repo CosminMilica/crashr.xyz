@@ -19,6 +19,15 @@ describe('ScoreTile', () => {
     expect(document.querySelector('[aria-label]')!.getAttribute('aria-label')).toBe('about 3.4 out of 5 fit')
   })
 
+  it('colours the fit against the person’s bar, down to a small tile for a table row', async () => {
+    await mountPage(ScoreTile, { at: '/jobs', props: { fit: 4.6, size: 'xs', tone: 'above' } })
+    expect(document.querySelector('[data-test="fit"]')!.className).toContain('bg-crashr-600')
+    expect(document.querySelector('[data-test="fit"]')!.className).toContain('h-9')
+    document.body.innerHTML = ''
+    await mountPage(ScoreTile, { at: '/jobs', props: { fit: 2.9, tone: 'below' } })
+    expect(document.querySelector('[data-test="fit"]')!.className).toContain('bg-accented')
+  })
+
   it('writes the fit the Romanian way in Romanian', async () => {
     setLocale('ro')
     await mountPage(ScoreTile, { at: '/jobs', props: { fit: 3.4 } })

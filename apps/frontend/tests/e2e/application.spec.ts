@@ -30,7 +30,7 @@ test('the application shell boots on the landing route with its menus', async ({
   page.on('pageerror', error => errors.push(error.message));
   await mockSession(page);
   await page.goto('/');
-  await expect(page.locator('[data-shell="header"]')).toBeVisible();
+  await expect(page.locator('[data-shell="side-nav"]')).toBeVisible();
   // Nuxt UI's palette applies: under the content-security policy only its
   // nonce lets the palette element in, and nothing else defines the shades.
   const shade = await page.evaluate(() =>
@@ -48,7 +48,7 @@ if (application.builtin.includes('not_found')) test('an unknown address opens th
   await page.goto('/no-such-page-anywhere');
   await expect(page.getByText('Page not found')).toBeVisible();
   await page.getByRole('link', { name: 'Back to start' }).click();
-  await expect(page.locator('[data-shell="header"]')).toBeVisible();
+  await expect(page.locator('[data-shell="side-nav"]')).toBeVisible();
 });
 
 // The configuration names a sub-menu item with a route: opening its parent and the item
@@ -86,14 +86,23 @@ if (placeholder) test('an item without a destination opens the placeholder route
   expect(errors).toEqual([]);
 });
 
-// From 900px the primary menu is tabs in the header, with no sidebar, and the avatar opens the account menu.
-test('on a wide screen the primary menu is tabs in the header, and the avatar opens the account menu', async ({ page }) => {
+// From 900px the primary menu is a panel on the left, with no header, the avatar on top opens the account menu, and
+// the panel folds to its icons and comes back.
+test('on a wide screen the primary menu is a panel on the left, and the avatar opens the account menu', async ({ page }) => {
   await mockSession(page);
   await page.goto('/');
-  const header = page.locator('[data-shell="header"]');
-  for (const label of topLevel) await expect(header.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label })).toBeVisible();
-  await expect(header.getByRole('button', { name: 'Open sidebar' })).toBeHidden();
-  await header.getByRole('button', { name: 'Your profile and menu' }).click();
+  const side = page.locator('[data-shell="side-nav"]');
+  const main = side.getByRole('navigation', { name: 'Main' });
+  for (const label of topLevel) await expect(main.getByRole('link', { name: label })).toBeVisible();
+  await expect(page.locator('[data-shell="header"]')).toBeHidden();
+  expect((await side.boundingBox())!.x).toBeLessThan(2);
+  await side.getByRole('button', { name: 'Collapse the menu' }).click();
+  await expect(side).toHaveAttribute('data-folded', 'true');
+  await expect.poll(async () => (await side.boundingBox())!.width).toBeLessThan(80);
+  for (const label of topLevel) await expect(main.getByRole('link', { name: label })).toBeVisible();
+  await side.getByRole('button', { name: 'Expand the menu' }).click();
+  await expect(side).toHaveAttribute('data-folded', 'false');
+  await side.getByRole('button', { name: 'Your profile and menu' }).click();
   for (const item of layout.menus.account.flatMap(section => section.items)) {
     await expect(page.getByRole('menuitem', { name: item.label })).toBeVisible();
   }

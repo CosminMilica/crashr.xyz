@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { saveFile } from '@/features/common/download'
 import { computed, ref, watch } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
+import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { t } from '@/features/common/i18n'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { cvApi } from '../api/cvApi'
@@ -23,9 +26,9 @@ const TABS = ['letter', 'note', 'message', 'follow_up'] as const
 type Tab = typeof TABS[number]
 const tab = ref<Tab>(props.start ?? 'letter')
 // Opened for its follow-up, the card comes into view once its texts are there.
-const card = ref<HTMLElement | null>(null)
+const card = ref<{ $el: HTMLElement } | null>(null)
 watch(() => props.start && letter.value?.status === 'ready', (shown) => {
-  if (shown) card.value?.scrollIntoView?.({ block: 'start' })
+  if (shown) card.value?.$el.scrollIntoView?.({ block: 'start' })
 }, { flush: 'post' })
 const tabs = computed(() => TABS.map(id => ({ id, ...t.value.cv.letter.tabs[id] })))
 const current = computed(() => t.value.cv.letter.tabs[tab.value])
@@ -90,7 +93,7 @@ const startWriting = () => write.mutate(recruiter.value)
 </script>
 
 <template>
-  <section ref="card" class="flex flex-col gap-3 rounded-2xl border border-default bg-elevated p-4" :aria-label="t.cv.letter.title" data-test="letter">
+  <AppCard ref="card" as="section" class="flex flex-col gap-3" :aria-label="t.cv.letter.title" data-test="letter">
     <SectionLabel as="h2">{{ t.cv.letter.title }}</SectionLabel>
     <USkeleton v-if="isPending" class="h-20 w-full" />
     <div v-else-if="letter?.status === 'writing'" class="flex flex-col gap-2" data-test="letter-writing">
@@ -100,20 +103,7 @@ const startWriting = () => write.mutate(recruiter.value)
       <USkeleton class="h-3 w-4/5" />
     </div>
     <template v-else-if="letter?.status === 'ready' && letter.texts">
-      <div class="flex gap-1 overflow-x-auto rounded-[10px] bg-accented p-1" role="group" :aria-label="t.cv.letter.tabsLabel">
-        <UButton
-          v-for="item in tabs"
-          :key="item.id"
-          :label="item.label"
-          :aria-pressed="tab === item.id"
-          color="neutral"
-          :variant="tab === item.id ? 'soft' : 'ghost'"
-          size="sm"
-          class="shrink-0 flex-1 justify-center"
-          :class="tab === item.id ? 'bg-ink-700' : ''"
-          @click="tab = item.id"
-        />
-      </div>
+      <SegmentedControl v-model="tab" :options="tabs.map(item => ({ value: item.id, label: item.label }))" :label="t.cv.letter.tabsLabel" size="sm" block class="overflow-x-auto" />
       <p class="m-0 text-[13px] leading-snug font-medium text-muted">{{ current.hint }}</p>
       <p v-if="!draft.body" class="m-0 text-sm font-medium text-muted" data-test="letter-empty">{{ t.cv.letter.empty }}</p>
       <template v-else>
@@ -121,19 +111,19 @@ const startWriting = () => write.mutate(recruiter.value)
           <UFormField :label="t.cv.letter.subject" class="flex-1">
             <UInput v-model="draft.subject" class="w-full" />
           </UFormField>
-          <UButton :label="copied === 'subject' ? t.cv.letter.copied : t.cv.letter.copy" :aria-label="t.cv.letter.copySubject" color="neutral" variant="outline" @click="copy('subject')" />
+          <AppButton :label="copied === 'subject' ? t.cv.letter.copied : t.cv.letter.copy" :aria-label="t.cv.letter.copySubject" @click="copy('subject')" />
         </div>
         <UTextarea v-model="draft.body" autoresize :rows="tab === 'letter' ? 12 : 5" :aria-label="current.label" class="w-full" data-test="letter-text" />
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-semibold" :class="overLimit ? 'text-error' : 'text-muted'" data-test="letter-count">{{ count }}</span>
           <div class="flex gap-2">
-            <UButton v-if="edited" :label="t.cv.letter.undo" color="neutral" variant="ghost" size="sm" @click="drafts[tab] = written(letter)[tab]" />
-            <UButton :label="copied === 'body' ? t.cv.letter.copied : t.cv.letter.copy" :aria-label="current.copy" size="sm" @click="copy('body')" />
+            <AppButton v-if="edited" :label="t.cv.letter.undo" kind="ghost" size="sm" @click="drafts[tab] = written(letter)[tab]" />
+            <AppButton :label="copied === 'body' ? t.cv.letter.copied : t.cv.letter.copy" :aria-label="current.copy" kind="primary" size="sm" @click="copy('body')" />
           </div>
         </div>
         <div v-if="tab === 'letter'" class="flex gap-2">
-          <UButton :label="t.cv.letter.downloadPdf" :aria-label="t.cv.letter.downloadPdfLabel" :loading="downloading" class="flex-1 justify-center" @click="download('pdf')" />
-          <UButton label="DOCX" :aria-label="t.cv.letter.downloadDocxLabel" color="neutral" variant="outline" :disabled="downloading" class="justify-center" @click="download('docx')" />
+          <AppButton :label="t.cv.letter.downloadPdf" :aria-label="t.cv.letter.downloadPdfLabel" kind="primary" :loading="downloading" class="flex-1 justify-center" @click="download('pdf')" />
+          <AppButton label="DOCX" :aria-label="t.cv.letter.downloadDocxLabel" :disabled="downloading" @click="download('docx')" />
         </div>
         <p v-if="downloadFailed" class="m-0 text-[13px] font-medium text-error">{{ t.cv.letter.fileFailed }}</p>
       </template>
@@ -150,15 +140,13 @@ const startWriting = () => write.mutate(recruiter.value)
       <UFormField :label="t.cv.letter.recruiter">
         <UInput v-model="recruiter" maxlength="80" placeholder="Ana Popescu" class="w-full" />
       </UFormField>
-      <UButton
+      <AppButton
         type="submit"
         :label="letter?.status === 'ready' ? t.cv.letter.writeAgain : letter?.status === 'failed' ? t.common.actions.retry : t.cv.letter.write"
-        :color="letter?.status === 'ready' ? 'neutral' : 'primary'"
-        :variant="letter?.status === 'ready' ? 'outline' : 'solid'"
+        :kind="letter?.status === 'ready' ? 'secondary' : 'primary'"
         :loading="write.isPending.value"
         block
-        class="justify-center"
       />
     </form>
-  </section>
+  </AppCard>
 </template>

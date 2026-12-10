@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, shallowRef, watch } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import { POSTED_WINDOWS, type PostedWindow } from '../posted'
 import { useJobSearchStore } from '../stores/search'
@@ -33,10 +34,8 @@ function pick(value: { start?: Day, end?: Day } | null) {
 
 <template>
   <UPopover v-model:open="open" :content="{ align: 'end' }">
-    <UButton
+    <AppButton
       :size="size"
-      color="neutral"
-      variant="outline"
       icon="i-lucide-calendar"
       trailing-icon="i-lucide-chevron-down"
       :label="search.postedText"
@@ -63,7 +62,7 @@ function pick(value: { start?: Day, end?: Day } | null) {
         </ul>
         <div v-if="search.posted === 'custom'" class="flex flex-col gap-1 border-t border-default pt-2 sm:border-s sm:border-t-0 sm:ps-2 sm:pt-0" data-test="posted-range">
           <UCalendar :model-value="range as never" range :aria-label="t.jobs.search.postedLabel" @update:model-value="(value: unknown) => pick(value as never)" />
-          <UButton :label="t.jobs.search.clearDates" variant="link" color="neutral" size="xs" class="self-end" @click="pick(null)" />
+          <AppButton :label="t.jobs.search.clearDates" kind="link" size="xs" class="self-end" @click="pick(null)" />
         </div>
       </div>
     </template>

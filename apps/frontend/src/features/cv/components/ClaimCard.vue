@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
 import { t } from '@/features/common/i18n'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import type { PrepQuestions } from '../api/cv.schema'
@@ -20,7 +22,7 @@ const statusLabel = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2 rounded-[10px] border border-default bg-elevated p-3" data-test="claim">
+  <AppCard padding="sm" class="flex flex-col gap-2" data-test="claim">
     <h3 class="m-0 text-sm leading-snug font-bold">{{ question }}</h3>
     <template v-if="!answer">
       <div v-if="suggestions.length" class="flex flex-col gap-1.5" role="group" :aria-label="t.cv.claim.fromProfileFor(question)">
@@ -45,24 +47,24 @@ const statusLabel = computed(() => {
         class="w-full"
         @update:model-value="(value: string) => answers.setDraft(key, String(value))"
       />
-      <UButton
+      <AppButton
         v-if="!answers.draft(key).trim()"
         :label="t.cv.claim.prefill"
-        variant="link"
+        kind="link"
         size="sm"
-        class="self-start px-1 text-[13px] text-crashr-400 underline"
+        class="self-start text-crashr-400"
         @click="answers.setDraft(key, claim.prefill)"
       />
       <RolePicker :name="question" :choices="prep.roleChoices(key)" @pick="id => prep.pickRole(key, id)" />
       <div class="flex flex-wrap items-center gap-2.5">
-        <UButton :label="t.cv.cards.addToCv" :disabled="!answers.canAdd(key)" :loading="answers.state.saving[key]" @click="prep.claimYes(claim.index)" />
-        <UButton :label="t.cv.claim.notReally" color="neutral" variant="outline" @click="answers.skip(key)" />
+        <AppButton :label="t.cv.cards.addToCv" kind="primary" :disabled="!answers.canAdd(key)" :loading="answers.state.saving[key]" @click="prep.claimYes(claim.index)" />
+        <AppButton :label="t.cv.claim.notReally" @click="answers.skip(key)" />
       </div>
     </template>
     <template v-else>
       <div class="flex items-center justify-between gap-2">
         <StatusTag :label="statusLabel" :tone="answer.status === 'skipped' ? 'muted' : 'added'" />
-        <UButton :label="t.cv.cards.change" variant="link" color="neutral" size="sm" class="px-1 text-[13px] text-muted underline" :loading="answers.state.saving[key]" @click="answers.undo(key)" />
+        <AppButton :label="t.cv.cards.change" kind="link" size="sm" :loading="answers.state.saving[key]" @click="answers.undo(key)" />
       </div>
       <template v-if="answer.status !== 'skipped'">
         <p class="m-0 text-sm leading-snug font-medium">{{ answers.textOf(key) }}</p>
@@ -70,5 +72,5 @@ const statusLabel = computed(() => {
       </template>
     </template>
     <p v-if="answers.state.errors[key]" role="alert" class="m-0 text-sm font-bold text-error">{{ answers.state.errors[key] }}</p>
-  </div>
+  </AppCard>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import type { Profile } from '../api/profile.schema'
 import { useProfileMutations, useProfilePhoto } from '../composables/useProfile'
@@ -36,15 +37,13 @@ async function pick(event: Event) {
       <span class="text-sm font-bold">{{ t.profile.about.photo }}</span>
       <span class="text-[13px] leading-snug font-medium text-muted">{{ t.profile.about.photoHint }}</span>
       <div class="flex flex-wrap gap-2">
-        <UButton
+        <AppButton
           :label="profile.has_photo ? t.profile.about.changePhoto : t.profile.about.uploadPhoto"
           :loading="setPhoto.isPending.value"
           size="sm"
-          color="neutral"
-          variant="outline"
           @click="picker?.click()"
         />
-        <UButton v-if="profile.has_photo" :label="t.profile.about.removePhoto" size="sm" color="neutral" variant="ghost" @click="removePhoto.mutate(undefined)" />
+        <AppButton v-if="profile.has_photo" kind="ghost" :label="t.profile.about.removePhoto" size="sm" @click="removePhoto.mutate(undefined)" />
       </div>
       <p v-if="failed" role="alert" class="m-0 text-[13px] font-bold text-error">{{ t.profile.about.photoFailed }}</p>
     </div>

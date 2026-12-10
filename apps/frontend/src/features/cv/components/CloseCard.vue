@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
+import AppCard from '@/features/common/components/AppCard.vue'
 import { t } from '@/features/common/i18n'
 import type { PrepQuestions } from '../api/cv.schema'
 import { gapKey, type Prep } from '../composables/usePrep'
@@ -13,7 +15,7 @@ const added = computed(() => answers.value.answer(key.value)?.status === 'added'
 </script>
 
 <template>
-  <div class="flex flex-col gap-2 rounded-[10px] border border-default bg-elevated p-3" data-test="close">
+  <AppCard padding="sm" class="flex flex-col gap-2" data-test="close">
     <div class="flex items-center justify-between gap-2">
       <h3 class="m-0 text-[17px] font-extrabold tracking-tight">{{ close.skill }}</h3>
       <StatusTag v-if="added" :label="t.cv.cards.added" tone="added" />
@@ -22,7 +24,7 @@ const added = computed(() => answers.value.answer(key.value)?.status === 'added'
     <p class="m-0 text-[13px] leading-snug font-medium text-muted">{{ t.cv.closeCard.note(close) }}</p>
     <template v-if="added">
       <p class="m-0 text-sm leading-snug font-medium">{{ answers.textOf(key) }}</p>
-      <UButton :label="t.cv.cards.change" variant="link" color="neutral" size="sm" class="self-start px-1 text-[13px] text-muted underline" :loading="answers.state.saving[key]" @click="answers.undo(key)" />
+      <AppButton :label="t.cv.cards.change" kind="link" size="sm" class="self-start" :loading="answers.state.saving[key]" @click="answers.undo(key)" />
     </template>
     <details v-else class="flex flex-col gap-2">
       <summary class="cursor-pointer text-[13px] font-bold text-crashr-300">{{ t.cv.closeCard.usedMyself(close.skill) }}</summary>
@@ -36,9 +38,9 @@ const added = computed(() => answers.value.answer(key.value)?.status === 'added'
           @update:model-value="(value: string) => answers.setDraft(key, String(value))"
         />
         <RolePicker :name="close.skill" :choices="prep.roleChoices(key)" @pick="id => prep.pickRole(key, id)" />
-        <UButton :label="t.cv.cards.addToCv" class="self-start" :disabled="!answers.canAdd(key)" :loading="answers.state.saving[key]" @click="prep.addGap(close.skill)" />
+        <AppButton :label="t.cv.cards.addToCv" kind="primary" class="self-start" :disabled="!answers.canAdd(key)" :loading="answers.state.saving[key]" @click="prep.addGap(close.skill)" />
       </div>
     </details>
     <p v-if="answers.state.errors[key]" role="alert" class="m-0 text-sm font-bold text-error">{{ answers.state.errors[key] }}</p>
-  </div>
+  </AppCard>
 </template>

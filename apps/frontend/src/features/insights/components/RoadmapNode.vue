@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import type { RoadmapNode } from '../learn/roadmap'
 
@@ -53,7 +54,7 @@ const summary = computed(() => [t.value.insights.stateShort[props.node.state], p
     >
       <div class="flex items-center justify-between gap-2">
         <span class="text-[13px] font-bold text-toned">{{ summary }}</span>
-        <UButton icon="i-lucide-x" :aria-label="t.insights.closeCard" color="neutral" variant="ghost" size="sm" @click="emit('toggle')" />
+        <AppButton kind="ghost" icon="i-lucide-x" :aria-label="t.insights.closeCard" size="sm" @click="emit('toggle')" />
       </div>
       <span v-if="hint" class="text-[13px] leading-snug font-semibold text-amber-300">{{ hint }}</span>
       <ul v-if="node.sources.length" class="m-0 flex list-none flex-col gap-1 p-0">

@@ -79,6 +79,8 @@ type fakeEmbeddings struct {
 	savedModels []string
 	roles       map[string][]float32
 	rolesErr    error
+	// afterVectors runs once, after the first read of the vectors: another run saving its work in between.
+	afterVectors func()
 }
 
 func newFakeEmbeddings(ads ...repositories.Ad) *fakeEmbeddings {
@@ -100,6 +102,10 @@ func (f *fakeEmbeddings) Vectors(_ context.Context, _ identity.IdentityContext, 
 		if vector, ok := f.vectors[id]; ok {
 			out[id] = vector
 		}
+	}
+	if hook := f.afterVectors; hook != nil {
+		f.afterVectors = nil
+		hook()
 	}
 	return out, nil
 }
@@ -240,6 +246,39 @@ func TestFitSimilaritiesEmbedNewAdsInTheBackgroundAndRemember(t *testing.T) {
 	got = service.Similarities(context.Background(), ana, []string{"DevOps Engineer", "Accountant"}, ids)
 	equal(t, got[accountant.ID], 1.0)
 	equal(t, embedder.callSizes(), []int{1, 3, 1})
+}
+
+func TestFitEmbedsNoAdAnotherRunEmbeddedSinceTheRequestRead(t *testing.T) {
+	devops, accountant := adNamed("DevOps Engineer"), adNamed("Accountant")
+	store, embedder := newFakeEmbeddings(devops, accountant), &fakeEmbedder{}
+	store.afterVectors = func() { store.vectors[devops.ID] = []float32{1, 0} }
+	service := fit.New(embedder, store)
+	ana := identity.New(uuid.New(), "ana")
+
+	service.Similarities(context.Background(), ana, []string{"DevOps Engineer"}, idsOf(devops, accountant))
+	service.Wait()
+	equal(t, embedder.callSizes(), []int{1, 1})
+	equal(t, embedder.calls[1], []string{fit.AdText(accountant)})
+	equal(t, store.saved, 1)
+
+	// Every ad embedded meanwhile: the run asks the embedder nothing.
+	other := adNamed("Backend Developer")
+	store, embedder = newFakeEmbeddings(other), &fakeEmbedder{}
+	store.afterVectors = func() { store.vectors[other.ID] = []float32{1, 1} }
+	service = fit.New(embedder, store)
+	service.Similarities(context.Background(), ana, []string{"Backend"}, idsOf(other))
+	service.Wait()
+	equal(t, embedder.callSizes(), []int{1})
+	equal(t, store.saved, 0)
+
+	// Vectors that cannot be read again leave the ads for a later request.
+	store, embedder = newFakeEmbeddings(other), &fakeEmbedder{}
+	store.afterVectors = func() { store.vectorsErr = errors.New("db down") }
+	service = fit.New(embedder, store)
+	service.Similarities(context.Background(), ana, []string{"Backend"}, idsOf(other))
+	service.Wait()
+	equal(t, embedder.callSizes(), []int{1})
+	equal(t, store.saved, 0)
 }
 
 func TestFitEmbedsInBatchesAndOneRunPerTenantAtATime(t *testing.T) {
