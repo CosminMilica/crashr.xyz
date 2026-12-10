@@ -21,6 +21,10 @@ Most CVs are sent as they are, or stuffed with keywords. crashr does what a good
 job ad, works out what the company really needs, picks the strongest proof from your experience, and writes a
 one-page CV around it, in the company's own words. It never invents a skill, a number or a result.
 
+<p align="center">
+  <a href="docs/images/crashr-demo.mp4"><img src="docs/images/crashr-demo.jpg" alt="crashr demo: find jobs, prepare a tailored CV, track applications and read the market" width="800"></a>
+</p>
+
 ## What it does
 
 | | |
