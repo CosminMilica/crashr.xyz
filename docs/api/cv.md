@@ -190,9 +190,20 @@ title, else its level and field. The contact line carries the city and country.
 
 ## ATS checks
 
-Twelve checks run on the tailored version: layout and headings, email and phone, location, month-and-year dates on
-every role kept, the job title in the summary, the job's keywords present and used in sentences, responsibilities
-mirrored, action verbs, results with numbers, and length.
+Fourteen checks run on the tailored version: layout and headings, email and phone, location, month-and-year dates on
+every role kept, the job title in the summary, the job's requirements (below), responsibilities mirrored, action
+verbs, results with numbers, and length.
+
+A requirement is held when the job page shows it as matched: the person has the skill, or a close tool
+(`cvdoc.MatchJob`). A requirement held through a close tool counts as named when the CV names that tool or their
+category, since the CV never names the requirement itself.
+
+| Check | `n` of `of` | Passes when | `items` |
+| --- | --- | --- | --- |
+| `keywords` | held requirements the skills or the bullets name, of the held ones | all are named | the held ones left out |
+| `keywords_top` | held must-haves in the headline, the summary or the first role's first two bullets, of the held must-haves | at least half, or all when there are at most two | the held must-haves not there |
+| `keywords_missing` | requirements not held (`n` only) | always | the requirements not held |
+| `keywords_in_context` | held requirements the bullets name, of the held ones named | at least 60% | |
 
 ## Written by Claude
 
@@ -209,7 +220,24 @@ cites the facts it rests on. The code keeps a sentence only when:
   EKS for Kubernetes) unless a fact it cites names it. A tool name that is also a word ("Go", "React", "Helm") counts
   only capitalized and not as the sentence's first word, so "go live" or "React to alerts" name no tool;
 - a bullet does not name the company being applied to;
+- its strongest verb claims no more than its cited facts about the person (below);
 - it is at most 300 characters.
+
+Verbs have three levels, in English and Romanian, matched as whole words without case or diacritics
+(`grounding.Level`):
+
+| Level | Verbs |
+| --- | --- |
+| 1, took part | helped, assisted, supported, contributed, participated, collaborated, worked on, was involved, used (not "used by"); ajutat, sprijinit, contribuit, participat, colaborat, lucrat la, folosit, utilizat |
+| 2, did | the action verbs of `cvdoc` not in 1 or 3, in the past ("migrated", "ran") and after "to", "I" or "we" or at the start ("Run the clusters"); managed, coordinated, gestionat and coordonat without people; implementat, construit, migrat, automatizat, administrat and the like |
+| 3, owned | led, headed, owned, directed, spearheaded, oversaw, architected, founded, initiated and their forms; leading, leads or heads followed by "a", "the", "team" and the like; own, lead, head after "I", "we", "to" or at the start before an object ("Own the CI platform", not "Lead time"); managed, coordinated, gestionat or coordonat with team, engineers, people, echipa, oameni and the like within four words; condus, initiat, fost responsabil |
+
+The sentence's highest level is at most the highest level of the facts about the person it cites; a fact with none
+of these verbs ("Kubernetes clusters for 30 services") counts as 2. The job's facts do not count. A sentence that
+claims more is refused as "claims led, the cited facts say used", or "the cited facts say no ownership" when none of
+them has a verb. It holds wherever `grounding.Check` runs: CVs, letters and messages, the prep's pitch and answers,
+stories and practice's stronger answer. What landed and what to sharpen in practice feedback, and a prep question's
+why, have checks of their own and do not apply it.
 
 Numbers are compared by value. Thousands may be separated by ",", "." or a space ("180,000", "180.000", "180 000"),
 "1.5k", "2M", "2 million" or "1,5 mii" are multiplied out, and "1500" and "1,500" are one number. In the sentence, a
@@ -263,8 +291,9 @@ stronger".
 
 The texts the rules write are in English, with what the web app needs to word them in its own language: a gap's
 `skill`, a related requirement's `skill`, `via` and `category`, a responsibility's `text`, and each ATS check's `id`
-(`layout`, `headings`, `contact`, `location`, `dates`, `title`, `keywords`, `keywords_in_context`, `responsibilities`,
-`verbs`, `numbers`, `pages`) with its counts `n` of `of` and the job's `title`. A check the web app does not know shows
+(`layout`, `headings`, `contact`, `location`, `dates`, `title`, `keywords`, `keywords_top`, `keywords_missing`,
+`keywords_in_context`, `responsibilities`, `verbs`, `numbers`, `pages`) with its counts `n` of `of`, the job's
+`title` and the requirements it names in `items`. A check the web app does not know shows
 its `label` and `hint`.
 
 ## A profile complete enough for Claude

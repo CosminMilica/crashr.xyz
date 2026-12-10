@@ -67,7 +67,7 @@ func TestWriterWritesWithClaudeAndChecksEverySentence(t *testing.T) {
 	equal(t, by, models.Authorship{WrittenBy: "claude", Model: "claude-sonnet-5-5", Refused: 2})
 	equal(t, written.Tailored.Experience[0].Bullets[0], "Developed and maintained CI/CD pipelines for internal services with Git.")
 	equal(t, written.Profile.Headline, "DevOps Engineer")
-	equal(t, written.Ats.Total, 12)
+	equal(t, written.Ats.Total, 14)
 	equal(t, model.last.System != "" && model.last.Schema != "" && model.last.Prompt != "", true)
 
 	// Asked for on 2026-08-31 the person had 5 years, so the summary's "6 years" is refused too.
@@ -290,7 +290,8 @@ func TestWriterWritesFromTheRequirementsTheAnalysisRead(t *testing.T) {
 	equal(t, jobs.sent, 1)
 	equal(t, jobs.must, []string{"Terraform"})
 	equal(t, jobs.nice, []string{"Python"})
-	equal(t, checkStartingWith(t, written.Ats.Checks, "Keywords from the job").Label, "Keywords from the job: 1 of 2")
+	equal(t, checkStartingWith(t, written.Ats.Checks, "Your requirements in the CV").Label, "Your requirements in the CV: 1 of 1")
+	equal(t, checkStartingWith(t, written.Ats.Checks, "Requirements your profile").Items, []string{"Terraform"})
 
 	stale := &memoryAnalyses{kept: map[uuid.UUID]json.RawMessage{}}
 	for id := range store.kept {

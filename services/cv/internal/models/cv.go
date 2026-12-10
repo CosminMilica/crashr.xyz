@@ -71,16 +71,18 @@ type CvDocument struct {
 }
 
 // AtsCheck is one check a screening system would make. ID names it for the web app, which words it in the person's
-// language from ID, N, Of and Title; Label and Hint are the English wording.
+// language from ID, N, Of, Title and Items; Label and Hint are the English wording.
 type AtsCheck struct {
 	ID    string `json:"id"`
 	OK    bool   `json:"ok"`
 	Label string `json:"label"`
 	Hint  string `json:"hint"`
-	// N of Of is the count a check reports ("Keywords from the job: 7 of 9"); Title is the job's title.
+	// N of Of is the count a check reports ("Your requirements in the CV: 7 of 9"); Title is the job's title.
 	N     int    `json:"n,omitempty"`
 	Of    int    `json:"of,omitempty"`
 	Title string `json:"title,omitempty"`
+	// Items are the requirements a keywords check names: left out of the CV, out of its top third, or not held.
+	Items []string `json:"items,omitempty"`
 }
 
 type Ats struct {

@@ -117,6 +117,17 @@ export function atsChecks(document: CvDocument, job: Job, profile: Profile, requ
   const inSentences = bullets.join(' ')
   const found = job.keywords.filter(keyword => hasWord(body, keyword))
   const inContext = job.keywords.filter(keyword => hasWord(inSentences, keyword))
+  const { matched, related } = matchJob(job, knownSkills(profile))
+  const holds = new Set([...matched, ...related.map(item => item.skill)].map(lc))
+  const held = job.keywords.filter(keyword => holds.has(lc(keyword)))
+  const lacking = job.keywords.filter(keyword => !holds.has(lc(keyword)))
+  const whole = [document.headline, document.summary, body].join(' ')
+  const leftOut = held.filter(keyword => !hasWord(whole, keyword))
+  const top = [document.headline, document.summary, ...(document.experience[0]?.bullets.slice(0, 2) ?? [])].join(' ')
+  const heldMust = job.must_have.filter(keyword => holds.has(lc(keyword)))
+  const notOnTop = heldMust.filter(keyword => !hasWord(top, keyword))
+  const onTop = heldMust.length - notOnTop.length
+  const topOk = heldMust.length <= 2 ? onTop === heldMust.length : onTop * 2 >= heldMust.length
   const firstWord = (bullet: string) => (bullet.match(/^(\w+)/)?.[1] ?? '').toLowerCase()
   const verbs = bullets.length > 0 && bullets.every(b => /ed$/.test(firstWord(b)) || ACTION_VERBS.includes(firstWord(b)))
   const withNumbers = bullets.filter(bullet => /\d/.test(bullet)).length
@@ -124,18 +135,23 @@ export function atsChecks(document: CvDocument, job: Job, profile: Profile, requ
   const roles = profile.experience.filter(role => !request.skip_roles.includes(role.id))
   const dated = roles.length > 0 && roles.every(role => MONTH.test(role.start) && (!role.end || MONTH.test(role.end)))
   const mirrored = new Set(request.confirmed.filter(index => job.key_responsibilities.includes(index))).size
-  const check = (id: string, ok: boolean, label: string, hint = '', counts: { n?: number, of?: number, title?: string } = {}) => ({ id, ok, label, hint, n: 0, of: 0, title: '', ...counts })
+  const check = (id: string, ok: boolean, label: string, hint = '', counts: { n?: number, of?: number, title?: string, items?: string[] } = {}) =>
+    ({ id, ok, label, hint, n: 0, of: 0, title: '', items: [] as string[], ...counts })
   return [
+    check('keywords', leftOut.length === 0, `Your requirements in the CV: ${held.length - leftOut.length} of ${held.length}`,
+      'Add them through Prepare your CV.', { n: held.length - leftOut.length, of: held.length, items: leftOut }),
+    check('keywords_top', topOk, `Your must-haves in the top third: ${onTop} of ${heldMust.length}`,
+      'Put them in your headline, summary or the first bullets of your latest role, in Prepare your CV.', { n: onTop, of: heldMust.length, items: notOnTop }),
+    check('keywords_missing', true, `Requirements your profile does not show: ${lacking.length}`,
+      'If you have them, tell us about them in Prepare your CV or in Profile.', { n: lacking.length, items: lacking }),
+    check('keywords_in_context', inContext.length >= Math.ceil(found.length * 0.6), `Keywords used in sentences, not only listed: ${inContext.length} of ${found.length}`,
+      'List the tools you used for each role in Profile.', { n: inContext.length, of: found.length }),
     check('layout', true, 'Single column, plain text, no tables or images'),
     check('headings', true, 'Standard headings: Summary, Skills, Experience, Education'),
     check('contact', Boolean(profile.email.trim() && profile.phone.trim()), 'Email and phone in the body, not in a header', 'Add them in Profile.'),
     check('location', Boolean(profile.city.trim() || profile.country.trim()), 'Location in the header', 'Add your city and country in Profile.'),
     check('dates', dated, 'Dates with month and year', 'Add the start month of each role in Profile.'),
     check('title', hasWord(document.headline, job.title), `Target job title “${job.title}” in the headline`, '', { title: job.title }),
-    check('keywords', found.length === job.keywords.length, `Keywords from the job: ${found.length} of ${job.keywords.length}`,
-      'The missing ones are not in your profile yet. Tell us about them in Prepare your CV.', { n: found.length, of: job.keywords.length }),
-    check('keywords_in_context', inContext.length >= Math.ceil(found.length * 0.6), `Keywords used in sentences, not only listed: ${inContext.length} of ${found.length}`,
-      'List the tools you used for each role in Profile.', { n: inContext.length, of: found.length }),
     check('responsibilities', mirrored > 0, `Job responsibilities mirrored: ${mirrored} of ${job.key_responsibilities.length}`,
       'Describe them in Prepare your CV.', { n: mirrored, of: job.key_responsibilities.length }),
     check('verbs', verbs, 'Every bullet starts with an action verb'),

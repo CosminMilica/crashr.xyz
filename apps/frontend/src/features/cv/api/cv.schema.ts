@@ -58,6 +58,8 @@ export const atsCheckSchema = z.object({
   n: z.number().default(0),
   of: z.number().default(0),
   title: z.string().default(''),
+  /** The requirements a check names: the ones the CV leaves out, or the profile does not show. */
+  items: z.array(z.string()).default([]),
 })
 
 export type AtsCheck = z.infer<typeof atsCheckSchema>
