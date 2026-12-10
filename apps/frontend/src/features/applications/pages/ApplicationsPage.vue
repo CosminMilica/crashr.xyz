@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { t } from '@/features/common/i18n'
 import type { Channel, FollowUpInput } from '../api/applications.schema'
 import { downloadIcs } from '../calendar'
-import ApplicationCard from '../components/ApplicationCard.vue'
+import ApplicationRow from '../components/ApplicationRow.vue'
 import ApplicationPanel from '../components/ApplicationPanel.vue'
 import ContactedDialog from '../components/ContactedDialog.vue'
 import FollowUpDialog from '../components/FollowUpDialog.vue'
@@ -20,10 +21,6 @@ const now = ref(new Date())
 const clock = setInterval(() => { now.value = new Date() }, 60_000)
 onBeforeUnmount(() => clearInterval(clock))
 
-// A phone shows one column at a time; a wide screen shows them side by side.
-const shown = ref<Column>('cv_ready')
-const showClosed = ref(false)
-
 const onBoard = computed(() => tracked.value.filter(entry => columnOf(entry.status) !== null))
 const columns = computed(() => COLUMNS.map((id) => {
   const entries = onBoard.value.filter(entry => columnOf(entry.status) === id)
@@ -35,12 +32,45 @@ const columns = computed(() => COLUMNS.map((id) => {
     total: entries.length,
   }
 }))
-const visible = computed(() => columns.value.filter(column => column.id !== 'closed' || showClosed.value))
 const count = (id: Column) => columns.value.find(column => column.id === id)?.total ?? 0
 const empty = computed(() => !onBoard.value.length)
 const summary = computed(() => t.value.applications.applicationsPage.summary(onBoard.value.length - count('closed'), count('in_talks')))
 const next = computed(() => upcoming(onBoard.value, now.value))
 const followUps = computed(() => followUpsAhead(onBoard.value, now.value))
+
+// Up next (follow-ups and interviews) and the board are two views; the address keeps the one picked.
+type View = 'next' | 'board'
+const route = useRoute()
+const router = useRouter()
+const view = computed<View>(() => {
+  const asked = route.query.view
+  if (asked === 'next' || asked === 'board') return asked
+  return next.value.length || followUps.value.length ? 'next' : 'board'
+})
+const views = computed(() => [
+  { id: 'next' as const, label: t.value.applications.applicationsPage.upNext, total: next.value.length + followUps.value.length },
+  { id: 'board' as const, label: t.value.applications.applicationsPage.board, total: onBoard.value.length },
+])
+function pick(id: View) {
+  router.replace({ query: { ...route.query, view: id } })
+}
+
+// The list shows the active stages, or one stage; the address keeps it too.
+type Stage = 'active' | Column
+const stage = computed<Stage>(() => {
+  const asked = route.query.stage
+  return typeof asked === 'string' && (asked === 'active' || (COLUMNS as readonly string[]).includes(asked)) ? asked as Stage : 'active'
+})
+const stages = computed(() => [
+  { id: 'active' as const, label: t.value.applications.applicationsPage.active, total: onBoard.value.length - count('closed') },
+  ...columns.value.map(column => ({ id: column.id, label: column.label, total: column.total })),
+])
+const listed = computed(() => (stage.value === 'active'
+  ? columns.value.filter(column => column.id !== 'closed' && column.total)
+  : columns.value.filter(column => column.id === stage.value)))
+function filter(id: Stage) {
+  router.replace({ query: { ...route.query, view: 'board', stage: id } })
+}
 
 function downloadAll() {
   const all = upcoming(onBoard.value, now.value, 366)
@@ -86,7 +116,7 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1280px] flex-col gap-6">
+  <div class="flex w-full flex-col gap-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="flex flex-col gap-1">
         <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.applications.applicationsPage.title }}</h1>
@@ -97,14 +127,6 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
       <div v-if="!loading && !error && !empty" class="flex flex-wrap gap-2">
         <UButton icon="i-lucide-chart-no-axes-column" :to="{ name: 'crashr-stats' }" :label="t.applications.applicationsPage.stats" color="neutral" variant="outline" />
         <UButton v-if="next.length" icon="i-lucide-calendar" :label="t.applications.applicationsPage.calendar" color="neutral" variant="outline" @click="downloadAll" />
-        <UButton
-          :label="showClosed ? t.applications.applicationsPage.hideClosed : t.applications.applicationsPage.showClosed(count('closed'))"
-          :aria-pressed="showClosed"
-          color="neutral"
-          variant="outline"
-          class="max-[899px]:hidden"
-          @click="showClosed = !showClosed"
-        />
       </div>
     </div>
 
@@ -115,52 +137,69 @@ function contacted(details: { channel: Channel, contact_note?: string, at?: stri
       <UButton :to="{ name: 'crashr-saved' }" :label="t.applications.applicationsPage.goToSaved" size="lg" block class="justify-center" />
     </div>
     <template v-else>
-      <UpNext v-if="next.length || followUps.length" :items="next" :follow-ups="followUps" :now="now" @open="open" @follow-up="askFollowUp" />
-
-      <div role="group" :aria-label="t.applications.applicationsPage.stage" class="flex gap-1.5 overflow-x-auto min-[900px]:hidden">
-        <UButton
-          v-for="column in columns"
-          :key="column.id"
-          :label="`${column.label} ${column.total}`"
-          :aria-pressed="shown === column.id"
-          color="neutral"
-          :variant="shown === column.id ? 'solid' : 'outline'"
-          class="flex-none rounded-full"
-          @click="shown = column.id"
-        />
+      <div role="tablist" :aria-label="t.applications.applicationsPage.view" class="flex gap-1 self-start rounded-[10px] bg-accented p-1">
+        <button
+          v-for="option in views"
+          :key="option.id"
+          type="button"
+          role="tab"
+          :aria-selected="view === option.id"
+          class="flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-extrabold"
+          :class="view === option.id ? 'bg-ink-700 text-highlighted' : 'text-toned'"
+          :data-test="`view-${option.id}`"
+          @click="pick(option.id)"
+        >
+          {{ option.label }}<span class="font-bold text-dimmed">{{ option.total }}</span>
+        </button>
       </div>
-      <div class="grid grid-cols-1 items-start gap-4" :class="showClosed ? 'min-[900px]:grid-cols-4' : 'min-[900px]:grid-cols-3'">
+
+      <template v-if="view === 'next'">
+        <UpNext v-if="next.length || followUps.length" :items="next" :follow-ups="followUps" :now="now" @open="open" @follow-up="askFollowUp" />
+        <div v-else class="flex flex-col items-start gap-2.5 rounded-[14px] border border-default bg-elevated p-[22px]" data-test="up-next-empty">
+          <p class="m-0 text-[15px] leading-normal font-medium text-muted">{{ t.applications.applicationsPage.nothingNext }}</p>
+          <UButton :label="t.applications.applicationsPage.openBoard" color="neutral" variant="outline" @click="pick('board')" />
+        </div>
+      </template>
+
+      <template v-else>
+        <div role="group" :aria-label="t.applications.applicationsPage.stage" class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+          <UButton
+            v-for="option in stages"
+            :key="option.id"
+            :aria-pressed="stage === option.id"
+            color="neutral"
+            :variant="stage === option.id ? 'solid' : 'outline'"
+            class="flex-none rounded-full"
+            :data-test="`filter-${option.id}`"
+            @click="filter(option.id)"
+          >
+            {{ option.label }} <span class="opacity-60">{{ option.total }}</span>
+          </UButton>
+        </div>
+        <p v-if="!listed.length" class="m-0 rounded-[14px] border border-default bg-elevated p-[22px] text-[15px] font-medium text-muted">
+          {{ t.applications.applicationsPage.noActive }}
+        </p>
         <section
-          v-for="column in columns"
+          v-for="column in listed"
           :key="column.id"
           :aria-label="column.label"
-          class="flex-col gap-2.5 rounded-[16px] border p-3.5"
-          :class="[
-            shown === column.id ? 'flex' : 'hidden',
-            visible.some(item => item.id === column.id) ? 'min-[900px]:flex' : 'min-[900px]:hidden',
-            column.id === 'closed' ? 'border-dashed border-default' : 'border-default bg-muted',
-          ]"
+          class="flex flex-col gap-2"
           :data-test="`stage-${column.id}`"
         >
-          <div class="flex items-center gap-2.5 px-0.5 pb-1">
+          <h2 class="m-0 flex items-center gap-2 px-1 text-xs font-extrabold tracking-wider text-muted uppercase">
             <span
-              class="size-2.5 rounded-full"
+              class="size-2 rounded-full"
               :class="{ cv_ready: 'bg-crashr-500', applied: 'bg-ink-400', in_talks: 'bg-crashr-300', closed: 'bg-ink-600' }[column.id]"
               aria-hidden="true"
             />
-            <h2 class="m-0 text-base font-extrabold">{{ column.label }}</h2>
-            <span class="text-sm font-bold text-dimmed">{{ column.total }}</span>
-          </div>
-          <p v-if="!column.total" class="m-0 px-0.5 py-1 text-sm leading-snug font-medium text-muted">{{ column.empty }}</p>
-          <div
-            v-if="column.total"
-            class="-me-1.5 flex flex-col gap-2.5 pe-1.5 [scrollbar-width:thin] min-[900px]:max-h-[calc(100dvh-18rem)] min-[900px]:min-h-64 min-[900px]:overflow-y-auto"
-            :data-test="`cards-${column.id}`"
-          >
-            <ApplicationCard v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" @follow-up="askFollowUp" />
-          </div>
+            {{ column.label }}<span class="text-dimmed">{{ column.total }}</span>
+          </h2>
+          <p v-if="!column.total" class="m-0 rounded-[14px] border border-default bg-elevated p-4 text-sm font-medium text-muted">{{ column.empty }}</p>
+          <ul v-else class="m-0 list-none divide-y divide-default overflow-hidden rounded-[14px] border border-default bg-elevated p-0" :data-test="`cards-${column.id}`">
+            <ApplicationRow v-for="entry in column.entries" :key="entry.job.id" :entry="entry" :now="now" @open="open" @contacted="askContact" @follow-up="askFollowUp" />
+          </ul>
         </section>
-      </div>
+      </template>
     </template>
 
     <ApplicationPanel v-model:open="panel.open" :entry="panelEntry" :add-interview="panel.addInterview" :now="now" @follow-up="askFollowUp" />

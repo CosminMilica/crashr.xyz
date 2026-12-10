@@ -38,7 +38,7 @@ const year = new Date().getFullYear()
 
 <template>
   <footer :class="footerClass" data-test="app-footer">
-    <div class="mx-auto flex w-full max-w-[1280px] flex-col gap-8">
+    <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-8">
       <div class="flex flex-wrap justify-between gap-x-12 gap-y-8">
         <div class="flex max-w-xs flex-col gap-2">
           <CrashrLogo />

@@ -28,7 +28,7 @@ const domains = computed<Domain[]>({
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1040px] flex-col gap-7">
+  <div class="flex w-full flex-col gap-7">
     <div class="flex flex-col gap-1">
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.onboarding.preferences.title }}</h1>
       <p class="m-0 text-[15px] leading-snug font-medium text-muted">{{ t.onboarding.preferences.intro }}</p>

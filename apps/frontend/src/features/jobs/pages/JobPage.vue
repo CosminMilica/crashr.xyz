@@ -46,7 +46,7 @@ function toggleSave() {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[1080px]">
+  <div class="w-full">
     <USkeleton v-if="isPending" class="h-64 w-full" />
     <UAlert v-else-if="isError || !job" color="error" variant="subtle" :title="t.jobs.jobPage.notFound" />
     <div v-else class="flex flex-col gap-4 min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:items-start min-[900px]:gap-x-12">

@@ -72,7 +72,7 @@ const groups = computed(() => stats.value.groups.filter(item => item.groups.leng
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[960px] flex-col gap-6">
+  <div class="flex w-full flex-col gap-6">
     <div class="flex flex-col gap-2">
       <UButton :to="{ name: 'crashr-applications' }" icon="i-lucide-arrow-left" :label="words.back" color="neutral" variant="link" class="self-start px-0" />
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ words.title }}</h1>

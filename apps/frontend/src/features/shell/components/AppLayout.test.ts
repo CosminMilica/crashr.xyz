@@ -8,12 +8,13 @@ import { createApplicationRouter } from '@/shared/application/router'
 import { testAuth } from '@/shared/application/testing'
 import UApp from '@nuxt/ui/components/App.vue'
 import { setLocale } from '@/features/common/i18n'
-import { button, settle, useServices } from '@/test/crashr'
+import { button, click, settle, useServices } from '@/test/crashr'
 import AppLayout from './AppLayout.vue'
 import { seedId } from '@/test/jobs-seed'
 
 const Page = defineComponent({ props: { id: { type: String, default: '' } }, setup: props => () => h('p', { 'data-test': 'page' }, props.id) })
 const narrowScreen = window.matchMedia
+let mounted: ReturnType<typeof mount> | undefined
 
 async function render(at: string, session = testAuth()) {
   const router = createApplicationRouter({
@@ -40,7 +41,7 @@ async function render(at: string, session = testAuth()) {
   await router.isReady()
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const Root = defineComponent({ setup: () => () => h(UApp, null, () => h(RouterView)) })
-  mount(Root, { global: { plugins: [router, createPinia(), [VueQueryPlugin, { queryClient }]] }, attachTo: document.body })
+  mounted = mount(Root, { global: { plugins: [router, createPinia(), [VueQueryPlugin, { queryClient }]] }, attachTo: document.body })
   await flushPromises()
   await settle()
   return router
@@ -58,6 +59,7 @@ const links = (shell: string) => [...document.querySelectorAll<HTMLAnchorElement
 const tabs = () => links('tabs')
 
 afterEach(() => {
+  mounted?.unmount()
   window.matchMedia = narrowScreen
   document.body.innerHTML = ''
 })
@@ -70,7 +72,7 @@ describe('AppLayout', () => {
     expect(tabs().map(tab => tab.textContent?.trim())).toEqual(['Find jobs', 'Saved', 'Applications', 'Market trends', 'Roadmaps'])
     expect(tabs().some(tab => tab.getAttribute('aria-current'))).toBe(false)
     expect(tabs()[0]!.getAttribute('href')).toBe('/jobs')
-    expect(document.querySelector('[data-shell="top-nav"]')).toBeNull()
+    expect(document.querySelector('[data-shell="side-nav"]')).toBeNull()
     expect(document.querySelector('[data-shell="header"] a')?.getAttribute('aria-label')).toBe('crashr, go to your profile')
     expect(button('Add a job').getAttribute('href')).toBe('/jobs/add')
     expect(document.querySelector('[data-test="account-avatar"]')!.textContent?.trim()).toBe('AP')
@@ -114,15 +116,32 @@ describe('AppLayout', () => {
     setLocale('en')
   })
 
-  it('puts the menu in the header on a wide screen', async () => {
+  it('puts the menu on the left on a wide screen, the market at its foot, and folds it to its icons', async () => {
     wideScreen()
     const { applications } = useServices()
     applications.track(seedId(1), 'saved')
     await render('/saved')
-    const top = links('top-nav')
-    expect(top.map(tab => tab.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Find jobs', 'Saved 1 saved', 'Applications', 'Market trends', 'Roadmaps'])
-    expect(top[1]!.getAttribute('aria-current')).toBe('page')
-    expect(button('Add a job').textContent?.trim()).toBe('Add a job')
+    const side = () => document.querySelector<HTMLElement>('[data-shell="side-nav"]')!
+    const names = () => links('side-nav').map(tab => tab.textContent?.replace(/\s+/g, ' ').trim())
+    expect(names()).toEqual(['Add a job', 'Find jobs', 'Saved 1 saved', 'Applications', 'Market trends', 'Roadmaps', 'crashr.xyz'])
+    expect(links('side-nav')[0]!.getAttribute('href')).toBe('/jobs/add?from=saved')
+    expect(links('side-nav')[2]!.getAttribute('aria-current')).toBe('page')
+    expect(side().querySelector('[data-test="account"]')!.textContent).toContain('Andrei Popescu')
+    expect(side().querySelector('[data-test="account"]')!.textContent).toContain('100% complete')
+    await click(button('Collapse the menu'))
+    expect(side().dataset.folded).toBe('true')
+    expect(document.querySelector('[data-shell="aside"]')!.closest('[data-slot="root"]')!.className).toContain('w-[4.5rem]')
+    expect(side().querySelector('[data-test="account"]')!.textContent).not.toContain('Andrei Popescu')
+    expect(names()).toEqual(['', 'Find jobs', '1 saved Saved', 'Applications', 'Market trends', 'Roadmaps', ''])
+    expect(links('side-nav')[0]!.getAttribute('aria-label')).toBe('Add a job')
+    expect(localStorage.getItem('crashr-menu-folded')).toBe('true')
+    setLocale('ro')
+    await settle()
+    await click(button('Extinde meniul'))
+    expect(side().dataset.folded).toBe('false')
+    expect(names()[1]).toBe('Caută joburi')
+    setLocale('en')
+    localStorage.clear()
   })
 
   it('opens the account menu from the avatar: who you are, how complete the profile is, its links and sign out', async () => {

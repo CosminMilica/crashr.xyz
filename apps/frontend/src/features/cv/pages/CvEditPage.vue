@@ -47,7 +47,7 @@ async function save(edit: TailoredEdit) {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[1320px]">
+  <div class="w-full">
     <USkeleton v-if="isPending || profilePending || !cv?.tailored || entries.isPending.value" class="h-64 w-full" />
     <CvEditor
       v-else

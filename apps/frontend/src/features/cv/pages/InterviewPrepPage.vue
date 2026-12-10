@@ -85,7 +85,7 @@ async function download(id: string, format: 'pdf' | 'docx') {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[820px] flex-col gap-5">
+  <div class="flex w-full flex-col gap-5">
     <BackButton :fallback="{ name: 'crashr-applications' }" />
     <div class="-mt-2.5 flex flex-col gap-1">
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.cv.interview.title }}</h1>

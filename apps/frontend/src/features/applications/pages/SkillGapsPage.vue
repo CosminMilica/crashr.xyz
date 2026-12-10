@@ -16,7 +16,7 @@ const sections = computed(() => [
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1080px] flex-col gap-3.5">
+  <div class="flex w-full flex-col gap-3.5">
     <div class="flex flex-col gap-1">
       <UButton :to="{ name: 'crashr-saved' }" icon="i-lucide-arrow-left" :label="t.applications.skillGapsPage.back" variant="link" color="neutral" class="self-start px-0" />
       <h1 class="m-0 text-[28px] leading-tight font-extrabold tracking-tight">{{ t.applications.skillGapsPage.title }}</h1>
