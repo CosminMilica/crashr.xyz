@@ -184,7 +184,7 @@ describe('CvPage', () => {
     expect(document.querySelector('[data-test="written-by"]')!.textContent).toBe('Scris fără AI. Serviciul e setat să scrie cu reguli.')
     expect(text()).toContain('Verificare ATS')
     expect(text()).toContain('O singură coloană, text simplu, fără tabele sau imagini')
-    expect(text()).toMatch(/Cuvinte-cheie din anunț: \d+ din \d+/)
+    expect(text()).toMatch(/Cerințele tale în CV: \d+ din \d+/)
     expect(text()).toContain('Titlul jobului „Snowflake Administrator DevOps” în titlul de sub nume')
     expect(text()).not.toContain('Single column, plain text')
     expect(button('Clasic').getAttribute('aria-pressed')).toBe('true')

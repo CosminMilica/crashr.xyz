@@ -276,9 +276,11 @@ func nonNil(values []string) []string {
 }
 
 var (
-	actionVerbs = []string{"built", "wrote", "made", "ran", "led", "kept", "took", "won", "grew", "found", "drove", "rebuilt", "rewrote", "taught", "oversaw", "undertook", "began", "brought", "sold", "spoke", "accelerate", "achieve", "adapt", "add", "administer", "advise", "align", "analyze", "apply", "architect", "assemble", "assess", "audit", "automate", "balance", "benchmark", "build", "cache", "calculate", "centralize", "champion", "clarify", "close", "coach", "collaborate", "compile", "configure", "consolidate", "construct", "containerize", "contribute", "convert", "coordinate", "create", "cut", "debug", "decouple", "define", "delegate", "deliver", "deploy", "design", "detect", "develop", "diagnose", "direct", "document", "draft", "drive", "earn", "edit", "eliminate", "enable", "engineer", "enhance", "establish", "evaluate", "examine", "execute", "expand", "expedite", "extend", "facilitate", "find", "fix", "forecast", "formulate", "found", "generate", "grow", "guide", "handle", "harden", "head", "identify", "implement", "improve", "increase", "influence", "initiate", "inspect", "install", "instrument", "integrate", "introduce", "investigate", "isolate", "keep", "launch", "lead", "maintain", "make", "manage", "map", "measure", "mentor", "merge", "migrate", "minimize", "mitigate", "model", "moderate", "modernize", "monitor", "motivate", "negotiate", "onboard", "open", "operate", "optimize", "orchestrate", "organize", "oversee", "own", "parallelize", "partner", "perform", "pilot", "plan", "prepare", "present", "prevent", "prioritize", "process", "produce", "profile", "program", "prototype", "provide", "provision", "publish", "raise", "rebuild", "recommend", "redesign", "reduce", "refactor", "remove", "reorganize", "replace", "report", "research", "resolve", "restore", "restructure", "review", "revise", "rewrite", "run", "save", "scale", "schedule", "script", "secure", "select", "set", "ship", "simplify", "solve", "spearhead", "standardize", "streamline", "strengthen", "structure", "supervise", "support", "take", "teach", "test", "track", "train", "transform", "translate", "troubleshoot", "tune", "unify", "update", "upgrade", "validate", "verify", "win", "write"}
-	leadWord    = regexp.MustCompile(`^(\w+)`)
-	nonAlnum    = regexp.MustCompile(`[^\pL\pN]+`)
+	irregularPasts = []string{"built", "wrote", "made", "ran", "led", "kept", "took", "won", "grew", "found", "drove", "rebuilt", "rewrote", "taught", "oversaw", "undertook", "began", "brought", "sold", "spoke"}
+	verbBases      = []string{"accelerate", "achieve", "adapt", "add", "administer", "advise", "align", "analyze", "apply", "architect", "assemble", "assess", "audit", "automate", "balance", "benchmark", "build", "cache", "calculate", "centralize", "champion", "clarify", "close", "coach", "collaborate", "compile", "configure", "consolidate", "construct", "containerize", "contribute", "convert", "coordinate", "create", "cut", "debug", "decouple", "define", "delegate", "deliver", "deploy", "design", "detect", "develop", "diagnose", "direct", "document", "draft", "drive", "earn", "edit", "eliminate", "enable", "engineer", "enhance", "establish", "evaluate", "examine", "execute", "expand", "expedite", "extend", "facilitate", "find", "fix", "forecast", "formulate", "found", "generate", "grow", "guide", "handle", "harden", "head", "identify", "implement", "improve", "increase", "influence", "initiate", "inspect", "install", "instrument", "integrate", "introduce", "investigate", "isolate", "keep", "launch", "lead", "maintain", "make", "manage", "map", "measure", "mentor", "merge", "migrate", "minimize", "mitigate", "model", "moderate", "modernize", "monitor", "motivate", "negotiate", "onboard", "open", "operate", "optimize", "orchestrate", "organize", "oversee", "own", "parallelize", "partner", "perform", "pilot", "plan", "prepare", "present", "prevent", "prioritize", "process", "produce", "profile", "program", "prototype", "provide", "provision", "publish", "raise", "rebuild", "recommend", "redesign", "reduce", "refactor", "remove", "reorganize", "replace", "report", "research", "resolve", "restore", "restructure", "review", "revise", "rewrite", "run", "save", "scale", "schedule", "script", "secure", "select", "set", "ship", "simplify", "solve", "spearhead", "standardize", "streamline", "strengthen", "structure", "supervise", "support", "take", "teach", "test", "track", "train", "transform", "translate", "troubleshoot", "tune", "unify", "update", "upgrade", "validate", "verify", "win", "write"}
+	actionVerbs    = append(slices.Clone(irregularPasts), verbBases...)
+	leadWord       = regexp.MustCompile(`^(\w+)`)
+	nonAlnum       = regexp.MustCompile(`[^\pL\pN]+`)
 )
 
 // MaxSkills is how many skills the tailored CV lists: the job's first, then the person's own.
@@ -287,6 +289,11 @@ const MaxSkills = 20
 // PageLines is about how many lines of the exported CV fit on one A4 page
 // (internal/render), measured on rendered CVs.
 const PageLines = 50
+
+// ActionVerbs are the verbs a bullet should start with: the irregular past forms and the base forms.
+func ActionVerbs() (pasts, bases []string) {
+	return slices.Clone(irregularPasts), slices.Clone(verbBases)
+}
 
 // notVerbs are first words that show a bullet does not start with an action.
 var notVerbs = []string{"a", "an", "the", "i", "my", "me", "we", "our", "he", "she", "they", "it", "this", "that", "these",
@@ -410,18 +417,7 @@ func AtsChecks(document models.CvDocument, job Job, profile models.Profile, requ
 	for _, entry := range document.Projects {
 		bullets = append(bullets, entry.Bullets...)
 	}
-	skillsLine := strings.Join(document.Skills, ", ")
-	body := strings.Join(append([]string{skillsLine}, bullets...), " ")
-	inSentences := strings.Join(bullets, " ")
-	found, inContext := 0, 0
-	for _, keyword := range job.Keywords {
-		if HasWord(body, keyword) {
-			found++
-		}
-		if HasWord(inSentences, keyword) {
-			inContext++
-		}
-	}
+	keywords := keywordChecks(document, job, profile, bullets)
 	verbs := len(bullets) > 0
 	withNumbers := 0
 	for _, bullet := range bullets {
@@ -471,10 +467,7 @@ func AtsChecks(document models.CvDocument, job Job, profile models.Profile, requ
 			"Location in the header", "Add your city and country in Profile."),
 		check("dates", dated, "Dates with month and year", "Add the start month of each role in Profile."),
 		title,
-		counted("keywords", found == len(job.Keywords), found, len(job.Keywords), "Keywords from the job: %d of %d",
-			"The missing ones are not in your profile yet. Tell us about them in Prepare your CV."),
-		counted("keywords_in_context", inContext >= (found*6+9)/10, inContext, found, "Keywords used in sentences, not only listed: %d of %d",
-			"List the tools you used for each role in Profile."),
+		keywords[0], keywords[1], keywords[2], keywords[3],
 		counted("responsibilities", len(mirrored) > 0 || len(job.KeyResponsibilities) == 0, len(mirrored), len(job.KeyResponsibilities),
 			"Job responsibilities mirrored: %d of %d", "Describe them in Prepare your CV."),
 		check("verbs", verbs, "Every bullet starts with an action verb", ""),
@@ -482,6 +475,87 @@ func AtsChecks(document models.CvDocument, job Job, profile models.Profile, requ
 			"Add a result to your highlights in Prepare your CV."),
 		fits(document, PageLimit(profile, now)),
 	}
+}
+
+// keywordChecks are how the CV names the job's requirements: the ones the person holds (the skill or a close tool,
+// as the job page shows) named in the skills or the bullets, the held must-haves named in the top third (headline, summary and the first
+// role's first two bullets), the ones the person does not hold, and the held ones named in sentences. A requirement
+// held through a close tool is named by that tool or their category, since the CV never names the requirement itself.
+func keywordChecks(document models.CvDocument, job Job, profile models.Profile, bullets []string) []models.AtsCheck {
+	match := MatchJob(job, MatchingSkills(profile))
+	names := map[string][]string{}
+	held := []string{}
+	for _, item := range job.Keywords {
+		if slices.Contains(match.Matched, item) {
+			names[item] = []string{item}
+			held = append(held, item)
+		}
+		for _, close := range match.Related {
+			if close.Skill == item {
+				names[item] = append(slices.Clone(close.Via), close.Category)
+				held = append(held, item)
+			}
+		}
+	}
+	named := func(text, item string) bool {
+		return slices.ContainsFunc(names[item], func(name string) bool { return name != "" && NamesSkill(text, name) })
+	}
+	top := []string{document.Headline, document.Summary}
+	if len(document.Experience) > 0 {
+		top = append(top, document.Experience[0].Bullets[:min(2, len(document.Experience[0].Bullets))]...)
+	}
+	topText := strings.Join(top, "\n")
+	sentences := strings.Join(bullets, "\n")
+	body := strings.Join(append([]string{strings.Join(document.Skills, ", ")}, bullets...), "\n")
+	found, inContext, left := 0, 0, []string{}
+	musts, inTop, notTop := 0, 0, []string{}
+	for _, item := range held {
+		if named(body, item) {
+			found++
+		} else {
+			left = append(left, item)
+		}
+		if named(sentences, item) {
+			inContext++
+		}
+		if !slices.ContainsFunc(job.MustHave, func(must string) bool { return lc(must) == lc(item) }) {
+			continue
+		}
+		musts++
+		if named(topText, item) {
+			inTop++
+		} else {
+			notTop = append(notTop, item)
+		}
+	}
+	keywords := models.AtsCheck{ID: "keywords", OK: found == len(held), N: found, Of: len(held), Items: nonEmpty(left),
+		Label: fmt.Sprintf("Your requirements in the CV: %d of %d", found, len(held))}
+	if len(left) > 0 {
+		keywords.Hint = "Left out: " + JoinList(left) + "."
+	}
+	topOK := inTop*2 >= musts
+	if musts <= 2 {
+		topOK = inTop == musts
+	}
+	return []models.AtsCheck{
+		keywords,
+		{ID: "keywords_top", OK: topOK, N: inTop, Of: musts, Items: nonEmpty(notTop),
+			Label: fmt.Sprintf("Your must-haves in the top third: %d of %d", inTop, musts),
+			Hint:  "Recruiters read the headline, the summary and the first role first."},
+		{ID: "keywords_missing", OK: true, N: len(match.Missing), Items: nonEmpty(match.Missing),
+			Label: fmt.Sprintf("Requirements your profile does not show: %d", len(match.Missing)),
+			Hint:  "Tell us about them in Prepare your CV."},
+		{ID: "keywords_in_context", OK: inContext >= (found*6+9)/10, N: inContext, Of: found,
+			Label: fmt.Sprintf("Keywords used in sentences, not only listed: %d of %d", inContext, found),
+			Hint:  "List the tools you used for each role in Profile."},
+	}
+}
+
+func nonEmpty(items []string) []string {
+	if len(items) == 0 {
+		return nil
+	}
+	return items
 }
 
 func fits(document models.CvDocument, pages int) models.AtsCheck {

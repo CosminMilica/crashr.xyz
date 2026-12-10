@@ -235,15 +235,15 @@ func TestWriteUsesTheFactsRememberedInTheProfile(t *testing.T) {
 	equal(t, cv.Tailored.Additional, []string{"HashiCorp Terraform Associate, 2025."})
 	equal(t, cv.Profile.Additional, []string{"HashiCorp Terraform Associate, 2025."})
 	equal(t, checkStartingWith(t, cv.Ats.Checks, "Job responsibilities"), models.AtsCheck{ID: "responsibilities", OK: true, Label: "Job responsibilities mirrored: 2 of 4", Hint: "Describe them in Prepare your CV.", N: 2, Of: 4})
-	equal(t, checkStartingWith(t, cv.Ats.Checks, "Keywords from the job").Label, "Keywords from the job: 8 of 9")
+	equal(t, checkStartingWith(t, cv.Ats.Checks, "Your requirements in the CV").Label, "Your requirements in the CV: 8 of 8")
 	title := checkStartingWith(t, cv.Ats.Checks, "Target job title")
 	equal(t, title.ID == "title" && title.Title != "", true)
 	ids := []string{}
 	for _, check := range cv.Ats.Checks {
 		ids = append(ids, check.ID)
 	}
-	equal(t, ids, []string{"layout", "headings", "contact", "location", "dates", "title", "keywords", "keywords_in_context",
-		"responsibilities", "verbs", "numbers", "pages"})
+	equal(t, ids, []string{"layout", "headings", "contact", "location", "dates", "title", "keywords", "keywords_top", "keywords_missing",
+		"keywords_in_context", "responsibilities", "verbs", "numbers", "pages"})
 }
 
 func TestEntryBuildersPrintAsThePlainCv(t *testing.T) {
@@ -493,7 +493,7 @@ func TestAtsKeywordsCountOnlyInBulletsAndSkills(t *testing.T) {
 	job := engineJob(t, 0)
 	inSummary := models.CvDocument{Summary: "Works with " + strings.Join(job.Keywords, ", ") + "."}
 	checks := cvdoc.AtsChecks(inSummary, job, sampleProfile(t), request(), now)
-	equal(t, checkStartingWith(t, checks, "Keywords from the job").N, 0)
+	equal(t, checkStartingWith(t, checks, "Your requirements in the CV").N, 0)
 }
 
 func TestVerbCheckFailsOnlyOnStartsThatAreNotActions(t *testing.T) {

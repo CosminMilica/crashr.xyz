@@ -277,7 +277,7 @@ func TestServiceWritesACvThroughTheWorker(t *testing.T) {
 	ats, _ := ready["ats"].(map[string]any)
 	tailored, _ := ready["tailored"].(map[string]any)
 	preview, _ := ready["preview"].(map[string]any)
-	if status != http.StatusOK || ready["status"] != "ready" || ats["total"] != float64(12) || tailored["name"] != "Andrei Popescu" ||
+	if status != http.StatusOK || ready["status"] != "ready" || ats["total"] != float64(14) || tailored["name"] != "Andrei Popescu" ||
 		preview["from"] != "Built and maintained deployment pipelines for internal services." {
 		t.Fatalf("ready: %d %v", status, ready)
 	}

@@ -191,7 +191,10 @@ export const en = {
     score: (passed: number, total: number) => `${passed} of ${total}`,
     passed: 'Passed:',
     toFix: 'To fix:',
+    info: 'For your information:',
     improve: 'Improve this CV',
+    /** What a check's names are, by its id. */
+    items: { keywords: 'Left out:', keywords_top: 'Not in the top third:', keywords_missing: 'Not in your profile:' } as Record<string, string>,
   },
   tailoring: {
     title: 'How we tailored it',
@@ -587,7 +590,10 @@ export const ro: typeof en = {
         location: ['Localitatea în antet', 'Adaugă orașul și țara în Profil.'],
         dates: ['Date cu lună și an', 'Adaugă luna de început a fiecărui rol în Profil.'],
         title: [`Titlul jobului „${check.title}” în titlul de sub nume`, 'Titlul de sub nume e al tău: folosește-l pe al jobului doar dacă e și al tău.'],
-        keywords: [`Cuvinte-cheie din anunț: ${counted}`, 'Cele care lipsesc nu sunt încă în profil. Spune-ne despre ele în Pregătește CV-ul.'],
+        keywords: [`Cerințele tale în CV: ${counted}`, 'Le poți adăuga din Pregătește CV-ul.'],
+        keywords_top: [`Cerințele obligatorii în prima treime a CV-ului: ${counted}`,
+          'Pune-le în titlu, în rezumat sau în primele puncte ale ultimului rol, din Pregătește CV-ul.'],
+        keywords_missing: [`Cerințe pe care profilul tău nu le arată: ${check.n}`, 'Dacă le ai, spune-ne despre ele în Pregătește CV-ul sau în Profil.'],
         keywords_in_context: [`Cuvinte-cheie folosite în fraze, nu doar enumerate: ${counted}`, 'Trece instrumentele folosite la fiecare rol în Profil.'],
         responsibilities: [`Responsabilitățile jobului reflectate: ${counted}`, 'Descrie-le în Pregătește CV-ul.'],
         verbs: ['Fiecare punct începe cu un verb de acțiune', ''],
@@ -601,7 +607,9 @@ export const ro: typeof en = {
     score: (passed: number, total: number) => `${passed} din ${total}`,
     passed: 'Îndeplinit:',
     toFix: 'De corectat:',
+    info: 'De știut:',
     improve: 'Îmbunătățește acest CV',
+    items: { keywords: 'Lipsesc din CV:', keywords_top: 'Nu sunt în prima treime:', keywords_missing: 'Nu sunt în profil:' },
   },
   tailoring: {
     title: 'Cum l-am adaptat',

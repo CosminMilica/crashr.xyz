@@ -29,8 +29,8 @@ one-page CV around it, in the company's own words. It never invents a skill, a n
 | **Add a job** | Paste a link or the ad's text. crashr reads it, from the public APIs of Greenhouse, Lever, Ashby, SmartRecruiters, BambooHR and Workable, from structured data, or from the page itself, and finds the requirements, the responsibilities, the place and the level. |
 | **Match** | Every requirement is matched, close or missing. Matching understands other names and umbrella terms (GitHub Actions proves CI/CD) and tools of the same kind (FluxCD and Argo CD are both GitOps). |
 | **Prepare your CV** | Asks only what the job needs and your profile does not show yet. Your answers become notes that the CV is written from. |
-| **Tailored CV** | Claude analyzes the job, plans the evidence for each of its priorities, writes the CV and then reviews it as the hiring manager. Every sentence cites the facts it rests on, and code checks them. |
-| **ATS check** | Twelve checks a screening system cares about: keywords in sentences, mirrored responsibilities, action verbs, numbers, dates, length. |
+| **Tailored CV** | Claude analyzes the job, plans the evidence for each of its priorities, writes the CV and then reviews it as the hiring manager. Every sentence cites the facts it rests on, and code checks them, its verb included: "led" needs a fact that says led. |
+| **ATS check** | Fourteen checks a screening system cares about: the held requirements named and the ones left out, the must-haves in the top third, keywords in sentences, mirrored responsibilities, action verbs, numbers, dates, length. The requirements you don't hold are listed apart and never count against the score. |
 | **Cover letter and messages** | From the tailored CV: a cover letter, a LinkedIn note, a message for after you apply and a follow-up a week later, checked against your facts like the CV, editable, and exported in the CV's template. |
 | **Export** | A one-column PDF and a Word DOCX with standard headings and real text, readable by any applicant tracking system. |
 
@@ -183,7 +183,7 @@ version in `services/agents/tests/testdata/claude/`.
 | A fit score from 1 to 5 on every job, with its reasons, sorting, a fit filter and a skip suggestion under the person's own bar that they can overrule. A job whose ad gives no requirements is not scored; Claude reads in the background the catalog ads the rules could not (up to 40 a day), and keeps a requirement only when its quote is in the ad | Calibration on more rated jobs from the 3–5 range |
 | Finding tech and finance jobs in Romania from the job boards of 93 companies (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, BambooHR, Recruitee, Workable), and of the companies people follow | |
 | A Send to crashr bookmarklet that brings a job from LinkedIn, eJobs or any site into Add a job | |
-| CVs tailored by Claude in three steps, checked sentence by sentence | An evaluation set to tune the prompts on more people and jobs |
+| CVs tailored by Claude in three steps, checked sentence by sentence, verbs no stronger than the facts | An evaluation set to tune the prompts on more people and jobs |
 | PDF and DOCX export, ATS checks | CVs in Romanian |
 | Interview prep per round (HR, technical, manager, final): likely questions marked as from the ad or usual for the round, each with an answer drafted result first from the profile's facts; a bank of STAR stories with a reflection, written once and reused, mapped to the questions as strong or partial; an HR card (pitch, notice, salary, place, languages, gaps) and a technical checklist from the ad; "I can't defend this" on any sentence, never written again in a CV, letter or prep. Editable, with PDF and DOCX export, in English or Romanian | A debrief after the interview, a prep plan up to its date |
 | Interview practice per round: the prep's questions one at a time, the person's answer, then feedback checked against the profile (what landed, what to sharpen, a stronger answer from their facts, strong, solid or gap), skip, retry and a summary. The screen is A2UI v1.0 built by the cv service from checked data and drawn by the app's own renderer | The same surface for the debrief |
@@ -199,8 +199,9 @@ The design lives in [docs/design/](docs/design/), the plan for the cv service in
 [docs/plans/2026-12-09-follow-ups-and-stats.md](docs/plans/2026-12-09-follow-ups-and-stats.md), adding many links' in
 [docs/plans/2026-12-09-batch-links.md](docs/plans/2026-12-09-batch-links.md), the UI components' in
 [docs/plans/2026-12-10-ui-kit.md](docs/plans/2026-12-10-ui-kit.md), practice on A2UI in
-[docs/plans/2026-12-09-a2ui.md](docs/plans/2026-12-09-a2ui.md), and reading the catalog's requirements in
-[docs/plans/2026-12-10-catalog-requirements.md](docs/plans/2026-12-10-catalog-requirements.md).
+[docs/plans/2026-12-09-a2ui.md](docs/plans/2026-12-09-a2ui.md), reading the catalog's requirements in
+[docs/plans/2026-12-10-catalog-requirements.md](docs/plans/2026-12-10-catalog-requirements.md), and the CV's verbs and requirement checks in
+[docs/plans/2026-12-10-cv-trust.md](docs/plans/2026-12-10-cv-trust.md).
 
 ## Licence
 

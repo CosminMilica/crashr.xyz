@@ -141,6 +141,9 @@ func (c Catalogue) Check(sentence Sentence, owner string) string {
 	if tool := c.unknownTool(text, cited); tool != "" {
 		return "names " + tool + ", which the profile does not show"
 	}
+	if claim, says := overstates(text, c.Language, person); claim != "" {
+		return "claims " + claim + ", the cited facts say " + says
+	}
 	return ""
 }
 
