@@ -96,7 +96,7 @@ func placeFacet(facets []workdayFacet, country Country) (param string, ids []str
 func (r *Reader) workday(ctx context.Context, board string, country Country) (postings []Posting, complete bool, err error) {
 	api, site, _ := workdaySite(board)
 	search := func(facets map[string][]string, offset int) (*workdayList, error) {
-		body, err := r.json(ctx, http.MethodPost, api+"/jobs", map[string]any{"appliedFacets": facets, "limit": workdayPage, "offset": offset, "searchText": ""})
+		body, err := r.workdayJSON(ctx, http.MethodPost, api+"/jobs", map[string]any{"appliedFacets": facets, "limit": workdayPage, "offset": offset, "searchText": ""})
 		if err != nil {
 			return nil, err
 		}
@@ -124,9 +124,6 @@ func (r *Reader) workday(ctx context.Context, board string, country Country) (po
 		if offset >= maxListJobs {
 			return postings, false, nil
 		}
-		if err := r.nextPage(ctx); err != nil {
-			return nil, false, err
-		}
 		list, err := search(map[string][]string{param: ids}, offset)
 		if err != nil {
 			return nil, false, err
@@ -148,9 +145,15 @@ func (r *Reader) workday(ctx context.Context, board string, country Country) (po
 	}
 }
 
+// workdayJSON calls a Workday site through one guard for all of them: the sites answer 429 to a caller that is too
+// fast across tenants, so their requests go one at a time, WorkdayPause apart, and stop for the run after failing.
+func (r *Reader) workdayJSON(ctx context.Context, method, api string, body any) ([]byte, error) {
+	return r.guardedJSON(ctx, &r.workdays, r.opts.WorkdayPause, method, api, body)
+}
+
 // workdayJob reads one job of a Workday site.
 func (r *Reader) workdayJob(ctx context.Context, api string) (*Page, []string, *time.Time, error) {
-	body, err := r.json(ctx, http.MethodGet, api, nil)
+	body, err := r.workdayJSON(ctx, http.MethodGet, api, nil)
 	if err != nil {
 		return nil, nil, nil, err
 	}

@@ -391,7 +391,7 @@ func maybeSite(t *testing.T) (*fakePosturi, *httptest.Server) {
 	return f, f.serve(t)
 }
 
-func TestPosturiReadsAMaybesAnnouncementOnceThroughTheGuard(t *testing.T) {
+func TestPosturiReadsEveryAnnouncementOnceThroughTheGuard(t *testing.T) {
 	f, server := maybeSite(t)
 	reader, waits := posturiReader(server)
 	store := &memoryImports{jobs: map[string]models.ImportedJob{}, backfilled: map[string]bool{"posturi-gov/bucuresti": true}}
@@ -415,7 +415,7 @@ func TestPosturiReadsAMaybesAnnouncementOnceThroughTheGuard(t *testing.T) {
 	}
 	same(t, f.opened, []string{"/joburi/consilier-grad-debutant-3/", "/wp-content/uploads/2026/11/j_60263_c_59844_anunt_145564.docx",
 		"/joburi/consilier-grad-ia/", "/wp-content/uploads/2026/11/j_60283_c_59844_anunt_257895.docx", "/joburi/referent-de-specialitate/",
-		"/joburi/economist/"})
+		"/joburi/economist/", "/wp-content/uploads/2026/11/j_60301_c_1_anunt_1.docx"})
 	for _, d := range *waits {
 		if d < 3*time.Second {
 			t.Fatalf("the announcements wait like the pages: %v", *waits)

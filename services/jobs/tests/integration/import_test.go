@@ -148,6 +148,11 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 	if err := repo.Seen(ctx, "greenhouse", "northwind", []string{"1"}, later); err != nil {
 		t.Fatal(err)
 	}
+	seen, err := repo.LastSeen(ctx)
+	if err != nil || !seen[repositories.BoardKey{Platform: "greenhouse", Board: "northwind"}].Equal(later.Truncate(time.Microsecond)) ||
+		seen[repositories.BoardKey{Platform: "lever", Board: "elsewhere"}].IsZero() {
+		t.Fatalf("when a list last showed each board's jobs: %v %v", seen, err)
+	}
 	if closed, err := repo.Close(ctx, "greenhouse", "northwind", later); err != nil || closed != 1 {
 		t.Fatalf("a job marked seen stays open, the other closes: %d %v", closed, err)
 	}

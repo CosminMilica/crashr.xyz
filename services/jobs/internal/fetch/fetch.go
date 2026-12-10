@@ -94,6 +94,8 @@ type Options struct {
 	// PosturiPause is the wait between two requests to posturi.gov.ro, which blocks a faster reader, and to the other
 	// public institutions' sites (Poșta Română, BNR); 3 s by default.
 	PosturiPause time.Duration
+	// WorkdayPause is the wait between two requests to Workday, whose sites share one limit per caller.
+	WorkdayPause time.Duration
 	// Sleep and Now stand in for the timer and the clock of a guarded site's pacing in tests.
 	Sleep func(ctx context.Context, d time.Duration) error
 	Now   func() time.Time
@@ -111,13 +113,14 @@ const (
 
 // Reader fetches and reads job pages.
 type Reader struct {
-	client  *http.Client
-	opts    Options
-	posturi guard
-	posta   guard
-	bnr     guard
-	dedeman guard
-	digi    guard
+	client   *http.Client
+	opts     Options
+	posturi  guard
+	posta    guard
+	bnr      guard
+	dedeman  guard
+	digi     guard
+	workdays guard
 	// sitemaps keeps the pages of the sitemap boards between lists.
 	sitemaps sitemapPages
 }

@@ -87,6 +87,7 @@ domains; whole-text keyword counts never decide, since almost every announcement
 fiscal-budget law. On the 2026-11-29 crawl (2,030 open jobs) the title rules keep 168, none of the 9 wrong ones the
 title-only rules kept, and leave 75 maybes (about 4% of jobs, a few a day): each costs two requests, its page and its
 `.docx`, once while it is listed; a maybe left out is remembered for 7 days, in memory, so a restart reads it again.
+Every kept job's `.docx` is read as well, and its requirements come from the longer of the announcement and the page.
 
 ## 4d. Poșta Română and BNR: imported (checked 2026-11-29)
 

@@ -69,6 +69,8 @@ type ImportStore interface {
 	Backfilled(ctx context.Context, origin, board string) (bool, error)
 	// MarkBackfilled records that a board's list was read back over its whole window at.
 	MarkBackfilled(ctx context.Context, origin, board string, at time.Time) error
+	// LastSeen returns, by platform and board, when a list last showed one of the board's jobs.
+	LastSeen(ctx context.Context) (map[BoardKey]time.Time, error)
 	// OpenImported lists the open jobs the boards import, by their title and field of work.
 	OpenImported(ctx context.Context) ([]ImportedTitle, error)
 	// Relabel gives open imported jobs a new field of work, closes the ones in none, and returns how many closed.
@@ -382,6 +384,28 @@ func (r *PgJobRepository) CloseExpired(ctx context.Context, now time.Time) (int6
 
 func (r *PgJobRepository) CloseStale(ctx context.Context, before time.Time, kept []string) (int64, error) {
 	return r.closing(ctx, "COALESCE(last_seen_at, created_at) < $1 AND origin <> ALL($2)", before, nonNil(kept))
+}
+
+// BoardKey is a board by its platform and name.
+type BoardKey struct{ Platform, Board string }
+
+func (r *PgJobRepository) LastSeen(ctx context.Context) (map[BoardKey]time.Time, error) {
+	seen := map[BoardKey]time.Time{}
+	err := r.run(ctx, identity.IdentityContext{}, func(db DBTX) error {
+		rows, err := db.Query(ctx, "SELECT origin, board, max(last_seen_at) FROM jobs WHERE source = 'import' "+
+			"AND last_seen_at IS NOT NULL GROUP BY origin, board")
+		if err != nil {
+			return err
+		}
+		var key BoardKey
+		var at time.Time
+		_, err = pgx.ForEachRow(rows, []any{&key.Platform, &key.Board, &at}, func() error {
+			seen[key] = at
+			return nil
+		})
+		return err
+	})
+	return seen, err
 }
 
 // Link is a job a person added, by its id and the link it was read from.
