@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import AppButton from '@/features/common/components/AppButton.vue'
 import AppCard from '@/features/common/components/AppCard.vue'
 import { t } from '@/features/common/i18n'
+import { NOTE_LIMITS } from '@/features/profile/api/profile.schema'
 import type { PrepQuestions } from '../api/cv.schema'
 import { gapKey, type Prep } from '../composables/usePrep'
 import RolePicker from './RolePicker.vue'
@@ -26,6 +27,7 @@ const answer = computed(() => answers.value.answer(key.value))
     <template v-if="!answer">
       <p class="m-0 text-[13px] leading-snug font-medium text-muted">{{ t.cv.gap.ask(gap.skill) }}</p>
       <UTextarea
+        :maxlength="NOTE_LIMITS.text"
         :model-value="answers.draft(key)"
         :aria-label="t.cv.cards.experienceWith(gap.skill)"
         :placeholder="t.cv.gap.example(gap.skill, gap.example)"

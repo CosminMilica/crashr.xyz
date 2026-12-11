@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { t } from '@/features/common/i18n'
-import { experienceInput, projectInput, type Experience, type Note, type Profile, type Project } from '@/features/profile/api/profile.schema'
+import { experienceInput, NOTE_LIMITS, projectInput, type Experience, type Note, type Profile, type Project } from '@/features/profile/api/profile.schema'
 import { createSerial } from '@/features/common/serial'
 import { profileKeys, profileWritesSettled, useProfileMutations } from '@/features/profile/composables/useProfile'
 
@@ -70,15 +70,21 @@ export function useNotes(profile: MaybeRefOrGetter<Profile | undefined>) {
     const role = target.entry as Experience
     return role.company ? words.roleAt(role.role, role.company) : role.role
   }
-  /** An answer becomes a note of the role or project it is about, or of the person: material Claude writes from. */
+  /**
+   * An answer becomes a note of the role or project it is about, or of the person: material Claude writes from, within
+   * what the profile service keeps of a note.
+   */
   async function remember(place: Place, text: string, skills: string[]): Promise<Remembered> {
-    const note: Note = { text, skills }
+    const note: Note = {
+      text: text.slice(0, NOTE_LIMITS.text),
+      skills: skills.filter(skill => skill.length <= NOTE_LIMITS.skill).slice(0, NOTE_LIMITS.skills),
+    }
     if (!find(latest(), place)) {
       await serial(() => mutations.patch.mutateAsync({ notes: [...(latest()?.notes ?? []), note] }))
-      return { place: OTHER, text, skills }
+      return { place: OTHER, ...note }
     }
     await updateEntry(place, entry => ({ notes: [...entry.notes, note] }))
-    return { place, text, skills }
+    return { place, ...note }
   }
   async function forget({ place, text, skills }: Remembered) {
     const without = (notes: Note[]) => {

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import AppButton from '@/features/common/components/AppButton.vue'
 import AppCard from '@/features/common/components/AppCard.vue'
 import { t } from '@/features/common/i18n'
+import { NOTE_LIMITS } from '@/features/profile/api/profile.schema'
 import type { PrepQuestions } from '../api/cv.schema'
 import { gapKey, type Prep } from '../composables/usePrep'
 import RolePicker from './RolePicker.vue'
@@ -30,6 +31,7 @@ const added = computed(() => answers.value.answer(key.value)?.status === 'added'
       <summary class="cursor-pointer text-[13px] font-bold text-crashr-300">{{ t.cv.closeCard.usedMyself(close.skill) }}</summary>
       <div class="mt-2 flex flex-col gap-2">
         <UTextarea
+          :maxlength="NOTE_LIMITS.text"
           :model-value="answers.draft(key)"
           :aria-label="t.cv.cards.experienceWith(close.skill)"
           :placeholder="t.cv.closeCard.placeholder(close.skill)"

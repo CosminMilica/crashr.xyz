@@ -25,16 +25,19 @@ export function useInterviewPrepQuery(jobId: MaybeRefOrGetter<string>, language:
   })
 }
 
-/** Writing and saving put the service's answer in the cache; refusing a sentence reads the prep again without it. */
+/**
+ * Writing and saving put the service's answer in the cache under its own job, language and round, so a tab switched
+ * while the request runs keeps its own prep; refusing a sentence reads again the prep it was asked on.
+ */
 export function useInterviewPrepMutations(jobId: MaybeRefOrGetter<string>, language: MaybeRefOrGetter<Language>, round: MaybeRefOrGetter<Round | null>) {
   const client = useQueryClient()
   const key = () => interviewKeys.prep(toValue(jobId), toValue(language), toValue(round) ?? 'other')
-  const keep = (prep: InterviewPrep) => client.setQueryData(key(), prep)
+  const keep = (prep: InterviewPrep) => client.setQueryData(interviewKeys.prep(prep.job_id, prep.language, prep.round), prep)
   const write = useMutation({
     mutationFn: () => cvApi.writeInterviewPrep(toValue(jobId), toValue(language), toValue(round) ?? 'other'),
     onSuccess: (prep) => {
       keep(prep)
-      void client.invalidateQueries({ queryKey: interviewKeys.stories(toValue(language)) })
+      void client.invalidateQueries({ queryKey: interviewKeys.stories(prep.language) })
     },
   })
   const save = useMutation({
@@ -43,7 +46,8 @@ export function useInterviewPrepMutations(jobId: MaybeRefOrGetter<string>, langu
   })
   const refuse = useMutation({
     mutationFn: ({ text, prepId }: { text: string, prepId: string }) => cvApi.refuseClaim(text, prepId),
-    onSuccess: () => client.invalidateQueries({ queryKey: key() }),
+    onMutate: () => ({ asked: key() }),
+    onSuccess: (_, __, context) => client.invalidateQueries({ queryKey: context.asked }),
   })
   return { write, save, refuse }
 }

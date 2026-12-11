@@ -1,7 +1,7 @@
 import { QueryCache, QueryClient } from '@tanstack/vue-query'
 import type { Query } from '@tanstack/vue-query'
 import { useToast } from '@nuxt/ui/composables'
-import { unpackApiErrorMessage } from '@/shared/api/errors'
+import { serviceErrorMessage } from '@/features/common/errors'
 
 /**
  * Module augmentation: every query that wants to opt out of the global
@@ -52,7 +52,7 @@ export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: async (error, query) => {
       if (!isUserVisibleQueryFailure(query)) return
-      const message = await unpackApiErrorMessage(error)
+      const message = await serviceErrorMessage(error)
       showError(message)
     },
   }),
@@ -64,7 +64,7 @@ export const queryClient = new QueryClient({
     },
     mutations: {
       onError: async (error) => {
-        const message = await unpackApiErrorMessage(error)
+        const message = await serviceErrorMessage(error)
         showError(message)
       },
     },
