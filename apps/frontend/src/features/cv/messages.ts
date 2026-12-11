@@ -260,6 +260,11 @@ export const en = {
     cancel: 'Cancel',
     remove: 'Remove',
     saveEditFailed: 'Could not save your edits. Try again.',
+    questionEmpty: (n: number) => `Question ${n} has no text. Write it or remove the question.`,
+    answerTooLong: (n: number, lines: number, chars: number) =>
+      `The answer to question ${n} must fit in ${countEn(lines, 'line', 'lines')} of at most ${countEn(chars, 'character', 'characters')}. Break a long line with Enter.`,
+    pitchTooLong: (lines: number, chars: number) =>
+      `Your pitch must fit in ${countEn(lines, 'line', 'lines')} of at most ${countEn(chars, 'character', 'characters')}. Break a long line with Enter.`,
     question: (n: number) => `Question ${n}`,
     why: 'Why they may ask',
     storyTitle: 'Title',
@@ -675,6 +680,11 @@ export const ro: typeof en = {
     cancel: 'Renunță',
     remove: 'Șterge',
     saveEditFailed: 'Nu am putut salva modificările. Încearcă din nou.',
+    questionEmpty: (n: number) => `Întrebarea ${n} nu are text. Scrie-o sau șterge întrebarea.`,
+    answerTooLong: (n: number, lines: number, chars: number) =>
+      `Răspunsul la întrebarea ${n} trebuie să încapă în ${countRo(lines, 'rând', 'rânduri')} de cel mult ${countRo(chars, 'caracter', 'caractere')}. Desparte un rând lung cu Enter.`,
+    pitchTooLong: (lines: number, chars: number) =>
+      `Prezentarea ta trebuie să încapă în ${countRo(lines, 'rând', 'rânduri')} de cel mult ${countRo(chars, 'caracter', 'caractere')}. Desparte un rând lung cu Enter.`,
     question: (n: number) => `Întrebarea ${n}`,
     why: 'De ce ar putea întreba',
     storyTitle: 'Titlu',

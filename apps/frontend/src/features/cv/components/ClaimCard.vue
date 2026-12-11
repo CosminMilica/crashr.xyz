@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import AppButton from '@/features/common/components/AppButton.vue'
 import AppCard from '@/features/common/components/AppCard.vue'
 import { t } from '@/features/common/i18n'
+import { NOTE_LIMITS } from '@/features/profile/api/profile.schema'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import type { PrepQuestions } from '../api/cv.schema'
 import { claimKey, type Prep } from '../composables/usePrep'
@@ -40,6 +41,7 @@ const statusLabel = computed(() => {
         </button>
       </div>
       <UTextarea
+        :maxlength="NOTE_LIMITS.text"
         :model-value="answers.draft(key)"
         :aria-label="t.cv.claim.whatDid"
         :placeholder="t.cv.claim.placeholder"

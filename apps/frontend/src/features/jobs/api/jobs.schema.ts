@@ -47,6 +47,8 @@ export const jobSchema = z.object({
   origin: text,
   posted_at: z.string().nullish().transform(value => value || null),
   closed_at: z.string().nullish().transform(value => value || null),
+  /** The end of the last day to apply, where the board states one; null otherwise. */
+  closes_at: z.string().nullish().transform(value => value || null),
   /** How close the ad reads to the person's target roles, 0 to 1 (the cosine of their embeddings); null when not known. */
   role_similarity: z.number().nullish().transform(value => value ?? null),
 })
@@ -57,7 +59,7 @@ export type Job = z.infer<typeof jobSchema>
 export const jobCardSchema = jobSchema.pick({
   id: true, title: true, company: true, city: true, country: true, work_mode: true, level: true, years_required: true,
   must_have: true, nice_to_have: true, responsibilities: true, about: true, areas: true, domains: true, url: true, source: true,
-  requirements_from: true, sample: true, added_by_me: true, created_at: true, origin: true, posted_at: true, closed_at: true, role_similarity: true,
+  requirements_from: true, sample: true, added_by_me: true, created_at: true, origin: true, posted_at: true, closed_at: true, closes_at: true, role_similarity: true,
 })
 
 export type JobCard = z.infer<typeof jobCardSchema>

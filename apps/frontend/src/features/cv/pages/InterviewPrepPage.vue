@@ -83,7 +83,19 @@ function startEditing(current: InterviewPrep) {
   editFailed.value = false
   editing.value = true
 }
+/** Why the service would refuse the edits, in the person's words; '' when it keeps them. */
+const editProblem = computed(() => {
+  const words = t.value.cv.interview
+  const overflows = (text: string, most: number) => lines(text).length > most || lines(text).some(line => line.length > INTERVIEW_LIMITS.sentence)
+  const blank = draft.value.questions.findIndex(question => !question.text.trim())
+  if (blank >= 0) return words.questionEmpty(blank + 1)
+  const long = draft.value.questions.findIndex(question => overflows(question.answer, INTERVIEW_LIMITS.sentences))
+  if (long >= 0) return words.answerTooLong(long + 1, INTERVIEW_LIMITS.sentences, INTERVIEW_LIMITS.sentence)
+  if (overflows(draft.value.pitch, INTERVIEW_LIMITS.pitch)) return words.pitchTooLong(INTERVIEW_LIMITS.pitch, INTERVIEW_LIMITS.sentence)
+  return ''
+})
 function saveEdits(id: string) {
+  if (editProblem.value) return
   editFailed.value = false
   const edit = {
     questions: draft.value.questions.map(question => ({ ...question, answer: lines(question.answer) })),
@@ -113,7 +125,7 @@ function writeAgain() {
   write.mutate()
 }
 
-watch(round, () => {
+watch([round, language], () => {
   editing.value = false
   confirming.value = false
   editFailed.value = false
@@ -181,7 +193,7 @@ async function download(id: string, format: 'pdf' | 'docx') {
       <template v-else-if="ready">
         <div class="flex flex-wrap items-center gap-2" data-test="interview-actions">
           <template v-if="editing">
-            <AppButton :label="t.cv.interview.save" kind="primary" :loading="save.isPending.value" @click="saveEdits(ready.id!)" />
+            <AppButton :label="t.cv.interview.save" kind="primary" :loading="save.isPending.value" :disabled="Boolean(editProblem)" @click="saveEdits(ready.id!)" />
             <AppButton :label="t.cv.interview.cancel" kind="ghost" @click="editing = false" />
           </template>
           <template v-else>
@@ -204,6 +216,7 @@ async function download(id: string, format: 'pdf' | 'docx') {
           <AppButton :label="t.cv.interview.cancel" size="sm" kind="ghost" @click="confirming = false" />
         </AppCard>
         <p v-if="downloadFailed" role="alert" class="m-0 text-[13px] font-medium text-error">{{ t.cv.interview.fileFailed }}</p>
+        <p v-if="editing && editProblem" role="alert" class="m-0 text-[13px] font-medium text-error" data-test="interview-edit-problem">{{ editProblem }}</p>
         <p v-if="editFailed" role="alert" class="m-0 text-[13px] font-medium text-error">{{ t.cv.interview.saveEditFailed }}</p>
         <p v-if="refuseFailed" role="alert" class="m-0 text-[13px] font-medium text-error">{{ t.cv.interview.refuseFailed }}</p>
 

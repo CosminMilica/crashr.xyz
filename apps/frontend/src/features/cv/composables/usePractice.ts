@@ -46,6 +46,8 @@ export function usePractice(jobId: MaybeRefOrGetter<string>, language: MaybeRefO
       return answer
     },
     enabled: computed(() => Boolean(sessionId.value)),
+    // The processors live with this page: a page opened again starts empty and reads every message once more.
+    refetchOnMount: 'always',
     refetchInterval: current => (current.state.data?.status === 'thinking' ? PRACTICE_POLL_MS : false),
   })
   const status = computed(() => messages.data.value?.status ?? session.data.value?.status ?? 'none')

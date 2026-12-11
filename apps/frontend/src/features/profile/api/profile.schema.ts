@@ -32,6 +32,8 @@ export type Bullet = z.infer<typeof bulletSchema>
 
 /** What the person told Prepare your CV, in their own words: Claude writes CV bullets from it, never prints it as it is. */
 export const noteSchema = z.object({ text, skills: list })
+/** What the profile service keeps of notes: a text's characters, a note's skills and their characters, notes in a list. */
+export const NOTE_LIMITS = { text: 1000, skills: 10, skill: 60, notes: 100 } as const
 export type Note = z.infer<typeof noteSchema>
 
 export const experienceSchema = z.object({
