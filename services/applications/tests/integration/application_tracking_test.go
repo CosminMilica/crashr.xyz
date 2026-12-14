@@ -76,9 +76,34 @@ func TestTrackingStatusRules(t *testing.T) {
 		t.Fatalf("closing again corrects the outcome and ignores at: %+v", reclosed)
 	}
 	reopened := put(t, repo, me, job, "offer")
-	if reopened.Status != "offer" || reopened.Outcome != nil || !sameTime(reopened.ClosedAt, closed.ClosedAt) || !after(reopened.OfferAt, *offer.OfferAt) ||
+	if reopened.Status != "offer" || reopened.Outcome != nil || !sameTime(reopened.ClosedAt, closed.ClosedAt) || !sameTime(reopened.OfferAt, offer.OfferAt) ||
 		!sameTime(reopened.ContactedAt, contacted.ContactedAt) {
 		t.Fatalf("leaving closed clears the outcome and keeps every timestamp: %+v", reopened)
+	}
+	backToApplied := put(t, repo, me, job, "applied")
+	if !sameTime(backToApplied.AppliedAt, applied.AppliedAt) || !sameTime(backToApplied.OfferAt, offer.OfferAt) {
+		t.Fatalf("an undo keeps the date the status was first reached: %+v", backToApplied)
+	}
+	redated := change(t, repo, me, job, models.StatusChange{Status: "contacted", At: &yesterday})
+	if !sameTime(redated.ContactedAt, &yesterday) {
+		t.Fatalf("at replaces the date a status was first reached: %+v", redated)
+	}
+	closedAgain := change(t, repo, me, job, models.StatusChange{Status: "closed", Outcome: ref("no_reply")})
+	if !after(closedAgain.ClosedAt, *closed.ClosedAt) {
+		t.Fatalf("closing again after a reopen takes a new closed_at: %+v", closedAgain)
+	}
+	ctx := context.Background()
+	talks := uuid.New()
+	put(t, repo, me, talks, "applied")
+	if _, err := repo.AddInterview(ctx, me, talks, interviewAt(time.Now().Add(time.Hour))); err != nil {
+		t.Fatal(err)
+	}
+	first := put(t, repo, me, talks, "applied")
+	if _, err := repo.AddInterview(ctx, me, talks, interviewAt(time.Now().Add(2*time.Hour))); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := repo.List(ctx, me); again[0].JobID != talks || again[0].Status != "interview" || !sameTime(again[0].InterviewAt, first.InterviewAt) {
+		t.Fatalf("an interview after going back keeps the first interview_at: %+v", again[0])
 	}
 
 	fresh := change(t, repo, me, uuid.New(), models.StatusChange{Status: "closed", Outcome: ref("no_reply"), At: &yesterday})

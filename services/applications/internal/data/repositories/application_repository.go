@@ -87,8 +87,10 @@ const (
 
 // putApplication creates the application with the status's timestamp, or
 // moves an existing one: cv_ready keeps an application that got further in
-// its status, a status the application is not already in gets a new
-// timestamp ($10, or now), and every other timestamp is kept. The outcome
+// its status, and a status the application is not already in gets its
+// timestamp: $10 when sent, else the one it took when it first reached that
+// status (a reopen or an undo keeps it), else now. Closed is dated $10, or now,
+// each time it is entered. Every other timestamp is kept. The outcome
 // comes only with closed and goes when the application leaves it; contacted
 // replaces the channel and its note, which later statuses keep. A score and
 // its fit are taken only with saved, and kept through the later statuses.
@@ -112,17 +114,17 @@ VALUES ($1, $2, $3, $4::text,
 ON CONFLICT (customer_id, job_id) DO UPDATE SET
     status = CASE WHEN EXCLUDED.status = 'cv_ready' AND applications.status IN ('applied', 'contacted', 'interview', 'offer', 'closed')
                   THEN applications.status ELSE EXCLUDED.status END,
-    saved_at = CASE WHEN EXCLUDED.status = 'saved' AND applications.status <> 'saved' THEN EXCLUDED.saved_at
+    saved_at = CASE WHEN EXCLUDED.status = 'saved' AND applications.status <> 'saved' THEN COALESCE($10::timestamptz, applications.saved_at, NOW())
                     ELSE applications.saved_at END,
-    cv_ready_at = CASE WHEN EXCLUDED.status = 'cv_ready' AND applications.status <> 'cv_ready' THEN EXCLUDED.cv_ready_at
+    cv_ready_at = CASE WHEN EXCLUDED.status = 'cv_ready' AND applications.status <> 'cv_ready' THEN COALESCE($10::timestamptz, applications.cv_ready_at, NOW())
                        ELSE applications.cv_ready_at END,
-    applied_at = CASE WHEN EXCLUDED.status = 'applied' AND applications.status <> 'applied' THEN EXCLUDED.applied_at
+    applied_at = CASE WHEN EXCLUDED.status = 'applied' AND applications.status <> 'applied' THEN COALESCE($10::timestamptz, applications.applied_at, NOW())
                       ELSE applications.applied_at END,
-    contacted_at = CASE WHEN EXCLUDED.status = 'contacted' AND applications.status <> 'contacted' THEN EXCLUDED.contacted_at
+    contacted_at = CASE WHEN EXCLUDED.status = 'contacted' AND applications.status <> 'contacted' THEN COALESCE($10::timestamptz, applications.contacted_at, NOW())
                         ELSE applications.contacted_at END,
-    interview_at = CASE WHEN EXCLUDED.status = 'interview' AND applications.status <> 'interview' THEN EXCLUDED.interview_at
+    interview_at = CASE WHEN EXCLUDED.status = 'interview' AND applications.status <> 'interview' THEN COALESCE($10::timestamptz, applications.interview_at, NOW())
                         ELSE applications.interview_at END,
-    offer_at = CASE WHEN EXCLUDED.status = 'offer' AND applications.status <> 'offer' THEN EXCLUDED.offer_at
+    offer_at = CASE WHEN EXCLUDED.status = 'offer' AND applications.status <> 'offer' THEN COALESCE($10::timestamptz, applications.offer_at, NOW())
                     ELSE applications.offer_at END,
     closed_at = CASE WHEN EXCLUDED.status = 'closed' AND applications.status <> 'closed' THEN EXCLUDED.closed_at
                      ELSE applications.closed_at END,
@@ -140,7 +142,7 @@ RETURNING ` + applicationColumns
 // interviewStarted moves an application that has not reached interview yet to it.
 const interviewStarted = `UPDATE applications SET
     status = CASE WHEN status IN ('saved', 'cv_ready', 'applied', 'contacted') THEN 'interview' ELSE status END,
-    interview_at = CASE WHEN status IN ('saved', 'cv_ready', 'applied', 'contacted') THEN NOW() ELSE interview_at END,
+    interview_at = CASE WHEN status IN ('saved', 'cv_ready', 'applied', 'contacted') THEN COALESCE(interview_at, NOW()) ELSE interview_at END,
     updated_at = NOW()
 WHERE ` + owner + ` AND job_id = $2`
 

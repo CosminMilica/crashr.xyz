@@ -118,7 +118,9 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
     if (body.fit !== undefined && !validFit(body.fit)) return invalid('fit', "'fit' must be a number from 1.0 to 5.0 with at most one decimal")
     if (status === 'saved' && body.score !== undefined) Object.assign(row, { score: body.score, score_version: body.score_version ?? null, fit: body.fit ?? null })
     row.status = status === 'cv_ready' && current && rank(current.status) >= rank('applied') ? current.status : status as Status
-    if (!current || current.status !== status) row[`${status as Status}_at`] = body.at ?? at
+    const key = `${status as Status}_at` as const
+    if (!current) row[key] = body.at ?? at
+    else if (current.status !== status) row[key] = body.at ?? (status === 'closed' ? null : current[key]) ?? at
     row.outcome = row.status === 'closed' ? body.outcome ?? current?.outcome ?? null : null
     if (row.status === 'closed') row.remind_on = null
     if (status === 'contacted') Object.assign(row, { contact_channel: body.channel ?? null, contact_note: text(body.contact_note) })
@@ -172,7 +174,7 @@ export function createApplicationsBackend(start = '2026-11-25T09:00:00Z') {
       const interview = interviewOf(jobId, input, `00000000-0000-4000-8000-${String(ids += 1).padStart(12, '0')}`, '')
       if ('status' in interview) return interview
       interviews.set(jobId, [...list, interview])
-      if (rank(row.status) < rank('interview')) Object.assign(row, { status: 'interview', interview_at: interview.updated_at })
+      if (rank(row.status) < rank('interview')) Object.assign(row, { status: 'interview', interview_at: row.interview_at ?? interview.updated_at })
       row.updated_at = interview.updated_at
       return { status: 201, body: interview }
     },

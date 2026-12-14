@@ -11,7 +11,7 @@ import { OUTCOMES, atLeast, shortDate, statusLabel, type ApplicationStatus, type
 import { useApplicationMutations } from '../composables/useApplications'
 import type { TrackedJob } from '../composables/useTrackedJobs'
 import { downloadIcs } from '../calendar'
-import { FOLLOW_UP_DAYS, daysUntil, followUpDue, history, startOf } from '../stages'
+import { FOLLOW_UP_DAYS, MAX_FOLLOW_UPS, daysUntil, followUpDue, history, reopenStatus, startOf } from '../stages'
 import { eventOf } from './events'
 import InterviewForm from './InterviewForm.vue'
 
@@ -256,7 +256,13 @@ function removeApplication() {
                 />
               </UFormField>
               <AppButton v-if="application.remind_on" kind="ghost" :label="t.applications.panel.cadence(FOLLOW_UP_DAYS)" size="sm" @click="remindOn(null)" />
-              <AppButton icon="i-lucide-send" :label="t.applications.panel.followedUp" class="ms-auto" @click="emit('followUp', jobId)" />
+              <AppButton
+                v-if="application.follow_ups.length < MAX_FOLLOW_UPS"
+                icon="i-lucide-send"
+                :label="t.applications.panel.followedUp"
+                class="ms-auto"
+                @click="emit('followUp', jobId)"
+              />
             </div>
             <p v-if="remindError" role="alert" class="m-0 text-xs font-semibold text-error">{{ t.applications.panel.remindError }}</p>
           </template>
@@ -297,7 +303,7 @@ function removeApplication() {
     <template #footer>
       <div v-if="application" class="flex w-full flex-wrap gap-2.5">
         <template v-if="application.status === 'closed'">
-          <AppButton icon="i-lucide-rotate-ccw" :label="t.applications.panel.reopen" @click="setStatus.mutate({ jobId, status: 'applied' })" />
+          <AppButton icon="i-lucide-rotate-ccw" :label="t.applications.panel.reopen" @click="setStatus.mutate({ jobId, status: reopenStatus(application) })" />
         </template>
         <template v-else>
           <AppButton v-if="application.status !== 'offer'" icon="i-lucide-party-popper" :label="t.applications.panel.gotOffer" kind="success" @click="setStatus.mutate({ jobId, status: 'offer' })" />

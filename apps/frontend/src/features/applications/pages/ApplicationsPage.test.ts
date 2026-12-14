@@ -202,13 +202,15 @@ describe('ApplicationsPage', () => {
     })))
     const job = jobs.jobs.find(item => item.id === seedId(3))!
     await mountPage(ApplicationsPage)
+    expect(document.querySelector('[data-test="up-next-follow-up"]')!.textContent).toContain('Mark as no reply')
     await show('board')
     const due = () => stage('applied').querySelector<HTMLElement>('[data-test="follow-up"]')!
     expect(due().textContent).toContain('No answer after 2 follow-ups. Mark it as no reply?')
     expect(due().textContent).not.toContain('Open the message')
+    expect(button('Mark as no reply')).toBeTruthy()
 
     server.use(http.post('*/api/applications/v1/applications/:jobId/follow-ups', () => HttpResponse.json({ message: 'down' }, { status: 503 })))
-    await click(button('I followed up'))
+    await fromMenu(stage('applied'), 'I followed up')
     await click(button('Save'))
     await vi.waitFor(() => expect(document.querySelector('[data-test="follow-up-dialog"] [role="alert"]')?.textContent).toBe('We could not save the follow-up.'))
     await click(button('Cancel'))
@@ -217,6 +219,28 @@ describe('ApplicationsPage', () => {
     await click(button(job.title))
     await type(field('remind-on'), '2026-12-20')
     await vi.waitFor(() => expect(document.querySelector('[data-test="follow-ups"] [role="alert"]')?.textContent).toBe('We could not save the reminder.'))
+  })
+
+  it('marks an application as no reply from Up next and from its row once follow-ups ran out', async () => {
+    vi.setSystemTime(new Date('2026-12-10T10:00:00Z'))
+    const { applications } = useServices()
+    for (const id of [3, 4]) {
+      applications.track(seedId(id), 'applied')
+      applications.followUps.set(seedId(id), ['2026-11-27T09:00:00Z', '2026-12-02T09:00:00Z'].map((sentAt, i) => ({
+        id: `00000000-0000-4000-9000-0000000000${id}${i}`, job_id: seedId(id), sent_at: sentAt, channel: 'email', note: null, created_at: sentAt,
+      })))
+    }
+    await mountPage(ApplicationsPage)
+    const upNext = [...document.querySelectorAll<HTMLElement>('[data-test="up-next-follow-up"]')]
+    expect(upNext).toHaveLength(2)
+    await click([...upNext[0]!.querySelectorAll('button')].find(item => item.textContent?.includes('Mark as no reply'))!)
+    await vi.waitFor(() => expect([seedId(3), seedId(4)].filter(id => applications.applications.get(id)?.outcome === 'no_reply')).toHaveLength(1))
+    await show('board')
+    await click(button('Mark as no reply'))
+    await vi.waitFor(() => expect([seedId(3), seedId(4)].map(id => applications.applications.get(id))).toEqual([
+      expect.objectContaining({ status: 'closed', outcome: 'no_reply' }),
+      expect.objectContaining({ status: 'closed', outcome: 'no_reply' }),
+    ]))
   })
 
   it('opens on Up next when something is due, keeps the view picked in the address, and says when nothing is next', async () => {

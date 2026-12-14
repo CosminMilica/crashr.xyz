@@ -49,7 +49,9 @@ function changed(current: Application | undefined, jobId: string, status: Applic
   const now = new Date().toISOString()
   const next: Application = current ? { ...current } : blank(jobId, status, now)
   next.status = status === 'cv_ready' && current && atLeast(current.status, 'applied') ? current.status : status
-  if (!current || current.status !== next.status || status === 'cv_ready') next[`${status}_at`] = details.at ?? now
+  const key = `${status}_at` as const
+  if (!current) next[key] = details.at ?? now
+  else if (current.status !== status) next[key] = details.at ?? (status === 'closed' ? null : current[key]) ?? now
   next.outcome = next.status === 'closed' ? details.outcome ?? current?.outcome ?? null : null
   if (next.status === 'closed') next.remind_on = null
   if (status === 'contacted') {
@@ -65,7 +67,7 @@ function withInterview(current: Application, interview: Interview): Application 
   const interviews = [...current.interviews.filter(item => item.id !== interview.id), interview]
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.id.localeCompare(b.id))
   const moves = !atLeast(current.status, 'interview')
-  return { ...current, interviews, ...(moves ? { status: 'interview' as const, interview_at: new Date().toISOString() } : {}) }
+  return { ...current, interviews, ...(moves ? { status: 'interview' as const, interview_at: current.interview_at ?? new Date().toISOString() } : {}) }
 }
 
 /** The application with a follow-up recorded: it is kept in order and the reminder day goes. */

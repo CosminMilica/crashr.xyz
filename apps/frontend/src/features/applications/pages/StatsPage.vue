@@ -13,7 +13,7 @@ import { OUTCOMES } from '../api/applications.schema'
 import CountBar from '../components/CountBar.vue'
 import { useApplicationsQuery, useSkipsQuery } from '../composables/useApplications'
 import { useTrackedJobs } from '../composables/useTrackedJobs'
-import { PERIODS, applicationStats, enough, type Dimension, type Period } from '../stats'
+import { PERIODS, SETTLE_DAYS, applicationStats, enough, type Dimension, type Period } from '../stats'
 
 const { tracked, loading, error } = useTrackedJobs()
 const applications = useApplicationsQuery()
@@ -154,7 +154,7 @@ const groups = computed(() => stats.value.groups.filter(item => item.groups.leng
             </ul>
           </div>
           <p v-if="stats.jobsGone" class="m-0 text-xs font-semibold text-muted">{{ words.jobsGone(stats.jobsGone) }}</p>
-          <p class="m-0 text-xs font-semibold text-muted">{{ words.groupsNote }}</p>
+          <p class="m-0 text-xs font-semibold text-muted">{{ words.groupsNote(SETTLE_DAYS) }}</p>
         </SectionCard>
       </template>
     </LoadState>

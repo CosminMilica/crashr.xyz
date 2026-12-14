@@ -138,6 +138,25 @@ describe('useApplicationMutations', () => {
     expect(byId.get(seedId(3))).toMatchObject({ status: 'interview', outcome: null })
   })
 
+  it('keeps the date a status was first reached when the application goes back to it', async () => {
+    const { applications } = useServices()
+    applications.track(seedId(1), 'cv_ready', 'applied', 'contacted', 'closed')
+    applications.track(seedId(2), 'cv_ready', 'applied', 'interview')
+    const { queryClient, api } = setup()
+    await settle()
+    const before = new Map(queryClient.getQueryData<Application[]>(applicationKeys.list)!.map(item => [item.job_id, item]))
+    for (const id of [1, 2]) hold('put', `*/api/applications/v1/applications/${seedId(id)}`)
+    api().setStatus.mutate({ jobId: seedId(1), status: 'contacted' })
+    api().setStatus.mutate({ jobId: seedId(2), status: 'applied' })
+    api().setStatus.mutate({ jobId: seedId(2), status: 'cv_ready' })
+    await settle(1)
+    const byId = new Map(queryClient.getQueryData<Application[]>(applicationKeys.list)!.map(item => [item.job_id, item]))
+    const reopened = before.get(seedId(1))!
+    expect(byId.get(seedId(1))).toMatchObject({ status: 'contacted', outcome: null, applied_at: reopened.applied_at, contacted_at: reopened.contacted_at })
+    const moved = before.get(seedId(2))!
+    expect(byId.get(seedId(2))).toMatchObject({ status: 'applied', applied_at: moved.applied_at, cv_ready_at: moved.cv_ready_at, interview_at: moved.interview_at })
+  })
+
   it('adds, changes and removes interviews, and moves the application on with the first', async () => {
     const { applications } = useServices()
     applications.track(seedId(1), 'applied')
