@@ -105,7 +105,7 @@ through the usual title rules; BNR names a function and its directorate and serv
 Direcția audit intern, Serviciul Audit general 1") and goes through the public-sector rules. Requests to both go about
 3 s apart and stop for the run after two failures, like posturi.gov.ro.
 
-## 4e. Banks: imported (checked 2026-11-29)
+## 4e. Banks: imported (checked 2026-11-29, again 2026-12-11)
 
 The banks in BNR's register whose careers sites can be read. ING (Workday) and Deutsche Bank (Workday) were already
 imported, tbi bank through Recruitee; Citi and Trade Republic have boards with no Romanian jobs today.
@@ -122,13 +122,33 @@ imported, tbi bank through Recruitee; Citi and Trade Republic have boards with n
 | Banca Transilvania | `banca-transilvania`: one API call, every ad included | 25, 12 in the domains |
 | BNP Paribas | `sitemap`, `www.romania.bnpparibas.com/en/jobs/`: its pages have no JobPosting, the place is a short line near the top | 27, 16 in the domains |
 | Libra Internet Bank | `libra`: one HTML page of cards, each kept job's page read | 38, 24 in the domains |
+| Raiffeisen Bank | `raiffeisen`: `cariere.raiffeisen.ro/jobs/load`, 20 a page, every ad included (2026-12-11) | 53, 46 in the domains |
+| Patria Bank | `patria`: one HTML page, each kept job's page read (2026-12-11) | 3, all in the domains |
+| ProCredit Bank | `procredit`: the "Anunțuri active" page, each kept job's page read (2026-12-11) | 1, in the domains |
 
 A sitemap board reads every job's page once while it is listed, since the sitemap names no place: Société Générale's
 first list after a start takes about 3 minutes, later ones only the new pages. BNP Paribas's WordPress API lists only
-with a query string, which its robots.txt disallows, so its sitemap is read instead. Raiffeisen's careers site
-disallows every path in robots.txt, so it is left out. Not read: Exim, Garanti BBVA, Salt, Vista, BRCI, Credex, Revolut
-(403), Banorient and Bank of China have no readable list; Intesa Sanpaolo (PDFs), Patria, Techventures and ProCredit
-post about 11 jobs between them.
+with a query string, which its robots.txt disallows, so its sitemap is read instead.
+
+Every bank is read, robots.txt or not (decided 2026-12-11): Raiffeisen's careers site disallows every path, and is
+read slowly (about 3 s apart, stopped for the run after two failures). Patria's server breaks compressed answers
+(Transfer-Encoding sent twice), so its pages are asked for uncompressed.
+
+BNR's register of 2026-11-27 lists 17 banks, BCR Banca pentru Locuințe, Creditcoop and 30 cooperative banks, and 11
+EU branches. OTP (into Banca Transilvania, 2025), Alpha Bank (into UniCredit, 2025), First Bank (into Intesa, 2025),
+Crédit Agricole (Vista, 2022) and Banca Românească (Exim, 2022) are gone; Credit Europe Bank is now Nexent Bank, a
+branch. Not read on 2026-12-11:
+
+| Bank | Why |
+| --- | --- |
+| Intesa Sanpaolo | 11 jobs, 10 in the domains, but each ad is a PDF only (the list names title and town); the importer reads no PDF yet |
+| Exim, Garanti BBVA, Techventures | careers pages ask for a CV by email or point to LinkedIn |
+| Salt, BRCI, Credex Bank, Creditcoop and the cooperative banks | no careers list; a CV email at most |
+| Vista | no careers page; 1 job on BestJobs, whose terms are not checked |
+| Revolut | Cloudflare challenge (403) on its careers pages and sitemap |
+| PKO Bank Polski | 1 Romanian job on its SuccessFactors site, its title and ad in Polish |
+| Bank of China | one 2024 notice |
+| Banorient, Nexent Bank, BNP Paribas Personal Finance | no site, a Dutch-only site, or Akamai 403; some Personal Finance jobs come through BNP Paribas |
 
 ## 4f. Dedeman and Digi: imported (checked 2026-11-30)
 

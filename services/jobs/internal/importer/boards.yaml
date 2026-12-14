@@ -18,6 +18,9 @@
 #   mingle            <board>.mingle.ro
 #   banca-transilvania  Banca Transilvania's careers site (cariere.bancatransilvania.ro), one board: banca-transilvania
 #   libra             Libra Internet Bank's careers page (www.librabank.ro/Cariere), one board: libra
+#   raiffeisen        Raiffeisen Bank's careers site (cariere.raiffeisen.ro), one board: raiffeisen
+#   patria            Patria Bank's careers page (www.patriabank.ro/despre-patria/cariere), one board: patria
+#   procredit         ProCredit Bank's open jobs (www.procreditbank.ro/cariere/pozitii-disponibile), one board: procredit
 #   dedeman           Dedeman's recruitment site (recrutare.dedeman.ro), one board: dedeman
 #   digi              Digi's careers search (www.digi.ro/cariere), county by county, one board: digi
 # romanian: true marks a company founded in Romania, whoever owns it now, state companies included; Find jobs can keep
@@ -193,6 +196,9 @@ boards:
   - {company: Banca Transilvania, platform: banca-transilvania, board: banca-transilvania, romanian: true}
   - {company: BNP Paribas, platform: sitemap, board: www.romania.bnpparibas.com/en/jobs/}
   - {company: Libra Internet Bank, platform: libra, board: libra, romanian: true}
+  - {company: Raiffeisen Bank, platform: raiffeisen, board: raiffeisen}
+  - {company: Patria Bank, platform: patria, board: patria, romanian: true}
+  - {company: ProCredit Bank, platform: procredit, board: procredit}
   - {company: Dedeman, platform: dedeman, board: dedeman, romanian: true}
   - {company: Digi, platform: digi, board: digi, romanian: true}
   - {company: Medicover, platform: smartrecruiters, board: Medicover}

@@ -1,0 +1,199 @@
+{
+ "data": {
+  "jobs": [
+   {
+    "id": 3990,
+    "slug": "data-ops-engineer-3",
+    "title": "Data Ops Engineer",
+    "url": "https://cariere.raiffeisen.ro/company/raiffeisen-bank/jobs/data-ops-engineer-3",
+    "description": "<p>Te atrag provocările din lumea datelor la scară mare? Vrei să lucrezi cu AI generativ, pipeline-uri de date complexe și tehnologii de ultimă generație, într-un mediu care investește constant în dezvoltarea ta?<br><br>La Raiffeisen Bank, tehnologia nu este doar un instrument – este modul în care redefinim banking-ul modern. Te alături unei echipe în care învățarea continuă este în ADN-ul nostru: ai acces la cele mai noi tehnologii – de la big data și cloud, la AI generativ și automatizare – și oportunitatea de a lucra la proiecte cu impact real. Cultura noastră te încurajează să îți exprimi ideile, să experimentezi și să primești recunoașterea pe care o meriți pentru inițiativele tale, chiar și într-un mediu reglementat.<br><br>Lucrezi într-un grup bancar cu reputație solidă, în care succesul se măsoară prin satisfacția clientului și impactul asupra comunității. Indiferent că ești în IT, branches sau HQ, activitatea ta este conectată direct la crearea de valoare pentru clienți – iar infrastructura de date pe care o construiești și o optimizezi stă la baza deciziilor și produselor noastre digitale.</p><p></p><h1><u>Ce vei face zi de zi</u>:</h1><p></p><p>• Implementezi și optimizezi pipeline-uri de date în medii big data și real-time analytics<br>• Integrezi AI generativ în procesele DataOps, pentru a automatiza generarea de cod SQL, documentație tehnică și testare<br>• Dezvolți și întreții platforma AI, asigurând integrarea big data, data pipelines, model pipelines, AI governance și data governance<br>• Automatizezi gestionarea metadatelor și catalogarea datelor cu ajutorul AI generativ și Open Metadata</p>",
+    "experience_needed": "<h1>Profilul tau:</h1><p></p><p>Studii:</p><p><br>• Studii superioare în domeniu tehnic (automatică &amp; calculatoare, electronică, informatică, matematică, fizică) sau economic (cibernetică)<br><br>Experiență esențială:</p><p><br>• Experiență în implementarea pipeline-urilor de date în medii big data, real-time analytics și cloud<br>• Cunoștințe avansate despre strategiile DataOps, inclusiv CI/CD și AI governance<br>• Experiență cu tehnologii big data și real-time analytics: Hadoop, Doris, Kafka, Spark, AWS, Databricks<br>• Experiență în gestionarea și monitorizarea modelelor AI cu MLflow și Open Metadata</p>",
+    "mapped_internal_state": "internal-and-external",
+    "active": true,
+    "closed": false,
+    "is_visible": true,
+    "company": {
+     "id": 5,
+     "slug": "raiffeisen-bank",
+     "name": "Raiffeisen Bank"
+    },
+    "city": [
+     {
+      "id": 1,
+      "name": "Bucuresti",
+      "openings": 1
+     }
+    ],
+    "overview": {
+     "City": [
+      {
+       "id": 1,
+       "name": "Bucuresti",
+       "openings": 1
+      }
+     ],
+     "Nivel de carieră": {
+      "id": "3",
+      "name": "Nivel superior"
+     },
+     "Tip": [
+      {
+       "id": 1,
+       "name": "Cu normă întreagă"
+      }
+     ],
+     "Domeniu": {
+      "id": 33,
+      "name": "Back office"
+     },
+     "Prezență": [
+      {
+       "id": 3,
+       "name": "Hibrid"
+      }
+     ]
+    },
+    "conditions": {
+     "deadline_passed": false
+    },
+    "board": {
+     "id": 3987,
+     "job_id": 3990,
+     "created_at": "2026-12-11T10:06:09.000000Z",
+     "updated_at": "2026-12-11T10:06:09.000000Z"
+    },
+    "posted_at": "10 ore în urmă"
+   },
+   {
+    "id": 3992,
+    "slug": "specialist-clienti-pf-atrium-3",
+    "title": "Specialist Clienti PF Atrium",
+    "url": "https://cariere.raiffeisen.ro/company/raiffeisen-bank/jobs/specialist-clienti-pf-atrium-3",
+    "description": "<p>Ești gata să faci parte dintr-o bancă modernă, cu oameni pasionati si implicati și tehnologie de ultimă generație?&nbsp;&nbsp;<br><br>În agențiile noastre vei lucra direct cu clienții persoane fizice, înțelegându-le nevoile și oferind soluții financiare simple și accesibile.<br><br>Ce vei face zi de zi<br>• Oferi consultanță financiară personalizată pentru clienții persoane fizice<br>• Gestionezi și dezvolți un portofoliu de clienți<br>• Recomanzi soluții precum credite, carduri, economisire, depozite, fonduri, asigurări și, în funcție de rol, credite ipotecare </p>",
+    "experience_needed": "<p>Profilul tău<br>• Ai experiență în banking sau in vanzari si iti doresti sa incepi o cariera in domeniu</p><p>• Studii superioare finalizate (diploma de licenta)</p><p>• Iți place să lucrezi cu oamenii<br>• Ești proactiv(ă), orientat(ă) spre rezultate și urmărești cu consistență atingerea obiectivelor<br>• Comunici clar și ai abilități bune de persuasiune și ascultare activă<br>• Te adaptezi usor la tehnologie si folosesti cu incredere instrumente digitale<br>• Ești organizat(ă) și atent(ă) la detalii</p><p>• Iti place sa inveti lucruri noi si sa te dezvolti continuu&nbsp;<br>• Limba engleza reprezinta un avantaj<br></p>",
+    "mapped_internal_state": "internal-and-external",
+    "active": true,
+    "closed": false,
+    "is_visible": true,
+    "company": {
+     "id": 5,
+     "slug": "raiffeisen-bank",
+     "name": "Raiffeisen Bank"
+    },
+    "city": [
+     {
+      "id": 13,
+      "name": "Arad",
+      "openings": 1
+     }
+    ],
+    "overview": {
+     "City": [
+      {
+       "id": 13,
+       "name": "Arad",
+       "openings": 1
+      }
+     ],
+     "Nivel de carieră": {
+      "id": "2",
+      "name": "Nivel mediu"
+     },
+     "Tip": [
+      {
+       "id": 1,
+       "name": "Cu normă întreagă"
+      }
+     ],
+     "Domeniu": {
+      "id": 34,
+      "name": "Front office"
+     },
+     "Prezență": [
+      {
+       "id": 1,
+       "name": "La fața locului"
+      }
+     ]
+    },
+    "conditions": {
+     "deadline_passed": false
+    },
+    "board": {
+     "id": 3989,
+     "job_id": 3992,
+     "created_at": "2026-12-11T12:40:24.000000Z",
+     "updated_at": "2026-12-11T12:40:24.000000Z"
+    },
+    "posted_at": "8 ore în urmă"
+   },
+   {
+    "id": 3726,
+    "slug": "expert-clienti-pf-oravita-2",
+    "title": "Expert Clienti PF Oravita",
+    "url": "https://cariere.raiffeisen.ro/company/raiffeisen-bank/jobs/expert-clienti-pf-oravita-2",
+    "description": "<p>Ești gata să faci parte dintr-o bancă modernă, cu oameni pasionati si implicati și tehnologie de ultimă generație?&nbsp;&nbsp;<br><br>În agențiile noastre vei lucra direct cu clienții persoane fizice, înțelegându-le nevoile și oferind soluții financiare simple și accesibile.<br><br>Ce vei face zi de zi<br>• Oferi consultanță financiară personalizată pentru clienții persoane fizice<br>• Gestionezi și dezvolți un portofoliu de clienți<br>• Recomanzi soluții precum credite, carduri, economisire, depozite, fonduri, asigurări și, în funcție de rol, credite ipotecare </p>",
+    "experience_needed": "<p>Profilul tău<br>• Ai experiență în banking sau in vanzari si iti doresti sa incepi o cariera in domeniu</p><p>• Studii superioare finalizate (diploma de licenta)</p><p>• Iți place să lucrezi cu oamenii<br>• Ești proactiv(ă), orientat(ă) spre rezultate și urmărești cu consistență atingerea obiectivelor<br>• Comunici clar și ai abilități bune de persuasiune și ascultare activă<br>• Te adaptezi usor la tehnologie si folosesti cu incredere instrumente digitale<br>• Ești organizat(ă) și atent(ă) la detalii</p><p>• Iti place sa inveti lucruri noi si sa te dezvolti continuu&nbsp;<br>• Limba engleza reprezinta un avantaj<br></p>",
+    "mapped_internal_state": "internal-and-external",
+    "active": true,
+    "closed": false,
+    "is_visible": true,
+    "company": {
+     "id": 5,
+     "slug": "raiffeisen-bank",
+     "name": "Raiffeisen Bank"
+    },
+    "city": [
+     {
+      "id": 23299,
+      "name": "Oravita",
+      "openings": 1
+     }
+    ],
+    "overview": {
+     "City": [
+      {
+       "id": 23299,
+       "name": "Oravita",
+       "openings": 1
+      }
+     ],
+     "Nivel de carieră": {
+      "id": "2",
+      "name": "Nivel mediu"
+     },
+     "Tip": [
+      {
+       "id": 1,
+       "name": "Cu normă întreagă"
+      }
+     ],
+     "Domeniu": {
+      "id": 34,
+      "name": "Front office"
+     },
+     "Prezență": [
+      {
+       "id": 1,
+       "name": "La fața locului"
+      }
+     ]
+    },
+    "conditions": {
+     "deadline_passed": true
+    },
+    "board": {
+     "id": 3723,
+     "job_id": 3726,
+     "created_at": "2026-07-22T12:53:06.000000Z",
+     "updated_at": "2026-07-22T12:53:06.000000Z"
+    },
+    "posted_at": "4 luni în urmă"
+   }
+  ],
+  "pagination": {
+   "last": 2,
+   "total": 4
+  }
+ }
+}

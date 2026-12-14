@@ -40,7 +40,7 @@ var (
 		"banking": regexp.MustCompile(`\bbank|bancar|\bbanca\b|\bbanker\b|relationship manager|` +
 			`credit (?:officer|analyst|specialist|advisor|consultant)|\bloans?\b|mortgage|ipotecar|creditare|teller|casier (?:bancar|valutar)|` +
 			`branch (?:manager|advisor)|consilier (?:bancar|financiar|clienti)|clienti (?:pf|imm|persoane)|specialist (?:pf|imm)|` +
-			`(?:referent|ofiter) (?:credite|bancar)`),
+			`(?:referent|ofiter|consilier) (?:credite|bancar)|responsabil clientela|ofiter (?:operatiuni|front office)`),
 		"accounting": regexp.MustCompile(`accountant|accounting|contabil|accounts (?:payable|receivable)|\b(?:ap|ar|i2c|p2p|r2r|o2c)\b|` +
 			`record to report|invoice to cash|order to cash|procure to pay|general ledger|\bgl\b|bookkeep|payroll|salarizare|` +
 			`billing|facturare|collections?\b|cash applications?|reconciliation|reconcilier|\bf&a\b|` +
@@ -73,14 +73,14 @@ var (
 		"Sysadmin": regexp.MustCompile(`sysadmin|\blinux\b|\bnetwork\b|systems? (?:engineer|administrator)|\bnoc\b|it support|help ?desk|` +
 			`(?:database|cloud|windows|server|it|system) administrator|administrator (?:de )?(?:retea|retele|sistem|sisteme|baze de date)|` +
 			`tehnician (?:retea|retele|echipamente de calcul|calculatoare)|informatician|analist it\b|inginer de sistem`),
-		"Product": regexp.MustCompile(`product (?:manager|owner)|\bproduct lead|technical product`),
+		"Product": regexp.MustCompile(`product (?:manager|owner)|\bproduct lead|technical product|business systems? analyst`),
 		"Design":  regexp.MustCompile(`\bux\b|\bui\b.*designer|product designer|ux/ui|ui/ux|interaction designer`),
 
 		"Front office": regexp.MustCompile(`teller|casier|ghiseu|branch|sucursal|agenti[ea]|consilier (?:bancar|financiar|clienti)|` +
 			`personal banker|clienti (?:pf|persoane)|specialist pf|retail|front office|customer (?:advisor|service)|relatii cu clientii`),
 		"Lending":           regexp.MustCompile(`credit|\bloans?\b|lending|mortgage|ipotecar`),
 		"Bank operations":   regexp.MustCompile(`operations|operatiuni|back office|payments?\b|plati|\bswift\b|trade finance|settlement|custody|card`),
-		"Corporate banking": regexp.MustCompile(`corporate|\bimm\b|\bsme\b|relationship manager|business banking|persoane juridice|\bpj\b`),
+		"Corporate banking": regexp.MustCompile(`corporate|\bimm\b|\bsme\b|relationship manager|business banking|persoane juridice|\bpj\b|antreprenori|institutii financiare`),
 
 		"General accounting": regexp.MustCompile(`general ledger|\bgl\b|record to report|\br2r\b|bookkeep|reconcil|month.?end|` +
 			`fixed assets|intercompany|contabil (?:general|sef|primar)`),

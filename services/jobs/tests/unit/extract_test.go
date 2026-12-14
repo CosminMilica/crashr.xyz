@@ -248,9 +248,20 @@ func TestPlaceAndFold(t *testing.T) {
 	}
 	for _, tc := range []struct{ value, name string }{
 		{"iasi", "Iași"}, {" Bucuresti ", "Bucharest"}, {"cluj", "Cluj-Napoca"}, {"Paris", ""}, {"", ""},
+		{"Lugoj", "Lugoj"}, {"VATRA DORNEI", "Vatra Dornei"}, {"Rîmnicu Vîlcea", "Râmnicu Vâlcea"}, {"Ramnicu Valcea", "Râmnicu Vâlcea"},
+		{"Tg. Jiu", "Târgu Jiu"}, {"Tirgu-Jiu", "Târgu Jiu"}, {"Municipiul Slatina", "Slatina"}, {"Oraș Voluntari", "Voluntari"},
+		{"Drobeta Turnu Severin", "Drobeta-Turnu Severin"}, {"Insuratei", "Însurăței"}, {"Sebis", "Sebiș"}, {"Ciugud", ""},
 	} {
 		if got := extract.CityName(tc.value); got != tc.name {
 			t.Errorf("CityName(%q) = %q, want %q", tc.value, got, tc.name)
+		}
+	}
+	for _, tc := range []struct{ places, name string }{
+		{"Lipova, Arad", "Lipova"}, {"Bucharest - Dacia One", "Bucharest"}, {"Salonta · Bihor", "Salonta"},
+		{"Comuna Ciugud, Alba", ""}, {"Remote, Romania", ""}, {"RO-Bucureşti-Bucharest", ""},
+	} {
+		if got := extract.Locality(tc.places); got != tc.name {
+			t.Errorf("Locality(%q) = %q, want %q", tc.places, got, tc.name)
 		}
 	}
 	if got := extract.Fold("ĂÂÎȘŞȚŢ ăâîșşțţ Iași"); got != "aaissttaaisstt iasi" && got != "aaisstt aaisstt iasi" {

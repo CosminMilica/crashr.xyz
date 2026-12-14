@@ -73,7 +73,7 @@ func libraTitle(name string) (title, city string) {
 	if cut < 0 {
 		return name, ""
 	}
-	if place, _ := extract.Place(name[cut+len(" - "):]); place == "" {
+	if place, _ := extract.Place(name[cut+len(" - "):]); place == "" && extract.CityName(name[cut+len(" - "):]) == "" {
 		return name, ""
 	}
 	return strings.TrimSpace(name[:cut]), strings.TrimSpace(name[cut+len(" - "):])
