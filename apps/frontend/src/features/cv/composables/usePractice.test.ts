@@ -63,6 +63,23 @@ describe('usePractice', () => {
     expect(PRACTICE_POLL_MS).toBe(1500)
   })
 
+  it('draws the session again when the page is opened again while its messages are cached', async () => {
+    const { practice, queryClient } = await setup()
+    await practice.start.mutateAsync()
+    await settle()
+    queryClient.setDefaultOptions({ queries: { retry: false, staleTime: 30_000 } })
+    let again!: ReturnType<typeof usePractice>
+    mount(defineComponent({
+      setup() {
+        again = usePractice(JOB, 'en', 'technical')
+        return () => h('div')
+      },
+    }), { global: { plugins: [[VueQueryPlugin, { queryClient }]] } })
+    await settle()
+    expect(again.processor.value!.state.surfaceId).toBe(`practice-${practice.sessionId.value}`)
+    expect(again.processor.value!.state.components.question).toMatchObject({ component: 'PracticeQuestion' })
+  })
+
   it('follows the round it is given', async () => {
     const { practice, round, cvs } = await setup()
     await practice.start.mutateAsync()

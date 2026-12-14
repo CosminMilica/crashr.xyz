@@ -3,6 +3,7 @@ import AppButton from '@/features/common/components/AppButton.vue'
 import AppCard from '@/features/common/components/AppCard.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { t } from '@/features/common/i18n'
+import { NOTE_LIMITS } from '@/features/profile/api/profile.schema'
 import StatusTag from './StatusTag.vue'
 import type { ProbeQuestion } from '../api/cv.schema'
 
@@ -45,6 +46,7 @@ const emit = defineEmits<{ 'update:draft': [value: string], 'add': [], 'skip': [
         />
       </div>
       <UTextarea
+        :maxlength="NOTE_LIMITS.text"
         :model-value="draft"
         :aria-label="item.question"
         :placeholder="item.choices.length ? t.cv.probe.pickOrWrite : item.example"

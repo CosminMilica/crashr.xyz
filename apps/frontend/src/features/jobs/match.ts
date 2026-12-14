@@ -496,11 +496,13 @@ export function postedAgo(at: string, now = new Date()): string {
   return formatDate(date, { day: 'numeric', month: 'short' })
 }
 
-export function sourceLine(job: Pick<Job, 'sample' | 'source' | 'url' | 'added_by_me'> & Partial<Pick<Job, 'origin' | 'posted_at'>>, now = new Date()): string {
+export function sourceLine(job: Pick<Job, 'sample' | 'source' | 'url' | 'added_by_me'> & Partial<Pick<Job, 'origin' | 'posted_at' | 'closes_at'>>, now = new Date()): string {
   const words = t.value.jobs.match
   if (job.source === 'import') {
     const via = words.via(PLATFORMS[job.origin ?? ''] ?? hostOf(job.url))
-    return job.posted_at ? words.posted(via, postedAgo(job.posted_at, now)) : via
+    const line = job.posted_at ? words.posted(via, postedAgo(job.posted_at, now)) : via
+    const closes = job.closes_at ? new Date(job.closes_at) : null
+    return closes && closes > now ? `${line} · ${words.applyBy(formatDate(closes, { day: 'numeric', month: 'short' }))}` : line
   }
   if (job.added_by_me || job.source === 'link' || job.source === 'text') return job.source === 'link' ? words.addedFromLink : words.addedFromText
   if (job.sample) return words.sample

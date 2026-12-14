@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { NOTE_LIMITS } from '@/features/profile/api/profile.schema'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { settle, useServices } from '@/test/crashr'
 import { sampleProfile } from '@/test/profile-service'
@@ -47,5 +48,16 @@ describe('useNotes', () => {
     await notes.forget(kept)
     await notes.forget(kept)
     expect(profile.notes.map(note => note.text)).toEqual(['Spoke at a meetup'])
+  })
+
+  it('keeps an answer within what the profile service keeps of a note, and can take it back', async () => {
+    const { notes, profile } = await setup()
+    const skills = [...Array.from({ length: 12 }, (_, i) => `Skill ${i}`), 'x'.repeat(NOTE_LIMITS.skill + 1)]
+    const kept = await notes.remember('experience:r1', 'a'.repeat(NOTE_LIMITS.text + 5), skills)
+    const note = profile.experience[0]!.notes[0]!
+    expect(note.text).toHaveLength(NOTE_LIMITS.text)
+    expect(note.skills).toEqual(skills.slice(0, NOTE_LIMITS.skills))
+    await notes.forget(kept)
+    expect(profile.experience[0]!.notes).toEqual([])
   })
 })

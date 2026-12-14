@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { Bullet, Profile } from '@/features/profile/api/profile.schema'
+import { NOTE_LIMITS, type Bullet, type Note, type Profile } from '@/features/profile/api/profile.schema'
 
 const bullet = (text: string, result = '', skills: string[] = []): Bullet => ({ text, result, skills })
 
@@ -84,6 +84,17 @@ type ListKey = 'experience' | 'projects' | 'education' | 'certifications' | 'lan
 const NEWEST_FIRST: ListKey[] = ['experience', 'projects']
 /** How many entries each list holds at most, as the profile service caps them. */
 export const ENTRY_LIMITS: Record<ListKey, number> = { experience: 30, projects: 30, education: 10, certifications: 10, languages: 10 }
+const invalid = (message: string) => HttpResponse.json({ error: { code: 'VALIDATION_FAILED', message, type: 'Error' } }, { status: 422 })
+/** Why the profile service refuses the notes of a body, as CleanPatch does; null when it keeps them. */
+const notesRefusal = (body: { notes?: Note[] }) => {
+  const notes = body.notes ?? []
+  if (notes.length > NOTE_LIMITS.notes) return invalid(`'notes' must have at most ${NOTE_LIMITS.notes} entries`)
+  if (notes.some(note => note.text.length > NOTE_LIMITS.text)) return invalid(`'notes.text' must be at most ${NOTE_LIMITS.text} characters`)
+  if (notes.some(note => note.skills.length > NOTE_LIMITS.skills || note.skills.some(skill => skill.length > NOTE_LIMITS.skill))) {
+    return invalid(`'notes.skills' must have at most ${NOTE_LIMITS.skills} entries of ${NOTE_LIMITS.skill} characters`)
+  }
+  return null
+}
 const tooMany = (limit: number) => HttpResponse.json(
   { error: { code: 'CONSTRAINT_VIOLATION', message: `at most ${limit} entries`, type: 'Error', context: { reason: 'too_many_entries', limit } } },
   { status: 409 },
@@ -101,7 +112,10 @@ export function profileServiceHandlers(profile: Profile = sampleProfile()) {
     handlers: [
       http.get(ME, () => HttpResponse.json(profile)),
       http.patch(ME, async ({ request }) => {
-        Object.assign(profile, await request.json())
+        const body = await request.json() as Partial<Profile>
+        const refused = notesRefusal(body)
+        if (refused) return refused
+        Object.assign(profile, body)
         return HttpResponse.json(profile)
       }),
       http.put(`${ME}/skills`, async ({ request }) => {
@@ -131,7 +145,10 @@ export function profileServiceHandlers(profile: Profile = sampleProfile()) {
         const list = items(String(params.collection))
         const at = list.findIndex(item => item.id === params.id)
         if (at < 0) return notFound()
-        const item = { ...(await request.json() as object), id: String(params.id) }
+        const body = await request.json() as { notes?: Note[] }
+        const refused = notesRefusal(body)
+        if (refused) return refused
+        const item = { ...body, id: String(params.id) }
         list.splice(at, 1, item)
         return HttpResponse.json(item)
       }),
