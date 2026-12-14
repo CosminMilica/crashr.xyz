@@ -79,14 +79,17 @@ its name in `context.field`.
 
 - A new application takes the status sent, and that status's timestamp is `at`, or now.
 - Setting `cv_ready` on an application at `applied` or later keeps its status (a new CV for a job you already applied
-  to) and sets `cv_ready_at`.
+  to). Without `at`, `cv_ready_at` keeps the date of the first CV.
 - Any other change is allowed, so a mistake can be undone. Entering a status the application is not already in sets
-  that status's timestamp to `at`, or now; sending the status it is already in keeps it, and `at` is ignored. Every
-  other timestamp is kept.
+  that status's timestamp to `at`; without `at`, a status the application reached before keeps the date it first
+  reached it (a reopen or an undo moves no date), and a new one takes now. `closed_at` is `at`, or now, each time
+  `closed` is entered. Sending the status the application is already in keeps its timestamp, and `at` is ignored.
+  Every other timestamp is kept.
 - `closed` stores the `outcome`; sending `closed` again replaces it, and leaving `closed` clears it.
 - `contacted` replaces `contact_channel` and `contact_note` (`null` when not sent); later statuses keep them.
 - POST of an interview moves an application at `saved`, `cv_ready`, `applied` or `contacted` to `interview` and sets
-  `interview_at`; `interview`, `offer` and `closed` stay. Deleting an interview does not move the status back.
+  `interview_at` if it was not set; `interview`, `offer` and `closed` stay. Deleting an interview does not move the
+  status back.
 - An application holds at most 20 interviews: one more is 409 `CONSTRAINT_VIOLATION` with
   `context: { reason: "too_many_entries", limit: 20 }`.
 - The note changes nothing but `note` and `updated_at`.

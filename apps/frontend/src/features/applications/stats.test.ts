@@ -65,23 +65,32 @@ describe('application stats', () => {
     })
   })
 
-  it('groups the applications sent, leaving the ones whose job is gone out of level and work mode', () => {
+  it('groups the applications sent that settled, leaving the ones whose job is gone out of level and work mode', () => {
     const applications = sample()
     const jobs = new Map(applications.slice(2, 8).map((item, i) => [item.job_id, { level: i % 2 ? 'senior' as const : 'mid' as const, work_mode: 'remote' as const }]))
     const stats = applicationStats(applications, jobs, 'all', NOW)
     const group = (dimension: string) => stats.groups.find(item => item.dimension === dimension)!.groups
     expect(group('fit')).toEqual([
-      { key: 'high', applied: 4, answered: 2, interviewed: 1 },
+      { key: 'high', applied: 3, answered: 2, interviewed: 1 },
       { key: 'mid', applied: 2, answered: 2, interviewed: 2 },
       { key: 'low', applied: 2, answered: 2, interviewed: 1 },
     ])
-    expect(group('level')).toEqual([{ key: 'mid', applied: 3, answered: 2, interviewed: 1 }, { key: 'senior', applied: 3, answered: 2, interviewed: 2 }])
-    expect(group('work_mode')).toEqual([{ key: 'remote', applied: 6, answered: 4, interviewed: 3 }])
-    expect(group('tailored')).toEqual([{ key: 'yes', applied: 2, answered: 1, interviewed: 0 }, { key: 'no', applied: 7, answered: 5, interviewed: 4 }])
-    expect(group('followed_up')).toEqual([{ key: 'yes', applied: 2, answered: 0, interviewed: 0 }, { key: 'no', applied: 7, answered: 6, interviewed: 4 }])
+    expect(group('level')).toEqual([{ key: 'mid', applied: 2, answered: 2, interviewed: 1 }, { key: 'senior', applied: 3, answered: 2, interviewed: 2 }])
+    expect(group('work_mode')).toEqual([{ key: 'remote', applied: 5, answered: 4, interviewed: 3 }])
+    expect(group('tailored')).toEqual([{ key: 'yes', applied: 1, answered: 1, interviewed: 0 }, { key: 'no', applied: 7, answered: 5, interviewed: 4 }])
+    expect(group('followed_up')).toEqual([{ key: 'yes', applied: 2, answered: 0, interviewed: 0 }, { key: 'no', applied: 6, answered: 6, interviewed: 4 }])
     expect(stats.jobsGone).toBe(3)
     expect(enough({ applied: 4 })).toBe(false)
     expect(enough({ applied: 5 })).toBe(true)
+  })
+
+  it('leaves an application sent under SETTLE_DAYS ago out of the groups until it is answered or closed', () => {
+    const fresh = { applied_at: '2026-12-01T09:00:00Z', fit: 4.5 }
+    const groups = (application: Application) => applicationStats([application], new Map(), 'all', NOW).groups.find(item => item.dimension === 'fit')!.groups
+    expect(groups(app(fresh))).toEqual([])
+    expect(groups(app({ ...fresh, status: 'contacted', contacted_at: '2026-12-03T09:00:00Z' }))).toEqual([{ key: 'high', applied: 1, answered: 1, interviewed: 0 }])
+    expect(groups(app({ ...fresh, status: 'closed', outcome: 'no_reply', closed_at: '2026-12-05T09:00:00Z' }))).toEqual([{ key: 'high', applied: 1, answered: 0, interviewed: 0 }])
+    expect(groups(app({ ...fresh, applied_at: '2026-11-25T09:00:00Z' }))).toEqual([{ key: 'high', applied: 1, answered: 0, interviewed: 0 }])
   })
 
   it('keeps the applications sent in the period, by the day they were sent or else the day they were saved', () => {

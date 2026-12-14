@@ -19,6 +19,9 @@ export const FOLLOW_UP_DAYS = 7
 /** Follow-ups with no answer after which the card offers to mark the application as no reply. */
 export const FOLLOW_UPS_BEFORE_NO_REPLY = 2
 
+/** The follow-ups an application holds at most; the service refuses one more. */
+export const MAX_FOLLOW_UPS = 10
+
 /** How far ahead Up next looks. */
 export const UP_NEXT_DAYS = 14
 
@@ -58,10 +61,12 @@ type Followed = Pick<Application, 'status' | 'applied_at' | 'interview_at' | 'in
 /**
  * The application's next follow-up: `FOLLOW_UP_DAYS` after applying, or after the last interview once none is planned,
  * and as long after each follow-up since; the person's own day in place of that. Null at a status with no reminder.
+ * At `MAX_FOLLOW_UPS` it is always `noReply`, since no follow-up can be added.
  */
 export function followUpDue(application: Followed, now = new Date()): Due | null {
   if (!['applied', 'contacted', 'interview', 'offer'].includes(application.status)) return null
-  if (application.remind_on) return { at: new Date(`${application.remind_on}T00:00`), sent: 0, noReply: false, picked: true }
+  const full = application.follow_ups.length >= MAX_FOLLOW_UPS
+  if (application.remind_on) return { at: new Date(`${application.remind_on}T00:00`), sent: 0, noReply: full, picked: true }
   let from = application.status === 'applied' ? enteredAt(application, 'applied') : null
   if (application.status === 'interview') {
     if (application.interviews.some(interview => endOf(interview) > now)) return null
@@ -72,7 +77,7 @@ export function followUpDue(application: Followed, now = new Date()): Due | null
   const start = from.getTime()
   const since = application.follow_ups.map(followUp => new Date(followUp.sent_at).getTime()).filter(at => at >= start)
   const last = Math.max(start, ...since)
-  return { at: new Date(last + FOLLOW_UP_DAYS * DAY), sent: since.length, noReply: since.length >= FOLLOW_UPS_BEFORE_NO_REPLY, picked: false }
+  return { at: new Date(last + FOLLOW_UP_DAYS * DAY), sent: since.length, noReply: full || since.length >= FOLLOW_UPS_BEFORE_NO_REPLY, picked: false }
 }
 
 /** The follow-ups due by `days` from now, overdue ones first, of the applications that have one. */
@@ -100,4 +105,11 @@ export function history(application: Application): Moment[] {
   const interviews: Moment[] = application.interviews.map(interview => ({ kind: 'interview' as const, interview, at: startOf(interview) }))
   const followUps: Moment[] = application.follow_ups.map(followUp => ({ kind: 'follow_up' as const, followUp, at: new Date(followUp.sent_at) }))
   return [...statuses, ...interviews, ...followUps].sort((a, b) => b.at.getTime() - a.at.getTime())
+}
+
+/** The status a closed application goes back to: the furthest it reached before it was closed. */
+export function reopenStatus(application: Pick<Application, 'contacted_at' | 'interview_at' | 'offer_at' | 'interviews'>): ApplicationStatus {
+  if (application.offer_at) return 'offer'
+  if (application.interview_at || application.interviews.length) return 'interview'
+  return application.contacted_at ? 'contacted' : 'applied'
 }

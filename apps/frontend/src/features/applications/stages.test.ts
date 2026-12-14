@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applicationSchema, type FollowUp, type Interview } from './api/applications.schema'
-import { columnOf, daysUntil, followUpDue, followUpsAhead, history, nextInterview, upcoming } from './stages'
+import { MAX_FOLLOW_UPS, columnOf, daysUntil, followUpDue, followUpsAhead, history, nextInterview, reopenStatus, upcoming } from './stages'
 
 const NOW = new Date('2026-12-03T10:00:00Z')
 const interview = (id: string, startsAt: string, minutes = 60): Interview => ({
@@ -45,6 +45,20 @@ describe('stages', () => {
     const twice = application({ applied_at: '2026-11-10T10:00:00Z', follow_ups: [followUp('a', '2026-11-17T09:00:00Z'), followUp('b', '2026-11-24T09:00:00Z')] })
     expect(followUpDue(twice, NOW)).toMatchObject({ at: new Date('2026-12-01T09:00:00Z'), sent: 2, noReply: true })
     expect(followUpDue(application({ applied_at: null }), NOW)).toBeNull()
+  })
+
+  it('offers only No reply once the application holds the most follow-ups the service takes', () => {
+    const full = Array.from({ length: MAX_FOLLOW_UPS }, (_, i) => followUp(`${i}`, `2026-10-${String(i + 10)}T09:00:00Z`))
+    expect(followUpDue(application({ status: 'interview', interview_at: '2026-11-25T10:00:00Z', follow_ups: full }), NOW)).toMatchObject({ sent: 0, noReply: true })
+    expect(followUpDue(application({ status: 'contacted', remind_on: '2026-12-10', follow_ups: full }), NOW)).toMatchObject({ noReply: true, picked: true })
+  })
+
+  it('reopens a closed application at the furthest status it reached', () => {
+    const closed = (fields: Record<string, unknown>) => application({ status: 'closed', outcome: 'rejected', applied_at: '2026-11-01T10:00:00Z', ...fields })
+    expect(reopenStatus(closed({}))).toBe('applied')
+    expect(reopenStatus(closed({ contacted_at: '2026-11-02T10:00:00Z' }))).toBe('contacted')
+    expect(reopenStatus(closed({ interviews: [interview('a', '2026-11-05T09:00:00Z')] }))).toBe('interview')
+    expect(reopenStatus(closed({ interview_at: '2026-11-05T09:00:00Z', offer_at: '2026-11-09T09:00:00Z' }))).toBe('offer')
   })
 
   it('counts from the last interview once none is planned, and never reminds while in talks or before applying', () => {

@@ -8,7 +8,7 @@ import { placeOf } from '@/features/jobs/match'
 import { OUTCOMES, enteredAt, shortDate, statusLabel } from '../api/applications.schema'
 import { useApplicationMutations } from '../composables/useApplications'
 import type { TrackedJob } from '../composables/useTrackedJobs'
-import { columnOf, daysUntil, followUpDue, nextInterview, startOf } from '../stages'
+import { MAX_FOLLOW_UPS, columnOf, daysUntil, followUpDue, nextInterview, reopenStatus, startOf } from '../stages'
 
 /** One application in the list: the job, where it stands, and the one thing to do next; the rest in its menu. */
 const props = defineProps<{ entry: TrackedJob, now: Date }>()
@@ -63,11 +63,15 @@ const menu = computed(() => [
         ...(application.value.cv_ready_at
           ? [{ label: t.value.applications.applicationsPage.openMessage, icon: 'i-lucide-mail', to: { name: 'crashr-cv', params: { id: jobId.value }, query: { letter: 'follow_up' } } }]
           : []),
-        { label: t.value.applications.applicationsPage.noReply, icon: 'i-lucide-circle-slash', onSelect: () => close('no_reply') },
+        ...(!due.value.noReply
+          ? [{ label: t.value.applications.applicationsPage.noReply, icon: 'i-lucide-circle-slash', onSelect: () => close('no_reply') }]
+          : application.value.follow_ups.length < MAX_FOLLOW_UPS
+            ? [{ label: t.value.applications.applicationsPage.followedUp, icon: 'i-lucide-send', onSelect: () => emit('followUp', jobId.value) }]
+            : []),
       ]]
     : []),
   application.value.status === 'closed'
-    ? [{ label: t.value.applications.panel.reopen, icon: 'i-lucide-rotate-ccw', onSelect: () => setStatus.mutate({ jobId: jobId.value, status: 'applied' }) }]
+    ? [{ label: t.value.applications.panel.reopen, icon: 'i-lucide-rotate-ccw', onSelect: () => setStatus.mutate({ jobId: jobId.value, status: reopenStatus(application.value) }) }]
     : [
         ...(column.value === 'in_talks' && application.value.status !== 'offer'
           ? [{ label: t.value.applications.panel.gotOffer, icon: 'i-lucide-party-popper', onSelect: () => setStatus.mutate({ jobId: jobId.value, status: 'offer' }) }]
@@ -123,7 +127,8 @@ const menu = computed(() => [
     </div>
 
     <div class="flex items-center justify-end gap-2">
-      <AppButton v-if="due" icon="i-lucide-send" :label="t.applications.applicationsPage.followedUp" kind="warning" @click="emit('followUp', jobId)" />
+      <AppButton v-if="due?.noReply" icon="i-lucide-circle-slash" :label="t.applications.applicationsPage.noReply" kind="warning" @click="close('no_reply')" />
+      <AppButton v-else-if="due" icon="i-lucide-send" :label="t.applications.applicationsPage.followedUp" kind="warning" @click="emit('followUp', jobId)" />
       <template v-else-if="column === 'cv_ready'">
         <AppButton :label="t.applications.applicationsPage.viewCv" kind="ghost" @click="router.push({ name: 'crashr-cv', params: { id: entry.job.id } })" />
         <AppButton icon="i-lucide-check" :label="t.applications.applicationsPage.applied" kind="primary" @click="setStatus.mutate({ jobId: entry.job.id, status: 'applied' })" />

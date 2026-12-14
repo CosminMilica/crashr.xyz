@@ -5,6 +5,7 @@ import ListCard from '@/features/common/components/ListCard.vue'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
 import { formatDate, formatTime, t } from '@/features/common/i18n'
 import type { Interview } from '../api/applications.schema'
+import { useApplicationMutations } from '../composables/useApplications'
 import type { TrackedJob } from '../composables/useTrackedJobs'
 import { downloadIcs } from '../calendar'
 import { daysUntil, startOf, type Due } from '../stages'
@@ -13,6 +14,7 @@ import { eventOf } from './events'
 /** Follow-ups and interviews as one agenda, by day: late, today, tomorrow, this week, later. */
 const props = defineProps<{ items: { entry: TrackedJob, interview: Interview }[], followUps?: { entry: TrackedJob, due: Due }[], now: Date }>()
 const emit = defineEmits<{ open: [jobId: string], followUp: [jobId: string] }>()
+const { setStatus } = useApplicationMutations()
 
 type When = 'late' | 'today' | 'tomorrow' | 'week' | 'later'
 const WHEN: When[] = ['late', 'today', 'tomorrow', 'week', 'later']
@@ -26,6 +28,7 @@ const rows = computed(() => [
       kind: 'follow-up' as const,
       entry,
       interview: null,
+      noReply: due.noReply,
       at: due.at,
       days,
       title: t.value.applications.applicationsPage.followUpTitle(entry.job.company),
@@ -41,6 +44,7 @@ const rows = computed(() => [
       kind: 'interview' as const,
       entry,
       interview,
+      noReply: false,
       at,
       days: daysUntil(at, props.now),
       title: `${t.value.applications.roundTitles[interview.round]} · ${entry.job.company}`,
@@ -81,7 +85,13 @@ const groups = computed(() => WHEN
             </div>
             <span class="truncate text-[13px] font-semibold text-muted">{{ row.detail }}</span>
           </div>
-          <AppButton v-if="row.kind === 'follow-up'" icon="i-lucide-send" :label="t.applications.applicationsPage.followedUp" @click="emit('followUp', row.entry.job.id)" />
+          <AppButton
+            v-if="row.noReply"
+            icon="i-lucide-circle-slash"
+            :label="t.applications.applicationsPage.noReply"
+            @click="setStatus.mutate({ jobId: row.entry.job.id, status: 'closed', details: { outcome: 'no_reply' } })"
+          />
+          <AppButton v-else-if="row.kind === 'follow-up'" icon="i-lucide-send" :label="t.applications.applicationsPage.followedUp" @click="emit('followUp', row.entry.job.id)" />
           <AppButton
             v-else
             icon="i-lucide-calendar-plus"

@@ -409,10 +409,10 @@ test('an application goes from applied to an interview, a note and a close', asy
 });
 
 for (const language of ['en', 'ro'] as const) {
-  test(`an application a week old asks for a follow-up, which is recorded and counted in the stats (${language})`, async ({ page }) => {
+  test(`an application two weeks old asks for a follow-up, which is recorded and counted in the stats (${language})`, async ({ page }) => {
     const words = {
-      en: { due: 'Follow-up due 1 day ago.', followedUp: 'I followed up', dialog: 'You followed up', note: 'Note (optional)', save: 'Save', history: 'Followed up · LinkedIn', close: 'Close', stats: 'Stats', title: 'Application stats', applied: 'Applied 1', followed: 'Followed up Yes Too few to tell', board: /^All applications/ },
-      ro: { due: 'Trebuia să revii acum 1 zi.', followedUp: 'Am revenit', dialog: 'Ai revenit', note: 'Notă (opțional)', save: 'Salvează', history: 'Ai revenit · LinkedIn', close: 'Închide', stats: 'Statistici', title: 'Statistici aplicări', applied: 'Aplicate 1', followed: 'Ai revenit Da Prea puține ca să spunem', board: /^Toate aplicările/ },
+      en: { due: 'Follow-up due 8 days ago.', followedUp: 'I followed up', dialog: 'You followed up', note: 'Note (optional)', save: 'Save', history: 'Followed up · LinkedIn', close: 'Close', stats: 'Stats', title: 'Application stats', applied: 'Applied 1', followed: 'Followed up Yes Too few to tell', board: /^All applications/ },
+      ro: { due: 'Trebuia să revii acum 8 zile.', followedUp: 'Am revenit', dialog: 'Ai revenit', note: 'Notă (opțional)', save: 'Salvează', history: 'Ai revenit · LinkedIn', close: 'Închide', stats: 'Statistici', title: 'Statistici aplicări', applied: 'Aplicate 1', followed: 'Ai revenit Da Prea puține ca să spunem', board: /^Toate aplicările/ },
     }[language];
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -421,7 +421,7 @@ for (const language of ['en', 'ro'] as const) {
     const applications = await mockApplicationsService(page);
     const job = jobs.jobs.find(item => item.id === seedId(3))!;
     applications.track(seedId(3), 'cv_ready', 'applied');
-    applications.applications.get(seedId(3))!.applied_at = new Date(Date.now() - 8 * 86_400_000).toISOString();
+    applications.applications.get(seedId(3))!.applied_at = new Date(Date.now() - 15 * 86_400_000).toISOString();
     await page.goto('/applications');
 
     await expect(page.locator('[data-test="up-next-follow-up"]')).toContainText(job.company);

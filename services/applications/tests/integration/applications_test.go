@@ -51,13 +51,22 @@ func TestStatusRules(t *testing.T) {
 		t.Fatalf("applied: %+v", applied)
 	}
 	newCV := put(t, repo, me, job, "cv_ready")
-	if newCV.Status != "applied" || !after(newCV.CVReadyAt, *applied.AppliedAt) || !newCV.AppliedAt.Equal(*applied.AppliedAt) {
-		t.Fatalf("a new CV keeps the application applied: %+v", newCV)
+	if newCV.Status != "applied" || !newCV.CVReadyAt.Equal(*ready.CVReadyAt) || !newCV.AppliedAt.Equal(*applied.AppliedAt) {
+		t.Fatalf("a new CV keeps the application applied and the date of the first CV: %+v", newCV)
 	}
 	resaved := put(t, repo, me, job, "saved")
-	if resaved.Status != "saved" || !after(resaved.SavedAt, *saved.SavedAt) || !resaved.AppliedAt.Equal(*applied.AppliedAt) ||
-		!resaved.CVReadyAt.Equal(*newCV.CVReadyAt) {
-		t.Fatalf("any other change sets its timestamp and keeps the rest: %+v", resaved)
+	if resaved.Status != "saved" || !resaved.SavedAt.Equal(*saved.SavedAt) || !resaved.AppliedAt.Equal(*applied.AppliedAt) ||
+		!resaved.CVReadyAt.Equal(*ready.CVReadyAt) {
+		t.Fatalf("going back keeps the date a status was first reached, and every other timestamp: %+v", resaved)
+	}
+	reapplied := put(t, repo, me, job, "applied")
+	if reapplied.Status != "applied" || !reapplied.AppliedAt.Equal(*applied.AppliedAt) {
+		t.Fatalf("applying again keeps the first applied_at: %+v", reapplied)
+	}
+	lateCV := uuid.New()
+	sent := put(t, repo, me, lateCV, "applied")
+	if cv := put(t, repo, me, lateCV, "cv_ready"); cv.Status != "applied" || !after(cv.CVReadyAt, *sent.AppliedAt) {
+		t.Fatalf("a first CV after applying takes now: %+v", cv)
 	}
 
 	ctx := context.Background()

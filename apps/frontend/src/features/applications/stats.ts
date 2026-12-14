@@ -7,6 +7,9 @@ export type Period = (typeof PERIODS)[number]
 /** A group's rate is shown from this many applications in it. */
 export const MIN_GROUP = 5
 
+/** Days after which an application sent with no answer counts in the groups; a newer one may still be answered. */
+export const SETTLE_DAYS = 14
+
 /** A median is shown from this many applications. */
 export const MIN_TIMES = 3
 
@@ -114,7 +117,10 @@ function keyOf(dimension: Dimension, application: Application, job: JobFields | 
   }
 }
 
-/** One group of applications sent: how many, how many were answered and how many got an interview. */
+/**
+ * One group of the applications sent that were answered, closed, or sent `SETTLE_DAYS` ago or more: how many, how
+ * many were answered and how many got an interview.
+ */
 export interface Group { key: string, applied: number, answered: number, interviewed: number }
 
 export interface Stats {
@@ -134,7 +140,7 @@ export interface Stats {
     noReplyNotFollowedUp: number
   }
   groups: { dimension: Dimension, groups: Group[] }[]
-  /** Applications sent whose job is gone, left out of the groups by level and work mode. */
+  /** Applications in the groups whose job is gone, left out of the groups by level and work mode. */
   jobsGone: number
 }
 
@@ -142,6 +148,8 @@ export interface Stats {
 export function applicationStats(applications: Application[], jobs: Map<string, JobFields>, period: Period, now = new Date(), skipped = 0): Stats {
   const kept = applications.filter(application => inPeriod(application, period, now))
   const sent = kept.filter(application => reached(application, 'applied'))
+  const settled = sent.filter(application =>
+    application.status === 'closed' || reached(application, 'answered') || (sentAt(application) ?? Infinity) <= now.getTime() - SETTLE_DAYS * DAY)
   const closed = kept.filter(application => application.status === 'closed' && application.outcome !== null)
   const count = (list: Application[], test: (application: Application) => boolean) => list.filter(test).length
   const firstInterview = (application: Application) =>
@@ -164,13 +172,13 @@ export function applicationStats(applications: Application[], jobs: Map<string, 
     groups: DIMENSIONS.map(dimension => ({
       dimension,
       groups: KEYS[dimension].flatMap((key) => {
-        const members = sent.filter(application => keyOf(dimension, application, jobs.get(application.job_id)) === key)
+        const members = settled.filter(application => keyOf(dimension, application, jobs.get(application.job_id)) === key)
         return members.length
           ? [{ key, applied: members.length, answered: count(members, item => reached(item, 'answered')), interviewed: count(members, item => reached(item, 'interview')) }]
           : []
       }),
     })),
-    jobsGone: count(sent, application => !jobs.has(application.job_id)),
+    jobsGone: count(settled, application => !jobs.has(application.job_id)),
   }
 }
 
