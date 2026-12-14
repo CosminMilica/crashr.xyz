@@ -237,6 +237,24 @@ describe('InterviewPrepPage', () => {
     expect(button('Edit')).toBeTruthy()
   })
 
+  it('says what the service would refuse in the edits, before sending them', async () => {
+    const { cvs, queryClient } = await open()
+    await writePrep(queryClient)
+    const before = cvs.preps.get(key('technical'))!.prep
+    await click(button('Edit'))
+    const problem = () => one('[data-test="interview-edit-problem"]')?.textContent ?? null
+    await type(input('Answer to question 1, one sentence a line'), 'x'.repeat(501))
+    expect(problem()).toBe('The answer to question 1 must fit in 8 lines of at most 500 characters. Break a long line with Enter.')
+    expect(button('Save').disabled).toBe(true)
+    await type(input('Answer to question 1, one sentence a line'), 'I build pipelines.')
+    await type(input('Question 1'), '  ')
+    expect(problem()).toBe('Question 1 has no text. Write it or remove the question.')
+    await click(button('Save'))
+    expect(cvs.preps.get(key('technical'))!.prep).toEqual(before)
+    await type(input('Question 1'), 'Why us?')
+    expect(problem()).toBeNull()
+  })
+
   it('downloads the prep as PDF and DOCX in the person\'s template, and says when it cannot', async () => {
     localStorage.setItem('hoply.cv.template', 'modern')
     const { cvs, queryClient } = await open()

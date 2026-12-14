@@ -65,6 +65,13 @@ export const en = {
   validation: {
     atMost: (limit: number) => `At most ${limit} characters`,
   },
+  /** What a failed request says when the service gives nothing in the app's words. */
+  errors: {
+    invalid: 'Some of what you entered was not accepted. Check it and try again.',
+    failed: (status: number) => `Something went wrong (${status}). Try again in a minute.`,
+    offline: 'crashr could not be reached. Check your connection and try again.',
+    unexpected: 'Something went wrong. Try again in a minute.',
+  },
   /** What an agent-driven screen (src/features/a2ui) says about a part it could not draw. */
   a2ui: { dropped: 'Part of this screen could not be shown. Reload the page to try again.' },
   /** The components page (/components): every piece of the kit, with sample words. */
@@ -167,6 +174,12 @@ export const ro: typeof en = {
   },
   validation: {
     atMost: (limit: number) => `Cel mult ${countRo(limit, 'caracter', 'caractere')}`,
+  },
+  errors: {
+    invalid: 'O parte din ce ai introdus nu a fost acceptată. Verifică și încearcă din nou.',
+    failed: (status: number) => `Ceva n-a mers (${status}). Încearcă din nou peste un minut.`,
+    offline: 'crashr nu a putut fi contactat. Verifică-ți conexiunea și încearcă din nou.',
+    unexpected: 'Ceva n-a mers. Încearcă din nou peste un minut.',
   },
   a2ui: { dropped: 'O parte din acest ecran nu a putut fi afișată. Reîncarcă pagina ca să încerci din nou.' },
   kit: {

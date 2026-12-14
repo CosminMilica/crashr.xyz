@@ -234,6 +234,9 @@ describe('job lines', () => {
     const now = new Date('2026-11-26T12:00:00Z')
     const imported = catalogJob(1, { source: 'import', origin: 'greenhouse', url: 'https://job-boards.eu.greenhouse.io/x/jobs/1', posted_at: '2026-11-23T09:00:00Z' })
     expect(sourceLine(imported, now)).toBe('via Greenhouse · posted 3 days ago')
+    const posturi = { ...imported, origin: 'posturi-gov', url: 'https://posturi.gov.ro/joburi/x/', closes_at: '2026-12-15T21:59:59Z' }
+    expect(sourceLine(posturi, now)).toBe('via posturi.gov.ro · posted 3 days ago · apply by 15 Dec')
+    expect(sourceLine({ ...posturi, closes_at: '2026-11-25T21:59:59Z' }, now)).toBe('via posturi.gov.ro · posted 3 days ago')
     expect(sourceLine({ ...imported, origin: 'jobvite', url: 'https://careers.ing.com/en/job/1', posted_at: null })).toBe('via careers.ing.com')
     expect([platformLabel('smartrecruiters'), platformLabel('bamboohr'), platformLabel('workable'), platformLabel('jobvite')]).toEqual(['SmartRecruiters', 'BambooHR', 'Workable', 'jobvite'])
     expect(['2026-11-26T08:00:00Z', '2026-11-25T08:00:00Z', '2026-09-01T08:00:00Z'].map(at => postedAgo(at, now))).toEqual(['today', 'yesterday', '1 Sept'])
