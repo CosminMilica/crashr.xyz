@@ -444,7 +444,7 @@ func Place(text string) (city, country string) {
 	return city, country
 }
 
-// CityName returns the canonical name of a Romanian city spelling (folded
+// CityName returns the canonical name of a Romanian city or town spelling (folded
 // comparison), or "" for any other value.
 func CityName(value string) string {
 	folded := strings.TrimSpace(Fold(value))
@@ -453,7 +453,7 @@ func CityName(value string) string {
 			return c.name
 		}
 	}
-	return ""
+	return towns[townKey(value)]
 }
 
 var (

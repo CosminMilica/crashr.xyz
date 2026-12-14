@@ -719,6 +719,7 @@ func wanted(b Board, p fetch.Posting) (maybe, ok bool) {
 func Job(b Board, p fetch.Posting) (models.ImportedJob, bool) {
 	where := strings.Join(append(slices.Clone(p.Places), p.Page.Location, p.Page.City), " · ")
 	city, country := extract.Place(where)
+	city = extract.FirstOf(extract.Locality(where), city)
 	if country == "" && (p.InCountry || extract.IsRomania(p.Page.Country)) {
 		country = "Romania"
 	}

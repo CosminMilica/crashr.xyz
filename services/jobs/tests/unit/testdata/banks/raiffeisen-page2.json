@@ -1,0 +1,73 @@
+{
+ "data": {
+  "jobs": [
+   {
+    "id": 3953,
+    "slug": "software-developer-professional-corporatii-if-piete-de-capital-si-pfp-standing-team-5",
+    "title": "Software Developer Professional Corporatii/ IF, Piete de Capital si PFP/ Standing Team",
+    "url": "https://cariere.raiffeisen.ro/company/raiffeisen-bank/jobs/software-developer-professional-corporatii-if-piete-de-capital-si-pfp-standing-team-5",
+    "description": "<p><strong>Role:</strong></p><ul><li><p>Collaborates with business stakeholders and IT application owners to understand, document, and design data warehouse processes.</p></li><li><p>Contributes to the definition, development, and implementation of data warehouse solutions.</p></li><li><p>Creates and maintains data mapping logic to transfer content from various source systems into the data warehouse.</p></li><li><p>Designs, develops, tests, optimizes, and deploys ODI packages and Oracle stored procedures/packages to perform ETL functions.</p></li><li><p>Plans and coordinates ETL and database rollouts alongside project teams, developers, and database engineers.</p></li><li><p>Provides support, maintenance, troubleshooting, and resolution for ETL processes.</p></li><li><p>Designs and establishes technical frameworks for the data warehouse.</p></li></ul><p></p><p><strong>Benefits:</strong></p><ul><li><p>Meal Vouchers</p></li><li><p>13th Salary</p></li><li><p>Remote Work</p></li><li><p>Private Pension Plan</p></li><li><p>Private Health Insurance</p></li><li><p>Additional Vacation Days (more than 21 days annually)</p></li><li><p>Flexible Working Hours</p></li><li><p>Well-being Program</p></li><li><p>Team Building Activities</p></li><li><p>Training and Development Programs</p></li></ul></p>",
+    "experience_needed": "<p><strong>Technical Skills:</strong></p><p>• Proficient in Data Modelling and Source System Analysis.</p><p>• Expert in SQL and PL/SQL.</p><p>• Experienced with ETL processes and tools such as ODI or other ETL technologies, as well as working with large-scale databases.</p><p>• Skilled in Python for data engineering purposes.</p><p>• Familiar with PySpark.</p><p>• Capable of performing data profiling, cataloging, and mapping for the design and construction of data flows.</p><p>• Experience with data visualization and exploration tools.</p><p>• Solid understanding of data warehouse concepts.</p><p>• Skilled in database design, modelling, and analyzing large datasets</p><p>• Exposure to diverse configurations, technologies, and processing environments.</p><p>• Proficient in advanced performance tuning techniques for complex data transformations.</p><p>• Experience within the banking sector is advantageous.</p><p>• Fast learner, able to master the functionalities and applications of new technologies.</p><p>• Familiarity with Agile–Scrum methodology is a plus.</p><p>• Proficient in English.</p><p>&nbsp;</p><p><strong>Soft Skills:</strong></p><p>• Strong analytical and problem-solving abilities, with the capacity to translate business needs into actionable data-driven solutions.</p><p>• Excellent communicator, able to convey complex concepts clearly to both technical and non-technical audiences.</p><p>• Effective team player with strong interpersonal and collaborative skills.</p><p>• Able to manage multiple tasks simultaneously and deliver quality results within deadlines</p>",
+    "mapped_internal_state": "internal-and-external",
+    "active": true,
+    "closed": false,
+    "is_visible": true,
+    "company": {
+     "id": 5,
+     "slug": "raiffeisen-bank",
+     "name": "Raiffeisen Bank"
+    },
+    "city": [
+     {
+      "id": 1,
+      "name": "Bucuresti",
+      "openings": 1
+     }
+    ],
+    "overview": {
+     "City": [
+      {
+       "id": 1,
+       "name": "Bucuresti",
+       "openings": 1
+      }
+     ],
+     "Nivel de carieră": {
+      "id": "2",
+      "name": "Nivel mediu"
+     },
+     "Tip": [
+      {
+       "id": 1,
+       "name": "Cu normă întreagă"
+      }
+     ],
+     "Domeniu": {
+      "id": 35,
+      "name": "IT"
+     },
+     "Prezență": [
+      {
+       "id": 3,
+       "name": "Hibrid"
+      }
+     ]
+    },
+    "conditions": {
+     "deadline_passed": false
+    },
+    "board": {
+     "id": 3950,
+     "job_id": 3953,
+     "created_at": "2026-11-18T10:53:57.000000Z",
+     "updated_at": "2026-11-18T10:53:57.000000Z"
+    },
+    "posted_at": "3 săptămâni în urmă"
+   }
+  ],
+  "pagination": {
+   "last": 2,
+   "total": 4
+  }
+ }
+}

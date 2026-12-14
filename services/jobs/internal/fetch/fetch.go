@@ -113,14 +113,15 @@ const (
 
 // Reader fetches and reads job pages.
 type Reader struct {
-	client   *http.Client
-	opts     Options
-	posturi  guard
-	posta    guard
-	bnr      guard
-	dedeman  guard
-	digi     guard
-	workdays guard
+	client     *http.Client
+	opts       Options
+	posturi    guard
+	posta      guard
+	bnr        guard
+	dedeman    guard
+	digi       guard
+	raiffeisen guard
+	workdays   guard
 	// sitemaps keeps the pages of the sitemap boards between lists.
 	sitemaps sitemapPages
 }
@@ -325,7 +326,7 @@ func (r *Reader) send(ctx context.Context, method string, target *url.URL, body 
 }
 
 // request is one request a Reader makes: a body of type kind when body is not nil, an answer of one of the media types
-// and of at most limit bytes.
+// and of at most limit bytes, uncompressed when plain is set (a site whose compressed answers are broken).
 type request struct {
 	method string
 	target *url.URL
@@ -333,6 +334,7 @@ type request struct {
 	kind   string
 	limit  int64
 	media  []string
+	plain  bool
 }
 
 // exchange makes a request and returns the response body, final address and headers.
@@ -355,6 +357,9 @@ func (r *Reader) exchange(ctx context.Context, call request) ([]byte, *url.URL, 
 	}
 	req.Header.Set("User-Agent", r.opts.UserAgent)
 	req.Header.Set("Accept", strings.Join(call.media, ", "))
+	if call.plain {
+		req.Header.Set("Accept-Encoding", "identity")
+	}
 	if call.body != nil {
 		req.Header.Set("Content-Type", call.kind)
 	}

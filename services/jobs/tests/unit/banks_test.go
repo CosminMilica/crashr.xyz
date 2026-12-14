@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -308,5 +309,142 @@ func TestSitemapReadsBNPParibasPagesWithoutAJobPosting(t *testing.T) {
 	}
 	if postings[1].Places != nil {
 		t.Fatalf("a page naming no place: %+v", postings[1].Places)
+	}
+}
+
+func TestRaiffeisenReadsItsPagesAndLeavesOutAJobPastItsDeadline(t *testing.T) {
+	asked := []string{}
+	reader := pacedReader(t, "cariere.raiffeisen.ro", func(w http.ResponseWriter, r *http.Request) {
+		asked = append(asked, r.URL.Path+"?"+r.URL.RawQuery)
+		if r.Header.Get("Accept") != "application/json" {
+			http.Error(w, "unexpected", http.StatusBadRequest)
+			return
+		}
+		jsonAnswer(bankFixture(t, "raiffeisen-page"+r.URL.Query().Get("page")+".json"))(w, r)
+	})
+	ctx := context.Background()
+	postings, complete, err := reader.List(ctx, "raiffeisen", "raiffeisen", importer.Romania)
+	if err != nil || !complete {
+		t.Fatalf("list: %v %v", complete, err)
+	}
+	same(t, asked, []string{"/jobs/load?page=1", "/jobs/load?page=2"})
+	same(t, len(postings), 3)
+	ops := postings[0]
+	same(t, ops.ID, "3990")
+	same(t, ops.URL, "https://cariere.raiffeisen.ro/company/raiffeisen-bank/jobs/data-ops-engineer-3")
+	same(t, ops.Page.Title, "Data Ops Engineer")
+	same(t, ops.Page.City, "Bucuresti")
+	same(t, ops.Page.WorkMode, "hybrid")
+	same(t, ops.Page.Level, "senior")
+	same(t, ops.PostedAt.Format(time.RFC3339), "2026-12-11T10:06:09Z")
+	same(t, strings.Contains(ops.Page.Text, "pipeline-uri de date"), true)
+	same(t, ops.NeedsDescribe(), false)
+	for _, posting := range postings {
+		if posting.ID == "3726" {
+			t.Fatal("a job past its deadline is left out")
+		}
+	}
+	developer := postings[2]
+	same(t, developer.Page.Level, "mid")
+	same(t, strings.Contains(developer.Page.Text, "SQL and PL/SQL"), true)
+	board := importer.Board{Company: "Raiffeisen Bank", Platform: "raiffeisen", Board: "raiffeisen"}
+	if job, ok := importer.Job(board, developer); !ok || job.City != "Bucharest" || !slices.Contains(job.Domains, "it") {
+		t.Fatalf("a developer in Bucharest is kept: %+v %v", job, ok)
+	}
+	branch := fetch.Posting{ID: "3999", InCountry: true, Places: []string{"Lipova, Arad"}, Page: fetch.Page{Title: "Specialist Clienti PF Lipova"}}
+	if job, ok := importer.Job(board, branch); !ok || job.City != "Lipova" {
+		t.Fatalf("a branch in a town is in the town, not its county's seat: %+v %v", job, ok)
+	}
+
+	if err := fetch.CheckBoard("raiffeisen", "rbro"); err == nil {
+		t.Fatal("raiffeisen has one board")
+	}
+	broken := pacedReader(t, "cariere.raiffeisen.ro", jsonAnswer(`{"data":{"jobs":[]}}`))
+	if _, _, err := broken.List(ctx, "raiffeisen", "raiffeisen", importer.Romania); reason(t, err) != fetch.NoJobData {
+		t.Fatalf("an answer without its pages: %v", err)
+	}
+	down := pacedReader(t, "cariere.raiffeisen.ro", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusForbidden) })
+	if _, _, err := down.List(ctx, "raiffeisen", "raiffeisen", importer.Romania); reason(t, err) != fetch.FetchFailed {
+		t.Fatalf("a site that refuses: %v", err)
+	}
+}
+
+func TestPatriaListsItsJobsWithTheirTownsUncompressed(t *testing.T) {
+	reader := bankReader(t, "www.patriabank.ro", func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Accept-Encoding") != "identity" {
+			http.Error(w, "compressed", http.StatusBadRequest)
+			return
+		}
+		switch r.URL.Path {
+		case "/despre-patria/cariere":
+			html(bankFixture(t, "patria-list.html"))(w, r)
+		case "/despre-patria/cariere/172-manager-relatii-clienti-persoane-fizice":
+			html(bankFixture(t, "patria-job.html"))(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+	ctx := context.Background()
+	postings, complete, err := reader.List(ctx, "patria", "patria", importer.Romania)
+	if err != nil || !complete || len(postings) != 3 {
+		t.Fatalf("list: %d %v %v", len(postings), complete, err)
+	}
+	manager, micro := postings[1], postings[2]
+	same(t, manager.ID, "172")
+	same(t, manager.URL, "https://www.patriabank.ro/despre-patria/cariere/172-manager-relatii-clienti-persoane-fizice")
+	same(t, manager.Page.Title, "Manager Relatii Clienti Persoane Fizice")
+	same(t, manager.Places, []string{"Tecuci"})
+	same(t, micro.Places, []string{"Oradea", "Sibiu", "Deva", "Arad", "Buzau"})
+	if err := reader.Describe(ctx, &manager); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(manager.Page.Text, "credite ipotecare") || strings.Contains(manager.Page.Text, "Nume și prenume") {
+		t.Fatalf("the ad without the form: %q", manager.Page.Text)
+	}
+	board := importer.Board{Company: "Patria Bank", Platform: "patria", Board: "patria"}
+	if job, ok := importer.Job(board, manager); !ok || job.City != "Tecuci" || !slices.Contains(job.Domains, "banking") {
+		t.Fatalf("a branch job in Tecuci: %+v %v", job, ok)
+	}
+	if job, ok := importer.Job(board, micro); !ok || job.City != "Oradea" {
+		t.Fatalf("a job in five towns is in the first: %+v %v", job, ok)
+	}
+	if err := fetch.CheckBoard("patria", "patria-bank"); err == nil {
+		t.Fatal("patria has one board")
+	}
+}
+
+func TestProCreditListsItsActiveAdsAndReadsOne(t *testing.T) {
+	reader := bankReader(t, "www.procreditbank.ro", func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/cariere/pozitii-disponibile/":
+			html(bankFixture(t, "procredit-list.html"))(w, r)
+		case "/cariere/consilier-clienti-imm-debutant/":
+			html(bankFixture(t, "procredit-job.html"))(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+	ctx := context.Background()
+	postings, complete, err := reader.List(ctx, "procredit", "procredit", importer.Romania)
+	if err != nil || !complete || len(postings) != 1 {
+		t.Fatalf("one ad, listed twice, and a link outside the careers pages: %d %v %v", len(postings), complete, err)
+	}
+	advisor := postings[0]
+	same(t, advisor.ID, "consilier-clienti-imm-debutant")
+	same(t, advisor.URL, "https://www.procreditbank.ro/cariere/consilier-clienti-imm-debutant/")
+	same(t, advisor.Page.Title, "Consilier Clienți IMM Debutant")
+	if err := reader.Describe(ctx, &advisor); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(advisor.Page.Text, "clienți business") || strings.Contains(advisor.Page.Text, "Încarcă CV-ul") ||
+		strings.HasPrefix(advisor.Page.Text, "Consilier Clienți IMM Debutant") {
+		t.Fatalf("the ad between its title and the form: %q", advisor.Page.Text)
+	}
+	if job, ok := importer.Job(importer.Board{Company: "ProCredit Bank", Platform: "procredit", Board: "procredit"}, advisor); !ok ||
+		!slices.Contains(job.Domains, "banking") || !slices.Contains(job.Areas, "Corporate banking") {
+		t.Fatalf("an SME advisor: %+v %v", job, ok)
+	}
+	if err := fetch.CheckBoard("procredit", "pcb"); err == nil {
+		t.Fatal("procredit has one board")
 	}
 }
