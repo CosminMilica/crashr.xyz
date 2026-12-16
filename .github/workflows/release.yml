@@ -1,0 +1,109 @@
+name: Release
+
+# See docs/release.md.
+on:
+  workflow_run:
+    workflows: ["CI (go service)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, e.g. 1.0.0; empty takes it from the commits
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  version:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      sha: ${{ steps.next.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - name: Next version
+        id: next
+        env:
+          FORCED: ${{ inputs.version }}
+        run: |
+          version=${FORCED:-$(scripts/commits.sh next-version)}
+          if [ -z "$version" ]; then
+            echo "No feat, fix, perf or breaking change since the last release: nothing to release."
+          elif ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::$version is not X.Y.Z"; exit 1
+          elif git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::v$version is already released"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Release: ${version:-none}"
+
+  images:
+    needs: version
+    if: needs.version.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { name: profile, context: services/profile, go: true }
+          - { name: jobs, context: services/jobs, go: true }
+          - { name: applications, context: services/applications, go: true }
+          - { name: cv, context: services/cv, go: true }
+          - { name: agents, context: services/agents, go: true }
+          - { name: frontend, context: apps/frontend, go: false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+      - name: Build and push
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          REVISION: ${{ needs.version.outputs.sha }}
+          OWNER: ${{ github.repository_owner }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+          NAME: ${{ matrix.name }}
+          CONTEXT: ${{ matrix.context }}
+          GO: ${{ matrix.go }}
+        run: |
+          image="ghcr.io/$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')/crashr-$NAME"
+          set -- --tag "$image:$VERSION" --tag "$image:${VERSION%.*}" --tag "$image:latest"
+          if [ "$GO" = true ]; then set -- "$@" --build-context packages=packages --build-context project_root=.; fi
+          docker buildx build --push --platform linux/amd64 "$@" \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$REVISION" \
+            --file "$CONTEXT/Dockerfile" "$CONTEXT"
+          echo "Pushed $image:$VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    needs: [version, images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: gh release create "v$VERSION" --target "$SHA" --title "v$VERSION" --generate-notes
