@@ -3,7 +3,6 @@ import { ref, watch } from 'vue'
 import { t } from '@/features/common/i18n'
 import type { Profile } from '../api/profile.schema'
 import { useProfileMutations } from '../composables/useProfile'
-import PhotoField from './PhotoField.vue'
 
 const props = defineProps<{ profile: Profile }>()
 const { patch } = useProfileMutations()
@@ -33,5 +32,4 @@ function save(field: 'name' | 'headline' | 'about', value: string) {
     <span>{{ t.profile.about.hint }}</span>
     <span>{{ about.length }}/500</span>
   </div>
-  <PhotoField :profile="profile" />
 </template>

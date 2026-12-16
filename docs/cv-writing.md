@@ -69,7 +69,7 @@ follow the CV's language, with Romanian greetings and sign-offs ("Stimată echip
 | No clichés or generic AI phrasing ("passionate", "team player", "perfect fit") | prompt, checks | [6], [7] |
 | A message after applying: under 100 words, the role, one proof told as context rather than achievements, an easy ask | prompt | [9], [10] |
 | A connection note within LinkedIn's 300 characters | prompt, checks | the platform's limit |
-| One follow-up, about a week after applying: the role, one reason they fit, a question about next steps | prompt, page hint | [11], [12] |
+| One follow-up, one to two weeks after applying (crashr reminds after two): the role, one reason they fit, a question about next steps | prompt, page hint | [11], [12] |
 | The same facts, checks and naming rules as the CV | checks | crashr's own rule |
 
 ## Interview prep

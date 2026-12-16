@@ -79,7 +79,7 @@ describe('LetterCard', () => {
     expect(writeText).toHaveBeenLastCalledWith(expect.stringMatching(/^Hi Ana,\n\nI applied/))
 
     await click(button('Follow-up'))
-    expect(text()).toContain('Send it once, about a week after you apply')
+    expect(text()).toContain('Send it once, about two weeks after you apply')
     expect(input('Subject').value).toContain('Following up')
 
     await click(button('Write them again'))

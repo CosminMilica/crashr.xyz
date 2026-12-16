@@ -14,7 +14,7 @@ export function columnOf(status: ApplicationStatus): Column | null {
 const DAY = 24 * 60 * 60 * 1000
 
 /** Days from applying, from a follow-up or from the last interview to the next follow-up. */
-export const FOLLOW_UP_DAYS = 7
+export const FOLLOW_UP_DAYS = 14
 
 /** Follow-ups with no answer after which the card offers to mark the application as no reply. */
 export const FOLLOW_UPS_BEFORE_NO_REPLY = 2

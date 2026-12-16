@@ -32,8 +32,8 @@ Write four texts. A recruiter gives each one a few seconds: keep it short, and m
 3. `message`: to the recruiter right after applying, on LinkedIn or by email. `subject`: at most 9 words, the role and
    the person's strongest point. Body: at most 100 words: that they applied, the one proof that matters most for this
    job told as context (what they work on and for whom), not a list of achievements, and a short, easy-to-answer ask.
-4. `follow_up`: a week after applying, with no answer yet. `subject` and at most 70 words: the role and that they
-   applied last week, one different proof when there is one, and a question about the next steps. No guilt, no
+4. `follow_up`: two weeks after applying, with no answer yet. `subject` and at most 70 words: the role and that they
+   applied two weeks ago, one different proof when there is one, and a question about the next steps. No guilt, no
    pressure, no "just checking in", no "one more reason I fit".
 
 How to write:
