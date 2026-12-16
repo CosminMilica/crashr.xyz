@@ -68,7 +68,7 @@ describe('PrepPage', () => {
     expect(within(terraform(), 'Bonbon Labs').getAttribute('aria-pressed')).toBe('true')
     await click(within(terraform(), 'Add to my CV'))
     expect(profile.experience[1]!.notes).toEqual([{ text: 'Wrote modules for 3 environments', skills: ['Terraform'] }])
-    expect(terraform().textContent).toContain('Saved in your profile under Junior system administrator at Bonbon Labs')
+    expect(terraform().textContent).toContain('Saved in your profile, in Your notes for CVs: Junior system administrator at Bonbon Labs')
     expect(document.querySelector('[data-test="match"]')!.textContent).toBe('54% → 67%')
     await click(within(terraform(), 'Also add Terraform to my skills'))
     expect(profile.skills).toContain('Terraform')
@@ -105,7 +105,7 @@ describe('PrepPage', () => {
       text: 'Automated provisioning, configuration, and deployment processes through Infrastructure as Code and CI/CD pipelines',
       skills: ['Infrastructure as Code', 'CI/CD'],
     }])
-    expect(claim(1).textContent).toContain('Saved in your profile under Your notes')
+    expect(claim(1).textContent).toContain('Saved in your profile, in Your notes for CVs: General')
     await click(within(claim(2), 'Not really'))
     expect(claim(2).textContent).toContain('Left out')
     await click(within(claim(2), 'Change'))
@@ -245,7 +245,7 @@ describe('PrepPage', () => {
     await type(input('How many services use your pipelines?'), 'Used by 40 services across 3 teams')
     await click(within(asked(), 'Add to my CV'))
     expect(profile.experience[0]!.notes).toEqual([{ text: 'Used by 40 services across 3 teams', skills: [] }])
-    expect(asked().textContent).toContain('Saved in your profile under DevOps Engineer at Verde Cloud')
+    expect(asked().textContent).toContain('Saved in your profile, in Your notes for CVs: DevOps Engineer at Verde Cloud')
     expect(text()).toContain('1 of 5 questions answered')
     await click(within(asked(), 'Change'))
     expect(profile.experience[0]!.notes).toEqual([])
@@ -294,7 +294,7 @@ describe('PrepPage', () => {
     await type(input('Experiența ta cu Terraform'), 'Am scris module pentru 3 medii')
     await click(within(terraform(), 'Bonbon Labs'))
     await click(within(terraform(), 'Adaugă în CV'))
-    expect(terraform().textContent).toContain('Salvat în profilul tău, la Junior system administrator la Bonbon Labs')
+    expect(terraform().textContent).toContain('Salvat în profilul tău, în Notițele tale pentru CV-uri: Junior system administrator la Bonbon Labs')
     expect(input('Ce altceva te recomandă pentru acest job?')).toBeTruthy()
     expect(text()).toContain('Ce îți va cere acest job')
     const claim = document.querySelector<HTMLElement>('[data-test="claim"]')!

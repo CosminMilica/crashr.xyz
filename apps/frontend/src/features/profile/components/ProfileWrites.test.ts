@@ -101,7 +101,6 @@ describe('profile changes made one after another', () => {
     profile.experience[1]!.notes = [{ text: 'Kept backups honest', skills: [] }]
     await mountPage(ProfilePage)
     const putting = hold('put', '*/api/profile/v1/profiles/me/experience/:id')
-    await click(button(/^Junior system administrator/))
     await click(button('Remove note 1 of Junior system administrator'))
     expect(document.body.textContent).not.toContain('Kept backups honest')
     putting.release()
