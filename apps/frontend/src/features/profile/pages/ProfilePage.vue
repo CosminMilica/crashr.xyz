@@ -2,6 +2,7 @@
 import { computed, reactive } from 'vue'
 import AppButton from '@/features/common/components/AppButton.vue'
 import LoadState from '@/features/common/components/LoadState.vue'
+import PageHeader from '@/features/common/components/PageHeader.vue'
 import { t } from '@/features/common/i18n'
 import { useProfileQuery } from '../composables/useProfile'
 import AboutFields from '../components/AboutFields.vue'
@@ -48,6 +49,7 @@ const summaries = computed(() => {
 
 <template>
   <div class="flex w-full flex-col gap-3.5">
+    <PageHeader :title="t.profile.details.title" :subtitle="t.profile.details.subtitle" :back="{ name: 'crashr-profile' }" :back-label="t.profile.details.back" />
     <LoadState
       :loading="isPending"
       :error="isError || !profile"
@@ -64,7 +66,7 @@ const summaries = computed(() => {
         </div>
       </template>
       <template v-if="summaries && profile">
-        <ReadinessCard :profile="profile" />
+        <ReadinessCard :profile="profile" heading="h2" />
         <ProfileProbeCard :profile="profile" />
         <div class="flex flex-col gap-3.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:items-start min-[900px]:gap-x-12">
           <div class="flex flex-col">

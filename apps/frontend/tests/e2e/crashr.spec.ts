@@ -88,7 +88,7 @@ for (const language of ['en', 'ro'] as const) {
   });
 }
 
-test('a phone edits the profile with the tab bar at hand', async ({ page }) => {
+test('a phone opens the profile summary and edits the details with the tab bar at hand', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 360, height: 780 });
@@ -100,6 +100,10 @@ test('a phone edits the profile with the tab bar at hand', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Andrei Popescu' })).toBeVisible();
   await expect(page.locator('[data-test="avatar"]')).toHaveText('AP');
   await expect(page.getByText('Next up: add a GitHub or LinkedIn link')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Your job search, day by day' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole('link', { name: 'Edit my details' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'My details' })).toBeVisible();
   await page.getByRole('button', { name: /^Skills/ }).click();
   await page.getByLabel('Add a skill').fill('Terraform');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
@@ -176,7 +180,7 @@ test('a role and an education entry are edited in place', async ({ page }) => {
   const profile = await mockProfileService(page);
   await mockJobsService(page);
   await mockApplicationsService(page);
-  await page.goto('/profile');
+  await page.goto('/profile/details');
   await page.getByRole('button', { name: /^Experience/ }).click();
   await page.getByRole('button', { name: 'Edit DevOps Engineer' }).click();
   const roleForm = page.getByRole('form', { name: 'Edit DevOps Engineer' });
@@ -206,7 +210,7 @@ test('work preferences, a project and a certification are saved from the profile
   const profile = await mockProfileService(page);
   await mockJobsService(page);
   await mockApplicationsService(page);
-  await page.goto('/profile');
+  await page.goto('/profile/details');
   await page.getByRole('button', { name: /Work preferences/ }).click();
   await page.getByRole('button', { name: 'Remote', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remote', exact: true })).toHaveAttribute('aria-pressed', 'true');
