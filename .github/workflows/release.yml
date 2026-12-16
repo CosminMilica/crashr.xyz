@@ -51,20 +51,15 @@ jobs:
   images:
     needs: version
     if: needs.version.outputs.version != ''
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     permissions:
       contents: read
       packages: write
     strategy:
       fail-fast: true
       matrix:
-        include:
-          - { name: profile, context: services/profile, go: true }
-          - { name: jobs, context: services/jobs, go: true }
-          - { name: applications, context: services/applications, go: true }
-          - { name: cv, context: services/cv, go: true }
-          - { name: agents, context: services/agents, go: true }
-          - { name: frontend, context: apps/frontend, go: false }
+        name: [profile, jobs, applications, cv, agents, frontend]
+        arch: [amd64, arm64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,21 +76,54 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           SOURCE: ${{ github.server_url }}/${{ github.repository }}
           NAME: ${{ matrix.name }}
-          CONTEXT: ${{ matrix.context }}
-          GO: ${{ matrix.go }}
+          ARCH: ${{ matrix.arch }}
         run: |
           image="ghcr.io/$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')/crashr-$NAME"
-          set -- --tag "$image:$VERSION" --tag "$image:${VERSION%.*}" --tag "$image:latest"
-          if [ "$GO" = true ]; then set -- "$@" --build-context packages=packages --build-context project_root=.; fi
-          docker buildx build --push --platform linux/amd64 "$@" \
+          if [ "$NAME" = frontend ]; then
+            context=apps/frontend
+          else
+            context="services/$NAME"
+            set -- --build-context packages=packages --build-context project_root=.
+          fi
+          docker buildx build --push --platform "linux/$ARCH" --tag "${image}:${VERSION}-${ARCH}" "$@" \
             --label "org.opencontainers.image.source=$SOURCE" \
             --label "org.opencontainers.image.version=$VERSION" \
             --label "org.opencontainers.image.revision=$REVISION" \
-            --file "$CONTEXT/Dockerfile" "$CONTEXT"
-          echo "Pushed $image:$VERSION" >> "$GITHUB_STEP_SUMMARY"
+            --file "$context/Dockerfile" "$context"
+
+  manifests:
+    needs: [version, images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        name: [profile, jobs, applications, cv, agents, frontend]
+    steps:
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+      - name: One image for amd64 and arm64
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          OWNER: ${{ github.repository_owner }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+          NAME: ${{ matrix.name }}
+        run: |
+          image="ghcr.io/$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')/crashr-$NAME"
+          docker buildx imagetools create \
+            --annotation "index:org.opencontainers.image.source=$SOURCE" \
+            --annotation "index:org.opencontainers.image.version=$VERSION" \
+            --tag "${image}:${VERSION}" --tag "${image}:${VERSION%.*}" --tag "${image}:latest" \
+            "${image}:${VERSION}-amd64" "${image}:${VERSION}-arm64"
+          echo "Pushed ${image}:${VERSION} (linux/amd64, linux/arm64)" >> "$GITHUB_STEP_SUMMARY"
 
   release:
-    needs: [version, images]
+    needs: [version, manifests]
     runs-on: ubuntu-latest
     permissions:
       contents: write

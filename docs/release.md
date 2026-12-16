@@ -38,8 +38,10 @@ from 0.0.0. Every image gets that version, so one release is one tested set of i
 | `ghcr.io/cosminmilica/crashr-agents` | `services/agents` |
 | `ghcr.io/cosminmilica/crashr-frontend` | `apps/frontend` |
 
-Each one is tagged `X.Y.Z`, `X.Y` and `latest`, for `linux/amd64`. The `vX.Y.Z` tag and its GitHub release, with
-notes generated from the merged pull requests, come only after every image is pushed.
+Each one is tagged `X.Y.Z`, `X.Y` and `latest`, one image for `linux/amd64` and `linux/arm64`. Each architecture is
+built on its own runner (`ubuntu-24.04`, `ubuntu-24.04-arm`) and pushed as `X.Y.Z-amd64` and `X.Y.Z-arm64`, which
+are then joined under the other tags. The `vX.Y.Z` tag and its GitHub release, with notes generated from the merged
+pull requests, come only after every image is pushed.
 
 To release a set version, such as the first 1.0.0, run **Release** from the Actions tab on `main` with that
 version.
