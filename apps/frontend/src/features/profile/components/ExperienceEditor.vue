@@ -3,21 +3,17 @@ import { ref } from 'vue'
 import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
-import { experienceInput, type Experience, type Profile } from '../api/profile.schema'
+import type { Profile } from '../api/profile.schema'
 import { useEntryEditor } from '../composables/useEntryEditor'
 import { useProfileMutations } from '../composables/useProfile'
 import { monthRange } from '../format'
 import BulletList from './BulletList.vue'
 import EntryActions from './EntryActions.vue'
 import ExperienceForm from './ExperienceForm.vue'
-import NotesList from './NotesList.vue'
 
 const props = defineProps<{ profile: Profile }>()
 const { experience } = useProfileMutations()
 
-function removeNote(role: Experience, index: number) {
-  experience.update.mutate({ id: role.id, body: experienceInput(role, { notes: role.notes.filter((_, at) => at !== index) }) })
-}
 const editor = useEntryEditor(experience)
 const expanded = ref<Record<string, boolean>>(props.profile.experience[0] ? { [props.profile.experience[0].id]: true } : {})
 
@@ -71,7 +67,6 @@ const details = (role: Profile['experience'][number]) => [
               <li v-for="tool in role.tools" :key="tool" class="rounded-lg border border-ink-700 bg-elevated px-2.5 py-1 text-[13px] font-bold">{{ tool }}</li>
             </ul>
           </template>
-          <NotesList :notes="role.notes" :of="role.role" :pending="experience.update.isPending.value" @remove="index => removeNote(role, index)" />
           <p v-if="!role.bullets.length && !role.tools.length" class="m-0 text-[13px] font-medium text-muted">
             {{ t.profile.experience.noHighlights }}
           </p>

@@ -2,21 +2,17 @@
 import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import SectionLabel from '@/features/common/components/SectionLabel.vue'
-import { projectInput, type Profile, type Project } from '../api/profile.schema'
+import type { Profile } from '../api/profile.schema'
 import { useEntryEditor } from '../composables/useEntryEditor'
 import { useProfileMutations } from '../composables/useProfile'
 import { monthRange } from '../format'
 import BulletList from './BulletList.vue'
 import EntryActions from './EntryActions.vue'
-import NotesList from './NotesList.vue'
 import ProjectForm from './ProjectForm.vue'
 
 defineProps<{ profile: Profile }>()
 const { projects } = useProfileMutations()
 
-function removeNote(project: Project, index: number) {
-  projects.update.mutate({ id: project.id, body: projectInput(project, { notes: project.notes.filter((_, at) => at !== index) }) })
-}
 const editor = useEntryEditor(projects)
 </script>
 
@@ -46,7 +42,6 @@ const editor = useEntryEditor(projects)
           <li v-for="tool in project.tools" :key="tool" class="rounded-lg border border-ink-700 bg-elevated px-2.5 py-1 text-[13px] font-bold">{{ tool }}</li>
         </ul>
       </template>
-      <NotesList :notes="project.notes" :of="project.name" :pending="projects.update.isPending.value" @remove="index => removeNote(project, index)" />
       <EntryActions :name="project.name" what="project" :pending="projects.remove.isPending.value" @edit="editor.open(project.id)" @remove="projects.remove.mutate(project.id)" />
     </template>
   </div>

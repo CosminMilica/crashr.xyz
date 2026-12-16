@@ -4,7 +4,6 @@ import AppButton from '@/features/common/components/AppButton.vue'
 import { t } from '@/features/common/i18n'
 import type { Profile } from '../api/profile.schema'
 import { useProfileMutations } from '../composables/useProfile'
-import NotesList from './NotesList.vue'
 
 const MAX = 10
 const props = defineProps<{ profile: Profile }>()
@@ -19,9 +18,6 @@ function add() {
 }
 function remove(index: number) {
   patch.mutate({ additional_info: props.profile.additional_info.filter((_, at) => at !== index) })
-}
-function removeNote(index: number) {
-  patch.mutate({ notes: props.profile.notes.filter((_, at) => at !== index) })
 }
 </script>
 
@@ -39,5 +35,4 @@ function removeNote(index: number) {
     </UFormField>
     <AppButton kind="inverted" type="submit" :label="t.profile.entry.add" class="px-[18px]" />
   </form>
-  <NotesList :notes="profile.notes" :of="t.profile.additional.yourNotes" :pending="patch.isPending.value" @remove="removeNote" />
 </template>

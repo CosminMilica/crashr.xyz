@@ -8,6 +8,7 @@ import AboutFields from '../components/AboutFields.vue'
 import AdditionalInfoEditor from '../components/AdditionalInfoEditor.vue'
 import CertificationsEditor from '../components/CertificationsEditor.vue'
 import ContactFields from '../components/ContactFields.vue'
+import CvNotesEditor from '../components/CvNotesEditor.vue'
 import EducationEditor from '../components/EducationEditor.vue'
 import ExperienceEditor from '../components/ExperienceEditor.vue'
 import LanguagesEditor from '../components/LanguagesEditor.vue'
@@ -20,7 +21,7 @@ import SkillsEditor from '../components/SkillsEditor.vue'
 
 const { data: profile, isPending, isError, refetch } = useProfileQuery()
 const open = reactive({
-  about: false, contact: false, preferences: false, skills: false, additional: false,
+  about: false, contact: false, preferences: false, skills: false, additional: false, notes: false,
   experience: false, projects: false, education: false, certifications: false, languages: false,
 })
 
@@ -36,6 +37,7 @@ const summaries = computed(() => {
     projects: words.projects(p.projects.length),
     certifications: words.certifications(p.certifications.length),
     additional: words.lines(p.additional_info.length),
+    notes: words.notes([...p.experience, ...p.projects, p].reduce((sum, entry) => sum + entry.notes.length, 0)),
     skills: words.skills(p.skills.length),
     experience: words.roles(p.experience.length),
     education: words.degrees(p.education.length),
@@ -80,6 +82,9 @@ const summaries = computed(() => {
             </ProfileSection>
             <ProfileSection v-model:open="open.additional" :title="t.profile.page.sections.additional" icon="i-lucide-list-plus" :summary="summaries.additional">
               <AdditionalInfoEditor :profile="profile" />
+            </ProfileSection>
+            <ProfileSection v-model:open="open.notes" :title="t.profile.page.sections.notes" icon="i-lucide-notebook-pen" :summary="summaries.notes">
+              <CvNotesEditor :profile="profile" />
             </ProfileSection>
           </div>
           <div class="flex flex-col">

@@ -55,22 +55,33 @@ describe('editing a role', () => {
     expect(text()).toContain('managed 2 people')
   })
 
-  it('shows the notes Prepare your CV saved and removes one', async () => {
+  it('shows the notes Prepare your CV saved in their own section, by job and project, and removes one', async () => {
     const { profile } = useServices()
     profile.experience[0]!.notes = [{ text: 'i ran the CI for 40 services', skills: ['CI/CD'] }]
+    profile.projects = [{ id: 'p1', name: 'Backup tooling', role: '', url: '', start: '', end: '', tools: [], bullets: [], notes: [{ text: 'wrote the backup runbook', skills: [] }] }]
     profile.notes = [{ text: 'I like calm on-call weeks', skills: [] }]
     await mountPage(ProfilePage)
-    expect(text()).toContain('Your notes for CVs')
-    expect(text()).toContain('i ran the CI for 40 services')
+    const section = (title: string) => sectionToggle(title).closest('section')!.textContent!
+    for (const title of ['Experience', 'Projects', 'Additional information']) {
+      expect(section(title)).not.toMatch(/i ran the CI|backup runbook|calm on-call|Your notes for CVs/)
+    }
+    expect(sectionToggle('Your notes for CVs').textContent).toContain('3 notes')
+    expect(section('Your notes for CVs')).toContain('DevOps Engineer · Verde Cloud')
+    expect(section('Your notes for CVs')).toContain('i ran the CI for 40 services')
+    expect(section('Your notes for CVs')).toContain('Backup tooling')
+    expect(section('Your notes for CVs')).toContain('wrote the backup runbook')
+    expect(section('Your notes for CVs')).toContain('GeneralI like calm on-call weeks')
     await click(button('Remove note 1 of DevOps Engineer'))
     await settle()
     expect(profile.experience[0]!.notes).toEqual([])
     expect(profile.experience[0]!.bullets).toHaveLength(4)
-    await click(sectionToggle('Additional information'))
-    expect(text()).toContain('I like calm on-call weeks')
+    await click(button('Remove note 1 of Backup tooling'))
+    await settle()
+    expect(profile.projects[0]!.notes).toEqual([])
     await click(button('Remove note 1 of your notes'))
     await settle()
     expect(profile.notes).toEqual([])
+    expect(section('Your notes for CVs')).toContain('The answers you give in Prepare your CV land here')
   })
 
   it('clears the employment type and the counts', async () => {
@@ -183,7 +194,7 @@ describe('editing in Romanian', () => {
     const { profile } = useServices()
     profile.experience[0]!.notes = [{ text: 'i ran the CI for 40 services', skills: [] }]
     await mountPage(ProfilePage)
-    expect(text()).toContain('Notițele tale pentru CV-uri')
+    expect(sectionToggle('Notițele tale pentru CV-uri').textContent).toContain('1 notiță')
     await click(button('Șterge notița 1 din DevOps Engineer'))
     await settle()
     expect(profile.experience[0]!.notes).toEqual([])

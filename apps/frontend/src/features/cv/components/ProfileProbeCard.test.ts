@@ -35,7 +35,7 @@ describe('ProfileProbeCard', () => {
     await click(button('Add to my profile'))
     await settle()
     expect(profile.experience.find(role => role.id === 'r1')!.notes.at(-1)).toEqual({ text: '10–50 services', skills: [] })
-    expect(card()!.textContent).toContain('Saved in your profile under DevOps Engineer at Verde Cloud')
+    expect(card()!.textContent).toContain('Saved in your profile, in Your notes for CVs: DevOps Engineer at Verde Cloud')
 
     await click(button('Change'))
     await settle()
