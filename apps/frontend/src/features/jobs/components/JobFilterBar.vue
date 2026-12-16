@@ -54,7 +54,7 @@ const note = computed(() => (profile.data.value ? marketNote(profile.data.value)
     <DomainFilter />
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span v-if="note" class="text-xs font-semibold text-muted" data-test="market-note">
-        {{ note }} <RouterLink :to="{ name: 'crashr-profile' }" class="underline">{{ t.jobs.search.changeInProfile }}</RouterLink>
+        {{ note }} <RouterLink :to="{ name: 'crashr-profile-details' }" class="underline">{{ t.jobs.search.changeInProfile }}</RouterLink>
       </span>
       <AppButton :label="t.jobs.search.reset" kind="link" size="sm" class="ms-auto" @click="search.reset()" />
     </div>

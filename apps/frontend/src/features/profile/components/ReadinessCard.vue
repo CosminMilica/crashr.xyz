@@ -7,7 +7,7 @@ import ProgressBar from '@/features/common/components/ProgressBar.vue'
 import type { Profile } from '../api/profile.schema'
 import { initialsOf, profileReadiness } from '../readiness'
 
-const props = defineProps<{ profile: Profile }>()
+const props = withDefaults(defineProps<{ profile: Profile, heading?: 'h1' | 'h2' }>(), { heading: 'h1' })
 const readiness = computed(() => profileReadiness(props.profile))
 const initials = computed(() => initialsOf(props.profile.name))
 </script>
@@ -20,7 +20,7 @@ const initials = computed(() => initialsOf(props.profile.name))
         <UIcon v-else name="i-lucide-user" class="size-7" />
       </span>
       <div class="flex min-w-0 flex-col gap-px">
-        <h1 class="m-0 text-[26px] leading-tight font-extrabold tracking-tight">{{ profile.name.trim() || t.profile.readiness.yourProfile }}</h1>
+        <component :is="heading" class="m-0 text-[26px] leading-tight font-extrabold tracking-tight" data-test="profile-name">{{ profile.name.trim() || t.profile.readiness.yourProfile }}</component>
         <span class="text-sm font-medium text-ink-300">{{ profile.headline || t.profile.readiness.addHeadline }}</span>
       </div>
     </div>
@@ -31,6 +31,9 @@ const initials = computed(() => initialsOf(props.profile.name))
       </div>
       <ProgressBar :value="readiness.percent" :label="t.profile.readiness.progress" />
       <span class="text-[13px] leading-snug font-medium text-ink-300">{{ readiness.hint }}</span>
+    </div>
+    <div v-if="$slots.actions" class="flex flex-wrap gap-2">
+      <slot name="actions" />
     </div>
   </AppCard>
 </template>

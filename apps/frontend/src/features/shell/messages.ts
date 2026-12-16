@@ -3,6 +3,7 @@ export const en = {
   /** The browser tab's title of each page. */
   titles: {
     profile: 'Profile',
+    profileDetails: 'My details',
     jobs: 'Find jobs',
     addJob: 'Add a job',
     job: 'Job',
@@ -55,6 +56,7 @@ export const en = {
 export const ro: typeof en = {
   titles: {
     profile: 'Profil',
+    profileDetails: 'Datele mele',
     jobs: 'Caută joburi',
     addJob: 'Adaugă un job',
     job: 'Job',

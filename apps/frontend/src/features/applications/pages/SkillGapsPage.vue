@@ -53,7 +53,7 @@ const sections = computed(() => [
           </ul>
         </section>
         <p class="m-0 text-sm font-medium text-muted">
-          {{ t.applications.skillGapsPage.learnedBefore }}<RouterLink :to="{ name: 'crashr-profile' }" class="font-semibold text-crashr-400 underline">{{ t.applications.skillGapsPage.learnedLink }}</RouterLink>{{ t.applications.skillGapsPage.learnedAfter }}
+          {{ t.applications.skillGapsPage.learnedBefore }}<RouterLink :to="{ name: 'crashr-profile-details' }" class="font-semibold text-crashr-400 underline">{{ t.applications.skillGapsPage.learnedLink }}</RouterLink>{{ t.applications.skillGapsPage.learnedAfter }}
         </p>
       </template>
     </LoadState>

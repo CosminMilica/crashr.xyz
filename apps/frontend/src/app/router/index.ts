@@ -16,7 +16,8 @@ function titled<T extends object>(key: keyof typeof t.value.shell.titles, meta: 
 }
 
 export const crashrRoutes: RouteRecordRaw[] = [
-  { path: 'profile', name: 'crashr-profile', component: () => import('@/features/profile/pages/ProfilePage.vue'), meta: titled('profile', { menu: 'profile' }) },
+  { path: 'profile', name: 'crashr-profile', component: () => import('@/features/profile/pages/ProfileSummaryPage.vue'), meta: titled('profile', { menu: 'profile' }) },
+  { path: 'profile/details', name: 'crashr-profile-details', component: () => import('@/features/profile/pages/ProfilePage.vue'), meta: titled('profileDetails', { menu: 'profile' }) },
   { path: 'jobs', name: 'crashr-jobs', component: () => import('@/features/jobs/pages/JobsPage.vue'), meta: titled('jobs', { menu: 'jobs' }) },
   {
     path: 'jobs/add',

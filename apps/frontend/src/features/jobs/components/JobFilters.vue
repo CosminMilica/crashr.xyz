@@ -30,7 +30,7 @@ const showLabel = computed(() => (props.count ? t.value.jobs.search.show(props.c
     <PageHeader :title="t.jobs.search.title" :subtitle="t.jobs.search.intro">
       <p v-if="note" class="m-0 mt-1.5 flex items-start gap-1.5 text-[13px] leading-snug font-semibold text-ink-300" data-test="market-note">
         <UIcon name="i-lucide-map-pin" class="mt-px size-4 shrink-0 text-crashr-400" />
-        <span>{{ note }} <RouterLink :to="{ name: 'crashr-profile' }" class="underline">{{ t.jobs.search.changeInProfile }}</RouterLink></span>
+        <span>{{ note }} <RouterLink :to="{ name: 'crashr-profile-details' }" class="underline">{{ t.jobs.search.changeInProfile }}</RouterLink></span>
       </p>
     </PageHeader>
 

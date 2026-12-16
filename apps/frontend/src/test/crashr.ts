@@ -16,6 +16,7 @@ const Blank = defineComponent({ name: 'BlankRoute', setup: () => () => h('div', 
 
 export const ROUTE_PATHS: Record<string, string> = {
   'crashr-profile': '/profile',
+  'crashr-profile-details': '/profile/details',
   'crashr-jobs': '/jobs',
   'crashr-job-add': '/jobs/add',
   'crashr-job': '/jobs/:id',

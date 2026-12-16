@@ -25,6 +25,6 @@ const next = computed(() => (hasWork(props.profile) ? readiness.value.hint : t.v
         <p class="m-0 text-[13px] leading-snug font-bold text-crashr-300" data-test="profile-gate-next">{{ next }}</p>
       </div>
     </div>
-    <AppButton kind="primary" :to="{ name: 'crashr-profile' }" :label="t.profile.gate.action" trailing-icon="i-lucide-arrow-right" class="self-start" />
+    <AppButton kind="primary" :to="{ name: 'crashr-profile-details' }" :label="t.profile.gate.action" trailing-icon="i-lucide-arrow-right" class="self-start" />
   </AppCard>
 </template>

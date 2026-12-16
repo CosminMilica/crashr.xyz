@@ -361,9 +361,9 @@ describe('PrepPage', () => {
     expect(document.querySelector('[data-test="profile-gate-next"]')!.textContent).toBe('Add at least one role or project, with what you did there.')
     expect(document.querySelector('[data-test="gap"]')).toBeNull()
     expect(asked.some(path => path.endsWith('/probe'))).toBe(false)
-    expect(button('Complete your profile').getAttribute('href')).toBe('/profile')
+    expect(button('Complete your profile').getAttribute('href')).toBe('/profile/details')
     await click(button('Complete your profile'))
-    expect(router.currentRoute.value.name).toBe('crashr-profile')
+    expect(router.currentRoute.value.name).toBe('crashr-profile-details')
   })
 
   it('says so in Romanian, with the next step when there is some work', async () => {
