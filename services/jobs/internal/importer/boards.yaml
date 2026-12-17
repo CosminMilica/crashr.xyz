@@ -286,6 +286,8 @@ boards:
   - {company: ComplyAdvantage, platform: greenhouse, board: complyadvantage}
   - {company: EverAI, platform: ashby, board: everai}
   - {company: Alchemy, platform: ashby, board: alchemy}
+  - {company: Thoughtworks, platform: ashby, board: thoughtworks}
+  - {company: Mollie, platform: ashby, board: mollie}
   - {company: Aleph, platform: lever, board: aleph}
   - {company: Civitta, platform: lever, board: Civitta}
   - {company: Westernacher Consulting, platform: lever-eu, board: westernacher}
@@ -319,6 +321,11 @@ boards:
   - {company: Action1, platform: workable, board: action1}
   - {company: European Dynamics, platform: workable, board: european-dynamics}
   - {company: Modash, platform: workable, board: modash}
+  - {company: Intuition Machines, platform: workable, board: imachines}
+  - {company: Creative Chaos, platform: workable, board: creativechaos}
+  - {company: payabl., platform: workable, board: payabl}
+  - {company: Intetics, platform: workable, board: intetics-2}
+  - {company: Suade, platform: workable, board: suade}
   - {company: Marvell, platform: workday, board: marvell.wd1.myworkdayjobs.com/MarvellCareers}
   - {company: PTC, platform: workday, board: ptc.wd1.myworkdayjobs.com/PTC}
   - {company: SS&C Technologies, platform: workday, board: ssctech.wd1.myworkdayjobs.com/SSCTechnologies}
