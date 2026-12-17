@@ -112,27 +112,37 @@ func (r *PgBatchRepository) Start(ctx context.Context, ident identity.IdentityCo
 func (r *PgBatchRepository) Latest(ctx context.Context, ident identity.IdentityContext) (*models.Batch, error) {
 	var batch *models.Batch
 	err := r.run(ctx, ident, func(db DBTX) error {
-		found := models.Batch{}
-		err := db.QueryRow(ctx, "SELECT id, created_at, finished_at FROM link_batches WHERE customer_id = $1 "+
-			"ORDER BY created_at DESC, id LIMIT 1", ident.TenantID).Scan(&found.ID, &found.CreatedAt, &found.FinishedAt)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil
-		}
+		// One statement, so finished_at and the links come from the same snapshot.
+		rows, err := db.Query(ctx, "SELECT b.id, b.created_at, b.finished_at, l.position, l.url, l.status, l.reason, l.job_id "+
+			"FROM (SELECT id, created_at, finished_at FROM link_batches WHERE customer_id = $1 ORDER BY created_at DESC, id LIMIT 1) b "+
+			"LEFT JOIN batch_links l ON l.customer_id = $1 AND l.batch_id = b.id ORDER BY l.position", ident.TenantID)
 		if err != nil {
 			return err
 		}
-		rows, err := db.Query(ctx, "SELECT position, url, status, reason, job_id FROM batch_links "+
-			"WHERE customer_id = $1 AND batch_id = $2 ORDER BY position", ident.TenantID, found.ID)
-		if err != nil {
+		defer rows.Close()
+		var found *models.Batch
+		for rows.Next() {
+			var row models.Batch
+			var position *int
+			var url, status *string
+			link := models.BatchLink{}
+			if err := rows.Scan(&row.ID, &row.CreatedAt, &row.FinishedAt, &position, &url, &status, &link.Reason, &link.JobID); err != nil {
+				return err
+			}
+			if found == nil {
+				row.Links = []models.BatchLink{}
+				found = &row
+			}
+			if position != nil {
+				link.Position, link.URL, link.Status = *position, *url, *status
+				found.Links = append(found.Links, link)
+			}
+		}
+		if err := rows.Err(); err != nil || found == nil {
 			return err
 		}
-		found.Links, err = pgx.CollectRows(rows, scanBatchLink)
-		if err != nil {
-			return err
-		}
-		found.Links = nonNil(found.Links)
 		found.Tally()
-		batch = &found
+		batch = found
 		return nil
 	})
 	return batch, err
