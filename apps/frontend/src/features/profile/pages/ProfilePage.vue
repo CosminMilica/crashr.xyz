@@ -9,6 +9,7 @@ import AboutFields from '../components/AboutFields.vue'
 import AdditionalInfoEditor from '../components/AdditionalInfoEditor.vue'
 import CertificationsEditor from '../components/CertificationsEditor.vue'
 import ContactFields from '../components/ContactFields.vue'
+import CvImport from '../components/CvImport.vue'
 import CvNotesEditor from '../components/CvNotesEditor.vue'
 import EducationEditor from '../components/EducationEditor.vue'
 import ExperienceEditor from '../components/ExperienceEditor.vue'
@@ -49,7 +50,11 @@ const summaries = computed(() => {
 
 <template>
   <div class="flex w-full flex-col gap-3.5">
-    <PageHeader :title="t.profile.details.title" :subtitle="t.profile.details.subtitle" :back="{ name: 'crashr-profile' }" :back-label="t.profile.details.back" />
+    <PageHeader :title="t.profile.details.title" :subtitle="t.profile.details.subtitle" :back="{ name: 'crashr-profile' }" :back-label="t.profile.details.back">
+      <template v-if="profile" #actions>
+        <CvImport :profile="profile" />
+      </template>
+    </PageHeader>
     <LoadState
       :loading="isPending"
       :error="isError || !profile"

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { ROUNDS, type Round } from '@/features/applications/api/applications.schema'
-import { cvRequestSchema, INTERVIEW_LIMITS, type Cv, type CvDocument, type InterviewPrep, type InterviewPrepEdit, type Letter, type PracticeSession, type Probe, type RefusedClaim, type StoryBank } from '@/features/cv/api/cv.schema'
+import { cvRequestSchema, INTERVIEW_LIMITS, type Cv, type CvDocument, type CvImport, type InterviewPrep, type InterviewPrepEdit, type Letter, type PracticeSession, type Probe, type RefusedClaim, type StoryBank } from '@/features/cv/api/cv.schema'
 import { jobSchema } from '@/features/jobs/api/jobs.schema'
 import type { Profile } from '@/features/profile/api/profile.schema'
 import { buildDocument, generateCv } from './cv-engine/cv'
@@ -27,6 +27,8 @@ interface CvBackendOptions {
   probe?: Probe
   /** Claude's questions for the whole profile; unavailable by default. */
   profileProbe?: Probe
+  /** What every uploaded CV reads as; SAMPLE_CV_IMPORT by default. */
+  cvImport?: CvImport
   /** How many reads of a letter asked for answer that it is still being written. */
   letterWriting?: number
   /** Why every letter fails, instead of being written. */
@@ -79,6 +81,23 @@ const unwritten = { highlights: null, profile: null, tailored: null, ats: null, 
  * The cv service in memory, by docs/api/cv.md, writing with the web app's former rules engine (src/test/cv-engine).
  * A CV is queued, then answers `writing` for `writing` reads, then `ready` (or `failed`).
  */
+/** What the sample CV says next to sampleProfile: some of it is in the profile, some new, some different. */
+export const SAMPLE_CV_IMPORT: CvImport = {
+  status: 'ready',
+  draft: {
+    name: 'Andrei Popescu', headline: 'Senior DevOps Engineer', about: '', email: 'andrei@example.com', phone: '', github: '', linkedin: '', city: 'Iași', country: '',
+    skills: ['Python', 'Kubernetes', 'Terraform'],
+    experience: [
+      { role: 'DevOps Engineer', company: 'Verde Cloud', location: 'Iași', start: '', end: '', tools: [], bullets: [] },
+      { role: 'Junior Sysadmin', company: 'Nord Data', location: 'Iași', start: '2018-07', end: '2020-08', tools: ['Linux'], bullets: [{ text: 'Kept 120 servers patched.', result: '' }] },
+    ],
+    projects: [{ name: 'kubetidy', role: 'Author', url: '', start: '', end: '', tools: ['Go'], bullets: [] }],
+    education: [{ level: 'bachelor', field: 'Computer Science', degree: 'BSc Computer Science', school: 'University of Iași', start_year: '2016', end_year: '2020' }],
+    certifications: [{ name: 'Certified Kubernetes Administrator', issuer: 'CNCF', issued: '2023-05', expires: '', credential_id: '', url: '' }],
+    languages: [{ name: 'English', level: 'C2' }, { name: 'German', level: 'B1' }],
+  },
+}
+
 export function createCvBackend(sources: CvSources, {
   now = () => new Date('2026-11-25T10:00:00Z'),
   writing = 0,
@@ -93,8 +112,10 @@ export function createCvBackend(sources: CvSources, {
   practiceThinking = 0,
   practiceFailure = '',
   profileProbe = { status: 'unavailable', questions: [] },
+  cvImport = SAMPLE_CV_IMPORT,
 }: CvBackendOptions = {}) {
   const cvs: { cv: Cv, pending: number }[] = []
+  const imports: number[] = []
   const letters = new Map<string, { recruiter: string, pending: number }>()
   const letterFiles: { id: string, format: string, template: string, text: string }[] = []
   const files: { id: string, format: string, version: string, template: string }[] = []
@@ -219,6 +240,13 @@ export function createCvBackend(sources: CvSources, {
       if (!readJob(jobId)) return problem(404, 'NOT_FOUND', 'Job not found')
       analyses.push(jobId)
       return { status: 202, body: { status: probe.status === 'unavailable' ? 'unavailable' : 'pending' } }
+    },
+    imports,
+    /** Reads an uploaded CV of size bytes: an empty file has no text. */
+    importCv(size: number): Answer {
+      if (!size) return problem(422, 'VALIDATION_FAILED', 'Upload the CV as a PDF or a DOCX')
+      imports.push(size)
+      return { status: 200, body: cvImport }
     },
     profileProbe(): Answer {
       return sources.profile() ? { status: 200, body: profileProbe } : problem(503, 'DEPENDENCY_UNAVAILABLE', 'profile is unavailable')
@@ -576,6 +604,7 @@ export function cvServiceHandlers(sources: CvSources, options: CvBackendOptions 
       http.get('*/api/cv/v1/jobs/:jobId/questions', ({ params }) => reply(backend.questions(String(params.jobId)))),
       http.post('*/api/cv/v1/jobs/:jobId/analysis', ({ params }) => reply(backend.analyze(String(params.jobId)))),
       http.get('*/api/cv/v1/probe', () => reply(backend.profileProbe())),
+      http.post('*/api/cv/v1/cv-imports', async ({ request }) => reply(backend.importCv((await request.arrayBuffer()).byteLength))),
       http.get('*/api/cv/v1/jobs/:jobId/probe', ({ params }) => reply(backend.probe(String(params.jobId)))),
       http.post('*/api/cv/v1/cvs', async ({ request }) => reply(backend.create(await request.json().catch(() => null)))),
       http.get('*/api/cv/v1/cvs', ({ request }) => reply(backend.list(new URL(request.url).searchParams.get('job_id')))),
