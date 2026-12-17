@@ -13,6 +13,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"cv/internal/app"
 	"cv/internal/apperrors"
 	"cv/internal/data/repositories"
 	"cv/internal/identity"
@@ -31,11 +32,14 @@ type memoryQueue struct {
 	written     *models.Written
 	by          models.Authorship
 	recovered   int
+	touched     int
 	olderThan   time.Duration
 	claimErr    error
 	checkingErr error
-	failErr     error
-	drained     chan struct{}
+	// completeErrs are what Complete answers, one per call, then nil.
+	completeErrs []error
+	failErr      error
+	drained      chan struct{}
 }
 
 func (q *memoryQueue) Claim(context.Context) (*repositories.Task, error) {
@@ -71,6 +75,11 @@ func (q *memoryQueue) Complete(_ context.Context, _ uuid.UUID, written models.Wr
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	q.steps = append(q.steps, "ready")
+	if len(q.completeErrs) > 0 {
+		err := q.completeErrs[0]
+		q.completeErrs = q.completeErrs[1:]
+		return err
+	}
 	q.written = &written
 	q.by = by
 	return nil
@@ -87,6 +96,13 @@ func (q *memoryQueue) Release(context.Context, uuid.UUID) error {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	q.steps = append(q.steps, "queued")
+	return nil
+}
+
+func (q *memoryQueue) Touch(context.Context, uuid.UUID) error {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	q.touched++
 	return nil
 }
 
@@ -123,7 +139,106 @@ func TestWorkerFailsACVItCannotWrite(t *testing.T) {
 	if !worker.New(queue, writer.New(nil), time.Hour).Next(context.Background()) {
 		t.Fatal("the CV was taken")
 	}
-	equal(t, queue.steps, []string{"writing", "checking", "failed"})
+	equal(t, queue.steps, []string{"writing", "checking", "checking", "checking", "checking", "failed"})
+}
+
+func TestWorkerRetriesKeepingAWrittenCV(t *testing.T) {
+	down := errors.New("down")
+	queue := &memoryQueue{tasks: []*repositories.Task{task(t)}, completeErrs: []error{down, down}}
+	worker.New(queue, writer.New(nil), time.Hour).Next(context.Background())
+	equal(t, queue.steps, []string{"writing", "checking", "ready", "ready", "ready"})
+	equal(t, queue.written != nil, true)
+}
+
+func TestWorkerDropsACVItNoLongerHolds(t *testing.T) {
+	queue := &memoryQueue{tasks: []*repositories.Task{task(t)}, completeErrs: []error{repositories.ErrNotWriting}}
+	if !worker.New(queue, writer.New(nil), time.Hour).Next(context.Background()) {
+		t.Fatal("the CV was taken")
+	}
+	equal(t, queue.steps, []string{"writing", "checking", "ready"})
+}
+
+// finishingWriter writes the CV as the service stops.
+type finishingWriter struct{ stop context.CancelFunc }
+
+func (f finishingWriter) Write(context.Context, *repositories.Task) (models.Written, models.Authorship, error) {
+	f.stop()
+	return models.Written{}, models.Authorship{WrittenBy: models.WrittenByRules}, nil
+}
+
+func TestWorkerKeepsACVWrittenAsItStops(t *testing.T) {
+	queue := &memoryQueue{tasks: []*repositories.Task{task(t)}}
+	ctx, cancel := context.WithCancel(context.Background())
+	worker.New(queue, finishingWriter{cancel}, time.Hour).Next(ctx)
+	equal(t, queue.steps, []string{"writing", "checking", "ready"})
+}
+
+// slowWriter writes until released or its context ends.
+type slowWriter struct{ release chan struct{} }
+
+func (s slowWriter) Write(ctx context.Context, _ *repositories.Task) (models.Written, models.Authorship, error) {
+	select {
+	case <-s.release:
+		return models.Written{}, models.Authorship{WrittenBy: models.WrittenByRules}, nil
+	case <-ctx.Done():
+		return models.Written{}, models.Authorship{}, ctx.Err()
+	}
+}
+
+func TestWorkerTouchesTheCVWhileItWrites(t *testing.T) {
+	queue := &memoryQueue{tasks: []*repositories.Task{task(t)}}
+	release := make(chan struct{})
+	go func() {
+		time.Sleep(60 * time.Millisecond)
+		close(release)
+	}()
+	worker.New(queue, slowWriter{release}, time.Hour).WithHeartbeat(5 * time.Millisecond).Next(context.Background())
+	queue.mu.Lock()
+	touched := queue.touched
+	queue.mu.Unlock()
+	if touched < 2 {
+		t.Fatalf("a long write is touched every heartbeat: %d", touched)
+	}
+	time.Sleep(20 * time.Millisecond)
+	queue.mu.Lock()
+	defer queue.mu.Unlock()
+	equal(t, queue.touched, touched)
+	equal(t, queue.steps, []string{"writing", "checking", "ready"})
+	equal(t, repositories.StaleAfter >= 4*repositories.HeartbeatEvery, true)
+}
+
+func TestStoppingTheServiceWaitsForTheCVToBeQueuedAgain(t *testing.T) {
+	queue := &memoryQueue{tasks: []*repositories.Task{task(t)}}
+	service := app.Service{Worker: worker.New(queue, slowWriter{make(chan struct{})}, time.Hour)}
+	stop := service.Start(context.Background())
+	for {
+		queue.mu.Lock()
+		writing := len(queue.steps) > 0
+		queue.mu.Unlock()
+		if writing {
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	equal(t, stop(5*time.Second), true)
+	queue.mu.Lock()
+	equal(t, queue.steps, []string{"writing", "queued"})
+	queue.mu.Unlock()
+
+	stuck := make(chan struct{})
+	defer close(stuck)
+	blocked := app.Service{Worker: worker.New(&memoryQueue{tasks: []*repositories.Task{task(t)}}, ignoringWriter{stuck}, time.Hour)}
+	stopBlocked := blocked.Start(context.Background())
+	time.Sleep(10 * time.Millisecond)
+	equal(t, stopBlocked(20*time.Millisecond), false)
+}
+
+// ignoringWriter writes until released, whatever its context says.
+type ignoringWriter struct{ release chan struct{} }
+
+func (i ignoringWriter) Write(context.Context, *repositories.Task) (models.Written, models.Authorship, error) {
+	<-i.release
+	return models.Written{}, models.Authorship{}, errors.New("stopped")
 }
 
 func TestWorkerStopsOnAClaimError(t *testing.T) {

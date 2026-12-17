@@ -71,6 +71,7 @@ func (m *memoryJobs) List(_ context.Context, ident identity.IdentityContext, fil
 			jobs = append(jobs, models.CardOf(job))
 		}
 	}
+	jobs = jobs[min(filter.Offset, len(jobs)):]
 	if filter.Limit > 0 && len(jobs) > filter.Limit {
 		jobs = jobs[:filter.Limit]
 	}
@@ -348,7 +349,7 @@ func TestCleanQuery(t *testing.T) {
 	tooMany := strings.Repeat(id.String()+",", services.MaxIDs+1)
 	for field, query := range map[string]services.JobQuery{
 		"include_remote": {IncludeRemote: "maybe"}, "romanian": {Romanian: "yes"}, "level": {Level: "Senior"}, "ids": {IDs: "not-an-id"}, "limit": {Limit: "0"},
-		"domain": {Domains: []string{"IT"}},
+		"domain": {Domains: []string{"IT"}}, "offset": {Offset: "-1"},
 	} {
 		if _, err := services.CleanQuery(query); apperrors.As(err).Context["field"] != field {
 			t.Errorf("%s: %v", field, err)
@@ -368,6 +369,22 @@ func TestJobsThroughRoutes(t *testing.T) {
 	if status, list := testutil.Do(t, handler, http.MethodGet, jobsPath+"?limit=1", nil); status != http.StatusOK || len(list["items"].([]any)) != 1 ||
 		list["total"] != float64(2) {
 		t.Fatalf("a list cut at its limit counts every job: %d %v", status, list)
+	}
+	// Pages: limit and offset walk the list, and total counts every job on each page, a short or empty one included.
+	for offset, want := range map[string]int{"0": 1, "1": 1, "2": 0} {
+		status, list := testutil.Do(t, handler, http.MethodGet, jobsPath+"?limit=1&offset="+offset, nil)
+		if status != http.StatusOK || len(list["items"].([]any)) != want || list["total"] != float64(2) {
+			t.Fatalf("offset %s: %d %v", offset, status, list)
+		}
+	}
+	if _, list := testutil.Do(t, handler, http.MethodGet, jobsPath+"?offset=1", nil); len(list["items"].([]any)) != 1 || list["total"] != float64(2) {
+		t.Fatalf("an offset with a page not full still counts every job: %v", list)
+	}
+	for _, offset := range []string{"-1", "x", "1.5", "99999999999999999999"} {
+		if status, body := testutil.Do(t, handler, http.MethodGet, jobsPath+"?offset="+offset, nil); status != http.StatusUnprocessableEntity ||
+			testutil.ErrorCode(body) != "VALIDATION_FAILED" {
+			t.Errorf("offset %s: %d %v", offset, status, body)
+		}
 	}
 	repo.jobs = repo.jobs[:1]
 	status, list := testutil.Do(t, handler, http.MethodGet, jobsPath+"?q=go&city=Iasi&include_remote=1&area=DevOps&area=Data&domain=it&level=mid&country=RO", nil)

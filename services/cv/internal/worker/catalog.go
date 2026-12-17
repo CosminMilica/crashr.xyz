@@ -110,7 +110,8 @@ func (c *CatalogReader) Run(ctx context.Context) {
 }
 
 // Next reads the newest catalog job's ad no person is having read, when the reader may, and reports whether it read
-// one. A read that fails is recorded and the job waits a week, unless Claude stopped being available meanwhile.
+// one. A read that fails is recorded and the job waits a week, unless Claude stopped being available meanwhile. A job
+// whose analysis is already kept asks Claude nothing: it waits a week without counting against the daily cap.
 func (c *CatalogReader) Next(ctx context.Context) bool {
 	if c.perDay <= 0 || ctx.Err() != nil || !c.reader.Available() || !c.people.AnalysesIdle() {
 		return false
@@ -144,6 +145,14 @@ func (c *CatalogReader) Next(ctx context.Context) bool {
 	cancel()
 	if ctx.Err() != nil || errors.Is(err, models.ErrClaudeUnavailable) || (err != nil && !c.reader.Available()) {
 		return false
+	}
+	if err == nil && reading.FromKept {
+		if err := c.jobs.ReadTried(ctx, job.ID); err != nil {
+			slog.Warn("catalog job not marked tried", "job_id", job.ID, "error", err)
+			return false
+		}
+		slog.Info("catalog job ad already read", "job_id", job.ID, "kept", reading.Kept)
+		return true
 	}
 	outcome := "read"
 	if err != nil {

@@ -1,6 +1,6 @@
 import { fileName, type DownloadedFile } from '@/features/common/download'
 import { getApiClient } from '@/shared/api/client'
-import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, storyBankSchema, storySchema, refusedClaimSchema, cvImportSchema, practiceSessionSchema, practiceMessagesSchema, practiceActedSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type StoryEdit, type TailoredEdit } from './cv.schema'
+import { cvListSchema, cvSchema, cvSummaryListSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, storyBankSchema, storySchema, refusedClaimSchema, cvImportSchema, practiceSessionSchema, practiceMessagesSchema, practiceActedSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type StoryEdit, type TailoredEdit } from './cv.schema'
 import type { Round } from '@/features/applications/api/applications.schema'
 import type { ActionMessage } from '@/features/a2ui/protocol'
 
@@ -35,11 +35,11 @@ export const cvApi = {
   async get(id: string) {
     return cvSchema.parse(await getApiClient().get(`${BASE}/cvs/${encodeURIComponent(id)}`).json())
   },
-  /** The CVs made for a job, newest first. */
-  /** Every CV of the person, newest first. */
-  async all() {
-    return cvListSchema.parse(await getApiClient().get(`${BASE}/cvs`).json()).items
+  /** Every CV of the person, newest first, without what they say. */
+  async summaries() {
+    return cvSummaryListSchema.parse(await getApiClient().get(`${BASE}/cvs`, { searchParams: { view: 'summary' } }).json()).items
   },
+  /** The CVs made for a job, newest first. */
   async forJob(jobId: string) {
     return cvListSchema.parse(await getApiClient().get(`${BASE}/cvs`, { searchParams: { job_id: jobId } }).json()).items
   },

@@ -33,6 +33,8 @@ const (
 	// Batch is how many ads are embedded in one call, and Deadline how long one request's background work may take.
 	Batch    = 16
 	Deadline = 30 * time.Minute
+	// EmbedRuns is how many background embedding runs go at once; the rest wait their turn.
+	EmbedRuns = 2
 )
 
 // Embedder turns texts into vectors for a tenant; *localread.Agents is one.
@@ -40,23 +42,52 @@ type Embedder interface {
 	EmbedFor(ctx context.Context, tenantID string, texts []string) ([][]float32, error)
 }
 
+// RetryAfter is how long the service leaves the embedder alone after it failed.
+const RetryAfter = time.Minute
+
 // Service keeps the vectors of the ads and the roles asked about.
 type Service struct {
 	embedder Embedder
 	store    repositories.EmbeddingRepository
+	now      func() time.Time
 
 	mu    sync.Mutex
 	roles map[string][]float32
-	busy  map[uuid.UUID]bool
-	wg    sync.WaitGroup
+	// embedding are the roles, and busy the jobs, being embedded in the background now.
+	embedding map[string]bool
+	busy      map[uuid.UUID]bool
+	// slots bounds the background embedding runs, so many requests do not flood the local model.
+	slots chan struct{}
+	// down is until when the embedder is left alone after a failure.
+	down time.Time
+	wg   sync.WaitGroup
 }
 
 func New(embedder Embedder, store repositories.EmbeddingRepository) *Service {
-	return &Service{embedder: embedder, store: store, roles: map[string][]float32{}, busy: map[uuid.UUID]bool{}}
+	return &Service{embedder: embedder, store: store, now: time.Now, roles: map[string][]float32{}, embedding: map[string]bool{},
+		busy: map[uuid.UUID]bool{}, slots: make(chan struct{}, EmbedRuns)}
+}
+
+// WithClock sets the clock RetryAfter is measured with.
+func (s *Service) WithClock(now func() time.Time) *Service {
+	s.now = now
+	return s
 }
 
 // Wait returns when the background work started by Similarities is done; for tests.
 func (s *Service) Wait() { s.wg.Wait() }
+
+// failed leaves the embedder alone for RetryAfter.
+func (s *Service) failed() {
+	s.mu.Lock()
+	s.down = s.now().Add(RetryAfter)
+	s.mu.Unlock()
+}
+
+// resting reports whether the embedder failed within RetryAfter; the caller holds s.mu.
+func (s *Service) resting() bool {
+	return s.now().Before(s.down)
+}
 
 // CleanRoles is the roles a request asked about: trimmed, without repeats and empty ones, at most MaxRoles of at most
 // MaxRole characters.
@@ -108,18 +139,15 @@ func Cosine(a, b []float32) float64 {
 }
 
 // Similarities is, for each job that has a vector, how close its ad reads to the closest of the roles, to four
-// decimals. A job with no vector yet is left out and embedded in the background, so a later request has it; an
-// embedder that does not answer leaves every job out.
+// decimals. It never waits for the embedder: roles and jobs with no vector yet are embedded in the background, so a
+// later request has them, and until the roles have theirs every job is left out. An embedder that failed is left alone
+// for RetryAfter.
 func (s *Service) Similarities(ctx context.Context, ident identity.IdentityContext, roles []string, ids []uuid.UUID) map[uuid.UUID]float64 {
 	roles = CleanRoles(roles)
 	if len(roles) == 0 || len(ids) == 0 {
 		return nil
 	}
-	roleVectors, err := s.roleVectors(ctx, ident, roles)
-	if err != nil {
-		slog.Warn("roles not embedded", "error", err)
-		return nil
-	}
+	roleVectors := s.roleVectors(ctx, ident, roles)
 	vectors, err := s.store.Vectors(ctx, ident, ids, Model)
 	if err != nil {
 		slog.Warn("job vectors not read", "error", err)
@@ -133,6 +161,9 @@ func (s *Service) Similarities(ctx context.Context, ident identity.IdentityConte
 			missing = append(missing, id)
 			continue
 		}
+		if roleVectors == nil {
+			continue
+		}
 		best := 0.0
 		for _, role := range roleVectors {
 			best = max(best, Cosine(vector, role))
@@ -142,18 +173,16 @@ func (s *Service) Similarities(ctx context.Context, ident identity.IdentityConte
 	if len(missing) > 0 {
 		s.ensure(ident, missing)
 	}
+	if roleVectors == nil {
+		return nil
+	}
 	return similarities
 }
 
-func (s *Service) roleVectors(ctx context.Context, ident identity.IdentityContext, roles []string) ([][]float32, error) {
-	s.mu.Lock()
-	var unknown []string
-	for _, role := range roles {
-		if _, ok := s.roles[role]; !ok {
-			unknown = append(unknown, role)
-		}
-	}
-	s.mu.Unlock()
+// roleVectors are the vectors of the roles, from memory or the store; nil while any is missing, and the missing ones
+// are embedded in the background.
+func (s *Service) roleVectors(ctx context.Context, ident identity.IdentityContext, roles []string) [][]float32 {
+	unknown := s.unknownRoles(roles)
 	if len(unknown) > 0 {
 		kept, err := s.store.RoleVectors(ctx, ident, unknown, Model)
 		if err != nil {
@@ -167,23 +196,8 @@ func (s *Service) roleVectors(ctx context.Context, ident identity.IdentityContex
 		unknown = slices.DeleteFunc(unknown, func(role string) bool { _, ok := kept[role]; return ok })
 	}
 	if len(unknown) > 0 {
-		vectors, err := s.embedder.EmbedFor(ctx, ident.TenantID.String(), unknown)
-		if err != nil {
-			return nil, err
-		}
-		if len(vectors) != len(unknown) {
-			return nil, fmt.Errorf("%d vectors for %d roles", len(vectors), len(unknown))
-		}
-		made := map[string][]float32{}
-		s.mu.Lock()
-		for i, role := range unknown {
-			s.roles[role] = vectors[i]
-			made[role] = vectors[i]
-		}
-		s.mu.Unlock()
-		if err := s.store.SaveRoles(ctx, ident, Model, made); err != nil {
-			slog.Warn("role vectors not kept", "error", err)
-		}
+		s.embedRoles(ident, unknown)
+		return nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -191,34 +205,114 @@ func (s *Service) roleVectors(ctx context.Context, ident identity.IdentityContex
 	for i, role := range roles {
 		out[i] = s.roles[role]
 	}
-	return out, nil
+	return out
 }
 
-// ensure embeds the jobs in the background for the tenant, unless it is already doing so.
-func (s *Service) ensure(ident identity.IdentityContext, ids []uuid.UUID) {
+func (s *Service) unknownRoles(roles []string) []string {
 	s.mu.Lock()
-	if s.busy[ident.TenantID] {
+	defer s.mu.Unlock()
+	var unknown []string
+	for _, role := range roles {
+		if _, ok := s.roles[role]; !ok {
+			unknown = append(unknown, role)
+		}
+	}
+	return unknown
+}
+
+// embedRoles embeds the roles in the background and keeps their vectors, but the ones already being embedded, unless
+// the embedder is resting.
+func (s *Service) embedRoles(ident identity.IdentityContext, roles []string) {
+	s.mu.Lock()
+	if s.resting() {
 		s.mu.Unlock()
 		return
 	}
-	s.busy[ident.TenantID] = true
+	var todo []string
+	for _, role := range roles {
+		if !s.embedding[role] {
+			s.embedding[role] = true
+			todo = append(todo, role)
+		}
+	}
 	s.mu.Unlock()
+	if len(todo) == 0 {
+		return
+	}
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
 		defer func() {
 			s.mu.Lock()
-			delete(s.busy, ident.TenantID)
+			for _, role := range todo {
+				delete(s.embedding, role)
+			}
 			s.mu.Unlock()
 		}()
 		ctx, cancel := context.WithTimeout(context.Background(), Deadline)
 		defer cancel()
+		vectors, err := s.embedder.EmbedFor(ctx, ident.TenantID.String(), todo)
+		if err == nil && len(vectors) != len(todo) {
+			err = fmt.Errorf("%d vectors for %d roles", len(vectors), len(todo))
+		}
+		if err != nil {
+			s.failed()
+			slog.Warn("roles not embedded", "error", err)
+			return
+		}
+		made := map[string][]float32{}
+		s.mu.Lock()
+		for i, role := range todo {
+			s.roles[role] = vectors[i]
+			made[role] = vectors[i]
+		}
+		s.mu.Unlock()
+		if err := s.store.SaveRoles(ctx, ident, Model, made); err != nil {
+			slog.Warn("role vectors not kept", "error", err)
+		}
+	}()
+}
+
+// ensure embeds the jobs in the background, but the ones already being embedded for anyone, unless the embedder is
+// resting. A job id is the same job for every tenant: a catalog job's vector is shared, and a person's added job is
+// only ever asked about by that person.
+func (s *Service) ensure(ident identity.IdentityContext, ids []uuid.UUID) {
+	s.mu.Lock()
+	if s.resting() {
+		s.mu.Unlock()
+		return
+	}
+	var todo []uuid.UUID
+	for _, id := range ids {
+		if !s.busy[id] {
+			s.busy[id] = true
+			todo = append(todo, id)
+		}
+	}
+	s.mu.Unlock()
+	if len(todo) == 0 {
+		return
+	}
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		defer func() {
+			s.mu.Lock()
+			for _, id := range todo {
+				delete(s.busy, id)
+			}
+			s.mu.Unlock()
+		}()
+		s.slots <- struct{}{}
+		defer func() { <-s.slots }()
+		ctx, cancel := context.WithTimeout(context.Background(), Deadline)
+		defer cancel()
 		made := 0
-		for start := 0; start < len(ids); start += Batch {
-			n, err := s.embed(ctx, ident, ids[start:min(start+Batch, len(ids))])
+		for start := 0; start < len(todo); start += Batch {
+			n, err := s.embed(ctx, ident, todo[start:min(start+Batch, len(todo))])
 			made += n
 			if err != nil {
-				slog.Warn("jobs not embedded", "error", err, "embedded", made, "asked", len(ids))
+				slog.Warn("jobs not embedded", "error", err, "embedded", made, "asked", len(todo))
 				return
 			}
 		}
@@ -247,11 +341,12 @@ func (s *Service) embed(ctx context.Context, ident identity.IdentityContext, ids
 		texts[i] = AdText(ad)
 	}
 	vectors, err := s.embedder.EmbedFor(ctx, ident.TenantID.String(), texts)
-	if err != nil {
-		return 0, err
+	if err == nil && len(vectors) != len(ads) {
+		err = fmt.Errorf("%d vectors for %d ads", len(vectors), len(ads))
 	}
-	if len(vectors) != len(ads) {
-		return 0, fmt.Errorf("%d vectors for %d ads", len(vectors), len(ads))
+	if err != nil {
+		s.failed()
+		return 0, err
 	}
 	rows := make([]repositories.Embedding, len(ads))
 	for i, ad := range ads {

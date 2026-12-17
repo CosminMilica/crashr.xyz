@@ -15,7 +15,7 @@ the caller's tenant, kept from every other tenant by row-level security. The pro
 | PATCH | `/api/v1/profiles/me` | `ProfilePatch` | 200 `Profile` |
 | PUT | `/api/v1/profiles/me/skills` | `{ "skills": [string] }` | 200 `Profile` |
 | PUT | `/api/v1/profiles/me/photo` | the image's bytes: a JPEG or PNG (read from its bytes), at most 512 KB | 200 `Profile` with `has_photo: true`; 422 not a JPEG or PNG, empty or too large |
-| GET | `/api/v1/profiles/me/photo` | | 200 the image, `Content-Type` its type, `Cache-Control: private, no-cache`; 404 none |
+| GET | `/api/v1/profiles/me/photo` | | 200 the image, `Content-Type` its type, `Cache-Control: private, no-cache` and an `ETag` of its bytes; 304 without a body when `If-None-Match` names that `ETag`; 404 none |
 | DELETE | `/api/v1/profiles/me/photo` | | 200 `Profile` with `has_photo: false` |
 | POST | `/api/v1/profiles/me/experience` | `ExperienceInput` | 201 `Experience` |
 | PUT | `/api/v1/profiles/me/experience/{id}` | `ExperienceInput` | 200 `Experience` |

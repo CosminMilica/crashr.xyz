@@ -2,9 +2,11 @@ package integration_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -251,5 +253,57 @@ func TestDiacriticsFoldInFiltersAgainstPostgres(t *testing.T) {
 		if err != nil || !slices.Equal(got, tc.want) {
 			t.Errorf("%s: %q %v, want %q", tc.name, got, err, tc.want)
 		}
+	}
+}
+
+// The list reads only what a card keeps of the ad, and a card is the one models.CardOf makes of the whole job; pages of
+// limit and offset walk every job once, newest first with the id breaking ties.
+func TestJobCardsAndPagesAgainstPostgres(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	ctx := context.Background()
+	repo := repositories.NewPgJobRepository(pool).WithScope(bindTenant(pool))
+	me := identity.New(uuid.New(), uuid.NewString())
+	long := []rune(strings.Repeat("ăb€😀", 100))
+	for i := range 7 {
+		if _, err := pool.Exec(ctx, "INSERT INTO jobs (title, company, city, country, work_mode, level, responsibilities, about, source, created_at) "+
+			"VALUES ($1, '', '', '', 'onsite', 'mid', $2, $3, 'catalog', TIMESTAMPTZ '2026-12-01' + make_interval(days => $4))",
+			fmt.Sprintf("Job %d", i), []string{"one", "two", "three", "four", "five"}[:i%6], string(long[:i*len(long)/6]), i/3); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cards, err := repo.List(ctx, me, models.JobFilter{})
+	if err != nil || len(cards) != 7 {
+		t.Fatalf("list: %d %v", len(cards), err)
+	}
+	for _, card := range cards {
+		job, err := repo.Get(ctx, me, card.ID)
+		if err != nil || job == nil {
+			t.Fatal(err)
+		}
+		got, _ := json.Marshal(card)
+		want, _ := json.Marshal(models.CardOf(*job))
+		if string(got) != string(want) {
+			t.Errorf("%s: card\n%s\nwant\n%s", card.Title, got, want)
+		}
+	}
+	var paged []uuid.UUID
+	for offset := 0; offset < 9; offset += 2 {
+		page, err := repo.List(ctx, me, models.JobFilter{Limit: 2, Offset: offset})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, card := range page {
+			paged = append(paged, card.ID)
+		}
+	}
+	want := make([]uuid.UUID, len(cards))
+	for i, card := range cards {
+		want[i] = card.ID
+	}
+	if !slices.Equal(paged, want) {
+		t.Fatalf("pages: %v, want %v", paged, want)
+	}
+	if total, err := repo.Count(ctx, me, models.JobFilter{Limit: 2, Offset: 6}); err != nil || total != 7 {
+		t.Fatalf("count: %d %v", total, err)
 	}
 }

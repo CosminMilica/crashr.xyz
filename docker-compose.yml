@@ -389,6 +389,8 @@ services:
       additional_contexts:
         packages: ./packages
         project_root: .
+    # Above the drain of a run in flight (CLAUDE_DEADLINE + 15 s), so a rollout does not kill it.
+    stop_grace_period: 200s
     # Direct host:container port so the matrix-nightly lane-C smoke
     # contract — and any local ``curl http://localhost:5040`` —
     # can reach the backend without going through Traefik. The Traefik
@@ -512,6 +514,8 @@ services:
       additional_contexts:
         packages: ./packages
         project_root: .
+    # Above the drain of a run in flight (CLAUDE_DEADLINE + 15 s), so a rollout does not kill it.
+    stop_grace_period: 200s
     # Direct host:container port so the matrix-nightly lane-C smoke
     # contract — and any local ``curl http://localhost:5060`` —
     # can reach the backend without going through Traefik. The Traefik
@@ -616,6 +620,8 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.rule=Host(`app.localhost`)"
       - "traefik.http.routers.frontend.entrypoints=web"
+      - "traefik.http.routers.frontend.middlewares=frontend-compress"
+      - "traefik.http.middlewares.frontend-compress.compress=true"
       - "traefik.http.services.frontend.loadbalancer.server.port=80"
     depends_on:
       - profile

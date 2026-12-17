@@ -1,5 +1,5 @@
 import { computed, watch } from 'vue'
-import { DECK_LIMIT } from '@/features/jobs/composables/useDeck'
+import { matchesSearch } from '@/features/jobs/composables/useDeck'
 import { useJobsQuery } from '@/features/jobs/composables/useJobs'
 import { useJobSearchStore } from '@/features/jobs/stores/search'
 import type { Domain } from '@/features/profile/api/profile.schema'
@@ -18,8 +18,10 @@ export function useMarketGaps() {
     search.prefill(person)
   }, { immediate: true })
   // The filters wait for the profile, as Find jobs' do.
-  const jobs = useJobsQuery(() => ({ ...search.filters, limit: DECK_LIMIT }), { enabled: () => Boolean(profile.data.value) })
-  const market = computed(() => skillUnlocks(jobs.data.value?.items ?? [], profile.data.value ? matchingSkills(profile.data.value) : []))
+  // The same jobs as Find jobs, the search text applied in the browser as there.
+  const jobs = useJobsQuery(() => ({ ...search.filters, q: '' }), { enabled: () => Boolean(profile.data.value) })
+  const market = computed(() => skillUnlocks((jobs.data.value?.items ?? []).filter(job => matchesSearch(job, search.query)),
+    profile.data.value ? matchingSkills(profile.data.value) : []))
   return {
     unlocks: computed(() => market.value.skills),
     total: computed(() => market.value.jobs),

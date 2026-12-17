@@ -90,6 +90,7 @@ type JobQuery struct {
 	Romanian      string
 	IDs           string
 	Limit         string
+	Offset        string
 	// Roles are the roles the person wants; each job comes back with how close its ad reads to them.
 	Roles []string
 }
@@ -119,7 +120,7 @@ func (s *JobService) List(ctx context.Context, ident identity.IdentityContext, q
 		}
 	}
 	total := len(jobs)
-	if filter.Limit > 0 && total == filter.Limit {
+	if filter.Offset > 0 || (filter.Limit > 0 && total == filter.Limit) {
 		if total, err = s.repo.Count(ctx, ident, filter); err != nil {
 			return nil, err
 		}
@@ -427,6 +428,13 @@ func CleanQuery(q JobQuery) (models.JobFilter, error) {
 			return filter, invalid("limit", fmt.Sprintf("'limit' must be from 1 to %d", MaxList))
 		}
 		filter.Limit = limit
+	}
+	if raw := strings.TrimSpace(q.Offset); raw != "" {
+		offset, err := strconv.Atoi(raw)
+		if err != nil || offset < 0 {
+			return filter, invalid("offset", "'offset' must be a whole number from 0")
+		}
+		filter.Offset = offset
 	}
 	return filter, nil
 }

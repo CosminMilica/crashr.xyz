@@ -26,7 +26,11 @@ const runsPath = "/api/v1/runs"
 // use it, so tests never touch the developer's tables.
 func isolatedSchema(t *testing.T) string {
 	t.Helper()
-	scoped := testutil.NewSchema(t).URL
+	return isolatedSchemaAt(t, testutil.NewSchema(t).URL)
+}
+
+func isolatedSchemaAt(t *testing.T, scoped string) string {
+	t.Helper()
 	ctx := context.Background()
 	if err := migrations.Up(ctx, scoped); err != nil {
 		t.Fatal(err)

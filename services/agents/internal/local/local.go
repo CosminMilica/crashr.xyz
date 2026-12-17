@@ -19,6 +19,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -28,6 +29,9 @@ const (
 	DefaultEmbedModel = "embed"
 	DefaultDeadline   = 90 * time.Second
 	DefaultMaxTokens  = 2048
+	// DefaultCooldown is how long the client answers ErrUnavailable without calling, after the gateway could not be
+	// dialled or answered a server error.
+	DefaultCooldown = 60 * time.Second
 	// dialTimeout is how long a laptop that is off or out of reach may hold a run: the run fails after it.
 	dialTimeout    = 2 * time.Second
 	statusDeadline = 3 * time.Second
@@ -43,6 +47,7 @@ type Config struct {
 	EmbedModel string
 	Deadline   time.Duration
 	MaxTokens  int
+	Cooldown   time.Duration
 }
 
 // ConfigFromEnv reads LOCAL_LLM_URL (the gateway's /v1 address), LOCAL_LLM_KEY_FILE, LOCAL_LLM_MODEL,
@@ -93,6 +98,9 @@ type Request struct {
 type Client struct {
 	cfg  Config
 	http *http.Client
+
+	mu        sync.Mutex
+	openUntil time.Time
 }
 
 func New(cfg Config) *Client {
@@ -100,6 +108,7 @@ func New(cfg Config) *Client {
 	if cfg.MaxTokens <= 0 {
 		cfg.MaxTokens = DefaultMaxTokens
 	}
+	cfg.Cooldown = cmp.Or(positive(cfg.Cooldown), DefaultCooldown)
 	cfg.Model = cmp.Or(cfg.Model, DefaultModel)
 	cfg.EmbedModel = cmp.Or(cfg.EmbedModel, DefaultEmbedModel)
 	transport := &http.Transport{DialContext: (&net.Dialer{Timeout: dialTimeout}).DialContext, ResponseHeaderTimeout: cfg.Deadline}
@@ -238,6 +247,9 @@ func (c *Client) call(ctx context.Context, method, path string, payload []byte) 
 	if !c.Configured() {
 		return 0, nil, fmt.Errorf("%w: no gateway is configured", ErrUnavailable)
 	}
+	if until, open := c.open(); open {
+		return 0, nil, fmt.Errorf("%w: the gateway failed, next try after %s", ErrUnavailable, until.UTC().Format(time.RFC3339))
+	}
 	var body io.Reader
 	if payload != nil {
 		body = bytes.NewReader(payload)
@@ -259,12 +271,43 @@ func (c *Client) call(ctx context.Context, method, path string, payload []byte) 
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
+		if dialFailed(err) {
+			c.trip()
+		}
 		return 0, nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode >= http.StatusInternalServerError {
+		c.trip()
+	} else {
+		c.close()
+	}
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxAnswer))
 	if err != nil {
 		return 0, nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	return resp.StatusCode, raw, nil
+}
+
+func dialFailed(err error) bool {
+	var op *net.OpError
+	return errors.As(err, &op) && op.Op == "dial"
+}
+
+func (c *Client) open() (time.Time, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.openUntil, time.Now().Before(c.openUntil)
+}
+
+func (c *Client) trip() {
+	c.mu.Lock()
+	c.openUntil = time.Now().Add(c.cfg.Cooldown)
+	c.mu.Unlock()
+}
+
+func (c *Client) close() {
+	c.mu.Lock()
+	c.openUntil = time.Time{}
+	c.mu.Unlock()
 }

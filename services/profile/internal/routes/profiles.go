@@ -2,8 +2,11 @@ package routes
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -40,8 +43,15 @@ func registerProfiles(router chi.Router, profiles *services.ProfileService) {
 		if err != nil {
 			return err
 		}
-		w.Header().Set("Content-Type", contentType)
+		sum := sha256.Sum256(photo)
+		etag := `"` + hex.EncodeToString(sum[:16]) + `"`
 		w.Header().Set("Cache-Control", "private, no-cache")
+		w.Header().Set("ETag", etag)
+		if etagMatches(r.Header.Get("If-None-Match"), etag) {
+			w.WriteHeader(http.StatusNotModified)
+			return nil
+		}
+		w.Header().Set("Content-Type", contentType)
 		w.WriteHeader(http.StatusOK)
 		_, err = w.Write(photo)
 		return err
@@ -67,6 +77,18 @@ func registerProfiles(router chi.Router, profiles *services.ProfileService) {
 	router.Delete("/me/certifications/{id}", removal("Certification", profiles.DeleteCertification))
 	router.Post("/me/languages", withBody(http.StatusCreated, profiles.AddLanguage))
 	router.Delete("/me/languages/{id}", removal("Language", profiles.DeleteLanguage))
+}
+
+// etagMatches reports whether an If-None-Match header names etag, compared
+// weakly as RFC 9110 asks, or is *.
+func etagMatches(header, etag string) bool {
+	for _, candidate := range strings.Split(header, ",") {
+		candidate = strings.TrimSpace(candidate)
+		if candidate == "*" || strings.TrimPrefix(candidate, "W/") == etag {
+			return true
+		}
+	}
+	return false
 }
 
 // withBody decodes the JSON body, calls fn and writes its result with status.

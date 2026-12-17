@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { setLocale } from '@/features/common/i18n'
-import { button, click, mountPage, useServices } from '@/test/crashr'
+import { button, click, mountPage, settle, useServices } from '@/test/crashr'
+import { cvApi } from '@/features/cv/api/cvApi'
+import { applicationKeys } from '../composables/useApplications'
 import SavedPage from './SavedPage.vue'
 import { seedId } from '@/test/jobs-seed'
 
@@ -36,6 +38,39 @@ describe('SavedPage', () => {
     await click(button('Newest'))
     expect(button('Newest').getAttribute('aria-pressed')).toBe('true')
     expect(titles()).toEqual([...byMatch].reverse())
+  })
+
+  it('moves a saved job on to CV ready once its CV is, reading only the CVs\' summaries', async () => {
+    const { applications } = useServices()
+    applications.track(seedId(1), 'saved')
+    await cvApi.generate({ job_id: seedId(1), skip_roles: [], focus: [], confirmed: [], language: 'en' })
+    const views: (string | null)[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (url.pathname === '/api/cv/v1/cvs') views.push(url.searchParams.get('view'))
+    })
+    await mountPage(SavedPage)
+    await settle()
+    expect(views).toEqual(['summary'])
+    expect(applications.applications.get(seedId(1))?.status).toBe('cv_ready')
+  })
+
+  it('asks only for the job just tracked, not for every tracked job again', async () => {
+    const { applications } = useServices()
+    applications.track(seedId(1), 'saved')
+    applications.track(seedId(2), 'saved')
+    const { queryClient } = await mountPage(SavedPage)
+    expect(titles()).toHaveLength(2)
+    const asked: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (url.pathname === '/api/jobs/v1/jobs') asked.push(url.searchParams.get('ids') ?? '')
+    })
+    applications.track(seedId(4), 'saved')
+    await queryClient.invalidateQueries({ queryKey: applicationKeys.list })
+    await settle()
+    expect(asked).toEqual([seedId(4)])
+    expect(titles()).toHaveLength(3)
   })
 
   it('lists a saved job whose ad gave no requirements last, unscored and not above the bar', async () => {

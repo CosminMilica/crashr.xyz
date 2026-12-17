@@ -96,7 +96,9 @@ its name in `context.field`.
 - Follow-ups and a `remind_on` day go with an application at `applied`, `contacted`, `interview` or `offer`; at
   `saved`, `cv_ready` or `closed` a POST of a follow-up, or a PUT of a day, is 409 `CONSTRAINT_VIOLATION` with
   `context: { reason: "not_sent" }`. Clearing `remind_on` with `null` is always allowed.
-- POST of a follow-up never changes the status; it clears `remind_on`. Entering `closed` clears `remind_on` too.
+- POST of a follow-up never changes the status; it clears `remind_on`. Moving to `saved` or `closed`, or to
+  `cv_ready` from `saved` or `cv_ready`, clears `remind_on` too; `cv_ready` on a sent application keeps its status
+  and `remind_on`.
 - An application holds at most 10 follow-ups: one more is 409 `CONSTRAINT_VIOLATION` with
   `context: { reason: "too_many_entries", limit: 10 }`.
 - `updated_at` moves on every PUT of the application, its note or its `remind_on` and every POST of an interview or

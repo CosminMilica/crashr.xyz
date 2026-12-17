@@ -101,41 +101,17 @@ type Importer struct {
 	follows   chan Listing
 	worker    sync.Once
 	snapshots Snapshots
-	passed    passed
+	changed   func()
 }
 
-// passed are the maybes whose announcement named none of the domains, by board and key, and when: they are not read
-// again within Refresh.
-type passed struct {
-	mu   sync.Mutex
-	when map[string]time.Time
-}
-
-func (p *passed) add(b Board, keys []string, at time.Time) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.when == nil {
-		p.when = map[string]time.Time{}
+// listingOf is a digest of what a board's list shows of a job, before its page is read: a maybe the list shows
+// otherwise is read again.
+func listingOf(p fetch.Posting) string {
+	posted := ""
+	if p.PostedAt != nil {
+		posted = p.PostedAt.UTC().Format(time.RFC3339)
 	}
-	for key, when := range p.when {
-		if at.Sub(when) > Refresh {
-			delete(p.when, key)
-		}
-	}
-	for _, key := range keys {
-		p.when[b.Platform+"/"+b.Board+"/"+key] = at
-	}
-}
-
-func (p *passed) has(b Board, keys []string, at time.Time) bool {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	for _, key := range keys {
-		if when, ok := p.when[b.Platform+"/"+b.Board+"/"+key]; ok && at.Sub(when) <= Refresh {
-			return true
-		}
-	}
-	return false
+	return AdHash(strings.Join(append([]string{p.Page.Title, p.Page.Location, p.Page.City, posted}, p.Places...), "\n"))
 }
 
 // Announcer reads the announcement a public-sector job's page attaches; *fetch.Reader implements it.
@@ -175,8 +151,22 @@ func (im *Importer) WithSnapshots(s Snapshots) *Importer {
 	return im
 }
 
+// WithChanged has the importer call changed after it wrote jobs or the day's snapshot, so what is counted from them is
+// counted again.
+func (im *Importer) WithChanged(changed func()) *Importer {
+	im.changed = changed
+	return im
+}
+
+func (im *Importer) notify() {
+	if im.changed != nil {
+		im.changed()
+	}
+}
+
 // snapshot writes the day's snapshot; a failure is logged.
 func (im *Importer) snapshot(ctx context.Context) {
+	defer im.notify()
 	if im.snapshots == nil {
 		return
 	}
@@ -257,6 +247,7 @@ func (im *Importer) ImportListing(ctx context.Context, l Listing) Result {
 		}
 		if ok {
 			defer unlock()
+			defer im.notify()
 			return im.imports(ctx, l)
 		}
 		if !sleep(ctx, 5*im.pause) {
@@ -300,6 +291,7 @@ func (im *Importer) allBoards(ctx context.Context) ([]Board, bool) {
 
 // Import reads one board now, outside the schedule.
 func (im *Importer) Import(ctx context.Context, b Board) Result {
+	defer im.notify()
 	r := im.board(ctx, b)
 	logResult(r)
 	return r
@@ -589,6 +581,7 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 	}
 	described, unchanged := 0, 0
 	var paused error
+	var passed map[string]string
 	listed, ended := []string{}, []string{}
 	for _, posting := range postings {
 		if posting.Closed {
@@ -599,13 +592,23 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 		if !ok {
 			continue
 		}
-		if posting.NeedsDescribe() {
-			if slices.ContainsFunc(keys(b, posting), func(key string) bool { return fresh[key] }) {
-				listed = append(listed, keys(b, posting)...)
+		reread, listing, before := posting.NeedsDescribe(), "", keys(b, posting)
+		if maybe {
+			listing = listingOf(posting)
+		}
+		if reread {
+			if slices.ContainsFunc(before, func(key string) bool { return fresh[key] }) {
+				listed = append(listed, before...)
 				unchanged++
 				continue
 			}
-			if maybe && im.passed.has(b, keys(b, posting), seen) {
+			if maybe && passed == nil {
+				if passed, err = im.store.Passed(ctx, b.Platform, b.Board, seen.Add(-repositories.PassedFor)); err != nil {
+					r.Err = err
+					return r
+				}
+			}
+			if maybe && slices.ContainsFunc(before, func(key string) bool { return passed[key] == listing }) {
 				continue
 			}
 			if described > 0 && !sleep(ctx, im.pause/4) {
@@ -634,18 +637,25 @@ func (im *Importer) imports(ctx context.Context, l Listing) Result {
 		job, ok := Job(b, posting)
 		if !ok {
 			if maybe {
-				im.passed.add(b, keys(b, posting), seen)
+				passedKeys := slices.Compact(slices.Sorted(slices.Values(append(before, keys(b, posting)...))))
+				if err := im.store.Pass(ctx, b.Platform, b.Board, passedKeys, listing, seen); err != nil {
+					slog.Warn("a public-sector job passed over could not be kept", "board", b.Board, "error", err)
+				}
 			}
 			continue
 		}
-		created, err := im.store.Import(ctx, job, seen)
+		job.Reread = reread
+		result, err := im.store.Import(ctx, job, seen)
 		if err != nil {
 			r.Err = err
 			return r
 		}
 		r.Kept++
-		if created {
+		switch result {
+		case repositories.Created:
 			r.New++
+		case repositories.Unchanged:
+			listed = append(listed, keys(b, posting)...)
 		}
 	}
 	if len(listed) > 0 {

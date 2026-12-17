@@ -86,16 +86,17 @@ func (s *CvService) Analyze(ctx context.Context, ident identity.IdentityContext,
 	if err := requireSubject(ident); err != nil {
 		return nil, err
 	}
-	job, _, err := s.sources.Job(ctx, jobID)
-	if err != nil {
-		return nil, err
+	read := s.read(ctx, jobID, false)
+	if read.jobErr != nil {
+		return nil, read.jobErr
 	}
+	job := read.job
 	if s.prober == nil || !s.prober.Available() {
 		return &models.Probe{Status: models.ProbeUnavailable, Questions: []models.ProbeQuestion{}}, nil
 	}
-	if profile, _, err := s.sources.Profile(ctx); err != nil {
-		return nil, err
-	} else if !cvdoc.ReadyForClaude(profile) {
+	if read.profileErr != nil {
+		return nil, read.profileErr
+	} else if !cvdoc.ReadyForClaude(read.profile) {
 		return incompleteProbe(), nil
 	}
 	pending := &models.Probe{Status: models.ProbePending, Questions: []models.ProbeQuestion{}}
@@ -158,14 +159,11 @@ func (s *CvService) Probe(ctx context.Context, ident identity.IdentityContext, j
 	if pending := s.stillAsking(ident, jobID); pending != nil {
 		return pending, nil
 	}
-	job, _, err := s.sources.Job(ctx, jobID)
-	if err != nil {
+	read := s.read(ctx, jobID, false)
+	if err := read.err(); err != nil {
 		return nil, err
 	}
-	profile, _, err := s.sources.Profile(ctx)
-	if err != nil {
-		return nil, err
-	}
+	job, profile := read.job, read.profile
 	if !cvdoc.ReadyForClaude(profile) {
 		return incompleteProbe(), nil
 	}
@@ -295,6 +293,40 @@ func background(ident identity.IdentityContext, timeout time.Duration) (context.
 	return context.WithTimeout(identity.WithContext(context.Background(), ident), timeout)
 }
 
+// sourced is a job and the person's profile, read at once.
+type sourced struct {
+	job        models.Job
+	jobRaw     json.RawMessage
+	jobErr     error
+	profile    models.Profile
+	profileRaw json.RawMessage
+	profileErr error
+	similarity *float64
+}
+
+// err is the first error, the job's before the profile's.
+func (r sourced) err() error {
+	if r.jobErr != nil {
+		return r.jobErr
+	}
+	return r.profileErr
+}
+
+// read reads the job and the profile at once, and with similarity how close the ad reads to the profile's target roles.
+func (s *CvService) read(ctx context.Context, jobID uuid.UUID, similarity bool) sourced {
+	var r sourced
+	var wg sync.WaitGroup
+	wg.Go(func() { r.job, r.jobRaw, r.jobErr = s.sources.Job(ctx, jobID) })
+	wg.Go(func() {
+		r.profile, r.profileRaw, r.profileErr = s.sources.Profile(ctx)
+		if similarity && r.profileErr == nil {
+			r.similarity = s.sources.RoleSimilarity(ctx, jobID, r.profile.TargetRoles)
+		}
+	})
+	wg.Wait()
+	return r
+}
+
 // AnalysesIdle reports whether no person's job analysis is waiting or running.
 func (s *CvService) AnalysesIdle() bool { return s.analyses.idle() }
 
@@ -312,6 +344,9 @@ func (s *CvService) startAsking(key string) bool {
 	defer s.mu.Unlock()
 	if s.asking[key] {
 		return false
+	}
+	if s.asking == nil {
+		s.asking = map[string]bool{}
 	}
 	s.asking[key] = true
 	return true
@@ -408,16 +443,13 @@ func (s *CvService) Questions(ctx context.Context, ident identity.IdentityContex
 	if err := requireSubject(ident); err != nil {
 		return nil, err
 	}
-	job, _, err := s.sources.Job(ctx, jobID)
-	if err != nil {
-		return nil, err
-	}
-	profile, _, err := s.sources.Profile(ctx)
-	if err != nil {
-		return nil, err
-	}
 	// The score Find jobs shows counts how close the ad reads to the person's target roles when the jobs service knows.
-	job.RoleSimilarity = s.sources.RoleSimilarity(ctx, jobID, profile.TargetRoles)
+	read := s.read(ctx, jobID, true)
+	if err := read.err(); err != nil {
+		return nil, err
+	}
+	job, profile := read.job, read.profile
+	job.RoleSimilarity = read.similarity
 	questions := cvdoc.Questions(cvdoc.ReadJob(job), profile, time.Now())
 	return &questions, nil
 }
@@ -449,22 +481,19 @@ func (s *CvService) Create(ctx context.Context, ident identity.IdentityContext, 
 	if request.Confirmed == nil {
 		request.Confirmed = []int{}
 	}
-	job, jobSnapshot, err := s.sources.Job(ctx, jobID)
-	if err != nil {
+	read := s.read(ctx, jobID, false)
+	if err := read.err(); err != nil {
 		return nil, err
 	}
-	profile, profileSnapshot, err := s.sources.Profile(ctx)
-	if err != nil {
-		return nil, err
-	}
+	job, profile := read.job, read.profile
 	if !cvdoc.ReadyForClaude(profile) {
 		return nil, profileIncomplete(profile)
 	}
 	cv, err := s.repo.Create(ctx, ident, repositories.NewCv{
 		JobID:           jobID,
 		Request:         request,
-		ProfileSnapshot: profileSnapshot,
-		JobSnapshot:     jobSnapshot,
+		ProfileSnapshot: read.profileRaw,
+		JobSnapshot:     read.jobRaw,
 		JobTitle:        job.Title,
 		Company:         job.Company,
 		FileName:        cvdoc.FileName(profile.Name, job.Company),
@@ -495,22 +524,53 @@ func (s *CvService) Get(ctx context.Context, ident identity.IdentityContext, id 
 
 // List returns the caller's CVs, newest first, for one job when jobID is set.
 func (s *CvService) List(ctx context.Context, ident identity.IdentityContext, jobID string) (*models.CvList, error) {
-	if err := requireSubject(ident); err != nil {
+	filter, err := listFilter(ident, jobID)
+	if err != nil {
 		return nil, err
-	}
-	var filter *uuid.UUID
-	if jobID = strings.TrimSpace(jobID); jobID != "" {
-		parsed, err := uuid.Parse(jobID)
-		if err != nil {
-			return nil, invalid("job_id", "'job_id' must be a UUID")
-		}
-		filter = &parsed
 	}
 	items, err := s.repo.List(ctx, ident, filter)
 	if err != nil {
 		return nil, err
 	}
 	return &models.CvList{Items: items}, nil
+}
+
+// Summaries is List without what was written.
+func (s *CvService) Summaries(ctx context.Context, ident identity.IdentityContext, jobID string) (*models.CvSummaryList, error) {
+	filter, err := listFilter(ident, jobID)
+	if err != nil {
+		return nil, err
+	}
+	items, err := s.repo.Summaries(ctx, ident, filter)
+	if err != nil {
+		return nil, err
+	}
+	return &models.CvSummaryList{Items: items}, nil
+}
+
+// SummaryView reports whether a list's view asks for summaries: "summary" does, none does not; any other is invalid.
+func SummaryView(view string) (bool, error) {
+	switch view {
+	case "":
+		return false, nil
+	case "summary":
+		return true, nil
+	}
+	return false, invalid("view", "'view' must be summary")
+}
+
+func listFilter(ident identity.IdentityContext, jobID string) (*uuid.UUID, error) {
+	if err := requireSubject(ident); err != nil {
+		return nil, err
+	}
+	if jobID = strings.TrimSpace(jobID); jobID == "" {
+		return nil, nil
+	}
+	parsed, err := uuid.Parse(jobID)
+	if err != nil {
+		return nil, invalid("job_id", "'job_id' must be a UUID")
+	}
+	return &parsed, nil
 }
 
 func (s *CvService) Delete(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) error {

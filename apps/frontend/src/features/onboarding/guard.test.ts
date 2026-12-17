@@ -5,13 +5,14 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/shared/mocks/node'
 import { locale } from '@/features/common/i18n'
-import { useServices } from '@/test/crashr'
+import { hold, settle, useServices } from '@/test/crashr'
 import { sampleProfile } from '@/test/profile-service'
+import { profileKeys } from '@/features/profile/composables/useProfile'
 import { installOnboardingGuard, ONBOARDING } from './guard'
 
 const Page = defineComponent({ setup: () => () => h('p') })
 
-function app() {
+function app(client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -20,7 +21,7 @@ function app() {
       { path: '/signin', name: 'sign-in', component: Page },
     ],
   })
-  installOnboardingGuard(router, new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+  installOnboardingGuard(router, client)
   return router
 }
 
@@ -50,5 +51,20 @@ describe('the onboarding guard', () => {
     const router = app()
     await router.push('/jobs')
     expect(router.currentRoute.value.name).toBe('crashr-jobs')
+  })
+
+  it('opens the page with the profile it has, and reads an old one again in the background', async () => {
+    useServices(sampleProfile({ domains: ['banking'] }))
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    client.setQueryData(profileKeys.me, sampleProfile({ domains: ['it'] }), { updatedAt: Date.now() - 120_000 })
+    const gate = hold('get', '*/api/profile/v1/profiles/me')
+    const router = app(client)
+    await router.push('/jobs')
+    expect(router.currentRoute.value.name).toBe('crashr-jobs')
+    await settle()
+    expect(gate.seen).toHaveLength(1)
+    gate.release()
+    await settle()
+    expect(client.getQueryData<{ domains: string[] }>(profileKeys.me)!.domains).toEqual(['banking'])
   })
 })

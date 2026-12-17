@@ -3,7 +3,9 @@
 package app
 
 import (
+	"context"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -130,5 +132,36 @@ func BuildWith(cfg *config.Config, pool *pgxpool.Pool, sources services.Sources,
 	return service
 }
 
-// WorkerPoll is how often the worker looks at the queue when nothing woke it.
-const WorkerPoll = 2 * time.Second
+// WorkerPoll is how often the worker looks at the queue when nothing woke it: a fallback, since a queued CV wakes it.
+const WorkerPoll = 30 * time.Second
+
+// StopTimeout is how long Start's stop waits for the worker and the catalog reader to return.
+const StopTimeout = 15 * time.Second
+
+// Start runs the worker and the catalog reader until ctx ends or stop is called. stop ends them and waits at most
+// timeout for them to return, so the CV being written is queued again before the pool closes; it reports whether
+// they returned.
+func (s Service) Start(ctx context.Context) (stop func(timeout time.Duration) bool) {
+	ctx, cancel := context.WithCancel(ctx)
+	var running sync.WaitGroup
+	if s.Worker != nil {
+		running.Go(func() { s.Worker.Run(ctx) })
+	}
+	if s.Catalog != nil {
+		running.Go(func() { s.Catalog.Run(ctx) })
+	}
+	return func(timeout time.Duration) bool {
+		cancel()
+		stopped := make(chan struct{})
+		go func() {
+			running.Wait()
+			close(stopped)
+		}()
+		select {
+		case <-stopped:
+			return true
+		case <-time.After(timeout):
+			return false
+		}
+	}
+}

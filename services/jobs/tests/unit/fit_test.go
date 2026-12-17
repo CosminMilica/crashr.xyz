@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
@@ -58,6 +60,7 @@ func (f *fakeEmbedder) EmbedFor(_ context.Context, tenantID string, texts []stri
 	return vectors, nil
 }
 
+// callSizes are how many texts each call embedded, smallest first: roles and ads are embedded side by side.
 func (f *fakeEmbedder) callSizes() []int {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -65,7 +68,14 @@ func (f *fakeEmbedder) callSizes() []int {
 	for i, call := range f.calls {
 		sizes[i] = len(call)
 	}
+	slices.Sort(sizes)
 	return sizes
+}
+
+func (f *fakeEmbedder) embedded(text string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.ContainsFunc(f.calls, func(call []string) bool { return slices.Contains(call, text) })
 }
 
 type fakeEmbeddings struct {
@@ -227,7 +237,7 @@ func TestFitSimilaritiesEmbedNewAdsInTheBackgroundAndRemember(t *testing.T) {
 	ana := identity.New(uuid.New(), "ana")
 	ids := idsOf(devops, backend, accountant)
 
-	// The first request has no vectors: it embeds the role, answers none, and starts the work.
+	// The first request has no vectors: it answers none at once, and embeds the role and the ads in the background.
 	if got := service.Similarities(context.Background(), ana, []string{"DevOps Engineer"}, ids); len(got) != 0 {
 		t.Fatalf("no vectors yet: %v", got)
 	}
@@ -242,10 +252,55 @@ func TestFitSimilaritiesEmbedNewAdsInTheBackgroundAndRemember(t *testing.T) {
 	equal(t, got, map[uuid.UUID]float64{devops.ID: 1, backend.ID: 0.7071, accountant.ID: 0})
 	equal(t, embedder.callSizes(), []int{1, 3})
 
-	// The closest of several roles counts; a new role is embedded alone.
+	// A new role is embedded alone, in the background; then the closest of several roles counts.
+	if got = service.Similarities(context.Background(), ana, []string{"DevOps Engineer", "Accountant"}, ids); got != nil {
+		t.Fatalf("a role not embedded yet: %v", got)
+	}
+	service.Wait()
 	got = service.Similarities(context.Background(), ana, []string{"DevOps Engineer", "Accountant"}, ids)
 	equal(t, got[accountant.ID], 1.0)
-	equal(t, embedder.callSizes(), []int{1, 3, 1})
+	equal(t, embedder.callSizes(), []int{1, 1, 3})
+}
+
+// While the embedder does not answer, a request waits for nothing: it answers none at once, and the embedder is left
+// alone for RetryAfter after it failed.
+func TestFitNeverWaitsForTheEmbedderAndRestsItAfterAFailure(t *testing.T) {
+	ad := adNamed("DevOps Engineer")
+	ana := identity.New(uuid.New(), "ana")
+	slow := &fakeEmbedder{hold: make(chan struct{}), err: errors.New("unreachable")}
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	var clock sync.Mutex
+	service := fit.New(slow, newFakeEmbeddings(ad)).WithClock(func() time.Time { clock.Lock(); defer clock.Unlock(); return now })
+	start := time.Now()
+	for range 3 {
+		if got := service.Similarities(context.Background(), ana, []string{"SRE"}, []uuid.UUID{ad.ID}); got != nil {
+			t.Fatalf("no role vector: %v", got)
+		}
+	}
+	if time.Since(start) > time.Second {
+		t.Fatalf("a request waited for the embedder: %v", time.Since(start))
+	}
+	close(slow.hold)
+	service.Wait()
+	// The role and the ad once each, however many requests asked meanwhile.
+	equal(t, slow.callSizes(), []int{1, 1})
+
+	service.Similarities(context.Background(), ana, []string{"SRE"}, []uuid.UUID{ad.ID})
+	service.Wait()
+	equal(t, slow.callSizes(), []int{1, 1})
+
+	clock.Lock()
+	now = now.Add(fit.RetryAfter + time.Second)
+	clock.Unlock()
+	slow.mu.Lock()
+	slow.err = nil
+	slow.mu.Unlock()
+	service.Similarities(context.Background(), ana, []string{"SRE"}, []uuid.UUID{ad.ID})
+	service.Wait()
+	equal(t, slow.callSizes(), []int{1, 1, 1, 1})
+	if got := service.Similarities(context.Background(), ana, []string{"SRE"}, []uuid.UUID{ad.ID}); len(got) != 1 {
+		t.Fatalf("after the rest the roles and the ad are embedded: %v", got)
+	}
 }
 
 func TestFitEmbedsNoAdAnotherRunEmbeddedSinceTheRequestRead(t *testing.T) {
@@ -258,7 +313,8 @@ func TestFitEmbedsNoAdAnotherRunEmbeddedSinceTheRequestRead(t *testing.T) {
 	service.Similarities(context.Background(), ana, []string{"DevOps Engineer"}, idsOf(devops, accountant))
 	service.Wait()
 	equal(t, embedder.callSizes(), []int{1, 1})
-	equal(t, embedder.calls[1], []string{fit.AdText(accountant)})
+	equal(t, embedder.embedded(fit.AdText(accountant)), true)
+	equal(t, embedder.embedded(fit.AdText(devops)), false)
 	equal(t, store.saved, 1)
 
 	// Every ad embedded meanwhile: the run asks the embedder nothing.
@@ -281,7 +337,7 @@ func TestFitEmbedsNoAdAnotherRunEmbeddedSinceTheRequestRead(t *testing.T) {
 	equal(t, store.saved, 0)
 }
 
-func TestFitEmbedsInBatchesAndOneRunPerTenantAtATime(t *testing.T) {
+func TestFitEmbedsInBatchesAndEachJobOnceForEveryone(t *testing.T) {
 	var ads []repositories.Ad
 	for range 40 {
 		ads = append(ads, adNamed("Backend Developer"))
@@ -291,21 +347,46 @@ func TestFitEmbedsInBatchesAndOneRunPerTenantAtATime(t *testing.T) {
 	ana := identity.New(uuid.New(), "ana")
 	service.Similarities(context.Background(), ana, []string{"Backend"}, idsOf(ads...))
 	service.Wait()
-	equal(t, embedder.callSizes(), []int{1, 16, 16, 8})
+	equal(t, embedder.callSizes(), []int{1, 8, 16, 16})
 
-	// While a run is going, another request of the tenant starts none.
+	// While a job is being embedded, a request of anyone starts nothing for it; a job no one embeds yet starts alone.
 	slow := &fakeEmbedder{hold: make(chan struct{})}
-	more := []repositories.Ad{adNamed("A"), adNamed("B")}
-	service = fit.New(slow, newFakeEmbeddings(more...))
-	roles := make(chan struct{})
-	go func() { slow.hold <- struct{}{}; close(roles) }()
-	service.Similarities(context.Background(), ana, []string{"X"}, idsOf(more...))
-	<-roles
-	slow.hold <- struct{}{}
-	service.Similarities(context.Background(), ana, []string{"X"}, idsOf(more...))
+	catalog, extra := []repositories.Ad{adNamed("A"), adNamed("B")}, adNamed("C")
+	bea := identity.New(uuid.New(), "bea")
+	store = newFakeEmbeddings(append(catalog, extra)...)
+	for _, who := range []identity.IdentityContext{ana, bea} {
+		store.roles[who.TenantID.String()+"/"+fit.Model+"/X"] = []float32{0, 1}
+	}
+	service = fit.New(slow, store)
+	service.Similarities(context.Background(), ana, []string{"X"}, idsOf(catalog...))
+	service.Similarities(context.Background(), bea, []string{"X"}, idsOf(catalog...))
+	service.Similarities(context.Background(), bea, []string{"X"}, idsOf(append(catalog, extra)...))
 	close(slow.hold)
 	service.Wait()
 	equal(t, slow.callSizes(), []int{1, 2})
+	slow.mu.Lock()
+	defer slow.mu.Unlock()
+	for i, call := range slow.calls {
+		want := ana.TenantID.String()
+		if len(call) == 1 {
+			want = bea.TenantID.String()
+		}
+		equal(t, slow.tenants[i], want)
+	}
+}
+
+// A person's added job is embedded for that person, under their tenant.
+func TestFitEmbedsAnAddedJobForItsOwner(t *testing.T) {
+	mine := adNamed("DevOps Engineer")
+	mine.Mine = true
+	store, embedder := newFakeEmbeddings(mine), &fakeEmbedder{}
+	ana := identity.New(uuid.New(), "ana")
+	store.roles[ana.TenantID.String()+"/"+fit.Model+"/SRE"] = []float32{1, 0}
+	service := fit.New(embedder, store)
+	service.Similarities(context.Background(), ana, []string{"SRE"}, idsOf(mine))
+	service.Wait()
+	equal(t, embedder.tenants, []string{ana.TenantID.String()})
+	equal(t, store.saved, 1)
 }
 
 func TestFitSaysNothingWhenItCannotRead(t *testing.T) {
@@ -322,13 +403,18 @@ func TestFitSaysNothingWhenItCannotRead(t *testing.T) {
 	}
 
 	down := &fakeEmbedder{err: errors.New("the model is off")}
-	if got := fit.New(down, newFakeEmbeddings(ad)).Similarities(context.Background(), ana, []string{"SRE"}, ids); got != nil {
+	off := fit.New(down, newFakeEmbeddings(ad))
+	if got := off.Similarities(context.Background(), ana, []string{"SRE"}, ids); got != nil {
 		t.Errorf("an embedder that is off, for the roles: %v", got)
 	}
-	equal(t, down.callSizes(), []int{1})
+	off.Wait()
+	equal(t, down.callSizes(), []int{1, 1})
 
 	short := &fakeEmbedder{short: true}
-	if got := fit.New(short, newFakeEmbeddings(ad)).Similarities(context.Background(), ana, []string{"SRE", "QA"}, ids); got != nil {
+	cut := fit.New(short, newFakeEmbeddings(ad))
+	cut.Similarities(context.Background(), ana, []string{"SRE", "QA"}, ids)
+	cut.Wait()
+	if got := cut.Similarities(context.Background(), ana, []string{"SRE", "QA"}, ids); got != nil {
 		t.Errorf("fewer vectors than roles: %v", got)
 	}
 
@@ -361,17 +447,14 @@ func TestFitBackgroundWorkThatFailsLeavesNothingAndTriesAgain(t *testing.T) {
 		service.Wait()
 	}
 
-	store, embedder := newFakeEmbeddings(ad), &fakeEmbedder{}
-	service := fit.New(embedder, store)
+	store, embedder := newFakeEmbeddings(ad), &fakeEmbedder{err: errors.New("the model went off")}
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	service := fit.New(embedder, store).WithClock(func() time.Time { return now })
 	service.Similarities(context.Background(), ana, []string{"SRE"}, ids)
-	embedder.mu.Lock()
-	embedder.err = errors.New("the model went off")
-	embedder.mu.Unlock()
 	service.Wait()
 	equal(t, len(store.vectors), 0)
-	embedder.mu.Lock()
 	embedder.err = nil
-	embedder.mu.Unlock()
+	now = now.Add(fit.RetryAfter)
 	service.Similarities(context.Background(), ana, []string{"SRE"}, ids)
 	service.Wait()
 	equal(t, len(store.vectors), 1)
@@ -484,6 +567,8 @@ func TestFitKeepsTheRolesVectorsAcrossRestarts(t *testing.T) {
 	forgetful := newFakeEmbeddings(devops, backend)
 	forgetful.rolesErr = errors.New("database down")
 	again := &fakeEmbedder{}
-	fit.New(again, forgetful).Similarities(context.Background(), ana, []string{"DevOps Engineer"}, ids)
+	service := fit.New(again, forgetful)
+	service.Similarities(context.Background(), ana, []string{"DevOps Engineer"}, ids)
+	service.Wait()
 	equal(t, again.callSizes()[0], 1)
 }

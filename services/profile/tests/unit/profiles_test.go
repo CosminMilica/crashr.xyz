@@ -943,6 +943,32 @@ func TestPhotoThroughRoutes(t *testing.T) {
 		res.Header().Get("Cache-Control") != "private, no-cache" {
 		t.Fatalf("read: %d %v", res.Code, res.Header())
 	}
+	etag := res.Header().Get("ETag")
+	if len(etag) < 3 || etag[0] != '"' {
+		t.Fatalf("a strong ETag: %q", etag)
+	}
+	conditional := func(ifNoneMatch string) *httptest.ResponseRecorder {
+		res := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, mePath+"/photo", nil)
+		req.Header.Set("If-None-Match", ifNoneMatch)
+		handler.ServeHTTP(res, req)
+		return res
+	}
+	for _, header := range []string{etag, `"other", W/` + etag, "*"} {
+		if res := conditional(header); res.Code != http.StatusNotModified || res.Body.Len() != 0 || res.Header().Get("ETag") != etag {
+			t.Fatalf("If-None-Match %s: %d %d bytes %v", header, res.Code, res.Body.Len(), res.Header())
+		}
+	}
+	if res := conditional(`"other"`); res.Code != http.StatusOK || !bytes.Equal(res.Body.Bytes(), jpeg) {
+		t.Fatalf("another ETag gets the photo: %d", res.Code)
+	}
+	png := append([]byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'}, bytes.Repeat([]byte{0x22}, 200)...)
+	if res := send(http.MethodPut, png); res.Code != http.StatusOK {
+		t.Fatalf("replace: %d %s", res.Code, res.Body.String())
+	}
+	if res := conditional(etag); res.Code != http.StatusOK || res.Header().Get("ETag") == etag {
+		t.Fatalf("a new photo gets a new ETag: %d %v", res.Code, res.Header())
+	}
 	for _, body := range [][]byte{[]byte("not an image at all"), nil, append([]byte{0xFF, 0xD8, 0xFF}, make([]byte, services.MaxPhoto)...)} {
 		if res := send(http.MethodPut, body); res.Code != http.StatusUnprocessableEntity || !strings.Contains(res.Body.String(), `"field":"photo"`) {
 			t.Fatalf("refused (%d bytes): %d %s", len(body), res.Code, res.Body.String())

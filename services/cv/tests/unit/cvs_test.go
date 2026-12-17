@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -93,6 +94,19 @@ func (m *memoryCvs) List(_ context.Context, ident identity.IdentityContext, jobI
 		if jobID == nil || cv.JobID == *jobID {
 			items = append(items, cv)
 		}
+	}
+	return items, nil
+}
+
+func (m *memoryCvs) Summaries(ctx context.Context, ident identity.IdentityContext, jobID *uuid.UUID) ([]models.CvSummary, error) {
+	full, err := m.List(ctx, ident, jobID)
+	if err != nil {
+		return nil, err
+	}
+	items := []models.CvSummary{}
+	for _, cv := range full {
+		items = append(items, models.CvSummary{ID: cv.ID, JobID: cv.JobID, Status: cv.Status, CreatedAt: cv.CreatedAt,
+			UpdatedAt: cv.UpdatedAt, JobTitle: cv.JobTitle, Company: cv.Company})
 	}
 	return items, nil
 }
@@ -342,6 +356,44 @@ func TestCvsThroughRoutes(t *testing.T) {
 	if status, body := testutil.Do(t, handler, http.MethodGet, cvsPath+"/"+id, nil); status != http.StatusNotFound || testutil.ErrorCode(body) != "NOT_FOUND" {
 		t.Fatalf("get deleted: %d %v", status, body)
 	}
+}
+
+func TestCvSummariesThroughRoutes(t *testing.T) {
+	h, handler := newCvHarness(t)
+	status, cv := testutil.Do(t, handler, http.MethodPost, cvsPath, map[string]any{"job_id": jobID})
+	if status != http.StatusAccepted {
+		t.Fatalf("create: %d %v", status, cv)
+	}
+	h.repo.ready(t, cv["id"].(string))
+	for _, query := range []string{"?view=summary", "?view=summary&job_id=" + jobID} {
+		status, list := testutil.Do(t, handler, http.MethodGet, cvsPath+query, nil)
+		items, _ := list["items"].([]any)
+		if status != http.StatusOK || len(items) != 1 {
+			t.Fatalf("summaries %q: %d %v", query, status, list)
+		}
+		item := items[0].(map[string]any)
+		keys := slices.Sorted(maps.Keys(item))
+		equal(t, keys, []string{"company", "created_at", "id", "job_id", "job_title", "status", "updated_at"})
+		equal(t, item["id"], cv["id"])
+		equal(t, item["status"], "ready")
+		equal(t, item["job_title"], "Snowflake Administrator DevOps")
+		equal(t, item["company"], "Capgemini Romania")
+		equal(t, item["created_at"], cv["created_at"])
+	}
+	if _, list := testutil.Do(t, handler, http.MethodGet, cvsPath+"?view=summary&job_id="+uuid.NewString(), nil); fmt.Sprint(list["items"]) != "[]" {
+		t.Fatalf("another job's summaries: %v", list)
+	}
+	if _, list := testutil.Do(t, handler, http.MethodGet, cvsPath, nil); list["items"].([]any)[0].(map[string]any)["tailored"] == nil {
+		t.Fatalf("without a view the list is whole: %v", list)
+	}
+	for _, query := range []string{"?view=full", "?view=SUMMARY", "?view=summary&job_id=nope"} {
+		status, body := testutil.Do(t, handler, http.MethodGet, cvsPath+query, nil)
+		if status != http.StatusUnprocessableEntity || testutil.ErrorCode(body) != "VALIDATION_FAILED" {
+			t.Fatalf("%q: %d %v", query, status, body)
+		}
+	}
+	_, body := testutil.Do(t, handler, http.MethodGet, cvsPath+"?view=full", nil)
+	equal(t, errorField(body), "view")
 }
 
 func TestWriterStatusThroughRoutes(t *testing.T) {

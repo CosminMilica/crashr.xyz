@@ -423,3 +423,130 @@ func TestWriterKeepsTheDraftSummaryAndPositioningOverTheReview(t *testing.T) {
 	equal(t, written.Tailored.Summary, "DevOps Engineer who automates deployment pipelines.")
 	equal(t, written.Tailoring.Positioning, "An engineer who automates delivery")
 }
+
+// abandoningModel holds the first analysis until its caller stops; later runs answer at once.
+type abandoningModel struct {
+	mu       sync.Mutex
+	analyses int
+	started  chan struct{}
+}
+
+func (a *abandoningModel) Run(ctx context.Context, req claude.Request) (json.RawMessage, error) {
+	if req.System != grounding.AnalyzeSystem {
+		return probeOutput, nil
+	}
+	a.mu.Lock()
+	a.analyses++
+	first := a.analyses == 1
+	a.mu.Unlock()
+	if first {
+		close(a.started)
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	return analysisOutput, nil
+}
+
+func (*abandoningModel) Model() string  { return "claude-sonnet-5-5" }
+func (*abandoningModel) HasToken() bool { return true }
+
+func TestWriterAnalysesAgainForACallerWhoseLeaderStopped(t *testing.T) {
+	model := &abandoningModel{started: make(chan struct{})}
+	w := writer.New(model)
+	leader, stop := context.WithCancel(context.Background())
+	go func() { _, _ = w.Questions(leader, catalogJob(t, 0), sampleProfile(t)) }()
+	<-model.started
+	asked := make(chan int)
+	go func() {
+		questions, _ := w.Questions(context.Background(), catalogJob(t, 0), sampleProfile(t))
+		asked <- len(questions)
+	}()
+	time.Sleep(50 * time.Millisecond)
+	stop()
+	equal(t, <-asked, 1)
+	model.mu.Lock()
+	defer model.mu.Unlock()
+	equal(t, model.analyses, 2)
+}
+
+func TestWriterReadsAnAdFromItsKeptAnalysisWithoutClaude(t *testing.T) {
+	job := catalogJob(t, 0)
+	empty := grounding.Versioned(json.RawMessage(`{"role":"Run the platform","requirements":[]}`))
+	model := &fakeModel{replies: []modelReply{{output: analysisOutput}}}
+	w := writer.New(model).KeepAnalyses(&memoryAnalyses{kept: map[uuid.UUID]json.RawMessage{job.ID: empty}})
+	reading, err := w.ReadAd(context.Background(), job)
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, reading, models.AdReading{FromKept: true})
+	equal(t, model.calls, 0)
+
+	fresh := writer.New(model).KeepAnalyses(&memoryAnalyses{kept: map[uuid.UUID]json.RawMessage{}})
+	reading, err = fresh.ReadAd(context.Background(), job)
+	if err != nil || reading.FromKept || reading.Kept == 0 {
+		t.Fatalf("a new reading asks Claude: %+v %v", reading, err)
+	}
+}
+
+// countingModel counts HasToken calls, blocking each until release is closed when it is set.
+type countingModel struct {
+	fakeModel
+	mu      sync.Mutex
+	asked   int
+	release chan struct{}
+}
+
+func (c *countingModel) HasToken() bool {
+	c.mu.Lock()
+	c.asked++
+	c.mu.Unlock()
+	if c.release != nil {
+		<-c.release
+	}
+	return true
+}
+
+func TestWriterAsksForTheTokenAtMostOnceInAWhile(t *testing.T) {
+	model := &countingModel{}
+	w := writer.New(model)
+	for range 5 {
+		equal(t, w.Available(), true)
+		equal(t, w.Status().State, "ok")
+	}
+	equal(t, model.asked, 1)
+
+	held := &countingModel{fakeModel: fakeModel{replies: []modelReply{{output: draftJSON(t, modelDraft())}}}, release: make(chan struct{})}
+	slow := writer.New(held)
+	go slow.Status()
+	time.Sleep(20 * time.Millisecond)
+	read := make(chan string, 1)
+	go func() { read <- slow.ReadCV(context.Background(), cvText()).Status }()
+	select {
+	case status := <-read:
+		equal(t, status, models.ImportReady)
+	case <-time.After(2 * time.Second):
+		t.Fatal("the writer's state is not held while the token is asked for")
+	}
+	close(held.release)
+}
+
+// deadlineModel records the deadline of each run and fails it.
+type deadlineModel struct {
+	fakeModel
+	deadlines []time.Time
+}
+
+func (d *deadlineModel) Run(ctx context.Context, _ claude.Request) (json.RawMessage, error) {
+	deadline, _ := ctx.Deadline()
+	d.deadlines = append(d.deadlines, deadline)
+	return nil, claude.ErrFailed
+}
+
+func TestWriterReadsACVOnceWithinTheWebAppsWait(t *testing.T) {
+	model := &deadlineModel{}
+	before := time.Now()
+	equal(t, writer.New(model).ReadCV(context.Background(), cvText()).Reason, models.ClaudeFailed)
+	equal(t, len(model.deadlines), 1)
+	equal(t, model.deadlines[0].After(before) && !model.deadlines[0].After(before.Add(writer.ImportDeadline+time.Second)), true)
+	equal(t, writer.ImportDeadline < 240*time.Second, true)
+}

@@ -3,6 +3,7 @@ package integration_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"os"
 	"testing"
@@ -226,8 +227,14 @@ func TestQueueTakesTheOldestAndRecoversWhatAStoppedWorkerLeft(t *testing.T) {
 		t.Fatalf("source: %+v %v", source, err)
 	}
 
-	if err := repo.Complete(ctx, claimed.ID, models.Written{}, models.Authorship{WrittenBy: "rules"}); err != nil {
-		t.Fatal(err)
+	if err := repo.Complete(ctx, claimed.ID, models.Written{}, models.Authorship{WrittenBy: "rules"}); !errors.Is(err, repositories.ErrNotWriting) {
+		t.Fatalf("a late worker is told the CV is no longer its own: %v", err)
+	}
+	for _, err := range []error{repo.Checking(ctx, claimed.ID, nil), repo.Touch(ctx, claimed.ID), repo.Release(ctx, claimed.ID),
+		repo.Fail(ctx, uuid.New())} {
+		if !errors.Is(err, repositories.ErrNotWriting) {
+			t.Fatalf("a change that touches no CV: %v", err)
+		}
 	}
 	if again, _ := repo.Get(ctx, me, claimed.ID); again.Tailored.Summary != "My own words." {
 		t.Fatalf("a late worker does not overwrite a CV it no longer holds: %+v", again)
@@ -239,6 +246,68 @@ func TestQueueTakesTheOldestAndRecoversWhatAStoppedWorkerLeft(t *testing.T) {
 	}
 	if cv, _ := repo.Get(ctx, me, failing.ID); cv.Status != models.StatusFailed {
 		t.Fatalf("failed: %+v", cv)
+	}
+}
+
+func TestQueueRecoversOnlyCVsWhoseWorkerStoppedTouchingThem(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	ctx := context.Background()
+	repo := repositories.NewPgCvRepository(pool)
+	me := identity.New(uuid.New(), uuid.NewString())
+	alive, dead := newCv(t, repo, me), newCv(t, repo, me)
+	for range 2 {
+		if claimed, err := repo.Claim(ctx); err != nil || claimed == nil {
+			t.Fatalf("claim: %v %v", claimed, err)
+		}
+	}
+	stale := repositories.StaleAfter + time.Minute
+	if _, err := pool.Exec(ctx, "UPDATE cvs SET updated_at = NOW() - make_interval(secs => $1)", stale.Seconds()); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.Touch(ctx, alive.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.Recover(ctx, repositories.StaleAfter); err != nil {
+		t.Fatal(err)
+	}
+	if cv, _ := repo.Get(ctx, me, alive.ID); cv.Status != models.StatusWriting {
+		t.Fatalf("a CV its worker touches stays its own: %+v", cv)
+	}
+	if cv, _ := repo.Get(ctx, me, dead.ID); cv.Status != models.StatusQueued {
+		t.Fatalf("a CV nobody touched for StaleAfter is queued again: %+v", cv)
+	}
+}
+
+func TestCvSummariesLeaveOutWhatWasWritten(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	ctx := context.Background()
+	repo := repositories.NewPgCvRepository(pool)
+	me, other := identity.New(uuid.New(), uuid.NewString()), identity.New(uuid.New(), uuid.NewString())
+	first := newCv(t, repo, me)
+	claimed, _ := repo.Claim(ctx)
+	if err := repo.Complete(ctx, claimed.ID, models.Written{Tailored: models.CvDocument{Summary: "Tailored."}}, models.Authorship{WrittenBy: "rules"}); err != nil {
+		t.Fatal(err)
+	}
+	second, err := createCv(repo, me, uuid.MustParse(jobID), "ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := repo.Summaries(ctx, me, nil)
+	if err != nil || len(items) != 2 || items[0].ID != second.ID || items[1].ID != first.ID {
+		t.Fatalf("newest first: %+v %v", items, err)
+	}
+	full, _ := repo.Get(ctx, me, first.ID)
+	equal := items[1].Status == models.StatusReady && items[1].JobTitle == full.JobTitle && items[1].Company == full.Company &&
+		items[1].JobID == full.JobID && items[1].CreatedAt.Equal(full.CreatedAt) && items[1].UpdatedAt.Equal(full.UpdatedAt)
+	if !equal {
+		t.Fatalf("a summary has the CV's fields: %+v %+v", items[1], full)
+	}
+	unknown := uuid.New()
+	if items, err := repo.Summaries(ctx, me, &unknown); err != nil || len(items) != 0 {
+		t.Fatalf("another job: %+v %v", items, err)
+	}
+	if items, err := repo.Summaries(ctx, other, nil); err != nil || len(items) != 0 {
+		t.Fatalf("another person's: %+v %v", items, err)
 	}
 }
 

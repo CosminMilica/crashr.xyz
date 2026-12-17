@@ -186,6 +186,40 @@ func TestRemindOn(t *testing.T) {
 	}
 }
 
+func TestStatusesWithoutReminderClearIt(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	repo := repositories.NewPgApplicationRepository(pool).WithScope(bindTenant(pool))
+	ctx := context.Background()
+	me := identity.New(uuid.New(), uuid.NewString())
+	day := time.Date(2027, 1, 15, 0, 0, 0, 0, time.UTC)
+	reminded := func(job uuid.UUID, status string) {
+		t.Helper()
+		put(t, repo, me, job, status)
+		if set, err := repo.SetRemindOn(ctx, me, job, &day); err != nil || set.RemindOn == nil {
+			t.Fatalf("remind at %s: %+v %v", status, set, err)
+		}
+	}
+	for _, status := range []string{"applied", "contacted", "interview", "offer"} {
+		job := uuid.New()
+		reminded(job, status)
+		if back := put(t, repo, me, job, "saved"); back.Status != "saved" || back.RemindOn != nil {
+			t.Fatalf("back to saved from %s clears the reminder: %+v", status, back)
+		}
+		reminded(job, status)
+		if kept := put(t, repo, me, job, "cv_ready"); kept.Status != status || kept.RemindOn == nil {
+			t.Fatalf("a new CV at %s keeps the status and the reminder: %+v", status, kept)
+		}
+	}
+	legacy := uuid.New()
+	put(t, repo, me, legacy, "saved")
+	if _, err := pool.Exec(ctx, "UPDATE applications SET remind_on = '2027-01-15' WHERE job_id = $1", legacy); err != nil {
+		t.Fatal(err)
+	}
+	if ready := put(t, repo, me, legacy, "cv_ready"); ready.Status != "cv_ready" || ready.RemindOn != nil {
+		t.Fatalf("cv_ready from an unsent status clears a reminder: %+v", ready)
+	}
+}
+
 func TestFollowUpLimitHoldsUnderConcurrentRequests(t *testing.T) {
 	_, pool := application(t, isolatedSchema(t))
 	repo := repositories.NewPgApplicationRepository(pool).WithScope(bindTenant(pool))

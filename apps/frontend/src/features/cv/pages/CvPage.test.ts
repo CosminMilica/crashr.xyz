@@ -46,6 +46,27 @@ describe('CvPage', () => {
     expect(router.currentRoute.value.name).toBe('crashr-prep')
   })
 
+  it('says the CV could not be loaded, not that there is none, and shows it once a retry reads it', async () => {
+    useServices()
+    await cvApi.generate(request)
+    server.use(http.get('*/api/cv/v1/cvs', () => HttpResponse.json({ error: { code: 'INTERNAL' } }, { status: 500 }), { once: true }))
+    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
+    expect(text()).toContain('We could not load your CV')
+    expect(text()).not.toContain('No CV yet')
+    await click(button('Try again'))
+    await settle()
+    expect(text()).toContain('For Snowflake Administrator DevOps at Capgemini Romania')
+  })
+
+  it('reads a CV whose reason for the rules is one it does not know yet', async () => {
+    const { cvs } = useServices()
+    const cv = await cvApi.generate(request)
+    server.use(http.get('*/api/cv/v1/cvs', () => HttpResponse.json({ items: [{ ...cvs.cvs.find(entry => entry.cv.id === cv.id)!.cv, rules_reason: 'something_new' }] })))
+    await mountPage(CvPage, { at: `/jobs/${seedId(1)}/cv`, props: { id: seedId(1) } })
+    expect(text()).toContain('For Snowflake Administrator DevOps at Capgemini Romania')
+    expect(text()).not.toContain('We could not load your CV')
+  })
+
   it('opens the editor on its own page from the tailored CV', async () => {
     useServices()
     await cvApi.generate(request)

@@ -244,3 +244,28 @@ func TestImportStopsDescribingWhenThePlatformPauses(t *testing.T) {
 		t.Fatalf("a paused board closes nothing: %v %v", store.closed, store.jobs)
 	}
 }
+
+// A request waiting for its turn at a guarded site neither waits for the request before it to answer nor outlives its
+// context.
+func TestGuardedSiteWaitsOutsideTheLockAndHonoursTheContext(t *testing.T) {
+	release, arrived := make(chan struct{}), make(chan struct{}, 4)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		arrived <- struct{}{}
+		<-release
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = w.Write([]byte(posturiListPage("pg_city="+r.URL.Query().Get("pg_city"), 1, 1, 0)))
+	}))
+	t.Cleanup(server.Close)
+	t.Cleanup(func() { close(release) })
+	reader := fetch.New(fetch.Options{AllowLoopback: true, Timeout: 10 * time.Second, Hosts: map[string]string{"posturi.gov.ro": server.URL}})
+
+	go func() { _, _, _ = reader.List(context.Background(), "posturi-gov", "iasi", importer.Romania) }()
+	<-arrived
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	_, _, err := reader.List(ctx, "posturi-gov", "cluj", importer.Romania)
+	if err == nil || errors.Is(err, fetch.ErrPaused) || time.Since(start) > 2*time.Second {
+		t.Fatalf("a request waiting its turn ends with its context: %v after %v", err, time.Since(start))
+	}
+}

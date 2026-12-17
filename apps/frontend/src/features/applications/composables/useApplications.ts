@@ -85,6 +85,15 @@ const inOrder = <V, R>(lane: string, jobOf: (variables: V) => string, work: (var
 /** A status change; a save carries the match score and the fit the person saw. */
 export interface StatusChange { jobId: string, status: ApplicationStatus, seen?: Seen, details?: StatusDetails }
 
+const byJob = (item: { job_id: string }) => item.job_id
+
+/** The list with one job's item as it was before a change: back in its place, or gone when it was not there. */
+function restoreItem<T>(current: T[], previous: T[], idOf: (item: T) => string, id: string): T[] {
+  const rest = current.filter(item => idOf(item) !== id)
+  const at = previous.findIndex(item => idOf(item) === id)
+  return at < 0 ? rest : [...rest.slice(0, at), previous[at]!, ...rest.slice(at)]
+}
+
 /** How many changes to each list are on their way, per query client. */
 const inFlight = new WeakMap<QueryClient, Map<string, number>>()
 
@@ -112,9 +121,11 @@ export function useApplicationMutations() {
       return { previous }
     }
   }
-  function rollback<T>(key: readonly unknown[]) {
-    return (_error: unknown, _variables: unknown, context: { previous?: T } | undefined) => {
-      if (context?.previous !== undefined) client.setQueryData(key, context.previous)
+  // A failed change puts back only what it changed: another change on its way keeps its own.
+  function rollback<T, V>(key: readonly unknown[], restore: (current: T, previous: T, variables: V) => T) {
+    return (_error: unknown, variables: V, context: { previous?: T } | undefined) => {
+      const previous = context?.previous
+      if (previous !== undefined) client.setQueryData<T>(key, current => (current === undefined ? previous : restore(current, previous, variables)))
     }
   }
   // Asking for the list while other changes are on their way would bring back cards they already moved on.
@@ -129,25 +140,25 @@ export function useApplicationMutations() {
       changed(list.find(item => item.job_id === jobId), jobId, status, details),
       ...list.filter(item => item.job_id !== jobId),
     ])(),
-    onError: rollback<Application[]>(applicationKeys.list),
+    onError: rollback<Application[], StatusChange>(applicationKeys.list, (current, previous, { jobId }) => restoreItem(current, previous, byJob, jobId)),
     onSettled: settle(applicationKeys.list),
   })
   const remove = useMutation<void, Error, string, { previous?: Application[] }>({
     mutationFn: inOrder('application', (jobId: string) => jobId, (jobId: string) => applicationsApi.remove(jobId)),
     onMutate: jobId => optimistic<Application[]>(applicationKeys.list, list => list.filter(item => item.job_id !== jobId))(),
-    onError: rollback<Application[]>(applicationKeys.list),
+    onError: rollback<Application[], string>(applicationKeys.list, (current, previous, jobId) => restoreItem(current, previous, byJob, jobId)),
     onSettled: settle(applicationKeys.list),
   })
   const skip = useMutation<void, Error, { jobId: string, seen?: Seen }, { previous?: string[] }>({
     mutationFn: inOrder('skip', ({ jobId }: { jobId: string }) => jobId, ({ jobId, seen }: { jobId: string, seen?: Seen }) => applicationsApi.skip(jobId, seen)),
     onMutate: ({ jobId }) => optimistic<string[]>(applicationKeys.skips, ids => [...ids.filter(id => id !== jobId), jobId])(),
-    onError: rollback<string[]>(applicationKeys.skips),
+    onError: rollback<string[], { jobId: string }>(applicationKeys.skips, (current, previous, { jobId }) => restoreItem(current, previous, String, jobId)),
     onSettled: settle(applicationKeys.skips),
   })
   const unskip = useMutation<void, Error, string, { previous?: string[] }>({
     mutationFn: inOrder('skip', (jobId: string) => jobId, (jobId: string) => applicationsApi.unskip(jobId)),
     onMutate: jobId => optimistic<string[]>(applicationKeys.skips, ids => ids.filter(id => id !== jobId))(),
-    onError: rollback<string[]>(applicationKeys.skips),
+    onError: rollback<string[], string>(applicationKeys.skips, (current, previous, jobId) => restoreItem(current, previous, String, jobId)),
     onSettled: settle(applicationKeys.skips),
   })
   const keep = useMutation<FitOverride, Error, { jobId: string, fit: number }, { previous?: FitOverride[] }>({
@@ -156,19 +167,19 @@ export function useApplicationMutations() {
       { job_id: jobId, fit, score_version: 0, kept_at: new Date().toISOString() },
       ...list.filter(item => item.job_id !== jobId),
     ])(),
-    onError: rollback<FitOverride[]>(applicationKeys.fitOverrides),
+    onError: rollback<FitOverride[], { jobId: string }>(applicationKeys.fitOverrides, (current, previous, { jobId }) => restoreItem(current, previous, byJob, jobId)),
     onSettled: settle(applicationKeys.fitOverrides),
   })
   const unkeep = useMutation<void, Error, string, { previous?: FitOverride[] }>({
     mutationFn: inOrder('keep', (jobId: string) => jobId, (jobId: string) => applicationsApi.unkeep(jobId)),
     onMutate: jobId => optimistic<FitOverride[]>(applicationKeys.fitOverrides, list => list.filter(item => item.job_id !== jobId))(),
-    onError: rollback<FitOverride[]>(applicationKeys.fitOverrides),
+    onError: rollback<FitOverride[], string>(applicationKeys.fitOverrides, (current, previous, jobId) => restoreItem(current, previous, byJob, jobId)),
     onSettled: settle(applicationKeys.fitOverrides),
   })
   const clearSkips = useMutation({
     mutationFn: () => applicationsApi.clearSkips(),
     onMutate: () => optimistic<string[]>(applicationKeys.skips, () => [])(),
-    onError: rollback<string[]>(applicationKeys.skips),
+    onError: rollback<string[], void>(applicationKeys.skips, (current, previous) => [...new Set([...previous, ...current])]),
     onSettled: settle(applicationKeys.skips),
   })
 

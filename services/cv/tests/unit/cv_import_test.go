@@ -49,6 +49,12 @@ func cvText() string { return strings.Join(cvLines, "\n") }
 // composite font whose codes 1, 2 and 10 are A, B and C.
 func pdfFile(t *testing.T, widths bool, lines []string, raw ...string) []byte {
 	t.Helper()
+	return pdfWithCIDWidths(t, widths, "[1 [500 600] 10 20 400]", lines, raw...)
+}
+
+// pdfWithCIDWidths is pdfFile with cidWidths as the W array of the composite font F2.
+func pdfWithCIDWidths(t *testing.T, widths bool, cidWidths string, lines []string, raw ...string) []byte {
+	t.Helper()
 	var content strings.Builder
 	y := 800
 	escape := strings.NewReplacer(`\`, `\\`, "(", `\(`, ")", `\)`)
@@ -70,7 +76,7 @@ func pdfFile(t *testing.T, widths bool, lines []string, raw ...string) []byte {
 		font,
 		fmt.Sprintf("<< /Length %d >>\nstream\n%sendstream", content.Len(), content.String()),
 		"<< /Type /Font /Subtype /Type0 /BaseFont /Composite /Encoding /Identity-H /DescendantFonts [7 0 R] /ToUnicode 8 0 R >>",
-		"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Composite /DW 1000 /W [1 [500 600] 10 20 400] >>",
+		"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Composite /DW 1000 /W " + cidWidths + " >>",
 		fmt.Sprintf("<< /Length %d >>\nstream\n%sendstream", len(toUnicode), toUnicode),
 	}
 	var out bytes.Buffer
@@ -186,6 +192,32 @@ func TestCvImportRefusesWhatItCannotRead(t *testing.T) {
 		}
 	}
 	equal(t, cvimport.Describe(cvimport.ErrNoText) != cvimport.Describe(cvimport.ErrUnsupported), true)
+}
+
+func TestCvImportReadsAFontWithHugeWidthRangesFast(t *testing.T) {
+	var w strings.Builder
+	w.WriteString("[")
+	for range 20_000 {
+		w.WriteString("0 65535 500 ")
+	}
+	w.WriteString("]")
+	file := pdfWithCIDWidths(t, false, w.String(), cvLines)
+	start := time.Now()
+	text, err := cvimport.Text(file)
+	if err != nil || !strings.HasPrefix(text, "Ana Popescu") {
+		t.Fatalf("text: %q %v", text, err)
+	}
+	if took := time.Since(start); took > 2*time.Second {
+		t.Fatalf("reading took %v", took)
+	}
+}
+
+func TestCvImportStopsAPDFThatTakesTooMuchWork(t *testing.T) {
+	file := pdfFile(t, false, cvLines, "BT "+strings.Repeat("0 0 Td ", 6_000_000)+"ET")
+	if _, err := cvimport.Text(file); !errors.Is(err, cvimport.ErrTooComplex) {
+		t.Fatalf("a PDF past the budget: %v", err)
+	}
+	equal(t, cvimport.Describe(cvimport.ErrTooComplex), "Upload the CV as a PDF or a DOCX")
 }
 
 func TestCvImportCutsALongCV(t *testing.T) {
@@ -325,7 +357,7 @@ func TestWriterSaysWhyItCannotReadACV(t *testing.T) {
 
 	unusable := &fakeModel{replies: []modelReply{{output: json.RawMessage(`{"name":"Someone Else"}`)}}}
 	equal(t, writer.New(unusable).ReadCV(context.Background(), cvText()).Reason, models.ClaudeFailed)
-	equal(t, unusable.calls, writer.Attempts)
+	equal(t, unusable.calls, 1)
 
 	noToken := &fakeModel{replies: []modelReply{{err: claude.ErrNoToken}}}
 	equal(t, writer.New(noToken).ReadCV(context.Background(), cvText()).Status, models.ImportFailed)
@@ -411,6 +443,8 @@ func TestCvImportRunsOneAtATimePerPerson(t *testing.T) {
 	}()
 	<-reader.started
 	status, _ := upload(t, handler, file)
+	equal(t, status, http.StatusConflict)
+	status, _ = upload(t, handler, []byte("%PDF-1.4 not really"))
 	equal(t, status, http.StatusConflict)
 	close(reader.release)
 	equal(t, <-done, http.StatusOK)

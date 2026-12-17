@@ -20,7 +20,7 @@ var ErrPaused = errors.New("paused after repeated failures")
 // guardFailures is how many failed requests in a row pause a guarded site.
 const guardFailures = 2
 
-// guard paces the requests to one site, one at a time, and pauses the site after it fails.
+// guard paces the requests to one site, each a pause after the last, and pauses the site after it fails.
 type guard struct {
 	mu       sync.Mutex
 	last     time.Time
@@ -70,35 +70,60 @@ func (r *Reader) polite(ctx context.Context, g *guard, pause time.Duration, targ
 }
 
 // guarded makes a request to a guarded site: pause after its last request, plus up to a tenth more, and ErrPaused
-// while the site is paused.
+// while the site is paused. The lock is held only to reserve the request's time slot and to record its outcome; the
+// wait and the request run outside it, and the wait ends with ctx.
 func (r *Reader) guarded(ctx context.Context, g *guard, pause time.Duration, call request) ([]byte, http.Header, error) {
 	g.mu.Lock()
-	defer g.mu.Unlock()
 	now := r.opts.Now()
-	if g.paused && (g.until.IsZero() || now.Before(g.until)) {
+	if g.pausedAt(now) {
+		g.mu.Unlock()
 		return nil, nil, fail(FetchFailed, ErrPaused)
 	}
 	g.paused, g.until = false, time.Time{}
+	start := now
 	if !g.last.IsZero() {
-		if d := pause + rand.N(pause/10+1) - now.Sub(g.last); d > 0 {
-			if err := r.opts.Sleep(ctx, d); err != nil {
-				return nil, nil, err
-			}
+		if next := g.last.Add(pause + rand.N(pause/10+1)); next.After(now) {
+			start = next
+		}
+	}
+	g.last = start
+	g.mu.Unlock()
+	if d := start.Sub(now); d > 0 {
+		if err := r.opts.Sleep(ctx, d); err != nil {
+			return nil, nil, err
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, nil, fail(FetchFailed, err)
+		}
+		g.mu.Lock()
+		paused := g.pausedAt(r.opts.Now())
+		g.mu.Unlock()
+		if paused {
+			return nil, nil, fail(FetchFailed, ErrPaused)
 		}
 	}
 	body, _, header, err := r.exchange(ctx, call)
-	g.last = r.opts.Now()
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if end := r.opts.Now(); end.After(g.last) {
+		g.last = end
+	}
 	if err == nil || !siteFailed(ctx, err) {
 		g.failures = 0
 		return body, header, err
 	}
 	g.failures++
-	until := retryAfter(err, g.last)
+	until := retryAfter(err, r.opts.Now())
 	if until.IsZero() && g.failures < guardFailures {
 		return nil, nil, err
 	}
 	g.paused, g.until = true, until
 	return nil, nil, fail(FetchFailed, fmt.Errorf("%w: %w", ErrPaused, err))
+}
+
+// pausedAt reports whether the site is paused at now; the caller holds g.mu.
+func (g *guard) pausedAt(now time.Time) bool {
+	return g.paused && (g.until.IsZero() || now.Before(g.until))
 }
 
 // siteFailed reports a failure of the site rather than of the request: no answer in time, no connection, or a 403,

@@ -10,7 +10,10 @@ import (
 	"cv/internal/models"
 )
 
-// ReadCV asks the model to sort a CV's text into the profile's sections and keeps what the text backs
+// ImportDeadline bounds reading an uploaded CV: one try, answered within the web app's 240 s wait.
+const ImportDeadline = 200 * time.Second
+
+// ReadCV asks the model once to sort a CV's text into the profile's sections and keeps what the text backs
 // (cvimport.Parse). The text is never logged.
 func (w *Writer) ReadCV(ctx context.Context, text string) models.CvImport {
 	failed := func(reason string, until *time.Time) models.CvImport {
@@ -22,7 +25,9 @@ func (w *Writer) ReadCV(ctx context.Context, text string) models.CvImport {
 	if until := w.limit(); !until.IsZero() {
 		return failed(models.UsageLimit, &until)
 	}
-	draft, ok, stop := ask(ctx, w, "cv import", "profile-import", claude.Request{
+	ctx, cancel := context.WithTimeout(ctx, ImportDeadline)
+	defer cancel()
+	draft, ok, stop := askTimes(ctx, w, 1, "cv import", "profile-import", claude.Request{
 		System: cvimport.System, Schema: cvimport.Schema(), Prompt: cvimport.Prompt(text),
 	}, func(raw json.RawMessage) (models.ProfileDraft, error) {
 		return cvimport.Parse(raw, text)

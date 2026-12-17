@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	_ "time/tzdata"
 
 	xhtml "golang.org/x/net/html"
 )
@@ -24,7 +25,7 @@ import (
 // reach the total the page shows. Each job has a page, /joburi/{slug}/, with the announcement and a JobPosting whose
 // identifier, the WordPress post id, is the job's key; its REST API is closed, so both are read from the HTML. A board
 // is a county, by its slug (iasi); its jobs' employer is each job's institution. The site blocks a fast reader, so its
-// requests go one at a time, PosturiPause apart, and stop for the run after failures (guard).
+// requests go PosturiPause apart and stop for the run after failures (guard).
 const (
 	posturiSite = "https://posturi.gov.ro"
 	posturiPage = 12
@@ -34,9 +35,16 @@ const (
 	posturiPasses = 5
 )
 
-// posturiZone is Romania's standard time, the site's days; the image has no time zone data, and an hour off in summer
-// only moves a window's edge.
-var posturiZone = time.FixedZone("EET", 2*60*60)
+// posturiZone is Romania's time, the site's days; time/tzdata carries the zone, since the image has no time zone data.
+var posturiZone = mustZone("Europe/Bucharest")
+
+func mustZone(name string) *time.Location {
+	zone, err := time.LoadLocation(name)
+	if err != nil {
+		panic(err)
+	}
+	return zone
+}
 
 // ErrClosed is a job whose deadline has passed: the deadline is only on the job's page, so Describe fails with it and
 // the importer neither keeps nor marks the job seen, and the job closes.
@@ -421,7 +429,7 @@ func (job *posturiAd) readPosting(p map[string]any) {
 		job.Posted = &at
 	}
 	if at, err := time.Parse(time.RFC3339, text(p["validThrough"])); err == nil {
-		job.ValidThrough = &at
+		job.ValidThrough = endOfDay(at)
 	}
 	job.Employer = fromPosting(p).Company
 	if address := firstAddress(p["jobLocation"]); address != nil {
@@ -454,8 +462,7 @@ const applyReach = 120
 
 // applyBy reads the last day to apply from an announcement: the first date after "ultima zi de înscriere", "data
 // limită", "depunere dosare", "se depun" or "termenul de depunere", the end of a range ("26.11.2026 – 11.12.2026",
-// "până la"). Of several, the earliest between the posting date and validThrough's day wins (the site writes
-// validThrough at +03:00); nil when there is none.
+// "până la"). Of several, the earliest between the posting date and validThrough's day wins; nil when there is none.
 func applyBy(announcement string, posted, validThrough *time.Time) *time.Time {
 	folded := extract.Fold(announcement)
 	var best *time.Time
@@ -472,7 +479,7 @@ func applyBy(announcement string, posted, validThrough *time.Time) *time.Time {
 			}
 		}
 		switch {
-		case day == nil, posted != nil && day.Before(*posted), validThrough != nil && day.After(validThrough.Add(24*time.Hour)):
+		case day == nil, posted != nil && day.Before(*posted), validThrough != nil && day.After(*validThrough):
 		case best == nil || day.Before(*best):
 			best = day
 		}

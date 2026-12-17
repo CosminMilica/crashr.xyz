@@ -41,7 +41,7 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 	first := time.Now().Add(-time.Hour)
 
 	for _, job := range []models.ImportedJob{importedJob("1", "DevOps Engineer"), importedJob("2", "SRE")} {
-		if created, err := repo.Import(ctx, job, first); err != nil || !created {
+		if created, err := repo.Import(ctx, job, first); err != nil || created != repositories.Created {
 			t.Fatalf("a new job: %v %v", created, err)
 		}
 	}
@@ -66,7 +66,7 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 	second := time.Now()
 	changed := importedJob("1", "Senior DevOps Engineer")
 	changed.PostedAt = nil
-	if created, err := repo.Import(ctx, changed, second); err != nil || created {
+	if created, err := repo.Import(ctx, changed, second); err != nil || created == repositories.Created {
 		t.Fatalf("a known job is updated: %v %v", created, err)
 	}
 	updated, _ := repo.Get(ctx, me, devops.ID)
@@ -89,7 +89,7 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 		t.Fatalf("limit: %q", titles(limited))
 	}
 	reopened := importedJob("2", "SRE")
-	if created, err := repo.Import(ctx, reopened, time.Now()); err != nil || created {
+	if created, err := repo.Import(ctx, reopened, time.Now()); err != nil || created == repositories.Created {
 		t.Fatalf("a job listed again: %v %v", created, err)
 	}
 	if open, _ := repo.List(ctx, me, models.JobFilter{}); len(open) != 2 {
@@ -98,7 +98,7 @@ func TestImportedJobsAgainstPostgres(t *testing.T) {
 
 	samePath := importedJob("2", "Another company's SRE")
 	samePath.Board = "another"
-	if created, err := repo.Import(ctx, samePath, time.Now()); err != nil || !created {
+	if created, err := repo.Import(ctx, samePath, time.Now()); err != nil || created != repositories.Created {
 		t.Fatalf("the same job id on another company's board is another job: %v %v", created, err)
 	}
 	if closed, err := repo.Close(ctx, "greenhouse", "another", time.Now().Add(time.Minute)); err != nil || closed != 1 {
@@ -356,7 +356,7 @@ func TestPosturiJobsCloseByDeadlineAgainstPostgres(t *testing.T) {
 	closes := time.Now().Add(48 * time.Hour).Truncate(time.Second)
 	rekeyed := posturi("59648", "contabil-sef")
 	rekeyed.FormerID, rekeyed.ClosesAt = "contabil-sef", &closes
-	if created, err := repo.Import(ctx, rekeyed, time.Now()); err != nil || created {
+	if created, err := repo.Import(ctx, rekeyed, time.Now()); err != nil || created == repositories.Created {
 		t.Fatalf("the job kept under its slug moves to its post id: %v %v", created, err)
 	}
 	moved, _ := repo.Get(ctx, me, listed[0].ID)
@@ -370,12 +370,12 @@ func TestPosturiJobsCloseByDeadlineAgainstPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	again := posturi("contabil-sef", "contabil-sef")
-	if created, err := repo.Import(ctx, again, time.Now()); err != nil || !created {
+	if created, err := repo.Import(ctx, again, time.Now()); err != nil || created != repositories.Created {
 		t.Fatalf("a slug no job holds any more is another job: %v %v", created, err)
 	}
 	clash := posturi("59648", "contabil-sef")
 	clash.FormerID = "contabil-sef"
-	if created, err := repo.Import(ctx, clash, time.Now()); err != nil || created {
+	if created, err := repo.Import(ctx, clash, time.Now()); err != nil || created == repositories.Created {
 		t.Fatalf("a post id a job holds already is not taken twice: %v %v", created, err)
 	}
 
@@ -411,5 +411,117 @@ func TestPosturiJobsCloseByDeadlineAgainstPostgres(t *testing.T) {
 	}
 	if done, _ := repo.Backfilled(ctx, "posturi-gov", "cluj"); done {
 		t.Fatal("another county is not")
+	}
+}
+
+// An open job listed as the store has it is not written again; a changed, reread or closed one is, and Seen keeps
+// the unchanged one open past Close.
+func TestImportSkipsUnchangedJobsAgainstPostgres(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	ctx := context.Background()
+	repo := repositories.NewPgJobRepository(pool)
+	first := time.Now().Add(-2 * time.Hour)
+	job := importedJob("1", "DevOps Engineer")
+	job.AdHash = "v1"
+	if got, err := repo.Import(ctx, job, first); err != nil || got != repositories.Created {
+		t.Fatalf("new: %v %v", got, err)
+	}
+	version := func() (xmin string, seen, read time.Time) {
+		t.Helper()
+		if err := pool.QueryRow(ctx, "SELECT xmin::text, last_seen_at, read_at FROM jobs WHERE external_id = '1'").Scan(&xmin, &seen, &read); err != nil {
+			t.Fatal(err)
+		}
+		return xmin, seen, read
+	}
+	before, _, _ := version()
+
+	second := time.Now().Add(-time.Hour)
+	if got, err := repo.Import(ctx, job, second); err != nil || got != repositories.Unchanged {
+		t.Fatalf("the same job again: %v %v", got, err)
+	}
+	if after, seen, _ := version(); after != before || seen.After(first.Add(time.Second)) {
+		t.Fatalf("an unchanged job is not written: %s → %s, seen %v", before, after, seen)
+	}
+	if err := repo.Seen(ctx, "greenhouse", "northwind", []string{"1"}, second); err != nil {
+		t.Fatal(err)
+	}
+	if closed, err := repo.Close(ctx, "greenhouse", "northwind", second); err != nil || closed != 0 {
+		t.Fatalf("an unchanged job marked listed stays open: %d %v", closed, err)
+	}
+
+	// Claude's analysis does not count as a change; a posting date the board drops neither.
+	me := identity.New(uuid.New(), uuid.NewString())
+	cards, _ := repo.List(ctx, me, models.JobFilter{})
+	if _, err := repo.SetRequirements(ctx, me, cards[0].ID, models.RequirementsInput{MustHave: []string{"Terraform"}}); err != nil {
+		t.Fatal(err)
+	}
+	undated := job
+	undated.PostedAt = nil
+	if got, err := repo.Import(ctx, undated, time.Now()); err != nil || got != repositories.Unchanged {
+		t.Fatalf("analysis kept and no date: %v %v", got, err)
+	}
+
+	reread := job
+	reread.Reread = true
+	third := time.Now()
+	if got, err := repo.Import(ctx, reread, third); err != nil || got != repositories.Updated {
+		t.Fatalf("a reread job is written: %v %v", got, err)
+	}
+	if _, _, read := version(); read.Before(third.Add(-time.Second)) {
+		t.Fatalf("its read_at moves: %v", read)
+	}
+	for name, change := range map[string]func(*models.ImportedJob){
+		"ad":       func(j *models.ImportedJob) { j.AdHash = "v2" },
+		"title":    func(j *models.ImportedJob) { j.Title = "Senior DevOps Engineer" },
+		"deadline": func(j *models.ImportedJob) { at := time.Now().Add(time.Hour).Truncate(time.Second); j.ClosesAt = &at },
+		"about":    func(j *models.ImportedJob) { j.About = "Other" },
+	} {
+		changed := job
+		change(&changed)
+		if got, err := repo.Import(ctx, changed, time.Now()); err != nil || got != repositories.Updated {
+			t.Fatalf("%s changed: %v %v", name, got, err)
+		}
+		job = changed
+	}
+	if _, err := repo.CloseJobs(ctx, "greenhouse", "northwind", []string{"1"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := repo.Import(ctx, job, time.Now()); err != nil || got != repositories.Updated {
+		t.Fatalf("a closed job listed again reopens: %v %v", got, err)
+	}
+	if open, _ := repo.List(ctx, me, models.JobFilter{}); len(open) != 1 {
+		t.Fatalf("reopened: %q", titles(open))
+	}
+}
+
+// The jobs passed over are kept by board and key with their listing, read back from since, and forgotten after
+// PassedFor.
+func TestPassedJobsAgainstPostgres(t *testing.T) {
+	_, pool := application(t, isolatedSchema(t))
+	ctx := context.Background()
+	repo := repositories.NewPgJobRepository(pool)
+	now := time.Now()
+	if err := repo.Pass(ctx, "posturi-gov", "iasi", []string{"1", "https://posturi.gov.ro/joburi/a/", "1", ""}, "l1", now.Add(-40*24*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.Pass(ctx, "posturi-gov", "iasi", []string{"2"}, "l2", now); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.Pass(ctx, "posturi-gov", "cluj", []string{"3"}, "l3", now); err != nil {
+		t.Fatal(err)
+	}
+	passed, err := repo.Passed(ctx, "posturi-gov", "iasi", now.Add(-repositories.PassedFor))
+	if err != nil || len(passed) != 1 || passed["2"] != "l2" {
+		t.Fatalf("iasi's recent ones: %v %v", passed, err)
+	}
+	var kept int
+	if err := pool.QueryRow(ctx, "SELECT count(*) FROM passed_ads").Scan(&kept); err != nil || kept != 2 {
+		t.Fatalf("the ones older than PassedFor are forgotten: %d %v", kept, err)
+	}
+	if err := repo.Pass(ctx, "posturi-gov", "iasi", []string{"2"}, "l2b", now); err != nil {
+		t.Fatal(err)
+	}
+	if passed, _ := repo.Passed(ctx, "posturi-gov", "iasi", now.Add(-time.Hour)); passed["2"] != "l2b" {
+		t.Fatalf("passed over again with another listing: %v", passed)
 	}
 }

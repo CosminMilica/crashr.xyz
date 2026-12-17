@@ -67,6 +67,8 @@ type fakeAdReader struct {
 	err       error
 	limitHit  bool
 	read      []uuid.UUID
+	// fromKept are the jobs whose kept analysis answers.
+	fromKept map[uuid.UUID]bool
 }
 
 func (f *fakeAdReader) Available() bool {
@@ -84,6 +86,9 @@ func (f *fakeAdReader) ReadAd(_ context.Context, job models.Job) (models.AdReadi
 			f.available = false
 		}
 		return models.AdReading{}, f.err
+	}
+	if f.fromKept[job.ID] {
+		return models.AdReading{FromKept: true}, nil
 	}
 	return models.AdReading{Kept: 4, Dropped: 1}, nil
 }
@@ -151,6 +156,25 @@ func TestTheCatalogReaderReadsTheNewestAdsUpToTheDailyCap(t *testing.T) {
 	now = now.Add(worker.CatalogWindow + time.Second)
 	equal(t, restarted.Next(context.Background()), true)
 	equal(t, ads.read[2], jobs[2].ID)
+}
+
+func TestAdsAlreadyReadTakeNoSlotOfTheDailyCap(t *testing.T) {
+	jobs := catalogJobs(4)
+	ads := &fakeAdReader{available: true, fromKept: map[uuid.UUID]bool{jobs[0].ID: true, jobs[1].ID: true}}
+	catalog, reads := &fakeCatalog{jobs: jobs}, &memoryReads{}
+	reader := worker.NewCatalogReader(catalog, ads, &fakePeople{}, reads, 1, time.Hour)
+	for reader.Next(context.Background()) {
+	}
+	equal(t, ads.read, []uuid.UUID{jobs[0].ID, jobs[1].ID, jobs[2].ID})
+	equal(t, catalog.tried, []uuid.UUID{jobs[0].ID, jobs[1].ID, jobs[2].ID})
+	equal(t, len(reads.reads), 1)
+	equal(t, reads.reads[0].JobID, jobs[2].ID)
+
+	catalog.triedErr = errors.New("down")
+	ads.fromKept[jobs[3].ID] = true
+	if reader.WithClock(func() time.Time { return time.Now().Add(48 * time.Hour) }).Next(context.Background()) {
+		t.Fatal("a job that cannot be marked tried stops the reader")
+	}
 }
 
 func TestTheCatalogReaderLeavesClaudeToPeople(t *testing.T) {

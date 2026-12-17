@@ -5,6 +5,7 @@ import { atLeast } from '@/features/applications/api/applications.schema'
 import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
 import { saveFile } from '@/features/common/download'
 import AppButton from '@/features/common/components/AppButton.vue'
+import LoadState from '@/features/common/components/LoadState.vue'
 import PageHeader from '@/features/common/components/PageHeader.vue'
 import SegmentedControl from '@/features/common/components/SegmentedControl.vue'
 import { t } from '@/features/common/i18n'
@@ -21,7 +22,7 @@ import { cvApi } from '../api/cvApi'
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 const route = useRoute()
-const { data: cv, isPending } = useLatestCvQuery(() => props.id)
+const { data: cv, isPending, isError, refetch } = useLatestCvQuery(() => props.id)
 const { statuses } = useApplicationStatuses()
 const { setStatus } = useApplicationMutations()
 const mode = ref<'profile' | 'tailored'>('tailored')
@@ -56,7 +57,15 @@ async function download(format: 'pdf' | 'docx') {
 
 <template>
   <div class="w-full">
-    <USkeleton v-if="isPending" class="h-64 w-full" />
+    <LoadState
+      v-if="isPending || (isError && cv === undefined)"
+      :loading="isPending"
+      :error="isError"
+      :error-title="t.cv.cvPage.loadFailed"
+      :retry-label="t.common.actions.retry"
+      size="lg"
+      @retry="refetch()"
+    />
     <div v-else-if="!cv || !document" class="flex flex-col gap-2.5 pt-6">
       <PageHeader :title="t.cv.cvPage.emptyTitle" :subtitle="t.cv.cvPage.emptyText" />
       <AppButton :to="{ name: 'crashr-job-add' }" :label="t.cv.cvPage.addJob" kind="primary" size="lg" block class="mt-2" />

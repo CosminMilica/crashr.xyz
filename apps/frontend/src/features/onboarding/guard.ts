@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/vue-query'
 import type { Router } from 'vue-router'
 import { setLocale } from '@/features/common/i18n'
 import { profileApi } from '@/features/profile/api/profileApi'
+import type { Profile } from '@/features/profile/api/profile.schema'
 import { profileKeys } from '@/features/profile/composables/useProfile'
 
 export const ONBOARDING = 'crashr-onboarding'
@@ -17,7 +18,11 @@ const FRESH_MS = 60_000
 export function installOnboardingGuard(router: Router, client: QueryClient) {
   router.beforeEach(async (to) => {
     if (to.name === ONBOARDING || !to.matched.some(record => record.meta.layout === 'app')) return true
-    const profile = await client.fetchQuery({ queryKey: profileKeys.me, queryFn: profileApi.get, staleTime: FRESH_MS }).catch(() => null)
+    // A profile read before lets the page open at once, and is read again in the background when it is old.
+    const options = { queryKey: profileKeys.me, queryFn: profileApi.get, staleTime: FRESH_MS }
+    const cached = client.getQueryData<Profile>(profileKeys.me)
+    if (cached) void client.prefetchQuery(options)
+    const profile = cached ?? await client.fetchQuery(options).catch(() => null)
     if (!profile) return true
     setLocale(profile.app_language)
     return profile.domains.length ? true : { name: ONBOARDING, query: { to: to.fullPath } }

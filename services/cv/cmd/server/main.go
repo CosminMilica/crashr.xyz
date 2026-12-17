@@ -76,10 +76,12 @@ func run() int {
 		slog.Error("service configuration error", "error", err)
 		return 1
 	}
-	go service.Worker.Run(ctx)
-	if service.Catalog != nil {
-		go service.Catalog.Run(ctx)
-	}
+	stopBackground := service.Start(ctx)
+	defer func() {
+		if !stopBackground(app.StopTimeout) {
+			slog.Error("cv worker did not stop in time", "timeout", app.StopTimeout)
+		}
+	}()
 	if err := app.Serve(ctx, listener, service.Handler); err != nil {
 		slog.Error("server failed", "error", err)
 		return 1

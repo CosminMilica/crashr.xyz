@@ -17,7 +17,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -27,33 +29,40 @@ const (
 	DefaultModel    = "claude-sonnet-5-5"
 	DefaultEffort   = "high"
 	DefaultDeadline = 180 * time.Second
-	maxPrompt       = 1 << 20
-	maxOutput       = 4 << 20
+	// DefaultConcurrency is how many CLI processes run at once; further runs wait for a slot.
+	DefaultConcurrency = 4
+	maxPrompt          = 1 << 20
+	maxOutput          = 4 << 20
 )
 
 // Config says how to run the CLI.
 type Config struct {
-	Binary    string
-	TokenFile string
-	Model     string
-	Effort    string
-	Deadline  time.Duration
+	Binary      string
+	TokenFile   string
+	Model       string
+	Effort      string
+	Deadline    time.Duration
+	Concurrency int
 }
 
-// ConfigFromEnv reads CLAUDE_BIN, CLAUDE_TOKEN_FILE, CLAUDE_MODEL, CLAUDE_EFFORT
-// and CLAUDE_DEADLINE (a Go duration).
+// ConfigFromEnv reads CLAUDE_BIN, CLAUDE_TOKEN_FILE, CLAUDE_MODEL, CLAUDE_EFFORT,
+// CLAUDE_DEADLINE (a Go duration) and CLAUDE_CONCURRENCY.
 func ConfigFromEnv() Config {
 	cfg := Config{
-		Binary:    envOr("CLAUDE_BIN", "claude"),
-		TokenFile: strings.TrimSpace(os.Getenv("CLAUDE_TOKEN_FILE")),
-		Model:     envOr("CLAUDE_MODEL", DefaultModel),
-		Effort:    envOr("CLAUDE_EFFORT", DefaultEffort),
-		Deadline:  DefaultDeadline,
+		Binary:      envOr("CLAUDE_BIN", "claude"),
+		TokenFile:   strings.TrimSpace(os.Getenv("CLAUDE_TOKEN_FILE")),
+		Model:       envOr("CLAUDE_MODEL", DefaultModel),
+		Effort:      envOr("CLAUDE_EFFORT", DefaultEffort),
+		Deadline:    DefaultDeadline,
+		Concurrency: DefaultConcurrency,
 	}
 	if raw := strings.TrimSpace(os.Getenv("CLAUDE_DEADLINE")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 {
 			cfg.Deadline = parsed
 		}
+	}
+	if parsed, err := strconv.Atoi(strings.TrimSpace(os.Getenv("CLAUDE_CONCURRENCY"))); err == nil && parsed > 0 {
+		cfg.Concurrency = parsed
 	}
 	return cfg
 }
@@ -94,17 +103,44 @@ type Request struct {
 	Effort string
 }
 
-// Client runs the CLI.
+// Client runs the CLI, at most Concurrency processes at once. After a usage
+// limit it answers LimitError without running until the limit resets.
 type Client struct {
-	cfg Config
-	now func() time.Time
+	cfg   Config
+	now   func() time.Time
+	slots chan struct{}
+
+	mu         sync.Mutex
+	limitUntil time.Time
 }
 
 func New(cfg Config) *Client {
 	if cfg.Deadline <= 0 {
 		cfg.Deadline = DefaultDeadline
 	}
-	return &Client{cfg: cfg, now: time.Now}
+	if cfg.Concurrency <= 0 {
+		cfg.Concurrency = DefaultConcurrency
+	}
+	return &Client{cfg: cfg, now: time.Now, slots: make(chan struct{}, cfg.Concurrency)}
+}
+
+func (c *Client) limited() error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.now().Before(c.limitUntil) {
+		return &LimitError{Until: c.limitUntil}
+	}
+	return nil
+}
+
+func (c *Client) remember(err error) error {
+	var limit *LimitError
+	if errors.As(err, &limit) {
+		c.mu.Lock()
+		c.limitUntil = limit.Until
+		c.mu.Unlock()
+	}
+	return err
 }
 
 // Model is the model the client asks for when a request names none.
@@ -149,6 +185,18 @@ func (c *Client) Run(ctx context.Context, req Request) (json.RawMessage, error) 
 	if len(req.Prompt) > maxPrompt {
 		return nil, fmt.Errorf("%w: prompt of %d bytes", ErrFailed, len(req.Prompt))
 	}
+	if err := c.limited(); err != nil {
+		return nil, err
+	}
+	select {
+	case c.slots <- struct{}{}:
+	case <-ctx.Done():
+		return nil, fmt.Errorf("%w: gave up waiting for a free slot: %w", ErrFailed, ctx.Err())
+	}
+	defer func() { <-c.slots }()
+	if err := c.limited(); err != nil {
+		return nil, err
+	}
 	scratch, err := os.MkdirTemp("", "agents-claude-")
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrFailed, err)
@@ -186,7 +234,7 @@ func (c *Client) Run(ctx context.Context, req Request) (json.RawMessage, error) 
 	var answer envelope
 	parseErr := json.Unmarshal(stdout.Bytes(), &answer)
 	if runErr != nil || answer.IsError || parseErr != nil {
-		return nil, c.classify(answer, stderr.String(), runErr, parseErr)
+		return nil, c.remember(c.classify(answer, stderr.String(), runErr, parseErr))
 	}
 	output := bytes.TrimSpace(answer.StructuredOutput)
 	if len(output) == 0 || output[0] != '{' {
