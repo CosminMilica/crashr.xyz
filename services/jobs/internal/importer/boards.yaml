@@ -329,3 +329,9 @@ boards:
   - {company: Marvell, platform: workday, board: marvell.wd1.myworkdayjobs.com/MarvellCareers}
   - {company: PTC, platform: workday, board: ptc.wd1.myworkdayjobs.com/PTC}
   - {company: SS&C Technologies, platform: workday, board: ssctech.wd1.myworkdayjobs.com/SSCTechnologies}
+  - {company: IQVIA, platform: workday, board: iqvia.wd1.myworkdayjobs.com/IQVIA}
+  - {company: Oyster, platform: ashby, board: oyster}
+  - {company: HKR, platform: lever-eu, board: hkr}
+  - {company: Claim Expert, platform: mingle, board: claimexpert, romanian: true}
+  - {company: Caroli, platform: mingle, board: caroli, romanian: true}
+  - {company: Organisation Consulting Prod, platform: workable, board: ocprod}
