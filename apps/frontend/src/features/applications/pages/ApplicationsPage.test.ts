@@ -77,12 +77,13 @@ describe('ApplicationsPage', () => {
   })
 
   it('records the contact and an interview, and shows it in Up next and on the card', async () => {
+    vi.setSystemTime(new Date('2026-12-10T10:00:00Z'))
     const { applications, jobs } = useServices()
     applications.track(seedId(3), 'applied')
     const job = jobs.jobs.find(item => item.id === seedId(3))!
     await mountPage(ApplicationsPage)
     expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain(`Follow up · ${job.company}`)
-    expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain('1 day late')
+    expect(document.querySelector('[data-test="up-next-day"]')?.textContent).toContain('1 day late')
 
     await show('board')
     expect(stage('applied').querySelector('[data-test="follow-up"]')?.textContent).toContain('Follow-up due 1 day ago.')
@@ -97,7 +98,7 @@ describe('ApplicationsPage', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-test="interview-form"]')).not.toBeNull())
     await click(button('Save interview'))
     expect(text()).toContain('Pick a date and a time.')
-    await type(field('interview-date'), '2026-12-05')
+    await type(field('interview-date'), '2026-12-12')
     await type(field('interview-time'), '11:00')
     await click(button('Technical'))
     await click(button('Save interview'))
@@ -140,8 +141,8 @@ describe('ApplicationsPage', () => {
     expect(document.querySelector('[data-test="prepare-interview"]')).toBeNull()
   })
 
-  it('asks for a follow-up a week after applying, records it with a reminder, and keeps closed ones aside', async () => {
-    vi.setSystemTime(new Date('2026-12-10T10:00:00Z'))
+  it('asks for a follow-up two weeks after applying, records it with a reminder, and keeps closed ones aside', async () => {
+    vi.setSystemTime(new Date('2026-12-17T10:00:00Z'))
     const { applications, jobs } = useServices()
     applications.track(seedId(3), 'cv_ready', 'applied')
     applications.track(seedId(4), 'applied', 'closed')
@@ -169,20 +170,20 @@ describe('ApplicationsPage', () => {
     expect(applications.followUps.get(seedId(3))![0]).toMatchObject({ channel: 'linkedin', sent_at: new Date('2026-12-09T12:00').toISOString(), note: 'Asked Ana for an update' })
     await vi.waitFor(() => expect(due()).toBeNull())
     await show('next')
-    expect(document.querySelector('[data-test="up-next-follow-up"]')?.textContent).toContain('in 6 days')
+    expect(document.querySelector('[data-test="up-next-day"]')?.textContent).toContain('in 6 days')
     await show('board')
 
     await click(button(job.title))
     const panel = () => document.querySelector<HTMLElement>('[data-test="follow-ups"]')!
     expect(panel().textContent).toContain('LinkedIn · 9 Dec')
     expect(panel().textContent).toContain('Asked Ana for an update')
-    expect(panel().querySelector('[data-test="next-follow-up"]')?.textContent).toBe('Next follow-up: 16 Dec.')
+    expect(panel().querySelector('[data-test="next-follow-up"]')?.textContent).toBe('Next follow-up: 23 Dec.')
     expect(document.querySelector('[data-test="history"]')?.textContent).toContain('Followed up · LinkedIn · 9 Dec')
 
     await type(field('remind-on'), '2026-12-20')
     await vi.waitFor(() => expect(applications.applications.get(seedId(3))?.remind_on).toBe('2026-12-20'))
     await vi.waitFor(() => expect(panel().querySelector('[data-test="next-follow-up"]')?.textContent).toBe('Next follow-up: 20 Dec.'))
-    await click(button('Back to every 7 days'))
+    await click(button('Back to every 14 days'))
     await vi.waitFor(() => expect(applications.applications.get(seedId(3))?.remind_on).toBeNull())
 
     await click(button('Remove follow-up'))
@@ -194,7 +195,7 @@ describe('ApplicationsPage', () => {
   })
 
   it('offers No reply after two follow-ups, and says when a follow-up or a reminder cannot be saved', async () => {
-    vi.setSystemTime(new Date('2026-12-10T10:00:00Z'))
+    vi.setSystemTime(new Date('2026-12-17T10:00:00Z'))
     const { applications, jobs } = useServices()
     applications.track(seedId(3), 'applied')
     applications.followUps.set(seedId(3), ['2026-11-27T09:00:00Z', '2026-12-02T09:00:00Z'].map((sentAt, i) => ({
@@ -222,7 +223,7 @@ describe('ApplicationsPage', () => {
   })
 
   it('marks an application as no reply from Up next and from its row once follow-ups ran out', async () => {
-    vi.setSystemTime(new Date('2026-12-10T10:00:00Z'))
+    vi.setSystemTime(new Date('2026-12-17T10:00:00Z'))
     const { applications } = useServices()
     for (const id of [3, 4]) {
       applications.track(seedId(id), 'applied')
@@ -301,6 +302,7 @@ describe('ApplicationsPage', () => {
   })
 
   it('speaks Romanian, and switches language live', async () => {
+    vi.setSystemTime(new Date('2026-12-10T10:00:00Z'))
     const { applications } = useServices()
     applications.track(seedId(2), 'cv_ready')
     applications.track(seedId(3), 'applied')

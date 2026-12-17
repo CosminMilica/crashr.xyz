@@ -38,11 +38,11 @@ describe('stages', () => {
     expect(daysUntil(new Date(2026, 11, 9, 9), new Date(2026, 11, 3, 9))).toBe(6)
   })
 
-  it('is due to follow up 7 days after applying, then 7 days after each follow-up, and offers No reply after the second', () => {
-    expect(followUpDue(application({ applied_at: '2026-11-26T10:00:00Z' }), NOW)).toEqual({ at: new Date('2026-12-03T10:00:00Z'), sent: 0, noReply: false, picked: false })
-    const once = application({ applied_at: '2026-11-20T10:00:00Z', follow_ups: [followUp('a', '2026-11-27T09:00:00Z')] })
+  it('is due to follow up 14 days after applying, then 14 days after each follow-up, and offers No reply after the second', () => {
+    expect(followUpDue(application({ applied_at: '2026-11-19T10:00:00Z' }), NOW)).toEqual({ at: new Date('2026-12-03T10:00:00Z'), sent: 0, noReply: false, picked: false })
+    const once = application({ applied_at: '2026-11-06T10:00:00Z', follow_ups: [followUp('a', '2026-11-20T09:00:00Z')] })
     expect(followUpDue(once, NOW)).toMatchObject({ at: new Date('2026-12-04T09:00:00Z'), sent: 1, noReply: false })
-    const twice = application({ applied_at: '2026-11-10T10:00:00Z', follow_ups: [followUp('a', '2026-11-17T09:00:00Z'), followUp('b', '2026-11-24T09:00:00Z')] })
+    const twice = application({ applied_at: '2026-10-20T10:00:00Z', follow_ups: [followUp('a', '2026-11-03T09:00:00Z'), followUp('b', '2026-11-17T09:00:00Z')] })
     expect(followUpDue(twice, NOW)).toMatchObject({ at: new Date('2026-12-01T09:00:00Z'), sent: 2, noReply: true })
     expect(followUpDue(application({ applied_at: null }), NOW)).toBeNull()
   })
@@ -63,9 +63,9 @@ describe('stages', () => {
 
   it('counts from the last interview once none is planned, and never reminds while in talks or before applying', () => {
     const done = application({ status: 'interview', applied_at: '2026-11-01T10:00:00Z', interviews: [interview('a', '2026-11-30T09:00:00Z', 30)] })
-    expect(followUpDue(done, NOW)).toMatchObject({ at: new Date('2026-12-07T09:30:00Z'), sent: 0 })
+    expect(followUpDue(done, NOW)).toMatchObject({ at: new Date('2026-12-14T09:30:00Z'), sent: 0 })
     expect(followUpDue({ ...done, interviews: [...done.interviews, interview('b', '2026-12-05T09:00:00Z')] }, NOW)).toBeNull()
-    expect(followUpDue(application({ status: 'interview', interview_at: '2026-11-25T10:00:00Z' }), NOW)?.at).toEqual(new Date('2026-12-02T10:00:00Z'))
+    expect(followUpDue(application({ status: 'interview', interview_at: '2026-11-25T10:00:00Z' }), NOW)?.at).toEqual(new Date('2026-12-09T10:00:00Z'))
     expect(followUpDue(application({ status: 'interview' }), NOW)).toBeNull()
     for (const status of ['saved', 'cv_ready', 'contacted', 'offer', 'closed']) {
       expect(followUpDue(application({ status, applied_at: '2026-11-01T10:00:00Z', ...(status === 'closed' ? { outcome: 'rejected' } : {}) }), NOW)).toBeNull()

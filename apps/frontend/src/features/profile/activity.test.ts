@@ -26,10 +26,10 @@ describe('activity', () => {
 
   it('lays the days out a week per column, Monday first, up to today, with levels and interview days', () => {
     const moments = [
-      { kind: 'status' as const, at: new Date(2026, 11, 14, 9) },
-      { kind: 'interview' as const, at: new Date(2026, 11, 14, 15) },
-      ...Array.from({ length: 4 }, () => ({ kind: 'follow_up' as const, at: new Date(2026, 11, 15, 10) })),
-      { kind: 'status' as const, at: new Date(2026, 11, 16, 8) },
+      { kind: 'applications' as const, at: new Date(2026, 11, 14, 9) },
+      { kind: 'interviews' as const, at: new Date(2026, 11, 14, 15) },
+      ...Array.from({ length: 4 }, () => ({ kind: 'applications' as const, at: new Date(2026, 11, 15, 10) })),
+      { kind: 'applications' as const, at: new Date(2026, 11, 16, 8) },
     ]
     const weeks = activityWeeks(moments, 2, now)
     expect(weeks).toHaveLength(2)
