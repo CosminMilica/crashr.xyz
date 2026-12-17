@@ -62,6 +62,7 @@ func Register(router chi.Router, deps Deps) {
 		api.Route("/stories", func(router chi.Router) { registerStories(router, deps.Cvs) })
 		api.Route("/refused-claims", func(router chi.Router) { registerRefusedClaims(router, deps.Cvs) })
 		api.Route("/practice", func(router chi.Router) { registerPractice(router, deps.Cvs) })
+		api.Route("/cv-imports", func(router chi.Router) { registerImports(router, deps.Cvs) })
 		api.Get("/probe", handle(func(w http.ResponseWriter, r *http.Request) error {
 			probe, err := deps.Cvs.ProfileProbe(r.Context(), requestIdentity(r))
 			if err != nil {

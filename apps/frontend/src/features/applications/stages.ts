@@ -1,7 +1,7 @@
 import { APPLICATION_STATUSES, enteredAt, type Application, type ApplicationStatus, type FollowUp, type Interview } from './api/applications.schema'
 
 /** The board's columns, in order. */
-export const COLUMNS = ['cv_ready', 'applied', 'in_talks', 'closed'] as const
+export const COLUMNS = ['in_talks', 'cv_ready', 'applied', 'closed'] as const
 export type Column = (typeof COLUMNS)[number]
 
 /** The column an application sits in; a saved job has none. */

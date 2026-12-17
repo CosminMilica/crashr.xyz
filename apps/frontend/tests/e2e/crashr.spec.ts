@@ -239,6 +239,28 @@ test('work preferences, a project and a certification are saved from the profile
   expect(errors).toEqual([]);
 });
 
+test('a CV upload fills the profile with what is ticked', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const profile = await mockProfileService(page);
+  const jobs = await mockJobsService(page);
+  await mockApplicationsService(page);
+  const cvs = await mockCvService(page, profile, jobs);
+  await page.goto('/profile/details');
+  await page.locator('[data-test="cv-import-file"]').setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 a CV') });
+  const dialog = page.getByRole('dialog', { name: 'Import from your CV' });
+  await expect(dialog.getByText('Now: DevOps Engineer')).toBeVisible();
+  await dialog.getByRole('checkbox', { name: 'Terraform' }).click();
+  await dialog.getByRole('button', { name: 'Add 6 to my profile' }).click();
+  await expect(page.getByText('Added 6 things to your profile.', { exact: true })).toBeVisible();
+  await expect.poll(() => profile.skills.includes('Kubernetes')).toBe(true);
+  expect(profile.skills).not.toContain('Terraform');
+  expect(profile.headline).toBe('DevOps Engineer');
+  expect(cvs.imports).toHaveLength(1);
+  await expect(page.getByText('1 project', { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('a job read from pasted text after its link needed a login, then prepared', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

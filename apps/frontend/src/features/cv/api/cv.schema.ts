@@ -359,3 +359,34 @@ export const INTERVIEW_LIMITS = {
 
 /** LinkedIn's limit for the note of a connection request. */
 export const CONNECTION_NOTE_LIMIT = 300
+
+const draftBulletSchema = z.object({ text: z.string(), result: z.string() })
+const draftTimedSchema = { start: z.string(), end: z.string(), tools: z.array(z.string()), bullets: z.array(draftBulletSchema) }
+
+/** What an uploaded CV says, in the profile's input shapes (docs/api/cv.md, POST /cv-imports); nothing of it is kept. */
+export const profileDraftSchema = z.object({
+  name: z.string(),
+  headline: z.string(),
+  about: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  github: z.string(),
+  linkedin: z.string(),
+  city: z.string(),
+  country: z.string(),
+  skills: z.array(z.string()),
+  experience: z.array(z.object({ role: z.string(), company: z.string(), location: z.string(), ...draftTimedSchema })),
+  projects: z.array(z.object({ name: z.string(), role: z.string(), url: z.string(), ...draftTimedSchema })),
+  education: z.array(z.object({ level: z.string(), field: z.string(), degree: z.string(), school: z.string(), start_year: z.string(), end_year: z.string() })),
+  certifications: z.array(z.object({ name: z.string(), issuer: z.string(), issued: z.string(), expires: z.string(), credential_id: z.string(), url: z.string() })),
+  languages: z.array(z.object({ name: z.string(), level: z.string() })),
+})
+export type ProfileDraft = z.infer<typeof profileDraftSchema>
+
+export const cvImportSchema = z.object({
+  status: z.enum(['ready', 'failed']),
+  reason: z.string().optional(),
+  until: z.string().optional(),
+  draft: profileDraftSchema.optional(),
+})
+export type CvImport = z.infer<typeof cvImportSchema>

@@ -63,6 +63,8 @@ type CvService struct {
 	requests repositories.AnalysisRequests
 	analyses *analysisQueue
 
+	cvReader CvReader
+
 	mu      sync.Mutex
 	asking  map[string]bool
 	settled func()

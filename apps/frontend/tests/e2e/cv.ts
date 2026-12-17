@@ -31,7 +31,8 @@ export async function mockCvService(page: Page, profile: object, jobs: { jobs: {
         : { status: file.status, json: file.body });
       return;
     }
-    const answer = kind === 'jobs' && rest === 'practice' ? (method === 'POST' ? backend.startPractice(id ?? '', request.postDataJSON()) : backend.practice(id ?? '', url.searchParams.get('language'), url.searchParams.get('round')))
+    const answer = kind === 'cv-imports' ? backend.importCv(request.postDataBuffer()?.length ?? 0)
+      : kind === 'jobs' && rest === 'practice' ? (method === 'POST' ? backend.startPractice(id ?? '', request.postDataJSON()) : backend.practice(id ?? '', url.searchParams.get('language'), url.searchParams.get('round')))
       : kind === 'practice' && rest === 'messages' ? backend.practiceMessages(id ?? '', url.searchParams.get('after'))
       : kind === 'practice' && rest === 'actions' ? backend.practiceAction(id ?? '', request.postDataJSON())
       : kind === 'jobs' && rest === 'interview-prep' ? (method === 'POST' ? backend.writeInterviewPrep(id ?? '', request.postDataJSON()) : backend.interviewPrep(id ?? '', url.searchParams.get('language'), url.searchParams.get('round')))

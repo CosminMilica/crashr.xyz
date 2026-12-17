@@ -1,12 +1,16 @@
 import { fileName, type DownloadedFile } from '@/features/common/download'
 import { getApiClient } from '@/shared/api/client'
-import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, storyBankSchema, storySchema, refusedClaimSchema, practiceSessionSchema, practiceMessagesSchema, practiceActedSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type StoryEdit, type TailoredEdit } from './cv.schema'
+import { cvListSchema, cvSchema, prepQuestionsSchema, probeSchema, analysisStartSchema, letterSchema, profileEntriesSchema, interviewPrepSchema, storyBankSchema, storySchema, refusedClaimSchema, cvImportSchema, practiceSessionSchema, practiceMessagesSchema, practiceActedSchema, type CvRequest, type CvTemplate, type InterviewPrepEdit, type StoryEdit, type TailoredEdit } from './cv.schema'
 import type { Round } from '@/features/applications/api/applications.schema'
 import type { ActionMessage } from '@/features/a2ui/protocol'
 
 const BASE = '/api/cv/v1'
 
 export const cvApi = {
+  /** Reads an uploaded CV, a PDF or a DOCX, into what it says for the profile; the model can take a minute or two. */
+  async importCv(file: File) {
+    return cvImportSchema.parse(await getApiClient().post(`${BASE}/cv-imports`, { body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' }, timeout: 240_000 }).json())
+  },
   async questions(jobId: string) {
     return prepQuestionsSchema.parse(
       await getApiClient().get(`${BASE}/jobs/${encodeURIComponent(jobId)}/questions`).json(),

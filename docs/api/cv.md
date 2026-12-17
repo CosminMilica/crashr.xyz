@@ -46,6 +46,7 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | POST | `/api/v1/refused-claims` | `{ text, interview_prep_id? }` | 201 `RefusedClaim`, the one already kept when the same text was refused before; with a prep id, the sentence is also taken out of that prep's pitch and answers; 404 unknown prep; 409 prep not ready; 422 empty `text` or over 1,000 characters |
 | DELETE | `/api/v1/refused-claims/{id}` | | 204; 404 |
 | GET | `/api/v1/writer` | | 200 `WriterStatus` |
+| POST | `/api/v1/cv-imports` | the CV's file as the body, a PDF or a DOCX of at most 5 MB | 200 `CvImport`; 409 an import of the caller still running; 422 another type, over 5 MB, or no text to read (a scanned PDF) |
 
 `{job_id}`, `{id}`, `job_id` and `CvRequest.job_id` must be UUIDs (422 with `context.field` otherwise). Every CV,
 interview prep, story, refused claim and practice session belongs to the caller; another person's are never visible or
@@ -68,6 +69,12 @@ CvDocument    { name, headline, contact: [string], links: [string], summary, ski
                 experience: [{ role, meta, bullets: [string] }], projects: [{ name, meta, bullets: [string] }],
                 education: [{ degree, meta }], certifications: [string], languages, additional: [string],
                 language: "en" | "ro" (its headings follow it) }
+CvImport      { status: "ready" | "failed", reason?, until?, draft?: ProfileDraft }
+ProfileDraft  { name, headline, about, email, phone, github, linkedin, city, country, skills: [string],
+                experience: [{ role, company, location, start, end, tools: [string], bullets: [{ text, result }] }],
+                projects: [{ name, role, url, start, end, tools: [string], bullets: [{ text, result }] }],
+                education: [{ level, field, degree, school, start_year, end_year }],
+                certifications: [{ name, issuer, issued, expires, credential_id, url }], languages: [{ name, level }] }
 ProfileEntries { experience: [{ id, role, meta, bullets: [string] }], projects: [{ id, name, meta, bullets: [string] }],
                  education: [{ id, degree, meta }] }
 ```
@@ -88,6 +95,17 @@ ProfileEntries { experience: [{ id, role, meta, bullets: [string] }], projects: 
 A CV the worker is writing when the service stops goes back to `queued`. A CV left in `writing` or `checking` for 30
 minutes, by a service that crashed, goes back to `queued` too, or `failed` after 3 tries. A CV that cannot be written
 is `failed`; the web app offers to try again.
+
+## Importing a CV
+
+`POST /cv-imports` reads the uploaded CV into text (a PDF's first 10 pages, a DOCX's paragraphs, at most 30,000
+characters) and asks the model, task `profile-import`, to sort it into the profile's sections. The answer keeps only
+what the text backs: a name, company, school, project, certification, skill or tool the text does not have is dropped,
+and so is a sentence whose numbers or most of whose words are not in it. Dates that are not `YYYY-MM` (years `YYYY`)
+are emptied, an education level outside the profile's list becomes `other`, and a language without a CEFR level or
+`Native` is left out. Nothing is written to the profile and nothing is kept: the web app shows the draft, and writes
+what the person ticks through the profile service. A failed import has the `reason` of `rules_reason` and, for
+`usage_limit`, `until`. One import runs at a time per person.
 
 ## Waiting CVs
 

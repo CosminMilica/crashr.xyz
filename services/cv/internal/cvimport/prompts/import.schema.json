@@ -1,0 +1,291 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "headline",
+    "about",
+    "email",
+    "phone",
+    "github",
+    "linkedin",
+    "city",
+    "country",
+    "skills",
+    "experience",
+    "projects",
+    "education",
+    "certifications",
+    "languages"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "github": {
+      "type": "string"
+    },
+    "linkedin": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "skills": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string"
+      }
+    },
+    "experience": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "company",
+          "location",
+          "start",
+          "end",
+          "tools",
+          "bullets"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "description": "YYYY-MM, or empty when the CV gives no month"
+          },
+          "end": {
+            "type": "string",
+            "description": "YYYY-MM, or empty when the CV gives no month"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bullets": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "result"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string",
+                  "description": "the measured outcome the CV states for this line, else empty"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "role",
+          "url",
+          "start",
+          "end",
+          "tools",
+          "bullets"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "description": "YYYY-MM, or empty when the CV gives no month"
+          },
+          "end": {
+            "type": "string",
+            "description": "YYYY-MM, or empty when the CV gives no month"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bullets": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "result"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string",
+                  "description": "the measured outcome the CV states for this line, else empty"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "field",
+          "degree",
+          "school",
+          "start_year",
+          "end_year"
+        ],
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "high_school",
+              "associate",
+              "bachelor",
+              "master",
+              "doctorate",
+              "other"
+            ]
+          },
+          "field": {
+            "type": "string"
+          },
+          "degree": {
+            "type": "string"
+          },
+          "school": {
+            "type": "string"
+          },
+          "start_year": {
+            "type": "string",
+            "description": "YYYY or empty"
+          },
+          "end_year": {
+            "type": "string",
+            "description": "YYYY or empty"
+          }
+        }
+      }
+    },
+    "certifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "issuer",
+          "issued",
+          "expires",
+          "credential_id",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "issued": {
+            "type": "string",
+            "description": "YYYY-MM, or empty when the CV gives no month"
+          },
+          "expires": {
+            "type": "string",
+            "description": "YYYY-MM, or empty when the CV gives no month"
+          },
+          "credential_id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "level"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2",
+              "Native"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
