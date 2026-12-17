@@ -16,6 +16,7 @@ import (
 	"github.com/google/uuid"
 
 	"agents/internal/app"
+	"agents/internal/claude"
 	"agents/internal/config"
 	"agents/internal/db"
 	"agents/internal/identity"
@@ -186,5 +187,17 @@ func TestIdentityContext(t *testing.T) {
 	}
 	if _, ok := identity.FromContext(context.Background()); ok {
 		t.Fatal("no identity on a bare context")
+	}
+}
+
+func TestDrainTimeoutOutlastsTheLongestRun(t *testing.T) {
+	t.Setenv("CLAUDE_DEADLINE", "")
+	t.Setenv("LOCAL_LLM_DEADLINE", "")
+	if got := app.DrainTimeout(); got != claude.DefaultDeadline+app.DrainMargin {
+		t.Fatalf("default drain: %s", got)
+	}
+	t.Setenv("LOCAL_LLM_DEADLINE", "300s")
+	if got := app.DrainTimeout(); got != 300*time.Second+app.DrainMargin {
+		t.Fatalf("the longer deadline wins: %s", got)
 	}
 }

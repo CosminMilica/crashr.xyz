@@ -258,6 +258,21 @@ type CvList struct {
 	Items []Cv `json:"items"`
 }
 
+// CvSummary is a Cv without what was written, for GET /cvs?view=summary.
+type CvSummary struct {
+	ID        uuid.UUID `json:"id"`
+	JobID     uuid.UUID `json:"job_id"`
+	Status    string    `json:"status"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	JobTitle  string    `json:"job_title"`
+	Company   string    `json:"company"`
+}
+
+type CvSummaryList struct {
+	Items []CvSummary `json:"items"`
+}
+
 type Gap struct {
 	Skill   string `json:"skill"`
 	Ask     string `json:"ask"`

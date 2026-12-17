@@ -53,6 +53,7 @@ Service `agents`:
 | `CLAUDE_MODEL` | `claude-sonnet-5-5` | the model of a run that names none |
 | `CLAUDE_EFFORT` | `high` | the CLI's `--effort` for a run that names none |
 | `CLAUDE_DEADLINE` | `180s` | the longest one run may take |
+| `CLAUDE_CONCURRENCY` | `4` | how many runs the CLI does at once; the rest wait their turn |
 | `CLAUDE_BIN` | `claude` | the CLI binary |
 
 Service `cv`:

@@ -119,14 +119,11 @@ func (s *CvService) WriteInterview(ctx context.Context, ident identity.IdentityC
 	if err != nil {
 		return nil, err
 	}
-	job, _, err := s.sources.Job(ctx, jobID)
-	if err != nil {
+	read := s.read(ctx, jobID, false)
+	if err := read.err(); err != nil {
 		return nil, err
 	}
-	profile, _, err := s.sources.Profile(ctx)
-	if err != nil {
-		return nil, err
-	}
+	job, profile := read.job, read.profile
 	if !cvdoc.ReadyForClaude(profile) {
 		return nil, profileIncomplete(profile)
 	}

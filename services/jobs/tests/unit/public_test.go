@@ -407,6 +407,7 @@ func TestPosturiReadsEveryAnnouncementOnceThroughTheGuard(t *testing.T) {
 		hr.Company != "Ministerul Economiei" {
 		t.Fatalf("the HR post, found from its announcement: %+v", hr)
 	}
+	same(t, store.rereads, []string{"60263", "60300", "60301"})
 	if economist := store.jobs["60301"]; economist.Title != "Economist IA" || economist.Level != "senior" {
 		t.Fatalf("a post the title decides: %+v", economist)
 	}
@@ -429,12 +430,27 @@ func TestPosturiReadsEveryAnnouncementOnceThroughTheGuard(t *testing.T) {
 	store.fresh = map[string]bool{"https://posturi.gov.ro/joburi/consilier-grad-debutant-3/": true, "https://posturi.gov.ro/joburi/economist/": true,
 		"https://posturi.gov.ro/joburi/referent-de-specialitate/": true}
 	if r := im.Import(context.Background(), board); r.Err != nil || r.Kept != 3 || len(f.opened) != 0 {
-		t.Fatalf("maybes whose announcement named none of the domains are not read again within Refresh: %+v %v", r, f.opened)
+		t.Fatalf("maybes whose announcement named none of the domains are not read again: %+v %v", r, f.opened)
 	}
+	// The store remembers them: a restarted importer does not read them again either, past Refresh too.
 	later := posturiNow.Add(importer.Refresh + time.Hour)
-	im.WithClock(func() time.Time { return later })
-	if im.Import(context.Background(), board); !slices.Contains(f.opened, "/joburi/consilier-grad-ia/") {
-		t.Fatalf("after Refresh a maybe is read again: %v", f.opened)
+	restarted := importer.New(store, reader, []importer.Board{board}, nil, freeLock, time.Millisecond).WithClock(func() time.Time { return later })
+	if r := restarted.Import(context.Background(), board); r.Err != nil || len(f.opened) != 0 {
+		t.Fatalf("a restarted importer remembers the maybes passed over: %+v %v", r, f.opened)
+	}
+	// A maybe the list shows otherwise is read again.
+	f.jobs[1].place = "Sector 2, București"
+	if restarted.Import(context.Background(), board); !slices.Contains(f.opened, "/joburi/consilier-grad-ia/") {
+		t.Fatalf("a maybe listed otherwise is read again: %v", f.opened)
+	}
+	f.opened = nil
+	if restarted.Import(context.Background(), board); len(f.opened) != 0 {
+		t.Fatalf("and passed over again: %v", f.opened)
+	}
+	latest := later.Add(repositories.PassedFor + time.Hour)
+	restarted.WithClock(func() time.Time { return latest })
+	if restarted.Import(context.Background(), board); !slices.Contains(f.opened, "/joburi/consilier-grad-ia/") {
+		t.Fatalf("after PassedFor a maybe is read again: %v", f.opened)
 	}
 }
 

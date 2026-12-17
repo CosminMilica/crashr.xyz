@@ -94,7 +94,8 @@ const (
 // comes only with closed and goes when the application leaves it; contacted
 // replaces the channel and its note, which later statuses keep. A score and
 // its fit are taken only with saved, and kept through the later statuses.
-// Closed clears the reminder.
+// A status that takes no reminder (saved, cv_ready, closed; see unsent) clears
+// it; cv_ready on a sent application keeps the sent status and the reminder.
 const putApplication = `INSERT INTO applications (customer_id, subject, job_id, status, saved_at, cv_ready_at, applied_at, contacted_at,
                           interview_at, offer_at, closed_at, score, score_version, outcome, contact_channel, contact_note, fit)
 VALUES ($1, $2, $3, $4::text,
@@ -135,7 +136,9 @@ ON CONFLICT (customer_id, job_id) DO UPDATE SET
     score = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score ELSE applications.score END,
     score_version = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.score_version ELSE applications.score_version END,
     fit = CASE WHEN EXCLUDED.score IS NOT NULL THEN EXCLUDED.fit ELSE applications.fit END,
-    remind_on = CASE WHEN EXCLUDED.status = 'closed' THEN NULL ELSE applications.remind_on END,
+    remind_on = CASE WHEN EXCLUDED.status IN ('saved', 'closed')
+                       OR (EXCLUDED.status = 'cv_ready' AND applications.status NOT IN ('applied', 'contacted', 'interview', 'offer'))
+                     THEN NULL ELSE applications.remind_on END,
     updated_at = NOW()
 RETURNING ` + applicationColumns
 

@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -64,15 +65,19 @@ const (
 		"SELECT n.name, count(*) FILTER (WHERE p.open AND p.must), count(*) FILTER (WHERE p.open AND NOT p.must), " +
 		"count(*) FILTER (WHERE p.fresh) FROM per_job p JOIN names n USING (key) GROUP BY n.name " +
 		"HAVING count(*) FILTER (WHERE p.open) > 0 ORDER BY count(*) FILTER (WHERE p.open) DESC, n.name LIMIT $3"
-	openJobsQuery = "SELECT title, COALESCE(city, ''), COALESCE(level, ''), COALESCE(work_mode, '') FROM jobs WHERE " + inAreas +
-		" AND closed_at IS NULL"
+	// openJobsQuery counts the scope's open jobs by title, city, level and work mode, one grouping at a time; the first
+	// column says which: 3 title, 5 city, 6 level, 7 work mode.
+	openJobsQuery = "SELECT GROUPING(title, COALESCE(city, ''), COALESCE(level, '')), " +
+		"title, COALESCE(city, ''), COALESCE(level, ''), COALESCE(work_mode, ''), count(*) FROM jobs WHERE " + inAreas +
+		" AND closed_at IS NULL GROUP BY GROUPING SETS ((title), (COALESCE(city, '')), (COALESCE(level, '')), (COALESCE(work_mode, '')))"
 	pastDayQuery    = "SELECT max(day) FROM job_snapshots WHERE kind = 'all' AND day <= $1::date"
 	pastSkillsQuery = "SELECT lower(name), open FROM job_snapshots WHERE kind = 'skill' AND lower(area) = $2 AND day = $1::date"
 	postingsQuery   = "SELECT to_char((" + posted + " AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD'), count(*) FROM jobs WHERE " + inAreas +
 		" AND " + posted + " >= $2 GROUP BY 1"
-	trendQuery = "SELECT day, sum(open), sum(new), sum(closed) FROM job_snapshots WHERE day >= $2::date AND " +
-		"CASE WHEN cardinality($1::text[]) = 0 THEN kind = 'all' ELSE kind = 'area' AND lower(name) = ANY($1::text[]) END " +
+	trendAllQuery = "SELECT day, sum(open), sum(new), sum(closed) FROM job_snapshots WHERE kind = 'all' AND day >= $1::date " +
 		"GROUP BY day ORDER BY day"
+	trendAreasQuery = "SELECT day, sum(open), sum(new), sum(closed) FROM job_snapshots WHERE kind = 'area' AND day >= $2::date " +
+		"AND lower(name) = ANY($1::text[]) GROUP BY day ORDER BY day"
 )
 
 // Insights runs every count through one scope, so they read the same jobs.
@@ -111,10 +116,19 @@ func (r *PgInsightRepository) Insights(ctx context.Context, ident identity.Ident
 		if rows, err = db.Query(ctx, openJobsQuery, areas); err != nil {
 			return err
 		}
-		var title, city, level, mode string
-		if _, err = pgx.ForEachRow(rows, []any{&title, &city, &level, &mode}, func() error {
-			counts.Titles, counts.Cities = append(counts.Titles, title), append(counts.Cities, city)
-			counts.Levels, counts.WorkModes = append(counts.Levels, level), append(counts.WorkModes, mode)
+		var grouping, n int
+		var title, city, level, mode *string
+		if _, err = pgx.ForEachRow(rows, []any{&grouping, &title, &city, &level, &mode, &n}, func() error {
+			switch grouping {
+			case 3:
+				counts.Titles = repeat(counts.Titles, title, n)
+			case 5:
+				counts.Cities = repeat(counts.Cities, city, n)
+			case 6:
+				counts.Levels = repeat(counts.Levels, level, n)
+			default:
+				counts.WorkModes = repeat(counts.WorkModes, mode, n)
+			}
 			return nil
 		}); err != nil {
 			return err
@@ -131,7 +145,12 @@ func (r *PgInsightRepository) Insights(ctx context.Context, ident identity.Ident
 		}); err != nil {
 			return err
 		}
-		if rows, err = db.Query(ctx, trendQuery, areas, q.From); err != nil {
+		if len(areas) == 0 {
+			rows, err = db.Query(ctx, trendAllQuery, q.From)
+		} else {
+			rows, err = db.Query(ctx, trendAreasQuery, areas, q.From)
+		}
+		if err != nil {
 			return err
 		}
 		counts.Trend, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.TrendPoint, error) {
@@ -148,6 +167,15 @@ func (r *PgInsightRepository) Insights(ctx context.Context, ident identity.Ident
 	}
 	counts.Areas, counts.Skills, counts.Trend = nonNil(counts.Areas), nonNil(counts.Skills), nonNil(counts.Trend)
 	return counts, nil
+}
+
+// repeat appends value n times: the counts keep one value per open job.
+func repeat(values []string, value *string, n int) []string {
+	text := ""
+	if value != nil {
+		text = *value
+	}
+	return append(values, slices.Repeat([]string{text}, n)...)
 }
 
 // pastSkills is the skills' open jobs in the area (” for all) in the latest snapshot on or before day, or nil
@@ -175,7 +203,8 @@ func pastSkills(ctx context.Context, db DBTX, day time.Time, area string) (map[s
 }
 
 // snapshotQuery writes the $1 day's rows from the catalog jobs open now, posted ($2 to $3) or closed that day, with
-// the skills counted over every job (area ”) and per area, and removes the day's rows it no longer counts.
+// the skills counted over every job (area ”) and per area, and removes the day's rows it no longer counts. A row whose
+// counts did not change is not written again.
 const snapshotQuery = "WITH scoped AS (SELECT id, areas, must_have, nice_to_have, closed_at IS NULL AS open, " +
 	"closed_at IS NULL AND " + posted + " >= $2 AND " + posted + " < $3 AS new, " +
 	"COALESCE(closed_at >= $2 AND closed_at < $3, false) AS closed " +
@@ -194,9 +223,10 @@ const snapshotQuery = "WITH scoped AS (SELECT id, areas, must_have, nice_to_have
 	"CROSS JOIN LATERAL unnest(j.areas) AS a(area) GROUP BY a.area, n.name HAVING count(*) FILTER (WHERE s.open) >= $4), " +
 	"written AS (INSERT INTO job_snapshots (day, kind, area, name, open, new, closed) " +
 	"SELECT $1::date, kind, area, name, open, new, closed FROM counted ON CONFLICT (day, kind, area, name) " +
-	"DO UPDATE SET open = EXCLUDED.open, new = EXCLUDED.new, closed = EXCLUDED.closed RETURNING kind, area, name) " +
+	"DO UPDATE SET open = EXCLUDED.open, new = EXCLUDED.new, closed = EXCLUDED.closed " +
+	"WHERE (job_snapshots.open, job_snapshots.new, job_snapshots.closed) IS DISTINCT FROM (EXCLUDED.open, EXCLUDED.new, EXCLUDED.closed)) " +
 	"DELETE FROM job_snapshots s WHERE s.day = $1::date AND NOT EXISTS " +
-	"(SELECT 1 FROM written w WHERE w.kind = s.kind AND w.area = s.area AND w.name = s.name)"
+	"(SELECT 1 FROM counted c WHERE c.kind = s.kind AND c.area = s.area AND c.name = s.name)"
 
 // Snapshot writes the job_snapshots rows of now's UTC day; writing them again the same day replaces them.
 func (r *PgInsightRepository) Snapshot(ctx context.Context, now time.Time) error {

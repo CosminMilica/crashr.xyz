@@ -57,6 +57,17 @@ func registerQuestions(router chi.Router, cvs *services.CvService) {
 // registerCvs mounts /cvs of docs/api/cv.md.
 func registerCvs(router chi.Router, cvs *services.CvService) {
 	router.Get("/", handle(func(w http.ResponseWriter, r *http.Request) error {
+		summary, err := services.SummaryView(r.URL.Query().Get("view"))
+		if err != nil {
+			return err
+		}
+		if summary {
+			list, err := cvs.Summaries(r.Context(), requestIdentity(r), r.URL.Query().Get("job_id"))
+			if err != nil {
+				return err
+			}
+			return writeJSON(w, http.StatusOK, list)
+		}
 		list, err := cvs.List(r.Context(), requestIdentity(r), r.URL.Query().Get("job_id"))
 		if err != nil {
 			return err

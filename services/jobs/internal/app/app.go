@@ -30,7 +30,7 @@ const Description = "crashr: job search with a CV tailored to each job"
 // New builds the HTTP handler without an importer: following a board stores
 // it until an importer runs (see Build).
 func New(cfg *config.Config, pool *pgxpool.Pool) http.Handler {
-	handler, _ := newHandler(cfg, pool, nil)
+	handler, _ := newHandler(cfg, pool, nil, nil)
 	return handler
 }
 
@@ -51,16 +51,20 @@ func Build(cfg *config.Config, pool *pgxpool.Pool) (Service, error) {
 		return Service{}, err
 	}
 	var boards services.BoardImporter
+	// The insights are kept in memory only where the importer that changes the jobs runs, so its writes drop them.
+	var insights *services.InsightCache
 	if im != nil {
 		boards = im
+		insights = services.NewInsightCache()
+		im.WithChanged(insights.Invalidate)
 	}
-	handler, batches := newHandler(cfg, pool, boards)
+	handler, batches := newHandler(cfg, pool, boards, insights)
 	return Service{Handler: handler, Importer: im, Interval: interval, Batches: batches}, nil
 }
 
 // newHandler builds the HTTP handler. Middlewares run in list order: the
 // first entry is the outermost.
-func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImporter) (http.Handler, *services.BatchService) {
+func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImporter, cache *services.InsightCache) (http.Handler, *services.BatchService) {
 	useErrorPort()
 	router := chi.NewRouter()
 	middlewares := []middleware.Middleware{
@@ -96,7 +100,7 @@ func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImp
 	items = items.WithScope(tenantScope(pool))
 	// FORGE:END multitenancy_rls_go:REPOSITORY_SCOPE
 	// FORGE:REPOSITORY_SCOPE
-	insights := repositories.NewPgInsightRepository(pool).WithScope(tenantScope(pool))
+	insights := repositories.NewPgInsightRepository(pool).WithScope(consistentScope(repositories.ConsistentReads{Pool: pool}))
 	jobs := services.NewJobService(items, fetch.New(fetch.Options{}))
 	if fitter := newFit(repositories.NewPgEmbeddingRepository(pool).WithScope(tenantScope(pool))); fitter != nil {
 		jobs.WithFit(fitter)
@@ -108,7 +112,7 @@ func newHandler(cfg *config.Config, pool *pgxpool.Pool, boards services.BoardImp
 		Jobs:     jobs,
 		Batches:  batches,
 		Boards:   services.NewBoardService(repositories.NewPgBoardRepository(pool), boards),
-		Insights: services.NewInsightService(insights),
+		Insights: services.NewInsightService(insights).WithCache(cache),
 		Info:     routes.Info{Title: cfg.App.Name, Version: cfg.App.Version, Description: Description},
 	})
 	return router, batches

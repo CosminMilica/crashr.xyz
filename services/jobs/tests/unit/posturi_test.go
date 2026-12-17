@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -233,10 +234,15 @@ var posturiNow = time.Date(2026, 11, 29, 12, 0, 0, 0, time.UTC)
 // sleeping.
 func posturiReader(server *httptest.Server) (*fetch.Reader, *[]time.Duration) {
 	waits := []time.Duration{}
+	var mu sync.Mutex
+	now := posturiNow
 	reader := fetch.New(fetch.Options{AllowLoopback: true, PagePause: time.Hour, Hosts: map[string]string{"posturi.gov.ro": server.URL},
-		Now: func() time.Time { return posturiNow },
+		Now: func() time.Time { mu.Lock(); defer mu.Unlock(); return now },
 		Sleep: func(_ context.Context, d time.Duration) error {
+			mu.Lock()
+			defer mu.Unlock()
 			waits = append(waits, d)
+			now = now.Add(d)
 			return nil
 		}})
 	return reader, &waits
@@ -397,7 +403,24 @@ func TestPosturiTakesTheCountyAndEmployerFromTheJobPageWhenTheCardHasNone(t *tes
 		posturiJobPage("59700", "Inspector resurse umane", "Funcții de execuție", "2099-12-16", ""))
 	same(t, []string{posting.ID, posting.FormerID, posting.Page.Location, posting.Page.Company, posting.Places[len(posting.Places)-1]},
 		[]string{"59700", "inspector", "Iași", "Primăria Municipiului Iași", "Iași"})
-	same(t, posting.Page.ClosesAt.Format(time.RFC3339), "2099-12-16T23:59:59+03:00")
+	same(t, posting.Page.ClosesAt.Format(time.RFC3339), "2099-12-16T23:59:59+02:00")
+}
+
+// The site writes validThrough at +03:00 all year; a deadline ends at midnight in Bucharest, in winter (+02:00) and in
+// summer (+03:00) alike.
+func TestPosturiDeadlinesEndAtMidnightInBucharestAllYear(t *testing.T) {
+	card := siteJob{"2026-11-29", "https://posturi.gov.ro/joburi/economist/", "Iași", "Primăria", "Economist", ""}
+	for validThrough, want := range map[string]string{"2099-01-20": "2099-01-20T23:59:59+02:00", "2099-07-20": "2099-07-20T23:59:59+03:00"} {
+		posting := describeOne(t, card, posturiJobPage("1", "Economist", "Funcții de execuție", validThrough, ""))
+		same(t, posting.Page.ClosesAt.Format(time.RFC3339), want)
+	}
+	for filing, want := range map[string]string{
+		"<td>Ultima zi de înscriere este 10.01.2099</td>": "2099-01-10T23:59:59+02:00",
+		"<td>Ultima zi de înscriere este 10.07.2099</td>": "2099-07-10T23:59:59+03:00",
+	} {
+		posting := describeOne(t, card, posturiJobPage("1", "Economist", "Funcții de execuție", "2099-07-20", filing))
+		same(t, posting.Page.ClosesAt.Format(time.RFC3339), want)
+	}
 }
 
 func TestPosturiReadsANumericIDAndFallsBackToTheDeadlineShown(t *testing.T) {

@@ -51,7 +51,7 @@ export async function mockCvService(page: Page, profile: object, jobs: { jobs: {
       : kind === 'cvs' && rest === 'profile-entries' ? backend.profileEntries(id ?? '')
       : method === 'POST' ? backend.create(request.postDataJSON())
         : method === 'DELETE' ? backend.remove(id ?? '')
-          : id ? backend.get(id) : backend.list(url.searchParams.get('job_id'));
+          : id ? backend.get(id) : backend.list(url.searchParams.get('job_id'), url.searchParams.get('view') === 'summary');
     await route.fulfill(answer.body === undefined ? { status: answer.status, body: '' } : { status: answer.status, json: answer.body });
   });
   return backend;

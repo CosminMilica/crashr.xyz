@@ -193,9 +193,11 @@ export function createJobsBackend() {
       const romanian = params.get('romanian') === 'true'
       const ids = (params.get('ids') ?? '').split(',').filter(Boolean)
       const limit = Math.min(2000, Math.max(1, Number(params.get('limit') ?? 2000) || 2000))
+      const offset = Number(params.get('offset') ?? 0)
+      if (!Number.isInteger(offset) || offset < 0) return invalid('offset', "'offset' must be a whole number, 0 or more")
       if (ids.length) {
         const picked = jobs.filter(job => ids.includes(job.id))
-        return { status: 200, body: { items: picked.map(card), total: picked.length } }
+        return { status: 200, body: { items: picked.slice(offset, offset + limit).map(card), total: picked.length } }
       }
       const items = jobs.filter((job) => {
         const hay = plain(`${job.title} ${job.company} ${job.must_have.join(' ')} ${job.nice_to_have.join(' ')}`)
@@ -207,7 +209,7 @@ export function createJobsBackend() {
           && (!level || job.level === level)
           && (!romanian || ROMANIAN_COMPANIES.includes(job.company))
       }).sort((a, b) => b.created_at.localeCompare(a.created_at))
-      return { status: 200, body: { items: items.slice(0, limit).map(card), total: items.length } }
+      return { status: 200, body: { items: items.slice(offset, offset + limit).map(card), total: items.length } }
     },
     get(id: string): Answer {
       const job = find(id)

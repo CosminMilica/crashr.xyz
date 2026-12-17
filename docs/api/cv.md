@@ -20,7 +20,7 @@ else with the rules engine (`docs/plans/2026-11-25-cv-service.md`, §4–6).
 | GET | `/api/v1/jobs/{job_id}/probe` | | 200 `Probe`; 404 unknown job; 503 profile or jobs unavailable |
 | GET | `/api/v1/probe` | | 200 `Probe` for the whole profile; 503 profile unavailable |
 | POST | `/api/v1/cvs` | `CvRequest` | 202 `Cv` with `status: queued`, or the CV already waiting for the job and language; 404 unknown job; 409 profile incomplete or too many CVs waiting; 422 invalid body; 503 profile or jobs unavailable |
-| GET | `/api/v1/cvs` | query `job_id` (optional) | 200 `{ items: [Cv] }`, newest first |
+| GET | `/api/v1/cvs` | query `job_id` (optional), `view` (optional: `summary`) | 200 `{ items: [Cv] }`, newest first; with `view=summary`, `{ items: [CvSummary] }`; 422 bad `job_id` or `view` |
 | GET | `/api/v1/cvs/{id}` | | 200 `Cv`; 404 |
 | GET | `/api/v1/cvs/{id}/file` | query `format` (`pdf` or `docx`), `version` (`tailored`, the default, or `profile`), `template` (`classic`, the default, `modern` or `elegant`) | 200 the file as an attachment named `file_name` (`.docx` for DOCX); 409 not ready; 422 bad `format`, `version` or `template`; 503 PDF printer unavailable |
 | PUT | `/api/v1/cvs/{id}/tailored` | `TailoredEdit` | 200 `Cv` with the person's text, a new `ats` and `edited_at`; 404; 409 not ready; 422 a role or project added or left out without `*_entries`, a bad entry, or a field over its limit; 503 profile unavailable when an entry is added from it |
@@ -63,6 +63,7 @@ Cv            { id, job_id, status, created_at, updated_at, job_title, company, 
                 highlights: [skill] | null, profile: CvDocument | null, tailored: CvDocument | null,
                 ats: { passed, total, checks: [{ id, ok, label, hint, n?, of?, title? }] } | null, preview: { from, to } | null,
                 written_by: "claude" | "rules" | null, model, refused, rules_reason, limit_until | null }
+CvSummary     { id, job_id, status, created_at, updated_at, job_title, company }
 WriterStatus  { writer: "claude" | "rules", model, state, limit_until | null }
 Probe         { status: "ready" | "pending" | "unavailable" | "incomplete", questions: [{ theme, question, why, example, about, place, choices: [string] }] }
 CvDocument    { name, headline, contact: [string], links: [string], summary, skills: [string],
@@ -92,9 +93,14 @@ ProfileEntries { experience: [{ id, role, meta, bullets: [string] }], projects: 
 | `WriterStatus.state` | `ok`, `off`, `no_token`, `login_needed` or `usage_limit` (`docs/claude-setup.md`) |
 | `file_name` | `<Name>_CV_<Company>.pdf`, every run of characters other than letters and digits replaced by `_`; `CV_<Company>.pdf` without a name |
 
-A CV the worker is writing when the service stops goes back to `queued`. A CV left in `writing` or `checking` for 30
-minutes, by a service that crashed, goes back to `queued` too, or `failed` after 3 tries. A CV that cannot be written
-is `failed`; the web app offers to try again.
+`CvSummary` has only those fields of `Cv`, with the same names and types: `GET /cvs?view=summary` lists the CVs
+without what was written. Any other `view` answers 422 `VALIDATION_FAILED` with `context: { field: "view" }`.
+
+A CV the worker is writing when the service stops goes back to `queued`; the service waits up to 15 seconds for it
+before it exits. While it writes a CV the worker touches it (`updated_at`) every minute. A CV in `writing` or
+`checking` untouched for 5 minutes, by a service that crashed, goes back to `queued` too, or `failed` after 3 tries.
+Keeping a written CV is tried 4 times, even while the service stops. A CV that cannot be written is `failed`; the web
+app offers to try again.
 
 ## Importing a CV
 
@@ -104,8 +110,11 @@ what the text backs: a name, company, school, project, certification, skill or t
 and so is a sentence whose numbers or most of whose words are not in it. Dates that are not `YYYY-MM` (years `YYYY`)
 are emptied, an education level outside the profile's list becomes `other`, and a language without a CEFR level or
 `Native` is left out. Nothing is written to the profile and nothing is kept: the web app shows the draft, and writes
-what the person ticks through the profile service. A failed import has the `reason` of `rules_reason` and, for
-`usage_limit`, `until`. One import runs at a time per person.
+what the person ticks through the profile service. The model is asked once, for at most 200 seconds. A failed import
+has the `reason` of `rules_reason` and, for `usage_limit`, `until`. One import runs at a time per person: an upload
+while one is read answers 409 before the file is read. A PDF that takes too much work to read (too many operators or
+glyph widths, or more than 10 seconds) answers 422 like a file that is not a CV; a font's widths past 65,536 are not
+read.
 
 ## Waiting CVs
 
@@ -157,7 +166,8 @@ A background reader also reads the ads of catalog jobs (no owner) whose ad the r
 person's analysis is reading, analyzes it as above, then marks it tried (`PUT /jobs/{id}/read-tried`) so it waits a
 week whatever the reading gave. It reads one ad at a time, at most `CATALOG_READS_PER_DAY` (default 40; 0 turns it off)
 in any 24 hours, and only while Claude can be asked and no person's analysis is waiting or running. A reading that
-fails because Claude stopped being available is neither counted nor marked. Its reads are kept in `catalog_reads`
+fails because Claude stopped being available is neither counted nor marked. A job whose analysis is already kept asks
+Claude nothing: it is marked tried but not counted (no row in `catalog_reads`). Its reads are kept in `catalog_reads`
 (migration `00113_catalog_reads.sql`, one row per read with its outcome, `read` or `failed`, and the requirements kept
 and dropped; rows older than 30 days pruned on the next read), so a restart does not reset the count. Catalog jobs
 belong to no person, so the reader calls the jobs service with the nil tenant and the table has no tenant, like

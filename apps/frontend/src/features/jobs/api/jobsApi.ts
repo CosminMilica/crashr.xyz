@@ -1,6 +1,6 @@
 import { HTTPError } from 'ky'
 import { getApiClient } from '@/shared/api/client'
-import { batchSchema, boardOfSchema, boardSchema, jobDraftSchema, skillMentionsSchema, jobListSchema, jobSchema, UNREADABLE_REASONS, type JobFilters, type JobInput, type ReadRequest, type UnreadableReason } from './jobs.schema'
+import { batchSchema, boardOfSchema, boardSchema, jobDraftSchema, skillMentionsSchema, jobListSchema, jobSchema, UNREADABLE_REASONS, type JobFilters, type JobInput, type JobList, type ReadRequest, type UnreadableReason } from './jobs.schema'
 
 const BASE = '/api/jobs/v1/jobs'
 const BOARDS = '/api/jobs/v1/boards'
@@ -17,6 +17,7 @@ export function jobSearchParams(filters: JobFilters): URLSearchParams {
   if (filters.romanian) params.set('romanian', 'true')
   if (filters.ids?.length) params.set('ids', filters.ids.join(','))
   if (filters.limit) params.set('limit', String(filters.limit))
+  if (filters.offset) params.set('offset', String(filters.offset))
   for (const role of filters.roles ?? []) params.append('role', role)
   return params
 }
@@ -30,9 +31,35 @@ export function unreadableReason(error: unknown): UnreadableReason | 'unknown' |
   return reason && UNREADABLE_REASONS.includes(reason) ? reason : 'unknown'
 }
 
+/** The most jobs the service sends in one answer. */
+export const PAGE_LIMIT = 2000
+/** The most job ids the service takes in one request (services/jobs MaxIDs). */
+export const MAX_IDS = 200
+
+/** The values in runs of at most `size`. */
+export function chunked<T>(values: T[], size: number): T[][] {
+  const runs: T[][] = []
+  for (let at = 0; at < values.length; at += size) runs.push(values.slice(at, at + size))
+  return runs
+}
+
 export const jobsApi = {
-  async list(filters: JobFilters = {}, { signal }: { signal?: AbortSignal } = {}) {
+  async list(filters: JobFilters = {}, { signal }: { signal?: AbortSignal } = {}): Promise<JobList> {
     return jobListSchema.parse(await getApiClient().get(BASE, { searchParams: jobSearchParams(filters), signal }).json())
+  },
+  /**
+   * Every job the filters find, a page at a time: the first page says how many there are, the others are asked for
+   * together. A job a new posting pushed onto the next page comes once.
+   */
+  async listAll(filters: JobFilters = {}, { signal }: { signal?: AbortSignal } = {}): Promise<JobList> {
+    const first = await jobsApi.list({ ...filters, limit: PAGE_LIMIT, offset: 0 }, { signal })
+    const step = first.items.length
+    const offsets: number[] = []
+    for (let at = step; step > 0 && at < first.total; at += step) offsets.push(at)
+    const rest = await Promise.all(offsets.map(offset => jobsApi.list({ ...filters, limit: PAGE_LIMIT, offset }, { signal })))
+    const seen = new Set<string>()
+    const items = [first, ...rest].flatMap(page => page.items).filter(job => !seen.has(job.id) && Boolean(seen.add(job.id)))
+    return { items, total: first.total }
   },
   async get(id: string, roles: string[] = []) {
     const searchParams = new URLSearchParams()

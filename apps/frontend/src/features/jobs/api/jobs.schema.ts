@@ -65,6 +65,7 @@ export const jobCardSchema = jobSchema.pick({
 export type JobCard = z.infer<typeof jobCardSchema>
 
 export const jobListSchema = z.object({ items: z.array(jobCardSchema), total: z.number() })
+export type JobList = z.infer<typeof jobListSchema>
 
 // The messages are read when a value is checked, so they come out in the app's language at that moment.
 const short = (limit: number) => z.string().trim().max(limit, { error: () => t.value.common.validation.atMost(limit) })
@@ -127,6 +128,8 @@ export interface JobFilters {
   ids?: string[]
   /** At most this many jobs, the newest; the service sends up to 2000 without it. */
   limit?: number
+  /** Leaves out this many of the newest jobs first: the next page after `limit`. */
+  offset?: number
   /** The roles the person wants: each job comes back with how close its ad reads to them (`role_similarity`). */
   roles?: string[]
 }

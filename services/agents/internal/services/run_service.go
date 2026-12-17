@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"strings"
 	"time"
@@ -38,9 +39,10 @@ type Local interface {
 // RecentRuns is how many runs a list returns.
 const RecentRuns = 50
 
-// Limits of an embedding request.
+// Limits of an embedding request: the largest request fits the 1 MB body limit and its vectors the gateway's 4 MB
+// answer.
 const (
-	MaxEmbedTexts = 256
+	MaxEmbedTexts = 64
 	MaxEmbedText  = 8000
 )
 
@@ -135,11 +137,11 @@ func (s *RunService) runLocal(ctx context.Context, in models.RunInput) (json.Raw
 // Embed turns each text into a vector with the local model and records the run; it returns the vectors and the model.
 func (s *RunService) Embed(ctx context.Context, ident identity.IdentityContext, caller string, in models.EmbedInput) ([][]float32, string, error) {
 	if len(in.Input) == 0 || len(in.Input) > MaxEmbedTexts {
-		return nil, "", apperrors.NewValidation("input takes between 1 and 256 texts")
+		return nil, "", apperrors.NewValidation(fmt.Sprintf("input takes between 1 and %d texts", MaxEmbedTexts))
 	}
 	for _, text := range in.Input {
 		if strings.TrimSpace(text) == "" || len(text) > MaxEmbedText {
-			return nil, "", apperrors.NewValidation("each text must be filled and at most 8000 bytes")
+			return nil, "", apperrors.NewValidation(fmt.Sprintf("each text must be filled and at most %d bytes", MaxEmbedText))
 		}
 	}
 	started := s.now()

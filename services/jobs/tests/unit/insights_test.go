@@ -3,6 +3,7 @@ package unit_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"testing"
 	"time"
@@ -22,10 +23,12 @@ type memoryInsights struct {
 	counts *models.InsightCounts
 	query  models.InsightQuery
 	fail   error
+	calls  int
 }
 
 func (m *memoryInsights) Insights(_ context.Context, _ identity.IdentityContext, q models.InsightQuery) (*models.InsightCounts, error) {
 	m.query = q
+	m.calls++
 	return m.counts, m.fail
 }
 
@@ -197,5 +200,94 @@ func TestRoleCountsGroupAnAreasTitlesIntoFamilies(t *testing.T) {
 	}
 	if roles, _ := services.RoleCounts("backend", []string{"Java Developer", "Programator .NET", "Node.js Engineer"}); len(roles) != 3 {
 		t.Fatalf("backend by language: %+v", roles)
+	}
+}
+
+// A summary is counted once per areas, days and UTC day, until the importer changes the jobs or InsightTTL passes.
+func TestInsightsAreKeptUntilTheJobsChange(t *testing.T) {
+	repo := &memoryInsights{counts: &models.InsightCounts{Open: 3}}
+	now := insightsNow
+	cache := services.NewInsightCache()
+	service := services.NewInsightService(repo).WithCache(cache).WithClock(func() time.Time { return now })
+	dev := identity.Dev()
+	ask := func(query services.InsightQuery) *models.Insights {
+		t.Helper()
+		insights, err := service.Insights(context.Background(), dev, query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return insights
+	}
+	first := ask(services.InsightQuery{Areas: []string{"Backend"}})
+	if again := ask(services.InsightQuery{Areas: []string{" backend "}, Days: "90"}); again != first || repo.calls != 1 {
+		t.Fatalf("the same areas and days the same day are counted once: %d calls", repo.calls)
+	}
+	ask(services.InsightQuery{Areas: []string{"Backend"}, Days: "30"})
+	ask(services.InsightQuery{})
+	if repo.calls != 3 {
+		t.Fatalf("other days or areas are counted apart: %d calls", repo.calls)
+	}
+	cache.Invalidate()
+	ask(services.InsightQuery{})
+	if repo.calls != 4 {
+		t.Fatalf("a change of the jobs counts them again: %d calls", repo.calls)
+	}
+	now = now.Add(services.InsightTTL)
+	ask(services.InsightQuery{})
+	now = insightsNow.Add(24 * time.Hour)
+	ask(services.InsightQuery{})
+	if repo.calls != 6 {
+		t.Fatalf("a summary older than InsightTTL, or of another day, is counted again: %d calls", repo.calls)
+	}
+	repo.fail = errors.New("database down")
+	if _, err := service.Insights(context.Background(), dev, services.InsightQuery{Days: "7"}); err == nil {
+		t.Fatal("a failed count is not kept")
+	}
+	for i := range services.InsightEntries + 1 {
+		repo.fail = nil
+		ask(services.InsightQuery{Areas: []string{fmt.Sprint(i)}})
+	}
+	if calls := repo.calls; ask(services.InsightQuery{Areas: []string{"0"}}) == nil || repo.calls != calls+1 {
+		t.Fatalf("past InsightEntries the summaries are dropped: %d calls", repo.calls)
+	}
+}
+
+func TestImporterTellsWhenItChangedTheJobs(t *testing.T) {
+	board := importer.Board{Company: "A", Platform: "greenhouse", Board: "a"}
+	store := &memoryImports{jobs: map[string]models.ImportedJob{}}
+	changed := 0
+	im := importer.New(store, &fakeLister{}, []importer.Board{board}, nil, freeLock, time.Millisecond).WithChanged(func() { changed++ })
+	im.Import(context.Background(), board)
+	im.ImportListing(context.Background(), importer.Listing{Board: board, Complete: true})
+	im.RunOnce(context.Background())
+	if changed != 3 {
+		t.Fatalf("after an import, a listing and a run's snapshot: %d", changed)
+	}
+}
+
+type invalidatingInsights struct {
+	memoryInsights
+	cache *services.InsightCache
+}
+
+func (m *invalidatingInsights) Insights(ctx context.Context, ident identity.IdentityContext, q models.InsightQuery) (*models.InsightCounts, error) {
+	counts, err := m.memoryInsights.Insights(ctx, ident, q)
+	if m.calls == 1 {
+		m.cache.Invalidate()
+	}
+	return counts, err
+}
+
+func TestInsightsReadBeforeTheJobsChangedAreNotKept(t *testing.T) {
+	cache := services.NewInsightCache()
+	repo := &invalidatingInsights{memoryInsights: memoryInsights{counts: &models.InsightCounts{Open: 3}}, cache: cache}
+	service := services.NewInsightService(repo).WithCache(cache).WithClock(func() time.Time { return insightsNow })
+	for range 2 {
+		if _, err := service.Insights(context.Background(), identity.Dev(), services.InsightQuery{}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if repo.calls != 2 {
+		t.Fatalf("a summary counted while the importer wrote is counted again: %d calls", repo.calls)
 	}
 }

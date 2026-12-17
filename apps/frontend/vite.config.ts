@@ -65,7 +65,6 @@ export default defineConfig({
           groups: [
             { name: 'vendor-vue', test: /node_modules\/(?:@vue|vue|vue-router|pinia)\// },
             { name: 'vendor-tanstack', test: /node_modules\/@tanstack\// },
-            { name: 'vendor-nuxt-ui', test: /node_modules\/(?:@nuxt\/ui|reka-ui)\// },
             // security.csp: zod and the module that sets it jitless (main.ts's first
             // import) load as one chunk. Rolldown runs the chunks the entry imports
             // before the entry's own body; a schema one of them built would make zod

@@ -98,7 +98,7 @@ export const cvSchema = z.object({
   model: z.string(),
   /** How many of Claude's sentences the checks replaced. */
   refused: z.number().int(),
-  rules_reason: z.enum(['', 'off', 'no_token', 'login_needed', 'usage_limit', 'claude_failed']),
+  rules_reason: z.enum(['', 'off', 'no_token', 'login_needed', 'usage_limit', 'claude_failed']).catch(''),
   limit_until: z.string().nullable(),
   /** When the person last edited the tailored version by hand; null for a CV as it was written. */
   edited_at: z.string().nullish().transform(value => value ?? null),
@@ -144,6 +144,11 @@ export type ReadyCv = Cv & { status: 'ready', highlights: string[], profile: CvD
 export const isReady = (cv: Cv | null | undefined): cv is ReadyCv => cv?.status === 'ready'
 
 export const cvListSchema = z.object({ items: z.array(cvSchema) })
+
+/** A CV as `GET /cvs?view=summary` lists it: which job it is for and how far its writing is, without what it says. */
+export const cvSummarySchema = cvSchema.pick({ id: true, job_id: true, status: true, created_at: true, updated_at: true, job_title: true, company: true })
+export type CvSummary = z.infer<typeof cvSummarySchema>
+export const cvSummaryListSchema = z.object({ items: z.array(cvSummarySchema) })
 
 export const prepQuestionsSchema = z.object({
   job_id: z.string(),

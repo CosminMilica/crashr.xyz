@@ -54,13 +54,25 @@ type Writer struct {
 
 	flying  sync.Mutex
 	flights map[uuid.UUID]*flight
+
+	// tokenFetch lets one HasToken call run at a time; tokenMu guards its answer, reused for tokenFor.
+	tokenFetch sync.Mutex
+	tokenMu    sync.Mutex
+	token      bool
+	tokenAt    time.Time
 }
+
+// tokenFor is how long an answer of Claude.HasToken is reused.
+const tokenFor = 20 * time.Second
 
 // flight is an analysis running now: callers asking for the same job while it runs share its result.
 type flight struct {
 	done     chan struct{}
 	analysis *grounding.Analysis
 	stop     *stop
+	kept     bool
+	// abandoned is set when the caller running the analysis gave up: its stop is not the others'.
+	abandoned bool
 }
 
 // JobRequirements keeps a job's requirements as the analysis read them; the
@@ -225,6 +237,7 @@ func (w *Writer) run(ctx context.Context, logID, step string, request claude.Req
 	case ctx.Err() != nil:
 		return nil, &stop{reason: models.ClaudeFailed}
 	case errors.Is(err, claude.ErrNoToken):
+		w.noteToken(false)
 		return nil, &stop{reason: models.NoToken}
 	case errors.Is(err, claude.ErrLoginNeeded):
 		w.setLoginNeeded(true)
@@ -237,14 +250,21 @@ func (w *Writer) run(ctx context.Context, logID, step string, request claude.Req
 		return nil, nil
 	}
 	w.setLoginNeeded(false)
+	w.noteToken(true)
 	return raw, nil
 }
 
 // ask asks Claude up to Attempts times, until read accepts an answer. ok is false when no answer was accepted; stop
 // is set when Claude cannot write now.
 func ask[T any](ctx context.Context, w *Writer, logID, step string, request claude.Request, read func(json.RawMessage) (T, error)) (T, bool, *stop) {
+	return askTimes(ctx, w, Attempts, logID, step, request, read)
+}
+
+// askTimes is ask with at most attempts tries.
+func askTimes[T any](ctx context.Context, w *Writer, attempts int, logID, step string, request claude.Request,
+	read func(json.RawMessage) (T, error)) (T, bool, *stop) {
 	var none T
-	for attempt := 1; attempt <= Attempts; attempt++ {
+	for attempt := 1; attempt <= attempts; attempt++ {
 		raw, halt := w.run(ctx, logID, step, request)
 		if halt != nil {
 			return none, false, halt
@@ -263,18 +283,35 @@ func ask[T any](ctx context.Context, w *Writer, logID, step string, request clau
 
 // analyze is what the job needs: kept from an earlier CV for the job, or read
 // now and kept. Without one the CV is still written, from the job alone.
-// analyze returns the job's analysis: the one kept, else Claude's, run once for callers asking at the same time.
 func (w *Writer) analyze(ctx context.Context, logID string, jobID uuid.UUID, job cvdoc.Job) (*grounding.Analysis, *stop) {
-	w.flying.Lock()
-	if running, ok := w.flights[jobID]; ok {
+	analysis, stop, _ := w.analyzeShared(ctx, logID, jobID, job)
+	return analysis, stop
+}
+
+// analyzeShared returns the job's analysis, run once for callers asking at the same time, and whether it is the kept
+// one. A caller whose analysis was abandoned by the caller running it runs it again.
+func (w *Writer) analyzeShared(ctx context.Context, logID string, jobID uuid.UUID, job cvdoc.Job) (*grounding.Analysis, *stop, bool) {
+	for {
+		w.flying.Lock()
+		running, ok := w.flights[jobID]
+		if !ok {
+			return w.lead(ctx, logID, jobID, job)
+		}
 		w.flying.Unlock()
 		select {
 		case <-running.done:
-			return running.analysis, running.stop
+			if running.abandoned && ctx.Err() == nil {
+				continue
+			}
+			return running.analysis, running.stop, running.kept
 		case <-ctx.Done():
-			return nil, nil
+			return nil, nil, false
 		}
 	}
+}
+
+// lead runs the job's analysis for every caller asking meanwhile; it is called with w.flying held.
+func (w *Writer) lead(ctx context.Context, logID string, jobID uuid.UUID, job cvdoc.Job) (*grounding.Analysis, *stop, bool) {
 	if w.flights == nil {
 		w.flights = map[uuid.UUID]*flight{}
 	}
@@ -287,28 +324,29 @@ func (w *Writer) analyze(ctx context.Context, logID string, jobID uuid.UUID, job
 		w.flying.Unlock()
 		close(running.done)
 	}()
-	running.analysis, running.stop = w.analyzeOnce(ctx, logID, jobID, job)
-	return running.analysis, running.stop
+	running.analysis, running.stop, running.kept = w.analyzeOnce(ctx, logID, jobID, job)
+	running.abandoned = running.analysis == nil && ctx.Err() != nil
+	return running.analysis, running.stop, running.kept
 }
 
-func (w *Writer) analyzeOnce(ctx context.Context, logID string, jobID uuid.UUID, job cvdoc.Job) (*grounding.Analysis, *stop) {
+func (w *Writer) analyzeOnce(ctx context.Context, logID string, jobID uuid.UUID, job cvdoc.Job) (*grounding.Analysis, *stop, bool) {
 	if kept := w.keptAnalysis(ctx, jobID, job); kept != nil {
 		// A job still on the rules' requirements missed the write-back of the kept analysis.
 		if job.RequirementsFrom == "rules" {
 			w.sendRequirementsOnce(ctx, jobID, *kept)
 		}
-		return kept, nil
+		return kept, nil, true
 	}
 	raw, stop := w.run(ctx, logID, "analyze", claude.Request{
 		System: grounding.AnalyzeSystem, Schema: grounding.AnalyzeSchema(), Prompt: grounding.AnalysisPrompt(job),
 	})
 	if stop != nil || raw == nil {
-		return nil, stop
+		return nil, stop, false
 	}
 	analysis, err := grounding.ParseAnalysis(raw, job)
 	if err != nil {
 		slog.Warn("claude analysis unreadable", "for", logID, "error", err)
-		return nil, nil
+		return nil, nil, false
 	}
 	if analysis.Dropped > 0 {
 		slog.Info("claude requirements dropped: their quote is not in the ad", "for", logID, "dropped", analysis.Dropped)
@@ -319,7 +357,7 @@ func (w *Writer) analyzeOnce(ctx context.Context, logID string, jobID uuid.UUID,
 		}
 	}
 	w.sendRequirements(ctx, jobID, analysis)
-	return &analysis, nil
+	return &analysis, nil, false
 }
 
 // keptAnalysis is the job's kept analysis; nil when there is none or it must be read again (grounding.Analysis.Final).
@@ -510,7 +548,7 @@ func (w *Writer) read(ctx context.Context, logID string, job models.Job) (models
 	if w.claude == nil || !w.limit().IsZero() {
 		return models.AdReading{}, ErrNoAnalysis
 	}
-	analysis, stop := w.analyze(ctx, logID, job.ID, cvdoc.ReadJob(job))
+	analysis, stop, kept := w.analyzeShared(ctx, logID, job.ID, cvdoc.ReadJob(job))
 	if stop != nil && stop.reason != models.ClaudeFailed {
 		return models.AdReading{}, fmt.Errorf("%w: %w", ErrNoAnalysis, models.ErrClaudeUnavailable)
 	}
@@ -518,12 +556,39 @@ func (w *Writer) read(ctx context.Context, logID string, job models.Job) (models
 		return models.AdReading{}, ErrNoAnalysis
 	}
 	must, nice, _ := analysis.Split()
-	return models.AdReading{Kept: len(must) + len(nice), Dropped: analysis.Dropped}, nil
+	return models.AdReading{Kept: len(must) + len(nice), Dropped: analysis.Dropped, FromKept: kept}, nil
 }
 
 // Available reports whether Claude can be asked now.
 func (w *Writer) Available() bool {
-	return w.claude != nil && w.claude.HasToken() && w.limit().IsZero()
+	return w.claude != nil && w.limit().IsZero() && w.hasToken()
+}
+
+// hasToken is Claude.HasToken, asked at most once per tokenFor.
+func (w *Writer) hasToken() bool {
+	if token, ok := w.cachedToken(); ok {
+		return token
+	}
+	w.tokenFetch.Lock()
+	defer w.tokenFetch.Unlock()
+	if token, ok := w.cachedToken(); ok {
+		return token
+	}
+	token := w.claude.HasToken()
+	w.noteToken(token)
+	return token
+}
+
+func (w *Writer) cachedToken() (bool, bool) {
+	w.tokenMu.Lock()
+	defer w.tokenMu.Unlock()
+	return w.token, !w.tokenAt.IsZero() && w.now().Sub(w.tokenAt) < tokenFor
+}
+
+func (w *Writer) noteToken(token bool) {
+	w.tokenMu.Lock()
+	defer w.tokenMu.Unlock()
+	w.token, w.tokenAt = token, w.now()
 }
 
 // tailoring is what the CV page shows about how the CV was tailored.
@@ -549,10 +614,11 @@ func (w *Writer) Status() models.WriterStatus {
 		return models.WriterStatus{Writer: models.WrittenByRules, State: "off"}
 	}
 	status := models.WriterStatus{Writer: models.WrittenByClaude, Model: w.claude.Model(), State: "ok"}
+	token := w.hasToken()
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	switch {
-	case !w.claude.HasToken():
+	case !token:
 		status.State = models.NoToken
 	case w.now().Before(w.limitedUntil):
 		until := w.limitedUntil

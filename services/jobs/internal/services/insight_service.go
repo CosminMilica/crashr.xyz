@@ -31,8 +31,9 @@ const (
 
 // InsightService sums up the catalog jobs for GET /insights.
 type InsightService struct {
-	repo repositories.InsightRepository
-	now  func() time.Time
+	repo  repositories.InsightRepository
+	now   func() time.Time
+	cache *InsightCache
 }
 
 func NewInsightService(repo repositories.InsightRepository) *InsightService {
@@ -44,6 +45,12 @@ func (s *InsightService) WithClock(now func() time.Time) *InsightService {
 	clocked := *s
 	clocked.now = now
 	return &clocked
+}
+
+// WithCache has the service keep its summaries in cache, by areas, days and UTC day; nil keeps none.
+func (s *InsightService) WithCache(cache *InsightCache) *InsightService {
+	s.cache = cache
+	return s
 }
 
 // InsightQuery is GET /insights's query string as sent.
@@ -63,6 +70,14 @@ func (s *InsightService) Insights(ctx context.Context, ident identity.IdentityCo
 	now := s.now().UTC().Truncate(time.Second)
 	year, month, date := now.Date()
 	today := time.Date(year, month, date, 0, 0, 0, 0, time.UTC)
+	key := insightKey(areas, days, today)
+	var generation uint64
+	if s.cache != nil {
+		var cached *models.Insights
+		if cached, generation = s.cache.get(key, now); cached != nil {
+			return cached, nil
+		}
+	}
 	q := models.InsightQuery{Areas: areas, Since: now.AddDate(0, 0, -RecentDays), Limit: TopSkills, From: today.AddDate(0, 0, 1-days)}
 	if len(areas) <= 1 {
 		q.Past, q.Past7 = today.AddDate(0, 0, -ChangeDays), today.AddDate(0, 0, -RecentDays)
@@ -78,6 +93,9 @@ func (s *InsightService) Insights(ctx context.Context, ident identity.IdentityCo
 	insights.Postings = DailyPostings(q.From, today, counts.Postings)
 	if len(areas) == 1 {
 		insights.Roles, insights.RolesOther = RoleCounts(areas[0], counts.Titles)
+	}
+	if s.cache != nil {
+		s.cache.put(key, insights, now, generation)
 	}
 	return insights, nil
 }

@@ -15,6 +15,7 @@ import (
 	"jobs/internal/data/repositories"
 	"jobs/internal/identity"
 	"jobs/internal/models"
+	"jobs/internal/tenancy"
 	"jobs/tests/testutil"
 )
 
@@ -373,6 +374,23 @@ func TestSnapshotsAreIdempotent(t *testing.T) {
 		}
 	}
 
+	versions := func() string {
+		t.Helper()
+		var xmins string
+		if err := seeder.QueryRow(ctx, "SELECT string_agg(xmin::text, ',' ORDER BY kind, area, name) FROM job_snapshots WHERE day = $1::date",
+			day).Scan(&xmins); err != nil {
+			t.Fatal(err)
+		}
+		return xmins
+	}
+	before := versions()
+	if err := snapshots.Snapshot(ctx, day.Add(12*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if after := versions(); after != before || !sameRows(snapshotRows(t, seeder, day), want) {
+		t.Fatalf("rows whose counts did not change are not written again: %s → %s", before, after)
+	}
+
 	if _, err := seeder.Exec(ctx, "UPDATE jobs SET closed_at = $1 WHERE must_have = '{go}'", at(3)); err != nil {
 		t.Fatal(err)
 	}
@@ -460,5 +478,29 @@ func TestInsightsCountPostingsPerDay(t *testing.T) {
 	}
 	if all := getInsights(t, handler, ""); len(all.Postings) != 90 || all.Postings[87].New != 3 {
 		t.Fatalf("90 days by default, every area: %d points, %+v", len(all.Postings), all.Postings[87])
+	}
+}
+
+// GET /insights reads through one read-only REPEATABLE READ transaction bound to the caller's tenant.
+func TestInsightsReadOneSnapshot(t *testing.T) {
+	ctx := context.Background()
+	schema := migrated(t)
+	pool := asAppRole(t, schema)
+	scope := tenancy.Scope(repositories.ConsistentReads{Pool: pool}, tenancy.NewResolver(tenancy.DefaultSettings(), tenancy.VerifiedClaims))
+	ana := identity.New(uuid.New(), "ana")
+	var isolation, readOnly, tenant string
+	if err := scope(ctx, ana, func(db repositories.DBTX) error {
+		return db.QueryRow(ctx, "SELECT current_setting('transaction_isolation'), current_setting('transaction_read_only'), "+
+			"current_setting('app.current_tenant', true)").Scan(&isolation, &readOnly, &tenant)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if isolation != "repeatable read" || readOnly != "on" || tenant != ana.TenantID.String() {
+		t.Fatalf("isolation %q, read only %q, tenant %q", isolation, readOnly, tenant)
+	}
+	insights, err := repositories.NewPgInsightRepository(pool).WithScope(scope).Insights(ctx, ana, models.InsightQuery{Areas: []string{}, Limit: 10,
+		Since: time.Now().AddDate(0, 0, -7), From: time.Now().AddDate(0, 0, -30)})
+	if err != nil || insights.Open != 0 {
+		t.Fatalf("insights in a read-only snapshot: %+v %v", insights, err)
 	}
 }

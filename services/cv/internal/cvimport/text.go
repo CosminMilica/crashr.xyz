@@ -11,6 +11,7 @@ import (
 	"io"
 	"math"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -25,6 +26,11 @@ const (
 	// minLetters is the least a CV with text has; a scanned one reads as almost nothing.
 	minLetters     = 200
 	maxDocumentXML = 8 << 20
+	// maxWidths is the most glyph widths read from one font.
+	maxWidths = 1 << 16
+	// maxSteps and maxDuration bound the work of reading a PDF: content operators and glyph widths.
+	maxSteps    = 5_000_000
+	maxDuration = 10 * time.Second
 )
 
 // TooLarge is the message for a file over MaxFile.
@@ -33,6 +39,7 @@ const TooLarge = "The CV must be at most 5 MB"
 var (
 	ErrUnsupported = errors.New("the file is not a PDF or a Word document")
 	ErrNoText      = errors.New("the file has no text to read")
+	ErrTooComplex  = errors.New("the file takes too long to read")
 )
 
 // Text is the CV's text, a line per line of the document, cut at MaxChars. The type is read from the bytes.
@@ -135,22 +142,41 @@ func tidy(text string) string {
 // pdfText reads the text of the first MaxPages pages in drawing order, through each font's map to Unicode.
 func pdfText(data []byte) (text string, err error) {
 	defer func() {
-		if recover() != nil {
+		if caught := recover(); caught != nil {
 			text, err = "", ErrUnsupported
+			if caught == errBudget {
+				err = ErrTooComplex
+			}
 		}
 	}()
 	reader, err := pdf.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return "", ErrUnsupported
 	}
+	work := &budget{steps: maxSteps, deadline: time.Now().Add(maxDuration)}
 	var out strings.Builder
 	for i := 1; i <= min(reader.NumPage(), MaxPages); i++ {
 		if page := reader.Page(i); !page.V.IsNull() && page.V.Key("Contents").Kind() != pdf.Null {
-			out.WriteString(pageText(page))
+			out.WriteString(pageText(page, work))
 			out.WriteByte('\n')
 		}
 	}
 	return tidy(out.String()), nil
+}
+
+var errBudget = errors.New("cvimport: reading budget spent")
+
+// budget is the work left to read a PDF; spend panics with errBudget once it is spent or its deadline passed.
+type budget struct {
+	steps    int
+	deadline time.Time
+}
+
+func (b *budget) spend() {
+	b.steps--
+	if b.steps < 0 || (b.steps%4096 == 0 && time.Now().After(b.deadline)) {
+		panic(errBudget)
+	}
 }
 
 // Gaps on a line, in font sizes: a wider one is a space (a PDF from LaTeX draws no space characters, it moves the next
@@ -167,8 +193,19 @@ type metrics struct {
 	fallback float64
 }
 
-func fontMetrics(font pdf.Font) metrics {
+// fontMetrics reads at most maxWidths widths of the font.
+func fontMetrics(font pdf.Font, work *budget) metrics {
 	m := metrics{widths: map[int]float64{}, fallback: 500}
+	left := maxWidths
+	set := func(code int, width float64) bool {
+		if left == 0 {
+			return false
+		}
+		work.spend()
+		left--
+		m.widths[code] = width
+		return true
+	}
 	if font.V.Key("Subtype").Name() == "Type0" {
 		m.wide = true
 		cid := font.V.Key("DescendantFonts").Index(0)
@@ -178,11 +215,10 @@ func fontMetrics(font pdf.Font) metrics {
 			m.fallback = 1000
 		}
 		w := cid.Key("W")
-		for i := 0; i+1 < w.Len(); {
+		for i := 0; i+1 < w.Len() && left > 0; {
 			first, next := int(w.Index(i).Int64()), w.Index(i+1)
 			if next.Kind() == pdf.Array {
-				for j := 0; j < next.Len(); j++ {
-					m.widths[first+j] = next.Index(j).Float64()
+				for j := 0; j < next.Len() && set(first+j, next.Index(j).Float64()); j++ {
 				}
 				i += 2
 				continue
@@ -190,16 +226,15 @@ func fontMetrics(font pdf.Font) metrics {
 			if i+2 >= w.Len() {
 				break
 			}
-			for c, last := first, min(int(next.Int64()), first+0xFFFF); c <= last; c++ {
-				m.widths[c] = w.Index(i + 2).Float64()
+			width := w.Index(i + 2).Float64()
+			for c, last := first, min(int(next.Int64()), first+0xFFFF); c <= last && set(c, width); c++ {
 			}
 			i += 3
 		}
 		return m
 	}
 	first, widths := int(font.V.Key("FirstChar").Int64()), font.V.Key("Widths")
-	for i := 0; i < widths.Len(); i++ {
-		m.widths[first+i] = widths.Index(i).Float64()
+	for i := 0; i < widths.Len() && set(first+i, widths.Index(i).Float64()); i++ {
 	}
 	return m
 }
@@ -229,7 +264,7 @@ func (m metrics) advance(raw string) (float64, int) {
 // pageText follows the pen across the page: text drawn at another height starts a line, and on the same height a gap
 // between where the last glyph ended and where the next one starts is a space or a column break. T*, ' and " start a
 // line too. Rotated text is read as if it were not.
-func pageText(page pdf.Page) string {
+func pageText(page pdf.Page, work *budget) string {
 	type font struct {
 		enc     pdf.TextEncoding
 		metrics metrics
@@ -238,7 +273,7 @@ func pageText(page pdf.Page) string {
 	fonts := map[string]font{}
 	for _, name := range page.Fonts() {
 		f := page.Font(name)
-		fonts[name] = font{f.Encoder(), fontMetrics(f)}
+		fonts[name] = font{f.Encoder(), fontMetrics(f, work)}
 	}
 	var out strings.Builder
 	last := '\n'
@@ -287,6 +322,7 @@ func pageText(page pdf.Page) string {
 		penX = lineX
 	}
 	pdf.Interpret(page.V.Key("Contents"), func(stk *pdf.Stack, op string) {
+		work.spend()
 		args := make([]pdf.Value, stk.Len())
 		for i := len(args) - 1; i >= 0; i-- {
 			args[i] = stk.Pop()

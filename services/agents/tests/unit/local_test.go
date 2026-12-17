@@ -9,6 +9,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -226,5 +229,55 @@ func TestLocalConfigFromEnv(t *testing.T) {
 	t.Setenv("LOCAL_LLM_MAX_TOKENS", "-1")
 	if cfg := local.ConfigFromEnv(); cfg.Deadline != local.DefaultDeadline || cfg.MaxTokens != local.DefaultMaxTokens {
 		t.Errorf("bad values fall back: %+v", cfg)
+	}
+}
+
+func TestLocalPausesAfterTheGatewayFails(t *testing.T) {
+	var hits atomic.Int32
+	var status atomic.Int32
+	status.Store(http.StatusBadGateway)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(int(status.Load()))
+		_, _ = w.Write([]byte(chatAnswer(`{}`)))
+	}))
+	t.Cleanup(server.Close)
+	request := local.Request{System: "s", Prompt: "p", Schema: "{}"}
+	client := local.New(local.Config{URL: server.URL, Cooldown: 100 * time.Millisecond})
+	if _, err := client.Run(context.Background(), request); !errors.Is(err, local.ErrUnavailable) {
+		t.Fatalf("a server error: %v", err)
+	}
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			if _, err := client.Run(context.Background(), request); !errors.Is(err, local.ErrUnavailable) {
+				t.Errorf("paused: %v", err)
+			}
+		})
+	}
+	wg.Wait()
+	if client.Reachable(context.Background()) || hits.Load() != 1 {
+		t.Fatalf("calls during the pause never reach the gateway: %d hits", hits.Load())
+	}
+	time.Sleep(150 * time.Millisecond)
+	status.Store(http.StatusOK)
+	if _, err := client.Run(context.Background(), request); err != nil || hits.Load() != 2 {
+		t.Fatalf("after the pause the gateway is asked again: %v %d", err, hits.Load())
+	}
+	status.Store(http.StatusBadRequest)
+	_, _ = client.Run(context.Background(), request)
+	_, _ = client.Run(context.Background(), request)
+	if hits.Load() != 4 {
+		t.Fatalf("a success closes the pause and a client error opens none: %d hits", hits.Load())
+	}
+
+	closed := httptest.NewServer(http.NotFoundHandler())
+	closed.Close()
+	off := local.New(local.Config{URL: closed.URL})
+	if _, err := off.Run(context.Background(), request); !errors.Is(err, local.ErrUnavailable) {
+		t.Fatalf("a refused dial: %v", err)
+	}
+	if _, err := off.Run(context.Background(), request); !errors.Is(err, local.ErrUnavailable) || !strings.Contains(err.Error(), "next try after") {
+		t.Fatalf("a refused dial pauses the client: %v", err)
 	}
 }

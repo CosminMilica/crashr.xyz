@@ -117,6 +117,8 @@ type JobFilter struct {
 	// IDs asks for these jobs only, closed ones included.
 	IDs   []uuid.UUID
 	Limit int
+	// Offset skips the first jobs of the order, for paging.
+	Offset int
 }
 
 // JobCard is a job as GET /jobs lists it: what the cards, the match and the filters read. GET /jobs/{id} has the
@@ -201,6 +203,9 @@ type ImportedJob struct {
 	ClosesAt *time.Time
 	// AdHash is a digest of the ad's text as read.
 	AdHash string
+	// Reread is a job whose description was read with an extra request: it is written even when nothing changed, so
+	// the store knows when it was read.
+	Reread bool
 }
 
 // Board is a company's job board the importer reads. FollowedAt is when a

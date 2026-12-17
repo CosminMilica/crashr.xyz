@@ -6,7 +6,7 @@ import { CV_TEMPLATES, isReady, type Cv, type CvTemplate, type TailoredEdit } fr
 
 export const cvKeys = {
   questions: (jobId: string) => ['cv', 'questions', jobId] as const,
-  all: ['cv', 'all'] as const,
+  summaries: ['cv', 'summaries'] as const,
   forJob: (jobId: string) => ['cv', 'job', jobId] as const,
   one: (id: string) => ['cv', 'one', id] as const,
   profileEntries: (id: string) => ['cv', 'profile-entries', id] as const,
@@ -165,8 +165,9 @@ export function useCvProgress(id: MaybeRefOrGetter<string | null>) {
   }, { immediate: true })
   onScopeDispose(() => clearTimeout(timer))
   watch(() => query.data.value, (cv) => {
-    if (!cv || cv.status !== 'ready') return
-    client.setQueryData<Cv[]>(cvKeys.forJob(cv.job_id), current => [cv, ...(current ?? []).filter(item => item.id !== cv.id)])
+    if (!cv || !finished(cv)) return
+    void client.invalidateQueries({ queryKey: cvKeys.summaries })
+    if (cv.status === 'ready') client.setQueryData<Cv[]>(cvKeys.forJob(cv.job_id), current => [cv, ...(current ?? []).filter(item => item.id !== cv.id)])
   })
   return Object.assign(query, { timedOut })
 }
@@ -181,6 +182,7 @@ export function useGenerateCv() {
     onSuccess: (cv) => {
       client.setQueryData(cvKeys.one(cv.id), cv)
       client.setQueryData<Cv[]>(cvKeys.forJob(cv.job_id), current => [cv, ...(current ?? []).filter(item => item.id !== cv.id)])
+      void client.invalidateQueries({ queryKey: cvKeys.summaries })
     },
   })
 }

@@ -139,6 +139,14 @@ func TestEmbeddingsReturnTheVectorsAndRecordTheRun(t *testing.T) {
 		t.Errorf("bad JSON: %d", status)
 	}
 	equal(t, len(repo.runs), 1)
+	largest := make([]string, services.MaxEmbedTexts)
+	for i := range largest {
+		largest[i] = strings.Repeat("x", services.MaxEmbedText)
+	}
+	if status, body := testutil.Do(t, cv, http.MethodPost, "/api/v1/embeddings", map[string]any{"input": largest}); status != http.StatusOK {
+		t.Fatalf("the largest request fits the body limit: %d %v", status, body)
+	}
+	equal(t, len(repo.runs), 2)
 
 	user := issuer.Options(platformAuthAudience, platformAuthSubject, platformAuthTenant)
 	user.Scopes = cvScopes

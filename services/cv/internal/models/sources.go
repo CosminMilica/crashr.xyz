@@ -137,4 +137,6 @@ type Job struct {
 type AdReading struct {
 	Kept    int
 	Dropped int
+	// FromKept is set when the reading is the job's kept analysis: Claude was not asked.
+	FromKept bool
 }

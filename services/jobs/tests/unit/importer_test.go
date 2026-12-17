@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	stdhtml "html"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -304,6 +305,34 @@ type memoryImports struct {
 	openErr    error
 	relabelled []repositories.Relabel
 	relabelErr error
+	// passed are the jobs passed over, by board and key: the listing and when; rereads the ids imported as reread.
+	passed  map[string]passedAd
+	rereads []string
+}
+
+type passedAd struct {
+	listing string
+	at      time.Time
+}
+
+func (m *memoryImports) Passed(_ context.Context, origin, board string, since time.Time) (map[string]string, error) {
+	out := map[string]string{}
+	for key, ad := range m.passed {
+		if rest, ok := strings.CutPrefix(key, origin+"/"+board+"/"); ok && !ad.at.Before(since) {
+			out[rest] = ad.listing
+		}
+	}
+	return out, m.failWith
+}
+
+func (m *memoryImports) Pass(_ context.Context, origin, board string, keys []string, listing string, at time.Time) error {
+	if m.passed == nil {
+		m.passed = map[string]passedAd{}
+	}
+	for _, key := range keys {
+		m.passed[origin+"/"+board+"/"+key] = passedAd{listing: listing, at: at}
+	}
+	return m.failWith
 }
 
 func (m *memoryImports) OpenImported(context.Context) ([]repositories.ImportedTitle, error) {
@@ -379,13 +408,23 @@ func (m *memoryImports) CloseUnlisted(_ context.Context, origins, boards []strin
 	return 2, m.unlistedErr
 }
 
-func (m *memoryImports) Import(_ context.Context, job models.ImportedJob, _ time.Time) (bool, error) {
+func (m *memoryImports) Import(_ context.Context, job models.ImportedJob, _ time.Time) (repositories.Imported, error) {
 	if m.failWith != nil {
-		return false, m.failWith
+		return repositories.Unchanged, m.failWith
 	}
-	_, known := m.jobs[job.ExternalID]
+	if job.Reread {
+		m.rereads = append(m.rereads, job.ExternalID)
+	}
+	before, known := m.jobs[job.ExternalID]
 	m.jobs[job.ExternalID] = job
-	return !known, nil
+	before.Reread, job.Reread = false, false
+	switch {
+	case !known:
+		return repositories.Created, nil
+	case reflect.DeepEqual(before, job):
+		return repositories.Unchanged, nil
+	}
+	return repositories.Updated, nil
 }
 
 func (m *memoryImports) Close(_ context.Context, origin, board string, _ time.Time) (int64, error) {
@@ -491,5 +530,31 @@ func TestImporterRunsEveryBoard(t *testing.T) {
 	importer.New(store, lister, boards[:1], nil, freeLock, 0).Run(ctx, time.Hour)
 	if !slices.Equal(lister.calls, []string{"greenhouse/a@RO"}) {
 		t.Fatalf("Run imports at once, then stops with its context: %v", lister.calls)
+	}
+}
+
+// A job the board lists as the store has it is not written again: the store reports it unchanged, and the run marks it
+// listed with the others, so it is neither new nor closed. A job whose page was read again is always written.
+func TestImporterMarksUnchangedJobsListed(t *testing.T) {
+	devops := fetch.Posting{ID: "1", Places: []string{"Bucharest"}, Page: fetch.Page{Title: "DevOps Engineer"}}
+	sre := fetch.Posting{ID: "2", Places: []string{"Bucharest"}, Page: fetch.Page{Title: "Site Reliability Engineer"}}
+	board := importer.Board{Company: "A", Platform: "greenhouse", Board: "a"}
+	lister := &fakeLister{postings: map[string][]fetch.Posting{"a": {devops, sre}}}
+	store := &memoryImports{jobs: map[string]models.ImportedJob{}}
+	im := importer.New(store, lister, []importer.Board{board}, nil, freeLock, time.Millisecond)
+
+	if r := im.Import(context.Background(), board); r.Err != nil || r.New != 2 || r.Kept != 2 || len(store.seen) != 0 || r.Closed != 1 {
+		t.Fatalf("first run: %+v, seen %v", r, store.seen)
+	}
+	if r := im.Import(context.Background(), board); r.Err != nil || r.New != 0 || r.Kept != 2 || !slices.Equal(store.seen, []string{"1", "2"}) {
+		t.Fatalf("an unchanged list: %+v, seen %v", r, store.seen)
+	}
+	store.seen = nil
+	lister.postings["a"][1].Page.Title = "Senior Site Reliability Engineer"
+	if r := im.Import(context.Background(), board); r.Err != nil || r.New != 0 || r.Kept != 2 || !slices.Equal(store.seen, []string{"1"}) {
+		t.Fatalf("a changed job is written, the other marked listed: %+v, seen %v", r, store.seen)
+	}
+	if len(store.rereads) != 0 {
+		t.Fatalf("a job whose list has its description is not reread: %v", store.rereads)
 	}
 }

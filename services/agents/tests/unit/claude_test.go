@@ -221,18 +221,85 @@ func TestClaudeStopsAtItsDeadlineAndRefusesHugePrompts(t *testing.T) {
 }
 
 func TestClaudeConfigFromEnv(t *testing.T) {
-	for _, name := range []string{"CLAUDE_BIN", "CLAUDE_TOKEN_FILE", "CLAUDE_MODEL", "CLAUDE_EFFORT", "CLAUDE_DEADLINE"} {
+	for _, name := range []string{"CLAUDE_BIN", "CLAUDE_TOKEN_FILE", "CLAUDE_MODEL", "CLAUDE_EFFORT", "CLAUDE_DEADLINE", "CLAUDE_CONCURRENCY"} {
 		t.Setenv(name, "")
 	}
-	equal(t, claude.ConfigFromEnv(), claude.Config{Binary: "claude", Model: claude.DefaultModel, Effort: claude.DefaultEffort, Deadline: claude.DefaultDeadline})
+	equal(t, claude.ConfigFromEnv(), claude.Config{Binary: "claude", Model: claude.DefaultModel, Effort: claude.DefaultEffort, Deadline: claude.DefaultDeadline,
+		Concurrency: claude.DefaultConcurrency})
 	t.Setenv("CLAUDE_BIN", "/usr/local/bin/claude")
 	t.Setenv("CLAUDE_TOKEN_FILE", "/run/secrets/hoply/claude_oauth_token")
 	t.Setenv("CLAUDE_MODEL", "claude-opus-5-5")
 	t.Setenv("CLAUDE_EFFORT", "medium")
 	t.Setenv("CLAUDE_DEADLINE", "90s")
+	t.Setenv("CLAUDE_CONCURRENCY", "2")
 	equal(t, claude.ConfigFromEnv(), claude.Config{Binary: "/usr/local/bin/claude", TokenFile: "/run/secrets/hoply/claude_oauth_token",
-		Model: "claude-opus-5-5", Effort: "medium", Deadline: 90 * time.Second})
+		Model: "claude-opus-5-5", Effort: "medium", Deadline: 90 * time.Second, Concurrency: 2})
 	t.Setenv("CLAUDE_DEADLINE", "soon")
+	t.Setenv("CLAUDE_CONCURRENCY", "0")
 	equal(t, claude.ConfigFromEnv().Deadline, claude.DefaultDeadline)
+	equal(t, claude.ConfigFromEnv().Concurrency, claude.DefaultConcurrency)
 	equal(t, len(claude.New(claude.Config{}).Model()), 0)
+}
+
+func TestClaudeRunsAtMostConcurrencyProcesses(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "claude")
+	body := "#!/bin/sh\necho run >> '" + dir + "/log'\ncat > /dev/null\n" +
+		"while [ ! -f '" + dir + "/release' ]; do sleep 0.02; done\ncat '" + fixture(t, "success.synthetic.json") + "'\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	runs := func() int {
+		raw, _ := os.ReadFile(filepath.Join(dir, "log"))
+		return strings.Count(string(raw), "run")
+	}
+	client := claude.New(claude.Config{Binary: script, TokenFile: tokenFile(t, "x"), Concurrency: 1})
+	done := make(chan error, 2)
+	go func() { _, err := client.Run(context.Background(), sampleRequest); done <- err }()
+	for deadline := time.Now().Add(5 * time.Second); runs() == 0; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the first run never started")
+		}
+	}
+	waiting, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	if _, err := client.Run(waiting, sampleRequest); !errors.Is(err, claude.ErrFailed) || !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("a waiter that gives up: %v", err)
+	}
+	go func() { _, err := client.Run(context.Background(), sampleRequest); done <- err }()
+	time.Sleep(100 * time.Millisecond)
+	if n := runs(); n != 1 {
+		t.Fatalf("further runs queue for the slot: %d running", n)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "release"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := runs(); n != 2 {
+		t.Fatalf("the queued run ran and the cancelled one did not: %d runs", n)
+	}
+}
+
+func TestClaudeRemembersAUsageLimit(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "claude")
+	body := "#!/bin/sh\necho run >> '" + dir + "/log'\ncat > /dev/null\ncat '" + fixture(t, "usage-limit.synthetic.json") + "'\nexit 1\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	client := claude.New(claude.Config{Binary: script, TokenFile: tokenFile(t, "x")})
+	var first, second *claude.LimitError
+	if _, err := client.Run(context.Background(), sampleRequest); !errors.As(err, &first) {
+		t.Fatalf("usage limit: %v", err)
+	}
+	if _, err := client.Run(context.Background(), sampleRequest); !errors.As(err, &second) || !second.Until.Equal(first.Until) {
+		t.Fatalf("the limit is remembered: %v", err)
+	}
+	if n := strings.Count(read(t, filepath.Join(dir, "log")), "run"); n != 1 {
+		t.Fatalf("no run until the limit resets: %d runs", n)
+	}
 }

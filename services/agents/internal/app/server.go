@@ -11,6 +11,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"agents/internal/claude"
+	"agents/internal/local"
 )
 
 // Listen binds PORT when set, otherwise the configured port.
@@ -26,8 +29,17 @@ func Listen(configuredPort int) (net.Listener, error) {
 	return net.Listen("tcp", fmt.Sprintf(":%d", port))
 }
 
+// DrainMargin is how much longer than the longest run a shutdown waits.
+const DrainMargin = 15 * time.Second
+
+// DrainTimeout outlasts the deadline of a Claude or local run, so a rollout
+// lets running runs finish. The container's stop grace period must exceed it.
+func DrainTimeout() time.Duration {
+	return max(claude.ConfigFromEnv().Deadline, local.ConfigFromEnv().Deadline) + DrainMargin
+}
+
 // Serve runs handler until ctx is cancelled, then drains in-flight requests
-// so a rollout's SIGTERM does not drop responses.
+// for DrainTimeout so a rollout's SIGTERM does not drop responses.
 func Serve(ctx context.Context, listener net.Listener, handler http.Handler) error {
 	server := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
@@ -39,7 +51,7 @@ func Serve(ctx context.Context, listener net.Listener, handler http.Handler) err
 	case <-ctx.Done():
 	}
 	slog.Info("shutdown signal received — draining connections")
-	shutdown, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	shutdown, cancel := context.WithTimeout(context.Background(), DrainTimeout())
 	defer cancel()
 	if err := server.Shutdown(shutdown); err != nil {
 		return err

@@ -40,6 +40,8 @@ type CvRepository interface {
 	Create(ctx context.Context, ident identity.IdentityContext, cv NewCv) (*models.Cv, error)
 	Get(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (*models.Cv, error)
 	List(ctx context.Context, ident identity.IdentityContext, jobID *uuid.UUID) ([]models.Cv, error)
+	// Summaries is List without the written CV: only the fields of models.CvSummary.
+	Summaries(ctx context.Context, ident identity.IdentityContext, jobID *uuid.UUID) ([]models.CvSummary, error)
 	Delete(ctx context.Context, ident identity.IdentityContext, id uuid.UUID) (bool, error)
 	// Source is the request and snapshots a CV was written from; nil when the person has no such CV.
 	Source(ctx context.Context, ident identity.IdentityContext, cvID uuid.UUID) (*Task, error)
@@ -64,14 +66,20 @@ type Task struct {
 type Queue interface {
 	// Claim moves the oldest queued CV to writing and returns it; nil when none is queued.
 	Claim(ctx context.Context) (*Task, error)
+	// Checking, Complete, Fail, Release and Touch answer ErrNotWriting when the CV is no longer being written.
 	Checking(ctx context.Context, id uuid.UUID, preview *models.Preview) error
 	Complete(ctx context.Context, id uuid.UUID, written models.Written, by models.Authorship) error
 	Fail(ctx context.Context, id uuid.UUID) error
 	// Release puts a CV the worker was writing back in the queue, or fails it once tried MaxAttempts times.
 	Release(ctx context.Context, id uuid.UUID) error
-	// Recover does what Release does for every CV left in writing or checking longer than olderThan ago.
+	// Touch marks a CV being written as alive, so Recover leaves it.
+	Touch(ctx context.Context, id uuid.UUID) error
+	// Recover does what Release does for every CV left in writing or checking, untouched for longer than olderThan.
 	Recover(ctx context.Context, olderThan time.Duration) error
 }
+
+// ErrNotWriting is why a queue change touched no CV: it is no longer being written (taken back, finished or deleted).
+var ErrNotWriting = errors.New("repositories: the CV is no longer being written")
 
 // Analyses keeps each job's analysis, so it is read once per job.
 type Analyses interface {
@@ -104,12 +112,16 @@ type Letters interface {
 // MaxAttempts is how many times the worker takes a CV before it gives up.
 const MaxAttempts = 3
 
-// StaleAfter is how long a CV may stay in writing or checking before Recover takes it back: longer than any write,
-// so a CV another live worker is writing is never queued again.
-const StaleAfter = 30 * time.Minute
+// HeartbeatEvery is how often the worker touches the CV it is writing.
+const HeartbeatEvery = time.Minute
+
+// StaleAfter is how long a CV in writing or checking may go untouched before Recover takes it back: several missed
+// heartbeats, so a CV a live worker is writing is never queued again.
+const StaleAfter = 5 * time.Minute
 
 const (
-	cvColumns = "id, job_id, status, created_at, updated_at, job_title, company, file_name, preview, written, written_by, model, refused, rules_reason, limit_until, edited_at"
+	cvColumns      = "id, job_id, status, created_at, updated_at, job_title, company, file_name, preview, written, written_by, model, refused, rules_reason, limit_until, edited_at"
+	summaryColumns = "id, job_id, status, created_at, updated_at, job_title, company"
 	// owner matches the $1 tenant.
 	owner = "customer_id = $1"
 )
@@ -257,6 +269,30 @@ func (r *PgCvRepository) List(ctx context.Context, ident identity.IdentityContex
 	return items, nil
 }
 
+func (r *PgCvRepository) Summaries(ctx context.Context, ident identity.IdentityContext, jobID *uuid.UUID) ([]models.CvSummary, error) {
+	var items []models.CvSummary
+	err := r.run(ctx, ident, func(db DBTX) error {
+		rows, err := db.Query(ctx, "SELECT "+summaryColumns+" FROM cvs WHERE "+owner+
+			" AND ($2::uuid IS NULL OR job_id = $2) ORDER BY created_at DESC, id", ident.TenantID, jobID)
+		if err != nil {
+			return err
+		}
+		items, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.CvSummary, error) {
+			var cv models.CvSummary
+			err := row.Scan(&cv.ID, &cv.JobID, &cv.Status, &cv.CreatedAt, &cv.UpdatedAt, &cv.JobTitle, &cv.Company)
+			return cv, err
+		})
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if items == nil {
+		items = []models.CvSummary{}
+	}
+	return items, nil
+}
+
 func (r *PgCvRepository) SaveTailored(ctx context.Context, ident identity.IdentityContext, id uuid.UUID, tailored models.CvDocument, ats models.Ats) (*models.Cv, error) {
 	document, err := json.Marshal(tailored)
 	if err != nil {
@@ -342,7 +378,11 @@ func (t *Task) decode(request, profile, job []byte) error {
 }
 
 func (r *PgCvRepository) Checking(ctx context.Context, id uuid.UUID, preview *models.Preview) error {
-	return r.update(ctx, id, "UPDATE cvs SET status = 'checking', preview = $2, updated_at = NOW() WHERE id = $1 AND status = 'writing'", id, preview)
+	return r.update(ctx, id, "UPDATE cvs SET status = 'checking', preview = $2, updated_at = NOW() WHERE id = $1 AND status IN ('writing', 'checking')", id, preview)
+}
+
+func (r *PgCvRepository) Touch(ctx context.Context, id uuid.UUID) error {
+	return r.update(ctx, id, "UPDATE cvs SET updated_at = NOW() WHERE id = $1 AND status IN ('writing', 'checking')", id)
 }
 
 func (r *PgCvRepository) Complete(ctx context.Context, id uuid.UUID, written models.Written, by models.Authorship) error {
@@ -374,17 +414,23 @@ func (r *PgCvRepository) Recover(ctx context.Context, olderThan time.Duration) e
 	return nil
 }
 
-// update changes the CV id inside a transaction bound to its tenant, so row-level security admits the change.
+// update changes the CV id inside a transaction bound to its tenant, so row-level security admits the change; it
+// answers ErrNotWriting when query changed no row.
 func (r *PgCvRepository) update(ctx context.Context, id uuid.UUID, query string, args ...any) error {
+	var changed int64
 	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "SELECT set_config('app.current_tenant', COALESCE(cv_tenant($1)::text, ''), true)", id); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, query, args...)
+		tag, err := tx.Exec(ctx, query, args...)
+		changed = tag.RowsAffected()
 		return err
 	})
 	if err != nil {
 		return apperrors.FromDatabase(err)
+	}
+	if changed == 0 {
+		return ErrNotWriting
 	}
 	return nil
 }

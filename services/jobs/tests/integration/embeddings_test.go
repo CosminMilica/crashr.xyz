@@ -214,3 +214,71 @@ func TestRoleEmbeddingsArePrivate(t *testing.T) {
 		t.Errorf("bob reads ana's roles: %v %v", got, err)
 	}
 }
+
+// Vectors read once are kept decoded, by job, model and ad_hash, at most the cache's size; the database still decides
+// which are current and which the caller may read.
+func TestJobVectorsAreKeptInMemoryByAdVersion(t *testing.T) {
+	ctx := context.Background()
+	schema := migrated(t)
+	pool := asAppRole(t, schema)
+	importer := repositories.NewPgJobRepository(pool)
+	jobs := repositories.NewPgJobRepository(pool).WithScope(bindTenant(pool))
+	embeddings := repositories.NewPgEmbeddingRepository(pool).WithScope(bindTenant(pool))
+	ana, bob := identity.New(uuid.New(), "ana"), identity.New(uuid.New(), "bob")
+	importJob := func(id, hash string) {
+		t.Helper()
+		if _, err := importer.Import(ctx, models.ImportedJob{JobInput: models.JobInput{Title: "Engineer " + id, Country: "Romania",
+			URL: "https://x.example/" + id, Source: "import", ReadFrom: "ats_api"}, Origin: "workday", ExternalID: id, Board: "x", AdHash: hash}, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	importJob("1", "v1")
+	importJob("2", "v1")
+	catalog, err := jobs.List(ctx, ana, models.JobFilter{})
+	if err != nil || len(catalog) != 2 {
+		t.Fatalf("catalog: %v %v", catalog, err)
+	}
+	if catalog[0].Title != "Engineer 1" {
+		catalog[0], catalog[1] = catalog[1], catalog[0]
+	}
+	mine, err := jobs.Create(ctx, ana, models.JobInput{Title: "Mine", Source: "text", ReadFrom: "text"}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash := "v1"
+	rows := []repositories.Embedding{{JobID: catalog[0].ID, Model: "bge-m3", AdHash: &hash, Vector: []float32{1, 0}},
+		{JobID: catalog[1].ID, Model: "bge-m3", AdHash: &hash, Vector: []float32{0, 1}}}
+	if err := embeddings.Save(ctx, ana, rows); err != nil {
+		t.Fatal(err)
+	}
+	if err := embeddings.Save(ctx, ana, []repositories.Embedding{{JobID: mine.ID, Model: "bge-m3", Mine: true, Vector: []float32{1, 1}}}); err != nil {
+		t.Fatal(err)
+	}
+	ids := []uuid.UUID{catalog[0].ID, catalog[1].ID, mine.ID}
+	if got, err := embeddings.Vectors(ctx, ana, ids, "bge-m3"); err != nil || len(got) != 3 || embeddings.Cached() != 3 {
+		t.Fatalf("first read: %v %v, %d cached", got, err, embeddings.Cached())
+	}
+	// A vector rewritten under the same ad version is the one kept in memory; a person's own one stays theirs.
+	if _, err := schema.Admin.Exec(ctx, "UPDATE "+schema.Name+".job_embeddings SET vector = '{9,9}'"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := embeddings.Vectors(ctx, bob, ids, "bge-m3"); err != nil || len(got) != 2 || got[catalog[0].ID][0] != 1 || got[mine.ID] != nil {
+		t.Fatalf("bob reads the kept catalog vectors only: %v %v", got, err)
+	}
+	// A changed ad leaves its vector out, and its new vector is read again.
+	importJob("1", "v2")
+	if got, err := embeddings.Vectors(ctx, ana, ids, "bge-m3"); err != nil || len(got) != 2 || got[catalog[0].ID] != nil {
+		t.Fatalf("a changed ad's vector is left out: %v %v", got, err)
+	}
+	changed := "v2"
+	if err := embeddings.Save(ctx, ana, []repositories.Embedding{{JobID: catalog[0].ID, Model: "bge-m3", AdHash: &changed, Vector: []float32{3, 4}}}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := embeddings.Vectors(ctx, ana, ids, "bge-m3"); err != nil || len(got) != 3 || got[catalog[0].ID][0] != 3 {
+		t.Fatalf("the new vector is read: %v %v", got, err)
+	}
+	small := embeddings.WithCacheSize(1)
+	if got, err := small.Vectors(ctx, ana, ids, "bge-m3"); err != nil || len(got) != 3 || small.Cached() != 1 {
+		t.Fatalf("a cache of one keeps one: %v %v, %d cached", got, err, small.Cached())
+	}
+}

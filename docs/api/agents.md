@@ -30,7 +30,7 @@ Run      { id, caller, task, provider, model, outcome, duration_ms, created_at }
 (`requirements=local,analyze=claude`), else on Claude: with no setting, nothing changes for a caller. For a local run
 `model` is an alias of the gateway (`fast`, `fast-alt`, `tiny`; the default is `LOCAL_LLM_MODEL`), `effort` is ignored,
 and the gateway holds the answer to `schema`. A call moved to local by `AGENTS_PROVIDERS` runs on `LOCAL_LLM_MODEL`:
-the `model` it names is Claude's. An embedding takes at most 256 texts of at most 8,000 bytes each.
+the `model` it names is Claude's. An embedding takes at most 64 texts of at most 8,000 bytes each.
 
 ## Callers
 

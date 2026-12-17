@@ -9,6 +9,7 @@ import App from './App.vue'
 import router from './router'
 import { auth } from './auth'
 import { queryClient } from './providers/query-client'
+import { prefetchSignedIn } from './prefetch'
 import { createAppHead } from './providers/head'
 import { configureApiClient } from '@/shared/api/client'
 import { preferDarkColorMode } from '@/custom/theme/color-mode'
@@ -39,9 +40,10 @@ async function bootstrap() {
   // The authentication contract (./auth.ts) starts here, and the app does not wait for it:
   // the guards wait (a bounded time), so a sign-in that never answers ends on the
   // auth_stuck page instead of a blank one.
-  auth.init?.().catch((error: unknown) => {
+  const started = auth.init?.().catch((error: unknown) => {
     console.error('The authentication contract failed to start.', error)
   })
+  void prefetchSignedIn(started, auth, queryClient)
   // The gateway keeps the session in an HttpOnly cookie: no bearer token.
   configureApiClient({
     getToken: async () => null,

@@ -282,8 +282,13 @@ export function createCvBackend(sources: CvSources, {
       entry.pending = Math.max(0, entry.pending - 1)
       return { status: 200, body: answer }
     },
-    list(jobId: string | null): Answer {
-      return { status: 200, body: { items: cvs.filter(entry => !jobId || entry.cv.job_id === jobId).map(view) } }
+    /** GET /cvs; `view=summary` sends each CV's id, job, status, dates, title and company only. */
+    list(jobId: string | null, summary = false): Answer {
+      const items = cvs.filter(entry => !jobId || entry.cv.job_id === jobId).map(view)
+      return {
+        status: 200,
+        body: { items: summary ? items.map(({ id, job_id, status, created_at, updated_at, job_title, company }) => ({ id, job_id, status, created_at, updated_at, job_title, company })) : items },
+      }
     },
     letters,
     letterFiles,
@@ -607,7 +612,10 @@ export function cvServiceHandlers(sources: CvSources, options: CvBackendOptions 
       http.post('*/api/cv/v1/cv-imports', async ({ request }) => reply(backend.importCv((await request.arrayBuffer()).byteLength))),
       http.get('*/api/cv/v1/jobs/:jobId/probe', ({ params }) => reply(backend.probe(String(params.jobId)))),
       http.post('*/api/cv/v1/cvs', async ({ request }) => reply(backend.create(await request.json().catch(() => null)))),
-      http.get('*/api/cv/v1/cvs', ({ request }) => reply(backend.list(new URL(request.url).searchParams.get('job_id')))),
+      http.get('*/api/cv/v1/cvs', ({ request }) => {
+        const params = new URL(request.url).searchParams
+        return reply(backend.list(params.get('job_id'), params.get('view') === 'summary'))
+      }),
       http.get('*/api/cv/v1/cvs/:id', ({ params }) => reply(backend.get(String(params.id)))),
       http.delete('*/api/cv/v1/cvs/:id', ({ params }) => reply(backend.remove(String(params.id)))),
       http.get('*/api/cv/v1/cvs/:id/profile-entries', ({ params }) => reply(backend.profileEntries(String(params.id)))),

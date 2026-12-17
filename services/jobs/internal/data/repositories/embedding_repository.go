@@ -51,16 +51,28 @@ type EmbeddingRepository interface {
 	SaveRoles(ctx context.Context, ident identity.IdentityContext, model string, vectors map[string][]float32) error
 }
 
-// PgEmbeddingRepository is the PostgreSQL implementation.
+// PgEmbeddingRepository is the PostgreSQL implementation. It keeps the vectors it read decoded in memory, by job, model
+// and ad_hash; the database still says, under the caller's tenant, which of them the caller may read and are current.
 type PgEmbeddingRepository struct {
 	scope Scope
+	cache *vectorCache
 }
 
 func NewPgEmbeddingRepository(pool *pgxpool.Pool) *PgEmbeddingRepository {
 	return &PgEmbeddingRepository{scope: func(_ context.Context, _ identity.IdentityContext, fn func(DBTX) error) error {
 		return fn(pool)
-	}}
+	}, cache: newVectorCache(VectorCacheSize)}
 }
+
+// WithCacheSize returns a copy that keeps at most size vectors in memory, in a cache of its own.
+func (r *PgEmbeddingRepository) WithCacheSize(size int) *PgEmbeddingRepository {
+	sized := *r
+	sized.cache = newVectorCache(size)
+	return &sized
+}
+
+// Cached is how many vectors the repository keeps in memory.
+func (r *PgEmbeddingRepository) Cached() int { return r.cache.len() }
 
 // WithScope returns a copy whose queries run through scope.
 func (r *PgEmbeddingRepository) WithScope(scope Scope) *PgEmbeddingRepository {
@@ -75,21 +87,45 @@ func (r *PgEmbeddingRepository) Vectors(ctx context.Context, ident identity.Iden
 		return vectors, nil
 	}
 	err := r.run(ctx, ident, func(db DBTX) error {
-		rows, err := db.Query(ctx, "SELECT e.job_id, e.vector FROM job_embeddings e JOIN jobs j ON j.id = e.job_id "+
+		rows, err := db.Query(ctx, "SELECT e.job_id, COALESCE(e.ad_hash, '') FROM job_embeddings e JOIN jobs j ON j.id = e.job_id "+
 			"WHERE e.job_id = ANY($1) AND e.model = $2 AND e.ad_hash IS NOT DISTINCT FROM j.ad_hash", ids, model)
 		if err != nil {
 			return err
 		}
-		defer rows.Close()
-		for rows.Next() {
-			var id uuid.UUID
-			var vector []float32
-			if err := rows.Scan(&id, &vector); err != nil {
-				return err
-			}
-			vectors[id] = vector
+		current := map[uuid.UUID]vectorKey{}
+		var id uuid.UUID
+		var adHash string
+		if _, err := pgx.ForEachRow(rows, []any{&id, &adHash}, func() error {
+			current[id] = vectorKey{job: id, model: model, adHash: adHash}
+			return nil
+		}); err != nil {
+			return err
 		}
-		return rows.Err()
+		var missing []uuid.UUID
+		for id, key := range current {
+			if vector, ok := r.cache.get(key); ok {
+				vectors[id] = vector
+			} else {
+				missing = append(missing, id)
+			}
+		}
+		if len(missing) == 0 {
+			return nil
+		}
+		if rows, err = db.Query(ctx, "SELECT job_id, COALESCE(ad_hash, ''), vector FROM job_embeddings WHERE job_id = ANY($1) AND model = $2",
+			missing, model); err != nil {
+			return err
+		}
+		var vector []float32
+		_, err = pgx.ForEachRow(rows, []any{&id, &adHash, &vector}, func() error {
+			if key := current[id]; key.adHash == adHash {
+				vectors[id] = vector
+				r.cache.put(key, vector)
+			}
+			vector = nil
+			return nil
+		})
+		return err
 	})
 	return vectors, err
 }

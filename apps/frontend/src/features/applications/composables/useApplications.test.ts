@@ -53,6 +53,36 @@ describe('useApplicationMutations', () => {
     expect(queryClient.getQueryData(applicationKeys.skips)).toEqual([])
   })
 
+  it('puts back only the refused job, keeping another change still on its way', async () => {
+    useServices()
+    const { queryClient, api } = setup()
+    await settle()
+    let answer!: () => void
+    const gate = new Promise<void>((resolve) => { answer = resolve })
+    const refused = async () => {
+      await gate
+      return HttpResponse.json({ message: 'no' }, { status: 500 })
+    }
+    server.use(
+      http.put(`*/api/applications/v1/applications/${seedId(1)}`, refused),
+      http.put(`*/api/applications/v1/skips/${seedId(3)}`, refused),
+    )
+    const pending = [hold('put', `*/api/applications/v1/applications/${seedId(2)}`), hold('put', `*/api/applications/v1/skips/${seedId(4)}`)]
+    api().setStatus.mutate({ jobId: seedId(1), status: 'saved' })
+    api().setStatus.mutate({ jobId: seedId(2), status: 'saved' })
+    api().skip.mutate({ jobId: seedId(3) })
+    api().skip.mutate({ jobId: seedId(4) })
+    await settle(1)
+    expect(queryClient.getQueryData<Application[]>(applicationKeys.list)!.map(item => item.job_id)).toEqual([seedId(2), seedId(1)])
+    expect(queryClient.getQueryData(applicationKeys.skips)).toEqual([seedId(3), seedId(4)])
+    answer()
+    await settle()
+    expect(queryClient.getQueryData<Application[]>(applicationKeys.list)!.map(item => item.job_id)).toEqual([seedId(2)])
+    expect(queryClient.getQueryData(applicationKeys.skips)).toEqual([seedId(4)])
+    pending.forEach(request => request.release())
+    await settle()
+  })
+
   it('shows the new status at once, by the service’s rules', async () => {
     const { applications } = useServices()
     applications.track(seedId(1), 'applied')

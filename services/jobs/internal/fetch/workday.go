@@ -146,7 +146,7 @@ func (r *Reader) workday(ctx context.Context, board string, country Country) (po
 }
 
 // workdayJSON calls a Workday site through one guard for all of them: the sites answer 429 to a caller that is too
-// fast across tenants, so their requests go one at a time, WorkdayPause apart, and stop for the run after failing.
+// fast across tenants, so their requests go WorkdayPause apart and stop for the run after failing.
 func (r *Reader) workdayJSON(ctx context.Context, method, api string, body any) ([]byte, error) {
 	return r.guardedJSON(ctx, &r.workdays, r.opts.WorkdayPause, method, api, body)
 }

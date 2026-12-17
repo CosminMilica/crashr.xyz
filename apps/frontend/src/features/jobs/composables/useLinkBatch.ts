@@ -16,9 +16,9 @@ export function useLinkBatch() {
     queryFn: jobsApi.batch,
     refetchInterval: query => (query.state.data?.status === 'running' ? BATCH_POLL_MS : false),
   })
-  // A job the batch adds joins the lists.
+  // A job the batch adds joins the lists the next time they are shown; the batch's own list asks for it by id already.
   watch(() => (batch.data.value?.counts.added ?? 0), (added, before) => {
-    if (added > (before ?? 0)) client.invalidateQueries({ queryKey: ['jobs', 'list'] })
+    if (added > (before ?? 0)) client.invalidateQueries({ queryKey: ['jobs', 'list'], refetchType: 'none' })
   })
   return {
     batch,

@@ -3,8 +3,8 @@ import { server } from '@/shared/mocks/node'
 import { click, button, hold, mountPage, settle, type, useServices } from '@/test/crashr'
 import { jobsServiceHandlers } from '@/test/jobs-service'
 import { sampleProfile } from '@/test/profile-service'
-import { jobsApi } from '../api/jobsApi'
-import { DECK_LIMIT, SEARCH_DELAY_MS } from '../composables/useDeck'
+import { jobsApi, PAGE_LIMIT } from '../api/jobsApi'
+import { SEARCH_DELAY_MS } from '../composables/useDeck'
 import JobSearch from './JobSearch.vue'
 
 const text = () => document.body.textContent ?? ''
@@ -29,18 +29,40 @@ afterEach(() => {
 })
 
 describe('Find jobs, its requests', () => {
-  it('asks for every job up to the service maximum, and says when there are more', async () => {
+  it('asks for every job the filters find, a page at a time, and ranks them all', async () => {
     const { jobs } = useServices(person())
     const seed = jobs.jobs[1]!
-    for (let at = 0; at < DECK_LIMIT + 30; at += 1) {
+    for (let at = 0; at < 2 * PAGE_LIMIT + 30; at += 1) {
       jobs.jobs.push({ ...structuredClone(seed), id: `44444444-0000-4000-8000-${String(at).padStart(12, '0')}`, title: `Engineer ${at}`, company: `Company ${at}` })
     }
     const sent = searches()
     await mountPage(JobSearch)
     await settle()
-    expect(sent.every(params => params.get('limit') === String(DECK_LIMIT))).toBe(true)
-    expect(text()).toContain(`from the newest ${DECK_LIMIT} of ${DECK_LIMIT + 34}: narrow the filters to see the rest`)
+    expect(sent.map(params => [params.get('limit'), params.get('offset')])).toEqual([[String(PAGE_LIMIT), null], [String(PAGE_LIMIT), String(PAGE_LIMIT)], [String(PAGE_LIMIT), String(2 * PAGE_LIMIT)]])
+    expect(Number(/([\d,]+) jobs left/.exec(text())![1]!.replace(/,/g, ''))).toBeGreaterThan(2 * PAGE_LIMIT)
+    expect(text()).not.toContain('narrow the filters')
     expect(rows()).toBeGreaterThan(0)
+  })
+
+  it('filters the typed search in the browser, as the service would, without asking it again', async () => {
+    const { jobs } = useServices(person())
+    jobs.jobs[0]!.title = 'Inginer Rețele Ștefănești'
+    await mountPage(JobSearch)
+    await settle()
+    const sent = searches()
+    vi.useFakeTimers()
+    const field = document.querySelector<HTMLInputElement>('input[aria-label="What"]')!
+    for (const value of ['r', 're', 'retele stef']) {
+      field.value = value
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+      await vi.advanceTimersByTimeAsync(50)
+    }
+    await vi.advanceTimersByTimeAsync(SEARCH_DELAY_MS)
+    vi.useRealTimers()
+    await settle()
+    expect(sent).toHaveLength(0)
+    expect(rows()).toBe(1)
+    expect(document.querySelector('[data-test="job-tile"]')!.getAttribute('aria-label')).toContain('Inginer Rețele Ștefănești')
   })
 
   it('searches the typed location once the typing pauses, and a city chip at once', async () => {

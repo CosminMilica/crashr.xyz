@@ -87,7 +87,7 @@ func TestPostaRomanaListsItsJobsAndKeepsTheOnesInTheDomains(t *testing.T) {
 	same(t, byID["56385"].Page.Title, "Key account manager · Unitatea de Afaceri Servicii Financiare – Vânzări servicii financiare")
 
 	courier := byID["61476"]
-	if courier.Closed || courier.Page.ClosesAt == nil || courier.Page.ClosesAt.UTC().Format(time.DateTime) != "2027-05-25 21:59:59" {
+	if courier.Closed || courier.Page.ClosesAt == nil || courier.Page.ClosesAt.UTC().Format(time.DateTime) != "2027-05-25 20:59:59" {
 		t.Fatalf("an ad's last day to apply is its closes_at: %+v", courier.Page.ClosesAt)
 	}
 	if past := byID["58249"]; !past.Closed || past.URL == "" {

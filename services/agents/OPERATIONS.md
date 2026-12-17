@@ -148,9 +148,11 @@ database-level tenant isolation; `migrate down` logs the warning
 ## Graceful shutdown
 
 `cmd/server` cancels its context on `SIGINT` or `SIGTERM`; `app.Serve` stops
-accepting connections and drains in-flight requests for up to 20 seconds,
-logging `shutdown signal received — draining connections`. Set the container
-termination grace period above your slowest request.
+accepting connections and drains in-flight requests for the longer of
+`CLAUDE_DEADLINE` and `LOCAL_LLM_DEADLINE` plus 15 seconds (195 seconds by
+default), logging `shutdown signal received — draining connections`. Keep the
+container's stop grace period above it (`stop_grace_period: 200s` in
+`docker-compose.yml`), or a rollout kills the runs in flight.
 
 ## Health checks
 

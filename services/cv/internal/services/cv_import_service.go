@@ -32,6 +32,11 @@ func (s *CvService) ImportCV(ctx context.Context, ident identity.IdentityContext
 	if len(file) > cvimport.MaxFile {
 		return nil, invalid("file", cvimport.TooLarge)
 	}
+	key := "cv-import/" + ident.TenantID.String() + "/" + ident.Subject
+	if !s.startAsking(key) {
+		return nil, apperrors.New(apperrors.ConstraintViolation, "A CV is already being read: wait for it to finish")
+	}
+	defer s.forget(key)
 	text, err := cvimport.Text(file)
 	if err != nil {
 		return nil, invalid("file", cvimport.Describe(err))
@@ -39,11 +44,6 @@ func (s *CvService) ImportCV(ctx context.Context, ident identity.IdentityContext
 	if s.cvReader == nil {
 		return &models.CvImport{Status: models.ImportFailed, Reason: models.RulesOff}, nil
 	}
-	key := "cv-import/" + ident.TenantID.String() + "/" + ident.Subject
-	if !s.startAsking(key) {
-		return nil, apperrors.New(apperrors.ConstraintViolation, "A CV is already being read: wait for it to finish")
-	}
-	defer s.forget(key)
 	result := s.cvReader.ReadCV(ctx, text)
 	return &result, nil
 }
