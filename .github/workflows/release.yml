@@ -69,6 +69,9 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
         run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+      # The docker driver pushes Docker media types; the manifests job annotates the index, which needs OCI ones.
+      - name: Set up the builder
+        run: docker buildx create --use --driver docker-container
       - name: Build and push
         env:
           VERSION: ${{ needs.version.outputs.version }}
@@ -85,7 +88,7 @@ jobs:
             context="services/$NAME"
             set -- --build-context packages=packages --build-context project_root=.
           fi
-          docker buildx build --push --platform "linux/$ARCH" --tag "${image}:${VERSION}-${ARCH}" "$@" \
+          docker buildx build --platform "linux/$ARCH" --output "type=image,name=${image}:${VERSION}-${ARCH},push=true,oci-mediatypes=true" "$@" \
             --label "org.opencontainers.image.source=$SOURCE" \
             --label "org.opencontainers.image.version=$VERSION" \
             --label "org.opencontainers.image.revision=$REVISION" \
