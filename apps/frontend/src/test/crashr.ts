@@ -1,3 +1,4 @@
+import { expect, vi } from 'vitest'
 import { defineComponent, h, type Component } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -64,12 +65,17 @@ interface MountOptions {
 
 const queryClients: QueryClient[] = []
 
-/** Stops the queries of the pages a test mounted, so one left polling sends nothing into the next test. */
-export function stopPages() {
-  queryClients.splice(0).forEach((queryClient) => {
+/**
+ * Stops the pages a test mounted, so nothing they started reaches the next test's services: their queries stop polling
+ * and the writes already sent land first.
+ */
+export async function stopPages() {
+  const stopping = queryClients.splice(0)
+  for (const queryClient of stopping) {
     queryClient.getQueryCache().getAll().forEach(query => [...query.observers].forEach(observer => observer.destroy()))
-    queryClient.clear()
-  })
+  }
+  await vi.waitFor(() => expect(stopping.every(queryClient => queryClient.isMutating() === 0)).toBe(true), { timeout: 5000 })
+  stopping.forEach(queryClient => queryClient.clear())
 }
 
 /** A page as the app renders it: inside UApp, with a router, Pinia and a query client of its own. */
