@@ -53,3 +53,7 @@ postgres-data/
 .forge/coverage/
 *.forge-merge
 
+
+# arix
+/.arix/
+/.arix-security/

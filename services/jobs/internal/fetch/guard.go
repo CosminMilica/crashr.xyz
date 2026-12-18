@@ -82,7 +82,7 @@ func (r *Reader) guarded(ctx context.Context, g *guard, pause time.Duration, cal
 	g.paused, g.until = false, time.Time{}
 	start := now
 	if !g.last.IsZero() {
-		if next := g.last.Add(pause + rand.N(pause/10+1)); next.After(now) {
+		if next := g.last.Add(pause + rand.N(pause/10+1)); next.After(now) { // #nosec G404 -- jitter between fetches, not a secret
 			start = next
 		}
 	}

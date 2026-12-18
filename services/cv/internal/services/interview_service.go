@@ -147,7 +147,7 @@ func (s *CvService) WriteInterview(ctx context.Context, ident identity.IdentityC
 		return nil, err
 	}
 	if s.startAsking(key) {
-		go func() {
+		go func() { // #nosec G118 -- the work outlives the request on purpose; background() gives it its own deadline
 			defer s.doneAsking(key)
 			ctx, cancel := background(ident, InterviewTimeout+StoriesTimeout)
 			defer cancel()

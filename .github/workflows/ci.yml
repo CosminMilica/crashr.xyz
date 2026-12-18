@@ -1,109 +1,32 @@
-name: CI (go service)
+name: CI
 
+# The checks, the tenant isolation tests, the images and releases run through arix (arix.yaml); see
+# docs/release.md. quality.yml runs forge's generated-code gates beside it.
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-permissions:
-  contents: read
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release from main, e.g. 1.0.0; empty takes it from the commits
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  lint-and-test:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include: [{"name": "profile", "path": "services/profile", "language": "go", "runtime": "1.27"}, {"name": "jobs", "path": "services/jobs", "language": "go", "runtime": "1.27"}, {"name": "applications", "path": "services/applications", "language": "go", "runtime": "1.27"}, {"name": "cv", "path": "services/cv", "language": "go", "runtime": "1.27"}, {"name": "agents", "path": "services/agents", "language": "go", "runtime": "1.27"}]
-    defaults:
-      run:
-        working-directory: ${{ matrix.path }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: ${{ matrix.path }}/go.mod
-          cache-dependency-path: ${{ matrix.path }}/go.sum
-      - name: Format, vet, lint, build and test
-        run: |
-          test -z "$(gofmt -l .)"
-          go mod verify
-          go vet ./...
-          go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
-          go build ./...
-          go test -count=1 ./tests/unit/...
-      - name: Audit dependencies
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
-
-  # The production build type-checks the frontend (vue-tsc); the quality workflow runs its tests but not the build.
-  # It installs from the frontend's own lockfile, as its Dockerfile does.
-  frontend-build:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/frontend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '26'
-          cache: npm
-          cache-dependency-path: apps/frontend/package-lock.json
-      - name: Install
-        run: npm ci
-      - name: Lint, type-check and build
-        run: |
-          npm run lint
-          npm run build
-
-  # database.rls_app_role: the tenant isolation tests run as the role the
-  # service runs as, created by deploy/compose/db-app-role.sh over the real
-  # migrations, against a Postgres service container.
-  tenant-isolation:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include: [{"name": "profile", "path": "services/profile", "runtime": "", "db_name": "profile", "app_role": "profile_app"}, {"name": "jobs", "path": "services/jobs", "runtime": "", "db_name": "jobs", "app_role": "jobs_app"}, {"name": "applications", "path": "services/applications", "runtime": "", "db_name": "applications", "app_role": "applications_app"}, {"name": "cv", "path": "services/cv", "runtime": "", "db_name": "cv", "app_role": "cv_app"}, {"name": "agents", "path": "services/agents", "runtime": "", "db_name": "agents", "app_role": "agents_app"}]
-    services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: ${{ matrix.db_name }}
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-    env:
-      OWNER_URL: postgresql://postgres:postgres@localhost:5432/${{ matrix.db_name }}?sslmode=disable
-      APP_ROLE_URL: postgresql://${{ matrix.app_role }}:ci-app-role@localhost:5432/${{ matrix.db_name }}?sslmode=disable
-    defaults:
-      run:
-        working-directory: ${{ matrix.path }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: ${{ matrix.path }}/go.mod
-          cache-dependency-path: ${{ matrix.path }}/go.sum
-      - name: Migrate as the owner
-        env:
-          ENV: development
-          DATABASE_URL: ${{ env.OWNER_URL }}
-        run: go run ./cmd/migrate up
-      - name: Create the app role
-        env:
-          DB_OWNER_URL: ${{ env.OWNER_URL }}
-          APP_DB_ROLE: ${{ matrix.app_role }}
-          APP_DB_PASSWORD: ci-app-role
-        run: sh "$GITHUB_WORKSPACE/deploy/compose/db-app-role.sh"
-      - name: Tenant isolation as the app role
-        env:
-          DATABASE_URL: ${{ env.OWNER_URL }}
-          APP_ROLE_DATABASE_URL: ${{ env.APP_ROLE_URL }}
-          REQUIRE_APP_ROLE_TEST: "1"
-        run: go test -count=1 -run '^TestRLS' -v ./tests/integration/...
+  arix:
+    name: arix
+    uses: CosminMilica/arix/.github/workflows/pipeline.yml@1bf5269eae4556389ef164f02dd7258da323ab22 # v0.5.0
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    with:
+      version: ${{ inputs.version || '' }}

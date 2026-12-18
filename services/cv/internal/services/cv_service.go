@@ -267,7 +267,7 @@ func (s *CvService) probe(ctx context.Context, ident identity.IdentityContext, j
 		s.doneAsking(key)
 		return nil, err
 	}
-	go s.ask(ident, key, jobID, fingerprint, questions)
+	go s.ask(ident, key, jobID, fingerprint, questions) // #nosec G118 -- the work outlives the request on purpose; background() gives it its own deadline
 	return &models.Probe{Status: models.ProbePending, Questions: []models.ProbeQuestion{}}, nil
 }
 

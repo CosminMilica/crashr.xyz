@@ -283,7 +283,7 @@ func (s *CvService) think(ctx context.Context, ident identity.IdentityContext, s
 		return thinking, err
 	}
 	source := models.PracticeSource{Job: job, Profile: profile, Language: session.Language, Round: session.Round, Question: current.Question, Answer: answer}
-	go func() {
+	go func() { // #nosec G118 -- the work outlives the request on purpose; background() gives it its own deadline
 		defer s.doneAsking(key)
 		ctx, cancel := background(ident, PracticeTimeout)
 		defer cancel()

@@ -99,7 +99,7 @@ func (s *CvService) WriteLetter(ctx context.Context, ident identity.IdentityCont
 		return nil, err
 	}
 	if s.startAsking(key) {
-		go func() {
+		go func() { // #nosec G118 -- the work outlives the request on purpose; background() gives it its own deadline
 			defer s.doneAsking(key)
 			ctx, cancel := background(ident, LetterTimeout)
 			defer cancel()
