@@ -509,6 +509,31 @@ export function sourceLine(job: Pick<Job, 'sample' | 'source' | 'url' | 'added_b
   return job.url ? words.via(hostOf(job.url)) : words.catalog
 }
 
+/** Where the ad was read from, without its dates: the facts show those. */
+export function viaLine(job: Parameters<typeof sourceLine>[0]): string {
+  return sourceLine({ ...job, posted_at: null, closes_at: null })
+}
+
+export interface JobFact {
+  icon: string
+  label: string
+}
+
+/** The job's facts as short labels: place, areas, level, years, when it was posted and until when it takes applications. */
+export function jobFacts(job: Pick<Job, 'city' | 'work_mode' | 'areas' | 'level' | 'years_required' | 'posted_at' | 'closes_at'>, now = new Date()): JobFact[] {
+  const words = t.value.jobs.jobPage
+  const closes = job.closes_at ? new Date(job.closes_at) : null
+  const facts: Array<JobFact | null> = [
+    { icon: 'i-lucide-map-pin', label: placeOf(job) },
+    job.areas.length ? { icon: 'i-lucide-layers', label: job.areas.map(areaLabel).join(', ') } : null,
+    levelLabel(job.level) ? { icon: 'i-lucide-signal', label: levelLabel(job.level) } : null,
+    job.years_required ? { icon: 'i-lucide-briefcase', label: words.years(job.years_required) } : null,
+    job.posted_at ? { icon: 'i-lucide-calendar', label: words.postedOn(postedAgo(job.posted_at, now)) } : null,
+    closes && closes > now ? { icon: 'i-lucide-hourglass', label: words.applyBy(formatDate(closes, { day: 'numeric', month: 'short' })) } : null,
+  ]
+  return facts.filter(fact => fact !== null)
+}
+
 /** "Iași, hybrid", from the city and the work mode. */
 export function placeOf(job: Pick<Job, 'city' | 'work_mode'>): string {
   return [job.city, modeLabel(job.work_mode).toLowerCase()].filter(Boolean).join(', ') || t.value.jobs.match.noLocation
