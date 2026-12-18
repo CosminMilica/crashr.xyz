@@ -289,6 +289,13 @@ export const en = {
     niceToHave: 'Nice to have',
     perks: 'Why people like it here',
     about: (company: string) => `About ${company}`,
+    facts: 'About the job',
+    years: (years: number) => `${years}+ ${years === 1 ? 'year' : 'years'}`,
+    postedOn: (ago: string) => `Posted ${ago}`,
+    applyBy: (date: string) => `Apply by ${date}`,
+    youHave: 'You have this',
+    showAll: (count: number) => `Show all (${count})`,
+    showLess: 'Show less',
   },
   /** What a job read from an ad must look like before it is saved. */
   validation: {
@@ -571,6 +578,13 @@ export const ro: typeof en = {
     niceToHave: 'De preferat',
     perks: 'De ce le place oamenilor aici',
     about: (company: string) => `Despre ${company}`,
+    facts: 'Despre job',
+    years: (years: number) => `${years}+ ${years === 1 ? 'an' : years >= 20 ? 'de ani' : 'ani'}`,
+    postedOn: (ago: string) => `Publicat ${ago}`,
+    applyBy: (date: string) => `Înscrieri până pe ${date}`,
+    youHave: 'Ai asta',
+    showAll: (count: number) => `Arată tot (${count})`,
+    showLess: 'Arată mai puțin',
   },
   validation: {
     title: 'Adaugă titlul jobului.',

@@ -330,6 +330,42 @@ func TestReadHeadingVocabularyAndIgnoredSections(t *testing.T) {
 	}
 }
 
+func TestReadBankAndRomanianHeadings(t *testing.T) {
+	// A Société Générale ad as its page lays it out.
+	ad := strings.Join([]string{
+		"Misiune", "Responsabilitati:", "· Analizeaza specificatiile business si dezvolta aplicatii BI;",
+		"Profil", "Cunostinte de specialitate:", "ü Windows, AIX, Informix / Oracle/SAS ;", "ü Baze de date relationale;",
+		"· Cunostinte si experienta in utilizarea conceptelor de ETL;",
+		"Evoluţie", "- A multinational working environment", "Descriere", "BRD is committed to promote diversity.",
+	}, "\n")
+	got := extract.Read(ad, extract.Hints{})
+	if !slices.Equal(got.Responsibilities, []string{"Analizeaza specificatiile business si dezvolta aplicatii BI;"}) ||
+		!slices.Equal(got.Qualifications, []string{"Windows, AIX, Informix / Oracle/SAS ;", "Baze de date relationale;",
+			"Cunostinte si experienta in utilizarea conceptelor de ETL;"}) ||
+		!slices.Equal(got.Perks, []string{"A multinational working environment"}) || got.AboutCompany != "BRD is committed to promote diversity." {
+		t.Errorf("the bank's sections: %+v", got)
+	}
+	for _, heading := range []string{"Skills", "Skills:", "Profile required", "Profil", "Profilul tău", "Candidate profile",
+		"What we need from you:", "What are we looking for:", "Required Qualifications", "REQUIRED SKILLS AND QUALIFICATIONS",
+		"The Requirements", "WE WOULD BE DELIGHTED TO SEE THAT YOU HAVE:", "Dacă știi despre tine că ai:"} {
+		if got := extract.Read("T\n"+heading+"\n- Docker", extract.Hints{}); !slices.Equal(got.Qualifications, []string{"Docker"}) {
+			t.Errorf("%q opens the requirements: %+v", heading, got)
+		}
+	}
+	for _, heading := range []string{"Well-being & Benefits", "We Offer:", "OUR OFFER FOR YOU:", "Compensation & benefits",
+		"Ce vei primi în schimb?", "💛 Ce îți oferim?"} {
+		if got := extract.Read("T\nRequirements\n- Go\n"+heading+"\n- Lunch tickets", extract.Hints{}); !slices.Equal(got.Perks, []string{"Lunch tickets"}) {
+			t.Errorf("%q opens the perks: %+v", heading, got)
+		}
+	}
+	if got := extract.Read("T\nDescriere\n- Build Go services", extract.Hints{}); got.AboutCompany != "" {
+		t.Errorf("a Descriere opening the ad is the job's: %+v", got)
+	}
+	if got := extract.Read("T\nProfilul companiei\n- Build Go services", extract.Hints{}); len(got.Qualifications) != 0 {
+		t.Errorf("a longer line starting with a one-word heading opens nothing: %+v", got)
+	}
+}
+
 func TestReadKeepsTheAdsOwnLines(t *testing.T) {
 	// An Endava ad as the SmartRecruiters reader joins its sections.
 	ad := strings.Join([]string{

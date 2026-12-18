@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import AppCard from '@/features/common/components/AppCard.vue'
 import AppAlert from '@/features/common/components/AppAlert.vue'
-import { computed } from 'vue'
+import AppBadge from '@/features/common/components/AppBadge.vue'
+import { computed, ref } from 'vue'
 import { atLeast } from '@/features/applications/api/applications.schema'
 import { useApplicationMutations, useApplicationStatuses } from '@/features/applications/composables/useApplications'
 import { t } from '@/features/common/i18n'
@@ -11,7 +12,7 @@ import KeywordChips from '@/features/common/components/KeywordChips.vue'
 import LoadState from '@/features/common/components/LoadState.vue'
 import PageHeader from '@/features/common/components/PageHeader.vue'
 import ScoreTile from '@/features/common/components/ScoreTile.vue'
-import SectionLabel from '@/features/common/components/SectionLabel.vue'
+import SectionCard from '@/features/common/components/SectionCard.vue'
 import { useProfileQuery } from '@/features/profile/composables/useProfile'
 import { matchingSkills } from '@/features/profile/skills'
 import FitBreakdown from '../components/FitBreakdown.vue'
@@ -19,7 +20,11 @@ import FitVerdict from '../components/FitVerdict.vue'
 import FollowCompanyCard from '../components/FollowCompanyCard.vue'
 import { analyzeImported, useJobQuery } from '../composables/useJobs'
 import { fitReasons, scoreJob, seenOf } from '../fit'
-import { lookFor, matchBasis, matchNotes, personOf, placeOf, sourceLine, tagline } from '../match'
+import { namesSkill, skillMarks } from '../marks'
+import { jobFacts, lookFor, matchBasis, matchNotes, personOf, viaLine } from '../match'
+
+/** How many items of a list show before "Show all". */
+const SHOWN = 6
 
 const props = defineProps<{ id: string }>()
 const { data: job, isPending, isError } = useJobQuery(() => props.id)
@@ -31,14 +36,27 @@ const person = computed(() => (profile.data.value ? personOf(profile.data.value)
 const match = computed(() => (job.value ? scoreJob(job.value, profile.data.value ? matchingSkills(profile.data.value) : [], person.value) : null))
 const reasons = computed(() => (job.value && match.value ? fitReasons(job.value, match.value, person.value ?? {}) : []))
 const status = computed(() => statuses.value.get(props.id))
+const skills = computed(() => match.value?.matched ?? [])
+const facts = computed(() => (job.value ? jobFacts(job.value) : []))
 const lists = computed(() => (job.value
   ? [
-      { title: t.value.jobs.jobPage.whatYouWillDo, items: job.value.responsibilities },
-      { title: t.value.jobs.jobPage.lookFor, items: job.value.qualifications.length ? job.value.qualifications : lookFor(job.value) },
-      { title: t.value.jobs.jobPage.niceToHave, items: job.value.qualifications.length ? job.value.bonuses : [] },
-      { title: t.value.jobs.jobPage.perks, items: job.value.perks },
+      { key: 'do', icon: 'i-lucide-briefcase', checks: false, title: t.value.jobs.jobPage.whatYouWillDo, items: job.value.responsibilities },
+      { key: 'look', icon: 'i-lucide-list-checks', checks: true, title: t.value.jobs.jobPage.lookFor, items: job.value.qualifications.length ? job.value.qualifications : lookFor(job.value) },
+      { key: 'nice', icon: 'i-lucide-sparkles', checks: true, title: t.value.jobs.jobPage.niceToHave, items: job.value.qualifications.length ? job.value.bonuses : [] },
+      { key: 'perks', icon: 'i-lucide-gift', checks: false, title: t.value.jobs.jobPage.perks, items: job.value.perks },
     ].filter(list => list.items.length)
   : []))
+const opened = ref(new Set<string>())
+
+function shown(key: string, items: string[]) {
+  return opened.value.has(key) ? items : items.slice(0, SHOWN)
+}
+
+function toggleList(key: string) {
+  const next = new Set(opened.value)
+  if (!next.delete(key)) next.add(key)
+  opened.value = next
+}
 const prepareLabel = computed(() => (atLeast(status.value, 'cv_ready') ? t.value.jobs.jobPage.prepareNew : t.value.jobs.jobPage.prepare))
 
 function toggleSave() {
@@ -55,10 +73,17 @@ function toggleSave() {
     <LoadState :loading="isPending" :error="isError || !job" :error-title="t.jobs.jobPage.notFound" size="lg">
       <div v-if="job" class="flex flex-col gap-4 min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:items-start min-[900px]:gap-x-12">
         <BackButton :fallback="{ name: 'crashr-saved' }" class="min-[900px]:col-span-2" />
-        <PageHeader :title="job.title" :subtitle="[job.company, placeOf(job)].filter(Boolean).join(' · ')" class="-mt-2.5 min-[900px]:col-start-1">
-          <p class="m-0 text-[13px] font-bold">{{ [sourceLine(job), tagline(job)].filter(Boolean).join(' · ') }}</p>
+        <PageHeader :title="job.title" :subtitle="job.company" class="-mt-2.5 min-[900px]:col-start-1">
+          <ul class="m-0 flex list-none flex-wrap gap-2 p-0" :aria-label="t.jobs.jobPage.facts" data-test="facts">
+            <li v-for="fact in facts" :key="fact.icon">
+              <AppBadge :label="fact.label" :icon="fact.icon" size="md" variant="subtle" />
+            </li>
+          </ul>
+          <p class="m-0 flex flex-wrap items-center gap-x-2 text-[13px] font-semibold text-muted">
+            <span data-test="via">{{ viaLine(job) }}</span>
+            <a v-if="job.url" :href="job.url" target="_blank" rel="noopener noreferrer" class="font-bold text-crashr-400 underline-offset-2 hover:underline">{{ t.jobs.jobPage.original }}</a>
+          </p>
           <AppAlert v-if="job.closed_at" tone="neutral" icon="i-lucide-archive" :title="t.jobs.jobPage.closed" data-test="closed" />
-          <a v-if="job.url" :href="job.url" target="_blank" rel="noopener noreferrer" class="self-start text-[13px] font-bold text-crashr-400 underline-offset-2 hover:underline">{{ t.jobs.jobPage.original }}</a>
           <FollowCompanyCard v-if="job.added_by_me && job.url" :job="job" class="mt-1.5" />
         </PageHeader>
 
@@ -88,22 +113,32 @@ function toggleSave() {
         </aside>
 
         <div class="flex flex-col gap-4 min-[900px]:col-start-1">
-          <section v-if="job.about" class="flex flex-col gap-2">
-            <SectionLabel>{{ t.jobs.jobPage.aboutRole }}</SectionLabel>
-            <p class="m-0 text-base leading-relaxed font-medium">{{ job.about }}</p>
-          </section>
-          <section v-for="list in lists" :key="list.title" class="flex flex-col gap-2">
-            <SectionLabel>{{ list.title }}</SectionLabel>
-            <ul class="flex flex-col gap-2">
-              <li v-for="item in list.items" :key="item" class="flex gap-2.5 text-base leading-normal font-medium">
-                <span aria-hidden="true" class="font-extrabold">·</span><span>{{ item }}</span>
+          <SectionCard v-if="job.about" :title="t.jobs.jobPage.aboutRole" icon="i-lucide-file-text">
+            <p class="m-0 text-base leading-relaxed font-medium">
+              <template v-for="(mark, index) in skillMarks(job.about, skills)" :key="index"><strong v-if="mark.skill" class="font-extrabold text-highlighted">{{ mark.text }}</strong><template v-else>{{ mark.text }}</template></template>
+            </p>
+          </SectionCard>
+          <SectionCard v-for="list in lists" :key="list.key" :title="list.title" :icon="list.icon" :data-test="`list-${list.key}`">
+            <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+              <li v-for="item in shown(list.key, list.items)" :key="item" class="flex gap-2.5 text-base leading-normal font-medium">
+                <UIcon v-if="list.checks && namesSkill(item, skills)" name="i-lucide-circle-check" class="mt-1 size-4 shrink-0 text-success" :aria-label="t.jobs.jobPage.youHave" data-test="have" />
+                <span v-else aria-hidden="true" class="mt-2.5 size-1.5 shrink-0 rounded-full bg-crashr-400" />
+                <span><template v-for="(mark, index) in skillMarks(item, skills)" :key="index"><strong v-if="mark.skill" class="font-extrabold text-highlighted">{{ mark.text }}</strong><template v-else>{{ mark.text }}</template></template></span>
               </li>
             </ul>
-          </section>
-          <section v-if="job.about_company" class="flex flex-col gap-2">
-            <SectionLabel>{{ t.jobs.jobPage.about(job.company) }}</SectionLabel>
+            <AppButton
+              v-if="list.items.length > SHOWN"
+              :label="opened.has(list.key) ? t.jobs.jobPage.showLess : t.jobs.jobPage.showAll(list.items.length)"
+              :trailing-icon="opened.has(list.key) ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+              kind="accent-ghost"
+              size="sm"
+              class="self-start"
+              @click="toggleList(list.key)"
+            />
+          </SectionCard>
+          <SectionCard v-if="job.about_company" :title="t.jobs.jobPage.about(job.company)" icon="i-lucide-building-2">
             <p class="m-0 text-[15px] leading-relaxed font-medium text-toned">{{ job.about_company }}</p>
-          </section>
+          </SectionCard>
         </div>
       </div>
     </LoadState>

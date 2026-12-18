@@ -75,15 +75,22 @@ var headings = []struct {
 		"what makes you a great fit", "who you are",
 		"about you", "you have", "skills and experience", "must have", "must-have", "cerinte", "ce cautam",
 		"profilul candidatului", "ce aduci", "ce ai nevoie", "competente necesare", "ce te va ajuta sa ai succes",
-		"despre tine"}},
+		"despre tine", "profile required", "candidate profile", "profilul tau", "what we need", "what are we looking for",
+		"required", "the requirements", "we would be delighted to see that you have", "daca stii despre tine", "cunostinte de specialitate",
+		"cunostinte necesare", "competente tehnice"}},
 	{niceToHave, []string{"nice to have", "nice-to-have", "bonus", "preferred", "it's a plus", "extra points", "ar fi un plus"}},
 	{responsibilities, []string{"responsibilities", "key responsibilities", "what you will do", "what you'll do",
 		"what you'll be doing", "what you will be doing", "your role", "your responsibilities", "in this role", "the role", "what is the role",
 		"responsabilit", "ce vei face", "sarcini", "cum vei contribui", "despre job"}},
 	{aboutCompany, []string{"about us", "about the company", "company description", "who we are", "despre noi", "despre companie"}},
-	{perks, []string{"benefits", "what we offer", "perks", "why you'll", "why join", "ce oferim", "ceea ce oferim", "ce iti oferim", "beneficii", "crezi ca te potrivesti"}},
-	{ignored, []string{"our culture", "equal opportunity", "apply for this job", "how to apply"}},
+	{perks, []string{"benefits", "what we offer", "perks", "why you'll", "why join", "ce oferim", "ceea ce oferim", "ce iti oferim", "beneficii", "crezi ca te potrivesti",
+		"well-being & benefits", "we offer", "our offer", "compensation & benefits", "compensation and benefits", "ce vei primi"}},
+	{ignored, []string{"our culture", "equal opportunity", "apply for this job", "how to apply", "unsolicited assistance"}},
 }
+
+// wordHeadings are one-word headings that open a section only as the whole line, as "Profil" and not "Profilul companiei".
+var wordHeadings = map[string]section{"profil": requirements, "profile": requirements, "skills": requirements,
+	"misiune": responsibilities, "evolutie": perks}
 
 // strongHeadings are folded headings of Romanian ads, the public sector's among them, that are never an ordinary
 // sentence's start: they open a section even as a list item, up to twice the usual heading length, and also where,
@@ -122,8 +129,8 @@ var normalised = strings.NewReplacer(
 )
 
 var (
-	listMarker   = regexp.MustCompile(`^(?:[-•·–*]|\d{1,2}[.)])\s*`)
-	bulletLine   = regexp.MustCompile(`^[-•·–]\s`)
+	listMarker   = regexp.MustCompile(`^(?:[-•·–*üØ➢►▪●◦✓✔]|\d{1,2}[.)])\s*`)
+	bulletLine   = regexp.MustCompile(`^[-•·–üØ➢►▪●◦✓✔]\s`)
 	yearsPattern = regexp.MustCompile(`(?:^|[^\d])(\d{1,2})\s*\+?\s*(?:years?|yrs|ani)\b`)
 	companyLine  = regexp.MustCompile(`(?i)\b(?:company|firma|angajator)\s*:\s*([^,\n·(]+)`)
 	seniorTitle  = regexp.MustCompile(`(?i)\b(?:senior|sr)\b`)
@@ -218,7 +225,7 @@ func sectionsOf(lines []string, company string) sections {
 	ad := sections{parts: map[section][]string{}}
 	current := body
 	for _, line := range lines {
-		if s, ok := heading(line, company); ok {
+		if s, ok := heading(line, company, ad.sectioned); ok {
 			current, ad.sectioned = s, true
 			if s < aboutCompany {
 				ad.kept = append(ad.kept, line)
@@ -266,15 +273,15 @@ func listOf(lines []string) []string {
 }
 
 // heading reports the section a heading line opens. A heading is shorter than
-// 60 characters, may start with "#" or "*" and end with ":", and starts with a
+// 60 characters, may start with symbols or an emoji and end with ":" or "?", and starts with a
 // known heading (so "Cerințele postului" opens the requirements), or with
-// "About {company}"; list items are never headings. A strong heading may be
-// twice as long.
-func heading(line, company string) (section, bool) {
+// "About {company}"; a bare "Descriere" after another heading opens the company's part; list items are never
+// headings. A strong heading may be twice as long.
+func heading(line, company string, sectioned bool) (section, bool) {
 	if bulletLine.MatchString(line) {
 		return body, false
 	}
-	bare := strings.TrimRight(strings.TrimLeft(line, "#* \t"), ":* \t")
+	bare := strings.TrimRight(strings.TrimLeftFunc(line, notWord), ":?!* \t")
 	length := utf8.RuneCountInString(bare)
 	folded := Fold(bare)
 	if length < 2*maxHeading {
@@ -285,13 +292,21 @@ func heading(line, company string) (section, bool) {
 	if length >= maxHeading {
 		return body, false
 	}
+	if sectioned && folded == "descriere" {
+		return aboutCompany, true
+	}
 	if company != "" && strings.HasPrefix(folded, "about "+Fold(company)) {
 		return aboutCompany, true
 	}
 	return knownHeading(folded)
 }
 
+func notWord(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }
+
 func knownHeading(folded string) (section, bool) {
+	if s, ok := wordHeadings[folded]; ok {
+		return s, true
+	}
 	for _, h := range headings {
 		for _, prefix := range h.prefixes {
 			if strings.HasPrefix(folded, prefix) {
