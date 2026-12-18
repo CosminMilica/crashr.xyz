@@ -33,7 +33,8 @@ RUN if [ ! -f go.sum ]; then go mod tidy; fi \
 # --- Runtime Stage ---
 FROM alpine:3.22
 
-RUN apk add --no-cache ca-certificates curl \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates curl \
     && addgroup -g 10001 appuser \
     && adduser -D -u 10001 -G appuser -s /sbin/nologin appuser
 

@@ -1,0 +1,4 @@
+misconfigurations:
+  - id: DS-0002
+    paths: [tests/e2e/Dockerfile]
+    statement: The Playwright runner adds app.localhost to /etc/hosts at start, which needs root. Test-only image.

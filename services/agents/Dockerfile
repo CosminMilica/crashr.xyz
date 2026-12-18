@@ -36,11 +36,14 @@ FROM node:26-slim
 
 # Pinned; bump deliberately: the service reads the CLI's flags and result format.
 ARG CLAUDE_CODE_VERSION=2.1.322
+# npm goes once the CLI is in: the service never runs it, and it carries its own dependencies.
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
     && npm install -g --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
     && npm cache clean --force \
+    && npm uninstall -g npm \
     && groupadd -g 10001 appuser \
     && useradd -u 10001 -g appuser -M -s /usr/sbin/nologin appuser
 ENV DISABLE_AUTOUPDATER=1

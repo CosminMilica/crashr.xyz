@@ -34,6 +34,7 @@ RUN npm run build
 
 # -- Runtime stage --
 FROM nginx:alpine
+RUN apk upgrade --no-cache
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 # nginx.conf is NOT baked into the image — it is supplied at runtime: a

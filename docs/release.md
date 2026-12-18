@@ -1,9 +1,9 @@
 # Releases
 
 ```
-.github/workflows/commits.yml   PR check: every commit follows Conventional Commits
-.github/workflows/release.yml   after CI passes on main: version, images, tag, GitHub release
-scripts/commits.sh              the check and the next version, also runnable locally
+.github/workflows/ci.yml   the arix pipeline (https://github.com/CosminMilica/arix): checks, tenant isolation,
+                           and on main the version, images, tag and GitHub release
+arix.yaml                  its configuration
 ```
 
 ## Commit messages
@@ -17,11 +17,12 @@ scripts/commits.sh              the check and the next version, also runnable lo
 | `!` after the type, or a `BREAKING CHANGE:` line in the body | major: 1.4.2 → 2.0.0 |
 | `build`, `chore`, `ci`, `docs`, `refactor`, `style`, `test` | nothing on their own |
 
-Merge commits are not checked. Check a branch before pushing:
+arix's `commits` job checks the pull request's title and every commit; merge commits are not checked. Check a
+branch before pushing with the arix CLI:
 
 ```bash
-scripts/commits.sh check origin/main..HEAD
-scripts/commits.sh next-version
+arix commits check origin/main..HEAD
+arix commits next-version
 ```
 
 ## What a release publishes
@@ -38,10 +39,12 @@ from 0.0.0. Every image gets that version, so one release is one tested set of i
 | `ghcr.io/cosminmilica/crashr-agents` | `services/agents` |
 | `ghcr.io/cosminmilica/crashr-frontend` | `apps/frontend` |
 
-Each one is tagged `X.Y.Z`, `X.Y` and `latest`, one image for `linux/amd64` and `linux/arm64`. Each architecture is
-built on its own runner (`ubuntu-24.04`, `ubuntu-24.04-arm`) and pushed as `X.Y.Z-amd64` and `X.Y.Z-arm64`, which
-are then joined under the other tags. The `vX.Y.Z` tag and its GitHub release, with notes generated from the merged
-pull requests, come only after every image is pushed.
+Images are built only when a run releases, after every check and tenant isolation job of that run passed. Each
+architecture is built on its own runner (`ubuntu-latest`, `ubuntu-24.04-arm`) and pushed by digest; the two are
+merged into one image for `linux/amd64` and `linux/arm64`. trivy fails it on any fixable HIGH or CRITICAL
+vulnerability (`.trivyignore` lists the accepted ones, each with a reason and an expiry); it is then signed with
+cosign, with an SBOM per platform and build provenance, and only then tagged `X.Y.Z`, `X.Y` and `latest`. The
+`vX.Y.Z` tag and its GitHub release, with notes generated from the merged pull requests and a signed
+`checksums.txt` of the SBOMs, come only after every image is published.
 
-To release a set version, such as the first 1.0.0, run **Release** from the Actions tab on `main` with that
-version.
+To release a set version, such as the first 1.0.0, run **CI** from the Actions tab on `main` with that version.
