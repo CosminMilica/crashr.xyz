@@ -335,3 +335,15 @@ boards:
   - {company: Claim Expert, platform: mingle, board: claimexpert, romanian: true}
   - {company: Caroli, platform: mingle, board: caroli, romanian: true}
   - {company: Organisation Consulting Prod, platform: workable, board: ocprod}
+  - {company: GoGlobal, platform: workable, board: goglobal}
+  - {company: RemoFirst, platform: workable, board: remofirst}
+  - {company: WorkMotion, platform: workable, board: workmotion}
+  - {company: SPD Technology, platform: workable, board: spd-technology}
+  - {company: AJAIA, platform: workable, board: ajaia}
+  - {company: CREATEQ, platform: workable, board: createq-space}
+  - {company: 3 Oaks Gaming, platform: workable, board: 3-oaks-gaming}
+  - {company: Mission Inbox, platform: workable, board: mission-inbox}
+  - {company: FP Markets, platform: workable, board: fpmarkets}
+  - {company: ContiTech, platform: smartrecruiters, board: ContinentalGroupSectorContiTech}
+  - {company: AECOM, platform: smartrecruiters, board: AECOM2}
+  - {company: Primark, platform: smartrecruiters, board: Primark}
